@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Eye, EyeOff } from 'lucide-react'
 import * as React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
 
@@ -41,7 +42,9 @@ export function PasswordInput({
   leftIcon,
   ...props
 }: PasswordInputProps) {
+  const { t } = useTranslation()
   const [showPassword, setShowPassword] = React.useState(false)
+  const visibilityLabel = showPassword ? t('Hide password') : t('Show password')
 
   return (
     <div className={cn('relative', className)}>
@@ -60,7 +63,7 @@ export function PasswordInput({
         disabled={disabled}
         className='absolute end-2 top-1/2 h-7 w-7 -translate-y-1/2 text-black hover:bg-black hover:text-white'
         onClick={() => setShowPassword((prev) => !prev)}
-        aria-label='Toggle password visibility'
+        aria-label={visibilityLabel}
       >
         {showPassword ? (
           <Eye size={18} aria-hidden='true' />

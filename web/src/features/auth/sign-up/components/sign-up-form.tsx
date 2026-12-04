@@ -19,13 +19,17 @@ For commercial licensing, please contact support@quantumnous.com
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AtSign, KeyRound, Loader2, Lock, User } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import type { z } from 'zod'
 
 import { Dialog } from '@/components/dialog'
 import { PasswordInput } from '@/components/password-input'
+import {
+  PasswordConfirmationStatus,
+  PasswordStrength,
+} from '@/components/password-strength'
 import { Turnstile } from '@/components/turnstile'
 import { Button } from '@/components/ui/button'
 import {
@@ -96,6 +100,11 @@ export function SignUpForm({
       password: '',
       confirmPassword: '',
     },
+  })
+  const passwordValue = useWatch({ control: form.control, name: 'password' })
+  const confirmationValue = useWatch({
+    control: form.control,
+    name: 'confirmPassword',
   })
 
   const emailValue = form.watch('email')
@@ -288,17 +297,23 @@ export function SignUpForm({
               <FormLabel className='mm-label text-black'>
                 {t('Password')}
               </FormLabel>
-              <PasswordInput
-                placeholder={t('Enter password (8–128 characters)')}
-                autoComplete='new-password'
-                inputClassName='h-11 rounded-none border-2 border-black bg-white pl-11 pr-11 text-base text-black transition-none placeholder:text-neutral-500 focus-visible:border-4 focus-visible:border-black focus-visible:ring-0'
-                leftIcon={
-                  <Lock
-                    aria-hidden
-                    className='pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-black'
-                  />
-                }
-                {...field}
+              <FormControl describedBy='sign-up-password-strength'>
+                <PasswordInput
+                  placeholder={t('Enter password (8–128 characters)')}
+                  autoComplete='new-password'
+                  inputClassName='h-11 rounded-none border-2 border-black bg-white pl-11 pr-11 text-base text-black transition-none placeholder:text-neutral-500 focus-visible:border-4 focus-visible:border-black focus-visible:ring-0'
+                  leftIcon={
+                    <Lock
+                      aria-hidden
+                      className='pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-black'
+                    />
+                  }
+                  {...field}
+                />
+              </FormControl>
+              <PasswordStrength
+                id='sign-up-password-strength'
+                value={passwordValue}
               />
               <FormMessage className='text-xs' />
             </FormItem>
@@ -309,22 +324,30 @@ export function SignUpForm({
         <FormField
           control={form.control}
           name='confirmPassword'
-          render={({ field }) => (
+          render={({ field, fieldState }) => (
             <FormItem className='space-y-1.5'>
               <FormLabel className='mm-label text-black'>
                 {t('Confirm password')}
               </FormLabel>
-              <PasswordInput
-                placeholder={t('Confirm password')}
-                autoComplete='new-password'
-                inputClassName='h-11 rounded-none border-2 border-black bg-white pl-11 pr-11 text-base text-black transition-none placeholder:text-neutral-500 focus-visible:border-4 focus-visible:border-black focus-visible:ring-0'
-                leftIcon={
-                  <Lock
-                    aria-hidden
-                    className='pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-black'
-                  />
-                }
-                {...field}
+              <FormControl describedBy='sign-up-password-confirmation-status'>
+                <PasswordInput
+                  placeholder={t('Confirm password')}
+                  autoComplete='new-password'
+                  inputClassName='h-11 rounded-none border-2 border-black bg-white pl-11 pr-11 text-base text-black transition-none placeholder:text-neutral-500 focus-visible:border-4 focus-visible:border-black focus-visible:ring-0'
+                  leftIcon={
+                    <Lock
+                      aria-hidden
+                      className='pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-black'
+                    />
+                  }
+                  {...field}
+                />
+              </FormControl>
+              <PasswordConfirmationStatus
+                id='sign-up-password-confirmation-status'
+                password={passwordValue}
+                confirmation={confirmationValue}
+                hasFieldError={!!fieldState.error}
               />
               <FormMessage className='text-xs' />
             </FormItem>
