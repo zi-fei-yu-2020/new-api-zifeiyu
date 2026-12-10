@@ -49,27 +49,27 @@ export function FailReasonDialog({
       contentHeight='auto'
       bodyClassName='space-y-4'
     >
-      <ScrollArea className='max-h-[500px] pr-4'>
+      <ScrollArea className='max-h-[min(32rem,55dvh)] pe-2'>
         <div className='space-y-4 py-4'>
           <div className='space-y-2'>
             <Label className='text-sm font-semibold'>
               {t('Error Message')}
             </Label>
-            <div className='bg-muted/50 relative rounded-md border border-red-200 p-3'>
+            <div className='border-destructive/30 bg-card relative rounded-md border p-3'>
               <Button
                 variant='ghost'
                 size='sm'
-                className='absolute top-2 right-2 h-8 w-8 p-0'
+                className='absolute end-2 top-2 size-8 p-0'
                 onClick={() => copyToClipboard(failReason)}
                 title={t('Copy to clipboard')}
               >
                 {copiedText === failReason ? (
-                  <Check className='size-4 text-green-600' />
+                  <Check className='text-success-emphasis size-4' />
                 ) : (
                   <Copy className='size-4' />
                 )}
               </Button>
-              <p className='overflow-wrap-anywhere pr-10 text-sm leading-relaxed break-all whitespace-pre-wrap text-red-600'>
+              <p className='text-destructive-emphasis pe-10 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap'>
                 {failReason || '-'}
               </p>
             </div>

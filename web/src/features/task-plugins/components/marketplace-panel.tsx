@@ -34,6 +34,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatNumber } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 import { listMarketplaceSources, listTaskPlugins } from '../api'
 import {
@@ -76,11 +77,17 @@ import {
 type MarketplacePanelProps = {
   /** The kind the page URL names; without one the default kind is shown. */
   kind?: PluginKind
+  fixedHeight?: boolean
   onKindChange: (kind: PluginKind) => void
 }
 
 const marketplacePluginParts = (plugin: MarketplacePlugin) =>
   resolvePluginParts({ ...plugin, meta: plugin })
+
+const marketplaceGroupItemClassName = cn(
+  SEGMENTED_SWITCH_ITEM_CLASS,
+  'h-auto min-h-7 max-w-full py-1 whitespace-normal wrap-anywhere'
+)
 
 /** Official sources, and the community list beside any third-party source. */
 type MarketplaceGroup = 'official' | 'community'
@@ -165,9 +172,14 @@ export function MarketplacePanel(props: MarketplacePanelProps) {
 
   return (
     <>
-      <div className='h-full space-y-4 overflow-y-auto'>
+      <div
+        className={cn(
+          '@container min-w-0 space-y-5',
+          props.fixedHeight !== false && 'h-full overflow-y-auto'
+        )}
+      >
         {/* What to browse on the left, finding a plugin by its code on the right. */}
-        <div className='flex flex-wrap items-start justify-between gap-x-6 gap-y-2'>
+        <div className='border-border bg-card flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-xl border p-2 sm:p-3'>
           <div className='flex min-w-0 flex-wrap items-center gap-2'>
             <ToggleGroup
               value={[activeGroup]}
@@ -179,17 +191,20 @@ export function MarketplacePanel(props: MarketplacePanelProps) {
               }}
               aria-label={t('Marketplace')}
               spacing={1}
-              className={SEGMENTED_SWITCH_CLASS}
+              className={cn(
+                SEGMENTED_SWITCH_CLASS,
+                'h-auto flex-wrap overflow-visible'
+              )}
             >
               <ToggleGroupItem
                 value='official'
-                className={SEGMENTED_SWITCH_ITEM_CLASS}
+                className={marketplaceGroupItemClassName}
               >
                 {t('Official plugins')}
               </ToggleGroupItem>
               <ToggleGroupItem
                 value='community'
-                className={SEGMENTED_SWITCH_ITEM_CLASS}
+                className={marketplaceGroupItemClassName}
               >
                 {t('Community plugins')}
               </ToggleGroupItem>
@@ -222,7 +237,7 @@ export function MarketplacePanel(props: MarketplacePanelProps) {
         )}
 
         {!sourcesQuery.isLoading && groupSources.length === 0 && (
-          <Empty className='border'>
+          <Empty className='bg-card border-border rounded-xl border'>
             <EmptyHeader>
               <EmptyTitle>{t('No marketplace sources configured.')}</EmptyTitle>
               <EmptyDescription>
@@ -243,11 +258,14 @@ export function MarketplacePanel(props: MarketplacePanelProps) {
         )}
 
         {selectedSource && (
-          <section aria-labelledby={titleId} className='space-y-3'>
+          <section aria-labelledby={titleId} className='space-y-4'>
             {/* The list's name on the left; where it is downloaded from on the right. */}
-            <div className='flex flex-wrap items-center justify-between gap-2'>
+            <div className='border-border flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b pb-3'>
               <div className='flex min-w-0 flex-wrap items-center gap-2'>
-                <h3 id={titleId} className='text-sm font-semibold'>
+                <h3
+                  id={titleId}
+                  className='min-w-0 text-lg font-semibold tracking-tight wrap-anywhere'
+                >
                   {indexQuery.data?.name || selectedSource.name}
                 </h3>
                 {selectedKind === 'third_party' && (
@@ -308,7 +326,7 @@ export function MarketplacePanel(props: MarketplacePanelProps) {
             {showReviewWarning && (
               <p className='flex items-start gap-2 text-sm'>
                 <TriangleAlert
-                  className='mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400'
+                  className='text-warning mt-0.5 size-4 shrink-0'
                   aria-hidden='true'
                 />
                 {t(
@@ -369,7 +387,7 @@ function PluginCodeResult(props: PluginCodeResultProps) {
   return (
     <section className='space-y-3'>
       <div className='flex flex-wrap items-center gap-2'>
-        <h3 className='text-sm font-semibold'>
+        <h3 className='text-base font-semibold tracking-tight'>
           {t('Result for plugin code {{code}}', { code: props.match.code })}
         </h3>
         <Badge variant='secondary'>
@@ -467,7 +485,7 @@ function MarketplaceSourceSection(props: MarketplaceSourceSectionProps) {
   return (
     <>
       {props.isLoading && (
-        <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3'>
+        <div className='grid grid-cols-1 gap-3 @min-[33rem]:grid-cols-2 @min-[68rem]:grid-cols-3'>
           <Skeleton className='h-40 w-full' />
           <Skeleton className='h-40 w-full' />
           <Skeleton className='h-40 w-full' />
@@ -506,7 +524,7 @@ function MarketplaceSourceSection(props: MarketplaceSourceSectionProps) {
             {item.title && (
               <h4 className='text-sm font-medium'>{item.title}</h4>
             )}
-            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3'>
+            <div className='grid min-w-0 grid-cols-1 gap-3 @min-[33rem]:grid-cols-2 @min-[68rem]:grid-cols-3'>
               {item.plugins.map(renderCard)}
             </div>
           </div>

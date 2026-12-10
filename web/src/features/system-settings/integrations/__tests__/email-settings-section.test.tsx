@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState, type ComponentProps } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -78,8 +78,18 @@ describe('email delivery settings', () => {
     expect(
       screen.getByRole('textbox', { name: 'Sender email address' })
     ).toBeVisible()
+    const outline = screen.getByRole('navigation', {
+      name: 'Email & Notifications',
+    })
     await user.click(
-      screen.getByRole('switch', { name: 'Low balance reminder' })
+      within(outline).getByRole('button', { name: 'Notifications' })
+    )
+    const notifications = screen.getByRole('region', { name: 'Notifications' })
+    expect(within(notifications).getByRole('heading')).toHaveFocus()
+    await user.click(
+      within(notifications).getByRole('switch', {
+        name: 'Low balance reminder',
+      })
     )
     await user.click(screen.getByRole('button', { name: 'Save Changes' }))
     await waitFor(() =>

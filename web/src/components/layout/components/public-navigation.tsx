@@ -17,14 +17,17 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
 
+import { navigationLinkClassName } from '../lib/navigation-styles'
 import type { TopNavLink } from '../types'
 
 type PublicNavigationProps = {
   links: TopNavLink[]
   pathname?: string
+  orientation?: 'horizontal' | 'vertical'
   className?: string
   onNavigate?: (
     link: TopNavLink,
@@ -33,30 +36,42 @@ type PublicNavigationProps = {
 }
 
 /**
- * Shared desktop Mono navigation used by public pages and the console header.
+ * Shared links for the public navigation drawer and both desktop headers.
  */
 export function PublicNavigation({
   links,
   pathname,
+  orientation = 'horizontal',
   className,
   onNavigate,
 }: PublicNavigationProps) {
+  const { t } = useTranslation()
+  const vertical = orientation === 'vertical'
   return (
     <nav
-      aria-label='Primary'
+      aria-label={t('Primary navigation')}
       className={cn(
-        'hidden min-w-0 items-center justify-center gap-5 xl:gap-6 lg:flex',
+        vertical
+          ? 'flex min-w-0 flex-col gap-1'
+          : 'hidden min-w-0 max-w-full items-center justify-center-safe gap-0.5 overflow-x-auto p-1 lg:flex',
         className
       )}
     >
       {links.map((link) => {
         const isActive = pathname === link.href
         const linkClassName = cn(
-          'mm-nav inline-flex min-w-0 max-w-full shrink-0 items-center justify-center truncate text-foreground transition-none outline-none focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4',
-          isActive
-            ? 'font-extrabold'
-            : 'font-medium hover:underline hover:decoration-2 hover:underline-offset-4',
+          navigationLinkClassName,
+          'relative inline-flex shrink-0 items-center',
+          vertical
+            ? 'min-h-11 max-w-full px-3 py-2 text-start text-base aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-2.5 aria-[current=page]:before:start-0.5 aria-[current=page]:before:w-0.5 aria-[current=page]:before:rounded-full aria-[current=page]:before:bg-current'
+            : 'min-h-9 px-2.5 text-sm whitespace-nowrap aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-2.5 aria-[current=page]:after:bottom-0.5 aria-[current=page]:after:h-0.5 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-primary',
           link.disabled && 'pointer-events-none opacity-50'
+        )
+
+        const label = (
+          <span className={vertical ? 'min-w-0 wrap-anywhere' : undefined}>
+            {link.title}
+          </span>
         )
 
         if (link.external) {
@@ -67,11 +82,12 @@ export function PublicNavigation({
               target='_blank'
               rel='noopener noreferrer'
               aria-disabled={link.disabled}
+              aria-current={isActive ? 'page' : undefined}
               tabIndex={link.disabled ? -1 : undefined}
               onClick={(event) => onNavigate?.(link, event)}
               className={linkClassName}
             >
-              {link.title}
+              {label}
             </a>
           )
         }
@@ -85,7 +101,7 @@ export function PublicNavigation({
             onClick={(event) => onNavigate?.(link, event)}
             className={linkClassName}
           >
-            {link.title}
+            {label}
           </Link>
         )
       })}

@@ -17,62 +17,83 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 .translation-studio {
+  --translation-gutter: clamp(16px, 3cqi, 32px);
+  --translation-paper-shadow: color-mix(
+    in oklab,
+    var(--foreground) 6%,
+    transparent
+  );
+  container: translation-studio / inline-size;
   width: 100%;
-  max-width: 1600px;
+  max-width: 1440px;
   margin-inline: auto;
-  padding: 30px clamp(18px, 3vw, 44px) 36px;
+  padding: clamp(20px, 3vw, 32px) clamp(16px, 3vw, 40px) 36px;
   color: var(--foreground);
   background: var(--background);
 }
 .translation-heading {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
-  padding-bottom: 26px;
-  border-bottom: 2px solid var(--foreground);
+  align-items: center;
+  gap: 12px 20px;
+  padding-bottom: 12px;
+  overflow-wrap: anywhere;
 }
-.translation-eyebrow {
-  margin-bottom: 8px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted-foreground);
-}
-.translation-subtitle {
-  margin-top: 12px;
-  font-size: 14px;
-  line-height: 1.625;
-  color: var(--muted-foreground);
+.translation-heading h1 {
+  font-size: clamp(1.5rem, 3.5cqi, 2.125rem);
 }
 .translation-group {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  font-size: 11px;
+  justify-content: flex-start;
+  min-width: 0;
+  font-size: 12px;
   color: var(--muted-foreground);
 }
-.translation-group span:first-of-type {
-  color: var(--foreground);
-  font-family: var(--font-mono);
-}
-.translation-group span:last-child {
-  border-left: 1px solid var(--border);
-  padding-left: 8px;
+.translation-group svg {
+  color: var(--secondary-foreground);
 }
 .translation-settings {
   display: grid;
-  grid-template-columns: minmax(240px, 1.05fr) minmax(340px, 1.4fr) minmax(
-      150px,
-      0.6fr
-    );
-  gap: 26px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px 18px;
   align-items: start;
-  padding: 24px 0;
+  border-block: 1px solid var(--border);
+  padding-block: 12px;
 }
 .translation-settings label {
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.translation-settings [data-slot='input-group'],
+.translation-settings [data-slot='select-trigger'][data-size='default'] {
+  min-height: 40px;
+}
+.translation-settings [data-slot='select-trigger'][data-size='default'] {
+  min-width: 0;
+  height: auto;
+  white-space: normal;
+}
+.translation-settings [data-slot='select-value'] {
+  display: block;
+  min-width: 0;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+.translation-option-menu {
+  --translation-menu-width: var(--available-width, calc(100vw - 1.5rem));
+  min-width: min(14rem, var(--translation-menu-width));
+  max-width: min(20rem, var(--translation-menu-width));
+}
+.translation-option-menu [data-slot='select-item-text'] {
+  min-width: 0;
+  flex-shrink: 1;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .translation-model-field {
   display: flex;
@@ -80,23 +101,18 @@ For commercial licensing, please contact support@quantumnous.com
   gap: 8px;
   min-width: 0;
 }
-.translation-model-field [data-slot='input-group'] {
-  min-height: 40px;
-  border-color: var(--border);
-  box-shadow: none;
-}
 .translation-language-pair {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+  gap: clamp(5px, 1.7cqi, 10px);
+  align-items: end;
 }
 .translation-swap {
-  margin-top: 24px;
-  width: 32px;
+  width: 44px;
+  height: 44px;
 }
 .translation-caption {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--muted-foreground);
 }
@@ -106,64 +122,120 @@ For commercial licensing, please contact support@quantumnous.com
   font-size: inherit;
 }
 .translation-workspace {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  border: 1px solid var(--foreground);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.translation-reader-tools {
+  display: flex;
+  margin-block: 0 10px;
+}
+.translation-reader-switcher {
+  display: grid;
+  width: min(100%, 28rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 3px;
+  background: var(--card);
+}
+.translation-reader-switcher button {
+  min-width: 0;
+  height: auto;
+  min-height: 44px;
+  padding: 5px 4px;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.translation-reader-switcher svg {
+  display: none;
+}
+.translation-reader-switcher button[aria-pressed='true'] {
+  border-color: var(--border);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  box-shadow: none;
 }
 .translation-panel {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  min-height: 490px;
+  min-height: 305px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 4px 12px var(--translation-paper-shadow);
+}
+.translation-panel[hidden] {
+  display: none;
 }
 .translation-panel-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 17px 20px;
-  border-bottom: 1px solid var(--border);
+  min-height: 49px;
+  margin-inline: var(--translation-gutter);
+  padding-block: 12px 8px;
+  border-block-end: 1px solid var(--border);
+  overflow-wrap: anywhere;
 }
 .translation-panel-heading h2 {
-  font-size: 14px;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.4;
   font-weight: 600;
 }
 .translation-panel-heading > span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted-foreground);
+  text-align: end;
 }
 .translation-modes {
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
   justify-content: flex-start;
-  border-bottom: 1px solid var(--border);
-  padding: 0 16px;
-  gap: 12px;
+  gap: 4px;
 }
 .translation-modes button {
-  min-height: 42px;
-  padding: 0 8px;
-  font-size: 12px;
+  height: auto;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 10px;
+  font-size: 13px;
+  white-space: normal;
   background: transparent;
-  border: 0;
-  border-bottom: 2px solid transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+.translation-modes button:not([data-pressed], :disabled):hover {
+  background: var(--muted);
 }
 .translation-modes button[data-pressed] {
-  border-bottom-color: var(--foreground);
-  color: var(--foreground);
+  border-color: var(--border);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  box-shadow: none;
 }
 .translation-source-text {
-  flex: 1;
-  min-height: 320px;
+  flex: 1 0 auto;
+  min-height: 230px;
+  max-height: 34rem;
+  field-sizing: fixed;
   resize: vertical;
   border: 0;
-  padding: 20px;
   box-shadow: none;
   background: transparent;
-  font-size: 14px;
-  line-height: 1.9;
 }
 .translation-source-text:focus-visible {
-  outline: 1px solid var(--ring);
+  outline: 2px solid var(--ring);
   outline-offset: -3px;
   box-shadow: none;
 }
@@ -178,106 +250,153 @@ For commercial licensing, please contact support@quantumnous.com
   flex: 1;
   flex-direction: column;
   justify-content: center;
-  gap: 18px;
+  gap: 12px;
   height: auto;
-  min-height: 300px;
-  margin: 18px;
-  border: 1px dashed color-mix(in oklch, var(--foreground) 25%, transparent);
+  min-height: clamp(11.5rem, 30dvh, 16rem);
+  margin: 12px var(--translation-gutter);
+  border: 1px dashed var(--input);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--secondary) 24%, var(--card));
   white-space: normal;
   text-align: center;
-  padding: 28px;
+  padding: 16px;
+}
+.translation-dropzone:not(:disabled):hover {
+  background: var(--secondary);
+}
+.translation-dropzone > svg {
+  color: var(--secondary-foreground);
 }
 .translation-dropzone > strong {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
 }
 .translation-dropzone > span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted-foreground);
   line-height: 1.7;
 }
 .translation-file-heading {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
-  margin: 16px 20px 0;
-  padding-bottom: 14px;
+  margin: 10px var(--translation-gutter) 0;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
-  font-size: 12px;
+  font-size: 13px;
+}
+.translation-file-heading > svg {
+  flex-shrink: 0;
+  margin-block-start: 2px;
+  color: var(--secondary-foreground);
 }
 .translation-image-preview {
-  flex: 1;
-  overflow: auto;
-  padding: 20px;
+  flex: 1 0 auto;
+  padding: var(--translation-gutter);
   max-height: 430px;
 }
 .translation-image-preview > img {
   display: block;
   max-width: 100%;
-  max-height: 350px;
-  object-fit: contain;
+  height: auto;
   margin-inline: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 .translation-extracted-text {
-  padding: 18px 20px;
-  max-height: 380px;
-  overflow: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-family: inherit;
-  font-size: 13px;
-  line-height: 1.9;
+  max-height: 30rem;
+}
+.translation-image-preview .translation-extracted-text {
+  max-height: none;
+  overflow: visible;
+  padding: 16px 0 0;
 }
 .translation-panel-footnote {
   display: flex;
   align-items: center;
-  min-height: 60px;
+  min-height: 52px;
   margin-top: auto;
-  padding: 12px 20px;
-  font-size: 11px;
+  margin-inline: var(--translation-gutter);
+  padding-block: 10px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--muted-foreground);
   border-top: 1px solid var(--border);
 }
-.translation-result {
-  border-left: 1px solid var(--foreground);
-  background: color-mix(in oklch, var(--foreground) 1.5%, var(--background));
+.translation-result .translation-panel-heading > span {
+  color: var(--secondary-foreground);
 }
 .translation-empty {
-  min-height: 355px;
+  min-height: 200px;
+  flex: 1;
 }
 .translation-empty [data-slot='empty-media'] {
   background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 0;
-  width: 54px;
-  height: 54px;
+  color: var(--primary);
 }
 .translation-empty [data-slot='empty-title'] {
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.35;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .translation-empty [data-slot='empty-description'] {
   max-width: 310px;
-  font-size: 12px;
-  line-height: 1.8;
+  font-size: 13px;
+  line-height: 1.6;
 }
 .translation-result-text {
-  flex: 1;
-  min-height: 340px;
-  max-height: 560px;
-  padding: 24px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  flex: 1 0 auto;
+  min-height: 200px;
+  max-height: 34rem;
+}
+.translation-workspace:not([data-reader-view='compare'])
+  :is(
+    .translation-source-text,
+    .translation-extracted-text,
+    .translation-result-text
+  ) {
+  min-height: clamp(13rem, 48dvh, 24rem);
+  max-height: max(19rem, 63dvh);
+  padding-inline: max(var(--translation-gutter), calc((100% - 67ch) / 2));
+  font-size: 1rem;
+  line-height: 1.85;
+}
+.translation-workspace:not([data-reader-view='compare'])
+  .translation-image-preview {
+  max-height: max(20rem, 64dvh);
+}
+.translation-workspace:not([data-reader-view='compare'])
+  .translation-image-preview
+  .translation-extracted-text {
+  min-height: 0;
+  max-height: none;
+  padding-inline: 0;
+}
+.translation-source-text,
+.translation-extracted-text,
+.translation-result-text {
+  padding: 18px max(var(--translation-gutter), calc((100% - 64ch) / 2));
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.translation-image-preview,
+.translation-extracted-text,
+.translation-result-text {
   overflow: auto;
-  font: 14px/1.95 var(--font-body);
+  scrollbar-color: var(--muted-foreground) transparent;
+}
+.translation-image-preview:focus-visible,
+.translation-extracted-text:focus-visible,
+.translation-result-text:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
 }
 .translation-reading {
   display: flex;
   flex: 1;
-  min-height: 300px;
+  min-height: 210px;
   align-items: center;
   justify-content: center;
   gap: 12px;
@@ -292,130 +411,160 @@ For commercial licensing, please contact support@quantumnous.com
   justify-content: space-between;
   gap: 12px;
   margin-top: auto;
-  padding: 12px 20px;
-  min-height: 55px;
+  margin-inline: var(--translation-gutter);
+  padding-block: 6px;
+  min-height: 54px;
   border-top: 1px solid var(--border);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted-foreground);
+  overflow-wrap: anywhere;
 }
 .translation-progress {
   width: 100%;
   height: 3px;
-  accent-color: var(--foreground);
+  accent-color: var(--primary);
 }
 .translation-progress::-webkit-progress-bar {
   background: var(--border);
 }
 .translation-progress::-webkit-progress-value {
-  background: var(--foreground);
+  background: var(--primary);
 }
-.translation-bottom {
+.translation-toolbar {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 28px;
-  padding: 20px 0;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 4px 16px;
+  margin-block: 8px 12px;
 }
 .translation-preferences {
-  flex: 1;
-  max-width: 560px;
-  font-size: 12px;
+  flex: 1 1 13rem;
+  min-width: 0;
+  font-size: 13px;
 }
 .translation-preferences summary {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  padding: 12px 0;
+  min-height: 44px;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+.translation-preferences summary:hover {
+  background: var(--muted);
+}
+.translation-preferences summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 .translation-preferences textarea {
-  margin-top: 6px;
+  margin-block: 4px 8px;
   min-height: 92px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .translation-submit {
   display: flex;
   align-items: center;
-  gap: 20px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-inline-start: auto;
 }
 .translation-submit p {
-  max-width: 230px;
-  font-size: 11px;
-  line-height: 1.7;
+  max-width: 24ch;
+  font-size: 12px;
+  line-height: 1.45;
   color: var(--muted-foreground);
 }
 .translation-run {
-  height: 46px;
-  min-width: 160px;
-  padding-inline: 24px;
-  gap: 24px;
+  min-height: 44px;
+  min-width: min(100%, 144px);
+  height: auto;
+  padding: 8px 16px;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .translation-disclaimer {
+  margin-top: 16px;
   border-top: 1px solid var(--border);
   padding-top: 14px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.8;
   color: var(--muted-foreground);
 }
-@media (max-width: 1100px) {
+@container translation-studio (min-width: 36rem) {
   .translation-settings {
-    grid-template-columns: minmax(180px, 1fr) minmax(290px, 1.5fr);
-    gap: 20px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
   }
-  .translation-settings > div:last-child {
-    grid-column: 1 / -1;
-    max-width: 230px;
+  .translation-reader-switcher svg {
+    display: block;
   }
-  .translation-group {
-    display: none;
+}
+@container translation-studio (min-width: 46rem) {
+  .translation-settings {
+    grid-template-columns: minmax(0, 1.05fr) minmax(280px, 1.4fr) minmax(
+        0,
+        0.65fr
+      );
+  }
+  .translation-workspace[data-reader-view='compare'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+    border-radius: var(--radius-xl);
+    box-shadow: 0 8px 20px var(--translation-paper-shadow);
+  }
+  .translation-workspace[data-reader-view='compare']::before {
+    position: absolute;
+    inset: 1px auto 1px 50%;
+    width: 22px;
+    translate: -50% 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--translation-paper-shadow) 50%,
+      transparent
+    );
+    pointer-events: none;
+    content: '';
+  }
+  .translation-workspace[data-reader-view='compare'] .translation-panel {
+    min-height: 398px;
+    box-shadow: none;
+  }
+  .translation-workspace[data-reader-view='compare']
+    :is(
+      .translation-source-text,
+      .translation-extracted-text,
+      .translation-result-text
+    ) {
+    scrollbar-gutter: stable;
+  }
+  .translation-workspace[data-reader-view='compare'] .translation-source {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .translation-workspace[data-reader-view='compare'] .translation-result {
+    border-inline-start: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
   }
 }
 @media (max-width: 767px) {
   .translation-studio {
-    padding: 22px 16px;
+    padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
   }
-  .translation-settings {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+  .translation-preferences {
+    flex-basis: 100%;
   }
-  .translation-settings > div:last-child {
-    max-width: none;
-  }
-  .translation-workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .translation-panel {
-    min-height: 410px;
-  }
-  .translation-result {
-    border-left: 0;
-    border-top: 1px solid var(--foreground);
-  }
-  .translation-bottom {
-    flex-direction: column;
-    gap: 10px;
-  }
-  .translation-preferences,
-  .translation-submit {
-    width: 100%;
-    max-width: none;
-  }
-  .translation-submit {
-    justify-content: space-between;
-    gap: 16px;
-  }
-  .translation-run {
-    min-width: 140px;
-  }
-  .translation-source-text {
-    min-height: 270px;
-  }
-}
-
-@media (max-width: 767px) {
-  .translation-studio {
-    padding-bottom: 100px;
+  .translation-studio :is(button, summary, textarea, [tabindex='0']) {
+    scroll-margin-block-end: calc(5.5rem + env(safe-area-inset-bottom, 0px));
   }
   .translation-submit {
     position: fixed;
@@ -423,9 +572,12 @@ For commercial licensing, please contact support@quantumnous.com
     right: 0;
     bottom: 0;
     left: 0;
+    margin: 0;
     border-top: 1px solid var(--border);
-    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-    background: var(--background);
+    padding: 12px max(16px, env(safe-area-inset-right, 0px))
+      calc(12px + env(safe-area-inset-bottom, 0px))
+      max(16px, env(safe-area-inset-left, 0px));
+    background: var(--card);
   }
   .translation-submit p {
     display: none;

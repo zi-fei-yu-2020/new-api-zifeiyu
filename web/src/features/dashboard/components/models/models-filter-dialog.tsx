@@ -35,6 +35,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {
+  DASHBOARD_PRIMARY_ACTION_CLASS_NAME,
   TIME_GRANULARITY_OPTIONS,
   TIME_RANGE_PRESETS,
 } from '@/features/dashboard/constants'
@@ -88,10 +89,10 @@ function detectQuickRangeDays(
 const SectionDivider = ({ label }: { label: string }) => (
   <div className='relative'>
     <div className='absolute inset-0 flex items-center'>
-      <span className='w-full border-t border-black/20' />
+      <span className='border-border w-full border-t' />
     </div>
     <div className='relative flex justify-center font-mono text-xs uppercase'>
-      <span className='bg-white px-2 text-neutral-600'>{label}</span>
+      <span className='bg-card text-muted-foreground px-2'>{label}</span>
     </div>
   </div>
 )
@@ -172,11 +173,7 @@ export function ModelsFilter(props: ModelsFilterProps) {
       open={open}
       onOpenChange={handleOpenChange}
       trigger={
-        <Button
-          variant='outline'
-          size='sm'
-          className='rounded-none border border-black bg-white font-mono text-xs font-medium text-black transition-none hover:bg-black hover:text-white'
-        >
+        <Button variant='outline' size='sm' className='text-xs'>
           <Filter className='mr-2 h-4 w-4' />
           {t('Filter')}
         </Button>
@@ -186,7 +183,7 @@ export function ModelsFilter(props: ModelsFilterProps) {
         props.descriptionKey ??
           'Filter the model analytics view by time range and user.'
       )}
-      contentClassName='max-sm:h-dvh max-sm:w-screen max-sm:max-w-none max-sm:rounded-none max-sm:p-4 sm:max-w-lg rounded-none border-2 border-black bg-white shadow-none'
+      contentClassName='max-sm:h-dvh max-sm:w-screen max-sm:max-w-none max-sm:rounded-none max-sm:p-4 sm:max-w-lg'
       contentHeight='min(48vh, 460px)'
       footerClassName='grid grid-cols-2 gap-2 sm:flex'
       footer={
@@ -195,7 +192,7 @@ export function ModelsFilter(props: ModelsFilterProps) {
             onClick={handleReset}
             variant='outline'
             type='button'
-            className='rounded-none border border-black bg-white font-mono text-xs text-black transition-none hover:bg-black hover:text-white'
+            className='text-xs'
           >
             <RotateCcw className='mr-2 h-4 w-4' />
             {t('Reset')}
@@ -203,7 +200,7 @@ export function ModelsFilter(props: ModelsFilterProps) {
           <Button
             onClick={handleApply}
             type='submit'
-            className='rounded-none border border-black bg-black font-mono text-xs text-white transition-none hover:bg-white hover:text-black'
+            className={cn('text-xs', DASHBOARD_PRIMARY_ACTION_CLASS_NAME)}
           >
             <Search className='mr-2 h-4 w-4' />
             {t('Apply Filters')}
@@ -228,10 +225,9 @@ export function ModelsFilter(props: ModelsFilterProps) {
                   variant='outline'
                   onClick={() => handleQuickRange(range.days)}
                   className={cn(
-                    'flex-1 rounded-none border border-black text-xs font-mono transition-none',
-                    selectedRange === range.days
-                      ? 'bg-black text-white hover:bg-black hover:text-white'
-                      : 'bg-white text-black hover:bg-black hover:text-white'
+                    'flex-1 text-xs',
+                    selectedRange === range.days &&
+                      'border-current bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground'
                   )}
                 >
                   {t(range.label)}

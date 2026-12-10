@@ -38,23 +38,29 @@ export function UpdateCheckerSection(props: UpdateCheckerSectionProps) {
   const version = status?.version || props.currentVersion || t('Unknown')
 
   return (
-    <SettingsSection title={t('System maintenance')}>
-      <div className='space-y-6'>
-        <div className='grid gap-4 md:grid-cols-2'>
-          <div className='rounded-lg border p-4'>
-            <div className='text-muted-foreground text-sm'>
+    <SettingsSection title={t('System maintenance')} className='max-w-4xl'>
+      <div className='divide-border divide-y'>
+        <dl className='divide-border divide-y'>
+          <div className='flex min-w-0 flex-wrap items-baseline justify-between gap-x-8 gap-y-1 pb-4'>
+            <dt className='text-muted-foreground text-sm'>
               {t('Current version')}
-            </div>
-            <div className='text-lg font-semibold break-all'>{version}</div>
+            </dt>
+            <dd className='min-w-0 font-mono text-base font-semibold wrap-anywhere'>
+              {version}
+            </dd>
           </div>
-          <div className='rounded-lg border p-4'>
-            <div className='text-muted-foreground text-sm'>
+          <div className='flex min-w-0 flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-4'>
+            <dt className='text-muted-foreground text-sm'>
               {t('Uptime since')}
-            </div>
-            <div className='text-lg font-semibold'>{uptime}</div>
+            </dt>
+            <dd className='min-w-0 text-sm font-medium wrap-anywhere tabular-nums'>
+              {uptime}
+            </dd>
           </div>
+        </dl>
+        <div className='flex flex-wrap items-center gap-2 pt-4'>
+          <SystemUpdateAction compact={false} />
         </div>
-        <SystemUpdateAction compact={false} />
       </div>
     </SettingsSection>
   )

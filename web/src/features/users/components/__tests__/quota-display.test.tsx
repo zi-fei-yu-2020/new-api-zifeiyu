@@ -127,6 +127,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   cleanup()
+  localStorage.removeItem('users-view-mode')
   clients.splice(0).forEach((client) => client.clear())
   useAuthStore.getState().auth.reset()
   useSystemConfigStore
@@ -318,6 +319,7 @@ async function renderUsersList(emptyInvitation = false) {
 
 it('sends balance sorting to the server and keeps invitation details on two lines', async () => {
   const get = await renderUsersList()
+  await userEvent.click(screen.getByRole('button', { name: 'Table view' }))
   expect(
     screen.getByRole('columnheader', { name: 'User Group' })
   ).toBeInTheDocument()
@@ -367,6 +369,7 @@ it('shows balance above usage on mobile cards in Chinese', async () => {
 it('combines creation and last login into one column with full dates visible directly', async () => {
   vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 8, 8, 12))
   await renderUsersList(true)
+  await userEvent.click(screen.getByRole('button', { name: 'Table view' }))
   expect(screen.getByRole('columnheader', { name: /Time/ })).toBeInTheDocument()
   expect(
     screen.queryByRole('columnheader', { name: /Last Login/ })

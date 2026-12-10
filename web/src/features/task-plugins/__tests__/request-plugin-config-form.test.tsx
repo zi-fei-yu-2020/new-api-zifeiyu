@@ -147,6 +147,12 @@ const moderationPlugin: TaskPluginOption = {
         default: 'https://api.openai.com/v1/moderations',
       },
       apiKey: { type: 'string', title: 'API key', format: 'password' },
+      thresholds: {
+        type: 'object',
+        title: 'Model thresholds',
+        default: { 'example-model': 0.5 },
+        additionalProperties: { type: 'number', title: 'Threshold' },
+      },
     },
   },
 }
@@ -342,6 +348,26 @@ test('a required rule field left empty is marked on its row once a save is tried
     'true'
   )
   expect(onSave).not.toHaveBeenCalled()
+})
+
+test('a model value can be edited by keyboard in its own row and saves to that model', async () => {
+  const { user, dialog, onSave } = await openEditor('Content moderation')
+  const row = within(dialog).getByRole('group', { name: 'Model thresholds 1' })
+  const model = within(row).getByRole('combobox', { name: 'Model' })
+  const threshold = within(row).getByRole('spinbutton', { name: 'Threshold' })
+
+  expect(model).toHaveValue('example-model')
+  model.focus()
+  await user.tab()
+  expect(threshold).toHaveFocus()
+  await user.clear(threshold)
+  await user.type(threshold, '0.75')
+  await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+
+  expect(onSave).toHaveBeenCalledOnce()
+  expect(onSave.mock.calls[0][0].config.thresholds).toEqual({
+    'example-model': 0.75,
+  })
 })
 
 test('an address without http:// or https:// shows its error and blocks the save', async () => {

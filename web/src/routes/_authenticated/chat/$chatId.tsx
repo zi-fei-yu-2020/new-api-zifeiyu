@@ -17,12 +17,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, createFileRoute, redirect } from '@tanstack/react-router'
-import { Loader2, MessageCircleWarning } from 'lucide-react'
+import { MessageCircleWarning } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { EmptyState } from '@/components/empty-state'
+import { LoadingState } from '@/components/loading-state'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { ChatPresetWorkspace } from '@/features/chat/components/chat-preset-workspace'
 import { useActiveChatKey } from '@/features/chat/hooks/use-active-chat-key'
 import { useChatPresets } from '@/features/chat/hooks/use-chat-presets'
 import {
@@ -75,51 +78,47 @@ function ChatRouteComponent() {
 
   if (!preset) {
     return (
-      <div className='flex h-full flex-col items-center justify-center gap-4 p-6 text-center'>
-        <MessageCircleWarning className='text-muted-foreground h-12 w-12' />
-        <div className='space-y-1'>
-          <h2 className='text-lg font-semibold'>
-            {t('Chat preset not found')}
-          </h2>
-          <p className='text-muted-foreground'>
-            {t('The requested chat preset does not exist or has been removed.')}
-          </p>
-        </div>
-        <Button variant='outline' render={<Link to='/dashboard' />}>
-          {t('Return to dashboard')}
-        </Button>
-      </div>
+      <ChatPresetWorkspace>
+        <EmptyState
+          icon={MessageCircleWarning}
+          title={t('Chat preset not found')}
+          description={t(
+            'The requested chat preset does not exist or has been removed.'
+          )}
+          action={
+            <Button variant='outline' render={<Link to='/dashboard' />}>
+              {t('Return to dashboard')}
+            </Button>
+          }
+        />
+      </ChatPresetWorkspace>
     )
   }
 
   if (!isWebLink) {
     return (
-      <div className='flex h-full flex-col items-center justify-center gap-4 p-6 text-center'>
-        <MessageCircleWarning className='text-muted-foreground h-12 w-12' />
-        <div className='space-y-1'>
-          <h2 className='text-lg font-semibold'>{t('Use sidebar shortcut')}</h2>
-          <p className='text-muted-foreground'>
-            {preset.name}{' '}
-            {t(
-              'opens in an external client. Trigger it from the sidebar or API key actions to launch the configured application.'
-            )}
-          </p>
-        </div>
-        <Button variant='outline' render={<Link to='/dashboard' />}>
-          {t('Return to dashboard')}
-        </Button>
-      </div>
+      <ChatPresetWorkspace name={preset.name}>
+        <EmptyState
+          icon={MessageCircleWarning}
+          title={t('Use sidebar shortcut')}
+          description={`${preset.name} ${t(
+            'opens in an external client. Trigger it from the sidebar or API key actions to launch the configured application.'
+          )}`}
+          action={
+            <Button variant='outline' render={<Link to='/dashboard' />}>
+              {t('Return to dashboard')}
+            </Button>
+          }
+        />
+      </ChatPresetWorkspace>
     )
   }
 
   if (requiresActiveKey && isPending) {
     return (
-      <div className='flex h-full flex-col items-center justify-center gap-4'>
-        <Loader2 className='text-muted-foreground h-8 w-8 animate-spin' />
-        <p className='text-muted-foreground text-sm'>
-          {t('Preparing your chat link…')}
-        </p>
-      </div>
+      <ChatPresetWorkspace name={preset.name}>
+        <LoadingState message={t('Preparing your chat link…')} />
+      </ChatPresetWorkspace>
     )
   }
 
@@ -129,19 +128,19 @@ function ChatRouteComponent() {
         ? error.message
         : 'Unable to generate chat link. Please check your API keys.'
     return (
-      <div className='flex h-full flex-col items-center justify-center p-6'>
-        <Alert variant='destructive' className='max-w-xl'>
+      <ChatPresetWorkspace name={preset.name}>
+        <Alert variant='destructive'>
           <AlertTitle>{t('Unable to open chat')}</AlertTitle>
           <AlertDescription>{message}</AlertDescription>
         </Alert>
-      </div>
+      </ChatPresetWorkspace>
     )
   }
 
   if (!requiresActiveKey && !iframeSrc) {
     return (
-      <div className='flex h-full flex-col items-center justify-center p-6'>
-        <Alert variant='destructive' className='max-w-xl'>
+      <ChatPresetWorkspace name={preset.name}>
+        <Alert variant='destructive'>
           <AlertTitle>{t('Unable to open chat')}</AlertTitle>
           <AlertDescription>
             {t(
@@ -149,17 +148,9 @@ function ChatRouteComponent() {
             )}
           </AlertDescription>
         </Alert>
-      </div>
+      </ChatPresetWorkspace>
     )
   }
 
-  return (
-    <iframe
-      src={iframeSrc}
-      key={iframeSrc}
-      className='h-full w-full border-0'
-      allow='camera; microphone'
-      title={`Chat preset: ${preset.name}`}
-    />
-  )
+  return <ChatPresetWorkspace name={preset.name} src={iframeSrc} />
 }

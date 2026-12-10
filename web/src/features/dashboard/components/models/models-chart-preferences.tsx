@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/select'
 import {
   CONSUMPTION_DISTRIBUTION_CHART_OPTIONS,
+  DASHBOARD_PRIMARY_ACTION_CLASS_NAME,
   MODEL_ANALYTICS_CHART_OPTIONS,
   TIME_GRANULARITY_OPTIONS,
   TIME_RANGE_PRESETS,
@@ -43,6 +44,7 @@ import type {
   ModelAnalyticsChartTab,
 } from '@/features/dashboard/types'
 import type { TimeGranularity } from '@/lib/time'
+import { cn } from '@/lib/utils'
 
 interface ModelsChartPreferencesProps {
   preferences: DashboardChartPreferences
@@ -71,25 +73,21 @@ export function ModelsChartPreferences(props: ModelsChartPreferencesProps) {
       open={open}
       onOpenChange={handleOpenChange}
       trigger={
-        <Button
-          variant='outline'
-          size='sm'
-          className='rounded-none border border-black bg-white font-mono text-xs font-medium text-black transition-none hover:bg-black hover:text-white'
-        >
+        <Button variant='outline' size='sm' className='text-xs'>
           <Settings2 className='mr-2 h-4 w-4' />
           {t('Preferences')}
         </Button>
       }
       title={t('Model Analytics Defaults')}
       description={t('Set default ranges and charts for model analytics.')}
-      contentClassName='sm:max-w-md rounded-none border-2 border-black bg-white shadow-none'
+      contentClassName='sm:max-w-md'
       contentHeight='auto'
       bodyClassName='grid gap-3'
       footer={
         <Button
           onClick={handleSave}
           type='button'
-          className='rounded-none border border-black bg-black font-mono text-xs text-white transition-none hover:bg-white hover:text-black'
+          className={cn('text-xs', DASHBOARD_PRIMARY_ACTION_CLASS_NAME)}
         >
           <Save className='mr-2 h-4 w-4' />
           {t('Save Preferences')}

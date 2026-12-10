@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import type { Table } from '@tanstack/react-table'
 import { X } from 'lucide-react'
-import { useState, useEffect, useLayoutEffect, useRef } from 'react'
+import { useState, useEffect, useId, useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@/components/ui/badge'
@@ -35,7 +35,7 @@ type DataTableBulkActionsProps<TData> = {
   table: Table<TData>
   placement?: 'floating' | 'inline'
   entityName: string
-  children: React.ReactNode
+  children?: React.ReactNode
 }
 
 /**
@@ -57,6 +57,7 @@ export function DataTableBulkActions<TData>({
   const { t } = useTranslation()
   const selectedRows = table.getFilteredSelectedRowModel().rows
   const selectedCount = selectedRows.length
+  const descriptionId = useId()
   const toolbarRef = useRef<HTMLDivElement>(null)
   const buttonsRef = useRef<HTMLButtonElement[]>([])
   const [announcement, setAnnouncement] = useState('')
@@ -171,32 +172,34 @@ export function DataTableBulkActions<TData>({
         aria-label={t('Bulk actions for {{count}} selected records', {
           count: selectedCount,
         })}
-        aria-describedby='bulk-actions-description'
+        aria-describedby={descriptionId}
         tabIndex={-1}
         onKeyDown={handleKeyDown}
         className={cn(
           placement === 'floating'
-            ? 'fixed bottom-6 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-none transition-none'
-            : 'shrink-0 rounded-none',
-          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2'
+            ? 'fixed bottom-6 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-md transition-none'
+            : 'shrink-0 rounded-md in-data-integrated:rounded-none',
+          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2'
         )}
       >
         <div
           className={cn(
             'p-2 shadow-none',
-            'rounded-none border-2 border-black',
-            'bg-white',
-            'flex flex-wrap items-center gap-2'
+            'rounded-xl border border-border',
+            'bg-popover text-popover-foreground',
+            'flex flex-wrap items-center gap-2',
+            placement === 'inline' &&
+              'in-data-integrated:border-border in-data-integrated:bg-secondary/45 in-data-integrated:rounded-none in-data-integrated:border-0 in-data-integrated:border-t in-data-integrated:px-3 sm:in-data-integrated:px-4'
           )}
         >
           <Tooltip>
             <TooltipTrigger
               render={
                 <Button
-                  variant='outline'
+                  variant={placement === 'inline' ? 'ghost' : 'outline'}
                   size='icon'
                   onClick={handleClearSelection}
-                  className='size-7 rounded-none border border-black'
+                  className='size-7'
                   aria-label={t('Clear selection')}
                   title={t('Clear selection (Escape)')}
                 />
@@ -211,18 +214,18 @@ export function DataTableBulkActions<TData>({
           </Tooltip>
 
           <Separator
-            className='h-5 bg-black/20'
+            className='bg-border h-5 in-data-integrated:hidden'
             orientation='vertical'
             aria-hidden='true'
           />
 
           <div
             className='flex items-center gap-x-1 font-mono text-xs'
-            id='bulk-actions-description'
+            id={descriptionId}
           >
             <Badge
-              variant='default'
-              className='min-w-6 rounded-none'
+              variant={placement === 'inline' ? 'secondary' : 'default'}
+              className='min-w-6'
               aria-label={t('{{count}} selected', { count: selectedCount })}
             >
               {selectedCount}
@@ -234,11 +237,13 @@ export function DataTableBulkActions<TData>({
             <span className='font-sans text-sm'>{t('selected')}</span>
           </div>
 
-          <Separator
-            className='h-5 bg-black/20'
-            orientation='vertical'
-            aria-hidden='true'
-          />
+          {children != null && (
+            <Separator
+              className='bg-border h-5'
+              orientation='vertical'
+              aria-hidden='true'
+            />
+          )}
 
           {children}
         </div>

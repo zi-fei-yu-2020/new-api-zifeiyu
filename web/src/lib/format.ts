@@ -31,12 +31,11 @@ import {
 
 export function formatNumber(
   value: number | null | undefined,
-  locales?: Intl.LocalesArgument
+  locales?: Intl.LocalesArgument,
+  maximumFractionDigits = 2
 ): string {
-  if (value == null || Number.isNaN(value as number)) return '-'
-  return Intl.NumberFormat(locales, { maximumFractionDigits: 2 }).format(
-    value as number
-  )
+  if (value == null || Number.isNaN(value)) return '-'
+  return Intl.NumberFormat(locales, { maximumFractionDigits }).format(value)
 }
 
 const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB']

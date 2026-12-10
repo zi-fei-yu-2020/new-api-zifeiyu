@@ -25,27 +25,27 @@ import { stringToColor } from '@/lib/colors'
 import { cn } from '@/lib/utils'
 
 export const dotColorMap = {
-  success: 'bg-black',
-  warning: 'bg-neutral-600',
-  danger: 'bg-black',
-  info: 'bg-neutral-500',
-  neutral: 'bg-neutral-400',
-  purple: 'bg-neutral-700',
-  amber: 'bg-neutral-600',
-  blue: 'bg-neutral-800',
-  cyan: 'bg-neutral-600',
-  green: 'bg-black',
-  grey: 'bg-neutral-400',
-  indigo: 'bg-neutral-800',
-  'light-blue': 'bg-neutral-500',
-  'light-green': 'bg-neutral-600',
-  lime: 'bg-neutral-600',
-  orange: 'bg-neutral-700',
-  pink: 'bg-neutral-700',
-  red: 'bg-black',
-  teal: 'bg-neutral-600',
-  violet: 'bg-neutral-700',
-  yellow: 'bg-neutral-600',
+  success: 'bg-success',
+  warning: 'bg-warning',
+  danger: 'bg-destructive',
+  info: 'bg-info',
+  neutral: 'bg-muted-foreground',
+  purple: 'bg-chart-4',
+  amber: 'bg-warning',
+  blue: 'bg-chart-1',
+  cyan: 'bg-chart-2',
+  green: 'bg-success',
+  grey: 'bg-muted-foreground',
+  indigo: 'bg-chart-1',
+  'light-blue': 'bg-info',
+  'light-green': 'bg-success',
+  lime: 'bg-chart-3',
+  orange: 'bg-warning',
+  pink: 'bg-chart-5',
+  red: 'bg-destructive',
+  teal: 'bg-chart-2',
+  violet: 'bg-chart-4',
+  yellow: 'bg-warning',
 } as const
 
 export const textColorMap = {
@@ -62,7 +62,7 @@ export const textColorMap = {
   grey: 'text-muted-foreground',
   indigo: 'text-chart-1',
   'light-blue': 'text-info',
-  'light-green': 'text-emerald-500',
+  'light-green': 'text-success',
   lime: 'text-chart-3',
   orange: 'text-warning',
   pink: 'text-chart-5',
@@ -167,17 +167,17 @@ export function StatusBadge({
         'inline-flex w-fit max-w-full min-w-0 shrink items-center font-medium tracking-normal whitespace-nowrap transition-none',
         isBadge
           ? cn(
-              'rounded-none border border-black/25 bg-neutral-100/80 text-foreground',
+              'rounded-full border border-border bg-muted text-foreground',
               sizeMap[size ?? 'sm']
             )
           : cn(
               textSizeMap[size ?? 'sm'],
-              type === 'underline' && 'border-b border-black pb-px'
+              type === 'underline' && 'border-b border-border pb-px'
             ),
         textColorMap[computedVariant],
         pulse && 'animate-pulse',
         copyable &&
-          'cursor-copy hover:border-black hover:bg-neutral-200/80 active:translate-y-px',
+          'cursor-copy hover:border-primary hover:bg-accent active:translate-y-px',
         className
       )}
       onClick={handleClick}
@@ -187,7 +187,7 @@ export function StatusBadge({
       {showDot && (
         <span
           className={cn(
-            'inline-block size-1.5 shrink-0 rounded-none',
+            'inline-block size-1.5 shrink-0 rounded-full',
             dotColorMap[computedVariant]
           )}
           aria-hidden='true'

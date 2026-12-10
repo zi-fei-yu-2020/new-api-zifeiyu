@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useNavigate } from '@tanstack/react-router'
 import { User, Wallet, LogOut, Settings, ShieldCheck } from 'lucide-react'
-import { useMemo } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SignOutDialog } from '@/components/sign-out-dialog'
@@ -27,23 +27,27 @@ import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import useDialogState from '@/hooks/use-dialog'
 import { useIsSidebarModuleVisible } from '@/hooks/use-sidebar-config'
 import { useUserDisplay } from '@/hooks/use-user-display'
 import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
 import { ROLE } from '@/lib/roles'
 import { useAuthStore } from '@/stores/auth-store'
 
-const avatarFallbackClassName = 'rounded-none font-semibold text-white'
+const menuItemClassName =
+  'min-h-11 cursor-pointer gap-2.5 px-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-[variant=destructive]:focus-visible:ring-destructive-foreground sm:min-h-9'
 
 export function ProfileDropdown() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [open, setOpen] = useDialogState()
+  const [signOutOpen, setSignOutOpen] = useState(false)
+  const signOutRequested = useRef(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const identityId = useId()
   const user = useAuthStore((state) => state.auth.user)
   const { displayName, roleLabel } = useUserDisplay(user)
   const isSuperAdmin = user?.role === ROLE.SUPER_ADMIN
@@ -58,99 +62,158 @@ export function ProfileDropdown() {
 
   return (
     <>
-      <DropdownMenu modal={false}>
+      <DropdownMenu
+        modal={false}
+        onOpenChange={(open) => {
+          if (open) signOutRequested.current = false
+        }}
+        onOpenChangeComplete={(open) => {
+          if (open || !signOutRequested.current) return
+          signOutRequested.current = false
+          // Let the confirmation capture the avatar as its return-focus target.
+          triggerRef.current?.focus({ preventScroll: true })
+          setSignOutOpen(true)
+        }}
+      >
         <DropdownMenuTrigger
+          aria-label={t('Account Actions')}
           render={
             <Button
+              ref={triggerRef}
               variant='ghost'
-              className='relative size-8 rounded-none p-0'
+              className='focus-visible:ring-ring data-popup-open:border-input size-11 rounded-full p-0 focus-visible:ring-2 sm:size-9'
             />
           }
         >
-          <Avatar className='border-border size-8 rounded-none border'>
+          <Avatar aria-hidden className='max-h-full max-w-full'>
             <AvatarFallback
-              className={`${avatarFallbackClassName} text-[11px]`}
+              className='text-xs font-semibold'
               style={avatarFallbackStyle}
             >
               {avatarFallback}
             </AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align='end' sideOffset={8} className='w-64'>
-          <div className='flex items-center gap-2 px-1.5 py-1.5'>
-            <Avatar className='size-8 rounded-none'>
+        <DropdownMenuContent
+          align='end'
+          sideOffset={8}
+          aria-describedby={identityId}
+          className='w-72 max-w-[min(var(--available-width,100vw),calc(100vw-1rem))] min-w-0 overscroll-contain rounded-xl p-1.5 shadow-md'
+        >
+          <div
+            id={identityId}
+            className='border-border flex items-start gap-2.5 border-b px-2.5 py-3'
+          >
+            <Avatar size='lg' aria-hidden>
               <AvatarFallback
-                className={`${avatarFallbackClassName} text-xs`}
+                className='font-semibold'
                 style={avatarFallbackStyle}
               >
                 {avatarFallback}
               </AvatarFallback>
             </Avatar>
-            <div className='flex flex-1 flex-col gap-0.5 overflow-hidden'>
-              <p className='text-foreground truncate text-sm font-medium'>
+            <div className='min-w-0 flex-1'>
+              <p
+                dir='auto'
+                title={displayName}
+                className='text-foreground line-clamp-2 text-sm leading-snug font-semibold wrap-anywhere'
+              >
                 {displayName}
               </p>
-              <div className='flex items-center gap-1.5'>
-                <span className='text-muted-foreground text-xs'>
-                  {roleLabel}
-                </span>
-                {user?.group && (
-                  <>
-                    <span className='text-muted-foreground text-xs'>·</span>
-                    <span className='text-muted-foreground truncate text-xs'>
-                      {String(user.group)}
-                    </span>
-                  </>
+              <dl className='text-muted-foreground mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs leading-4'>
+                {roleLabel && (
+                  <div className='min-w-0 wrap-anywhere'>
+                    <dt className='sr-only'>{t('Role')}</dt>
+                    <dd>{roleLabel}</dd>
+                  </div>
                 )}
-              </div>
+                {user && user.id > 0 && (
+                  <div className='flex min-w-0 flex-wrap items-baseline gap-x-1'>
+                    <dt>{t('User ID')}</dt>
+                    <dd className='tabular-nums'>{user.id}</dd>
+                  </div>
+                )}
+                {user?.group && (
+                  <div className='flex w-full min-w-0 items-baseline gap-1'>
+                    <dt className='shrink-0'>{t('Group')}</dt>
+                    <dd
+                      dir='auto'
+                      title={user.group}
+                      className='min-w-0 truncate'
+                    >
+                      {user.group}
+                    </dd>
+                  </div>
+                )}
+              </dl>
             </div>
           </div>
 
-          <DropdownMenuSeparator />
-
-          <DropdownMenuItem onClick={() => navigate({ to: '/profile' })}>
-            <User className='size-4' />
-            {t('Profile')}
-          </DropdownMenuItem>
-
-          {isSecurityVisible && (
-            <DropdownMenuItem onClick={() => navigate({ to: '/security' })}>
-              <ShieldCheck className='size-4' />
-              {t('Security & Access')}
-            </DropdownMenuItem>
-          )}
-
-          {isWalletVisible && (
-            <DropdownMenuItem onClick={() => navigate({ to: '/wallet' })}>
-              <Wallet className='size-4' />
-              {t('Wallet')}
-            </DropdownMenuItem>
-          )}
-
-          {isSuperAdmin && (
+          <DropdownMenuGroup className='mt-1.5 space-y-0.5'>
             <DropdownMenuItem
-              onClick={() =>
-                navigate({
-                  to: '/system-settings/site/$section',
-                  params: { section: 'system-info' },
-                })
-              }
+              className={menuItemClassName}
+              onClick={() => navigate({ to: '/profile' })}
             >
-              <Settings className='size-4' />
-              {t('System Settings')}
+              <User aria-hidden />
+              <span className='min-w-0 wrap-anywhere'>{t('Profile')}</span>
             </DropdownMenuItem>
-          )}
 
-          <DropdownMenuSeparator />
+            {isSecurityVisible && (
+              <DropdownMenuItem
+                className={menuItemClassName}
+                onClick={() => navigate({ to: '/security' })}
+              >
+                <ShieldCheck aria-hidden />
+                <span className='min-w-0 wrap-anywhere'>
+                  {t('Security & Access')}
+                </span>
+              </DropdownMenuItem>
+            )}
 
-          <DropdownMenuItem variant='destructive' onClick={() => setOpen(true)}>
-            <LogOut className='size-4' />
-            {t('Sign out')}
+            {isWalletVisible && (
+              <DropdownMenuItem
+                className={menuItemClassName}
+                onClick={() => navigate({ to: '/wallet' })}
+              >
+                <Wallet aria-hidden />
+                <span className='min-w-0 wrap-anywhere'>{t('Wallet')}</span>
+              </DropdownMenuItem>
+            )}
+
+            {isSuperAdmin && (
+              <DropdownMenuItem
+                className={menuItemClassName}
+                onClick={() =>
+                  navigate({
+                    to: '/system-settings/site/$section',
+                    params: { section: 'system-info' },
+                  })
+                }
+              >
+                <Settings aria-hidden />
+                <span className='min-w-0 wrap-anywhere'>
+                  {t('System Settings')}
+                </span>
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuGroup>
+
+          <DropdownMenuSeparator className='mx-1 my-1.5' />
+
+          <DropdownMenuItem
+            className={menuItemClassName}
+            variant='destructive'
+            onClick={() => {
+              signOutRequested.current = true
+            }}
+          >
+            <LogOut aria-hidden />
+            <span className='min-w-0 wrap-anywhere'>{t('Sign out')}</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <SignOutDialog open={!!open} onOpenChange={setOpen} />
+      <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} />
     </>
   )
 }

@@ -17,16 +17,28 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { toast } from 'sonner'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { createAppQueryClient } from '@/lib/query-client'
+import { useAuthStore } from '@/stores/auth-store'
 
 import * as pvpApi from '../api'
 import { DuelReplay } from '../replay'
 
+beforeEach(() => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+})
+
 afterEach(() => {
+  useAuthStore.getState().auth.setUser(null)
   vi.restoreAllMocks()
 })
 
@@ -87,7 +99,9 @@ function renderReplay() {
 
 it('limits the slider to the settled end of a knocked-out duel and restarts from the final frame', async () => {
   const client = renderReplay()
-  const slider = await screen.findByRole('slider', { hidden: true })
+  const slider = await screen.findByLabelText('Replay position', {
+    selector: 'input[type="range"]',
+  })
   expect(slider).toHaveAttribute('max', '10')
   expect(await screen.findByText('Deleted account (blue)')).toBeVisible()
 
@@ -99,4 +113,18 @@ it('limits the slider to the settled end of a knocked-out duel and restarts from
   expect(screen.getByText(/^0\.0s \//)).toBeVisible()
   expect(screen.getByRole('button', { name: 'Pause' })).toBeVisible()
   client.clear()
+})
+
+it('shows the canvas colors in the replay legend from the red player’s view', async () => {
+  useAuthStore.getState().auth.setUser({ id: 2, username: 'rival', role: 1 })
+  const client = renderReplay()
+  try {
+    const replay = within(
+      await screen.findByRole('region', { name: 'PvP duel replay' })
+    )
+    expect(replay.getByText('Deleted account (blue)')).toBeVisible()
+    expect(replay.getByText('vs Rival (red)')).toBeVisible()
+  } finally {
+    client.clear()
+  }
 })

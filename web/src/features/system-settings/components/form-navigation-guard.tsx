@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useBlocker } from '@tanstack/react-router'
-import { useState, useEffect } from 'react'
+import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -52,53 +52,24 @@ export function FormNavigationGuard({
   const resolvedTitle = title ?? t('Unsaved changes')
   const resolvedMessage =
     message ?? t('You have unsaved changes. Are you sure you want to leave?')
-  const blocker = useBlocker({ condition: when })
-  const [showDialog, setShowDialog] = useState(false)
-
-  // Listen to blocker status changes
-  useEffect(() => {
-    if (blocker.status === 'blocked') {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setShowDialog(true)
-    }
-  }, [blocker.status])
-
-  const handleConfirm = () => {
-    setShowDialog(false)
-    blocker.proceed?.()
-  }
-
-  const handleCancel = () => {
-    setShowDialog(false)
-    blocker.reset?.()
-  }
-
-  // Handle browser navigation (refresh, close tab)
-  useEffect(() => {
-    if (!when) return
-
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      e.preventDefault()
-      e.returnValue = ''
-      return ''
-    }
-
-    window.addEventListener('beforeunload', handleBeforeUnload)
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
-  }, [when])
+  const blocker = useBlocker({
+    shouldBlockFn: useCallback(() => when, [when]),
+    withResolver: true,
+    enableBeforeUnload: when,
+  })
 
   return (
     <ConfirmDialog
-      open={showDialog}
+      open={blocker.status === 'blocked'}
       onOpenChange={(open) => {
-        if (!open) handleCancel()
+        if (!open) blocker.reset?.()
       }}
       title={resolvedTitle}
       desc={resolvedMessage}
       confirmText={t('Leave')}
       cancelBtnText={t('Stay')}
       destructive
-      handleConfirm={handleConfirm}
+      handleConfirm={() => blocker.proceed?.()}
     />
   )
 }

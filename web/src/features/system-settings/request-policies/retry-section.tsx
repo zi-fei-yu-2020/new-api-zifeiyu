@@ -33,11 +33,11 @@ import { SettingsCard } from '../components/settings-card'
 import { safeNumberFieldProps } from '../utils/numeric-field'
 import type { RoutingPolicyFormValues } from './routing-form'
 
-export function RetrySection() {
+export function RetrySection(props: { headingId: string }) {
   const { t } = useTranslation()
   const form = useFormContext<RoutingPolicyFormValues>()
   return (
-    <SettingsCard title={t('Retry budget')} className='shadow-none'>
+    <SettingsCard headingId={props.headingId} title={t('Retry budget')}>
       <div className='space-y-4'>
         <FormField
           control={form.control}

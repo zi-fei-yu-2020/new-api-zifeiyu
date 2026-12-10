@@ -22,9 +22,10 @@ type MainProps = React.HTMLAttributes<HTMLElement> & {
   fluid?: boolean
 }
 
+// SidebarInset provides the main landmark for console pages.
 export function Main({ className, fluid = true, ...props }: MainProps) {
   return (
-    <main
+    <div
       className={cn(
         'flex min-h-0 flex-1 flex-col overflow-hidden',
         !fluid &&

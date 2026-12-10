@@ -64,7 +64,7 @@ export function CopyButton({
     <Button
       variant={variant}
       size={size}
-      className={cn('shrink-0 rounded-none', className)}
+      className={cn('shrink-0 rounded-md', className)}
       onClick={() => copyToClipboard(value)}
       aria-label={isCopied ? copiedAriaLabel : resolvedAriaLabel}
     >

@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
+import { ArrowUpRight } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -28,8 +29,10 @@ import {
   useDataTable,
 } from '@/components/data-table'
 import { ErrorState } from '@/components/error-state'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { ModelIcon } from '@/features/pricing/components/model-icon'
 import { createServerError } from '@/lib/server-error-message'
 
 import { searchModels } from '../api'
@@ -100,26 +103,49 @@ export function VendorLinkedModels({
       enableHiding: false,
       meta: { mobileTitle: true },
       cell: ({ row }) => (
-        <Button
-          variant='link'
-          className='text-foreground h-auto max-w-72 min-w-0 justify-start p-0 font-mono'
-          title={row.original.model_name}
-          onClick={() => setModel(row.original)}
-        >
-          <span className='truncate'>{row.original.model_name}</span>
-        </Button>
+        <div className='flex min-w-0 items-center gap-2'>
+          <ModelIcon
+            name={row.original.model_name}
+            icon={row.original.icon || vendor.icon}
+            size='sm'
+          />
+          <Button
+            variant='link'
+            className='text-foreground hover:text-primary h-auto min-w-0 shrink justify-start p-0 text-start font-semibold'
+            title={row.original.model_name}
+            onClick={() => setModel(row.original)}
+          >
+            <span className='truncate'>{row.original.model_name}</span>
+          </Button>
+        </div>
       ),
     },
     {
       accessorKey: 'name_rule',
       header: t('Name Matching Rule'),
-      cell: ({ row }) => rules[row.original.name_rule as 0 | 1 | 2 | 3]?.label,
+      cell: ({ row }) => {
+        const rule = rules[row.original.name_rule as 0 | 1 | 2 | 3]
+        return rule ? (
+          <Badge
+            variant={row.original.name_rule === 0 ? 'outline' : 'secondary'}
+            className='h-auto max-w-full wrap-anywhere whitespace-normal'
+            title={rule.description}
+          >
+            {rule.label}
+          </Badge>
+        ) : null
+      },
     },
     {
       accessorKey: 'matched_count',
       header: t('Matched models'),
-      cell: ({ row }) =>
-        row.original.name_rule === 0 ? '—' : (row.original.matched_count ?? 0),
+      cell: ({ row }) => (
+        <span className='tabular-nums'>
+          {row.original.name_rule === 0
+            ? '—'
+            : (row.original.matched_count ?? 0)}
+        </span>
+      ),
     },
   ]
   const { table } = useDataTable({
@@ -156,16 +182,24 @@ export function VendorLinkedModels({
     .getFilteredSelectedRowModel()
     .rows.map((row) => row.original.id)
   return (
-    <div className='flex min-h-0 flex-1 flex-col gap-3 p-4'>
-      <div className='flex flex-wrap items-center justify-between gap-2'>
-        <p className='text-muted-foreground text-sm'>
-          {t('{{count}} linked model records', {
-            count: vendor.model_count ?? 0,
-          })}
-        </p>
+    <div className='flex min-h-0 min-w-0 flex-1 flex-col gap-3 p-3 sm:p-4'>
+      <div className='bg-secondary/30 flex flex-wrap items-start justify-between gap-x-4 gap-y-2 rounded-lg border p-3'>
+        <div className='min-w-0 flex-1 basis-48'>
+          <p className='text-foreground text-sm font-semibold tabular-nums'>
+            {t('{{count}} linked model records', {
+              count: vendor.model_count ?? 0,
+            })}
+          </p>
+          <p className='text-muted-foreground mt-1 text-xs leading-relaxed'>
+            {t(
+              'Linked records are counted once. Matching rules show their covered models separately.'
+            )}
+          </p>
+        </div>
         <Button
           variant='outline'
           size='sm'
+          className='h-auto min-h-8 max-w-full whitespace-normal'
           onClick={() => {
             onNavigate(() => {
               void navigate({
@@ -177,13 +211,9 @@ export function VendorLinkedModels({
           }}
         >
           {t('Open filtered model list')}
+          <ArrowUpRight aria-hidden='true' className='size-3.5' />
         </Button>
       </div>
-      <p className='text-muted-foreground text-xs'>
-        {t(
-          'Linked records are counted once. Matching rules show their covered models separately.'
-        )}
-      </p>
       <DataTableBulkActions
         table={table}
         entityName={t('model')}

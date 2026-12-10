@@ -59,7 +59,11 @@ describe('dialog viewport layout', () => {
     expect(body).toHaveClass('min-h-0', 'overflow-y-auto')
     expect(body).not.toHaveClass('max-h-[calc(100vh-14rem)]')
     const footer = dialog.querySelector('[data-slot=dialog-footer]')
-    expect(footer).toHaveClass('flex-shrink-0')
+    expect(footer).toHaveClass(
+      'flex-shrink-0',
+      'sm:flex-wrap',
+      '[&>button]:whitespace-normal'
+    )
     expect(body?.contains(footer)).toBe(false)
     await userEvent.click(screen.getByRole('button', { name: 'Check again' }))
     expect(onConfirm).toHaveBeenCalledOnce()
@@ -74,11 +78,16 @@ describe('dialog viewport layout', () => {
         </DialogContent>
       </DialogRoot>
     )
-    expect(screen.getByRole('dialog', { name: 'Long dialog' })).toHaveClass(
+    const dialog = screen.getByRole('dialog', { name: 'Long dialog' })
+    expect(dialog).toHaveClass(
       'top-[var(--dialog-viewport-center,50dvh)]',
       'max-h-[var(--dialog-available-height,calc(100dvh-2rem))]',
       'overflow-y-auto',
       'overscroll-contain'
+    )
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveClass(
+      'size-10',
+      'sm:size-8'
     )
   })
 
@@ -98,6 +107,7 @@ describe('dialog viewport layout', () => {
     ).toHaveClass(
       'top-[var(--dialog-viewport-center,50dvh)]',
       'max-h-[var(--dialog-available-height,calc(100dvh-2rem))]',
+      'w-[calc(100%-2rem)]',
       'overflow-y-auto',
       'overscroll-contain'
     )

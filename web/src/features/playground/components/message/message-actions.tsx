@@ -110,7 +110,7 @@ export function MessageActions({
 
   if (hasContent) {
     actions.push({
-      className: isCopied ? 'text-green-600' : '',
+      className: isCopied ? 'text-success' : '',
       icon: isCopied ? Check : Copy,
       label: isCopied
         ? MESSAGE_ACTION_LABELS.COPIED
@@ -163,7 +163,7 @@ export function MessageActions({
     <>
       <TooltipProvider delay={300}>
         <div
-          className={`hidden items-center gap-0.5 transition-opacity md:flex ${visibilityClass} ${className}`}
+          className={`hidden items-center gap-0.5 transition-opacity focus-within:opacity-100 md:flex ${visibilityClass} ${className}`}
         >
           {actions.map((action) => (
             <MessageActionButton

@@ -52,15 +52,30 @@ export function SubscriptionsTable() {
 
   return (
     <DataTablePage
+      integrated
+      paginationInFooter
       table={table}
       columns={columns}
       isLoading={isLoading}
+      showPagination={!isLoading}
       emptyTitle={t('No subscription plans yet')}
       emptyDescription={t(
         'Click "Create Plan" to create your first subscription plan'
       )}
       skeletonKeyPrefix='subscriptions-skeleton'
       applyHeaderSize
+      pinnedColumns={[
+        { columnId: 'title', side: 'left' },
+        { columnId: 'actions', side: 'right' },
+      ]}
+      tableHeaderClassName='bg-primary/7'
+      getColumnClassName={(columnId) =>
+        columnId === 'price' ||
+        columnId === 'total_amount' ||
+        columnId === 'actions'
+          ? 'text-end'
+          : undefined
+      }
     />
   )
 }

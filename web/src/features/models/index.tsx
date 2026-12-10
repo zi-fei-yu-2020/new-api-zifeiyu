@@ -18,14 +18,16 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
+import { Boxes, Building2, Plus, Server } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SectionPageLayout } from '@/components/layout'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useMediaQuery } from '@/hooks'
 import { requireServerSuccess } from '@/lib/server-error-message'
+import { cn } from '@/lib/utils'
 
 import { listDeployments } from './api'
 import { DeploymentAccessGuard } from './components/deployment-access-guard'
@@ -48,21 +50,28 @@ const route = getRouteApi('/_authenticated/models/$section')
 
 const SECTION_META: Record<
   ModelsSectionId,
-  { titleKey: string; tabKey: string }
+  { titleKey: string; tabKey: string; icon: typeof Boxes }
 > = {
   metadata: {
     titleKey: 'Model management',
     tabKey: 'Models',
+    icon: Boxes,
   },
-  vendors: { titleKey: 'Vendor management', tabKey: 'Vendors' },
+  vendors: {
+    titleKey: 'Vendor management',
+    tabKey: 'Vendors',
+    icon: Building2,
+  },
   deployments: {
     titleKey: 'Deployments',
     tabKey: 'Deployments',
+    icon: Server,
   },
 }
 
 function ModelsContent() {
   const { t } = useTranslation()
+  const isMobile = useMediaQuery('(max-width: 640px)')
   const navigate = useNavigate({ from: '/models/$section' })
   const { tabCategory, setTabCategory, setOpen, setCurrentVendor } = useModels()
   const params = route.useParams()
@@ -92,7 +101,7 @@ function ModelsContent() {
 
   const meta = SECTION_META[activeSection] ?? SECTION_META.metadata
 
-  let actions = <ModelsPrimaryButtons />
+  let actions = <ModelsPrimaryButtons compact={isMobile} />
   let content = <ModelsTable />
   if (activeSection === 'vendors') {
     actions = (
@@ -121,23 +130,47 @@ function ModelsContent() {
   return (
     <>
       <SectionPageLayout
-        fixedContent
+        fixedContent={!isMobile}
         stackActionsOnMobile={activeSection === 'metadata'}
       >
         <SectionPageLayout.Title>{t(meta.titleKey)}</SectionPageLayout.Title>
         <SectionPageLayout.Actions>{actions}</SectionPageLayout.Actions>
         <SectionPageLayout.Content>
-          <div className='flex h-full min-h-0 flex-col gap-4'>
-            <Tabs value={activeSection} onValueChange={handleSectionChange}>
-              <TabsList className='max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto'>
-                {MODELS_SECTION_IDS.map((section) => (
-                  <TabsTrigger key={section} value={section}>
-                    {t(SECTION_META[section].tabKey)}
-                  </TabsTrigger>
-                ))}
+          <div
+            className={cn(
+              'flex min-h-0 min-w-0 flex-col gap-2.5 sm:gap-4',
+              !isMobile && 'h-full'
+            )}
+          >
+            <Tabs
+              value={activeSection}
+              onValueChange={handleSectionChange}
+              className='shrink-0'
+            >
+              <TabsList
+                aria-label={t('Model management')}
+                className='bg-card grid grid-cols-3 items-stretch gap-1 sm:w-fit'
+              >
+                {MODELS_SECTION_IDS.map((section) => {
+                  const Icon = SECTION_META[section].icon
+                  return (
+                    <TabsTrigger
+                      key={section}
+                      value={section}
+                      className='data-active:border-primary/20 data-active:bg-secondary data-active:text-secondary-foreground data-active:hover:bg-secondary data-active:hover:text-secondary-foreground min-w-0 gap-1.5 px-1.5 text-xs wrap-anywhere whitespace-normal data-active:shadow-none sm:px-4 sm:text-sm'
+                    >
+                      <Icon aria-hidden='true' className='size-3.5' />
+                      <span className='min-w-0'>
+                        {t(SECTION_META[section].tabKey)}
+                      </span>
+                    </TabsTrigger>
+                  )
+                })}
               </TabsList>
             </Tabs>
-            <div className='min-h-0 flex-1'>{content}</div>
+            <div className={cn('min-h-0 min-w-0', !isMobile && 'flex-1')}>
+              {content}
+            </div>
           </div>
         </SectionPageLayout.Content>
       </SectionPageLayout>

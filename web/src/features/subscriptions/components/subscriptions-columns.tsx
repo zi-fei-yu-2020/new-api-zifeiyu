@@ -36,14 +36,6 @@ export function useSubscriptionsColumns(): ColumnDef<PlanRecord>[] {
   return useMemo(
     (): ColumnDef<PlanRecord>[] => [
       {
-        accessorFn: (row) => row.plan.id,
-        id: 'id',
-        header: t('ID'),
-        meta: { mobileHidden: true },
-        cell: ({ row }) => <TableId value={row.original.plan.id} />,
-        size: 60,
-      },
-      {
         accessorFn: (row) => row.plan.title,
         id: 'title',
         header: t('Plan'),
@@ -51,24 +43,27 @@ export function useSubscriptionsColumns(): ColumnDef<PlanRecord>[] {
         cell: ({ row }) => {
           const plan = row.original.plan
           return (
-            <div className='max-w-full min-w-0'>
-              <div className='truncate font-medium'>{plan.title}</div>
+            <div className='max-w-full min-w-0 py-1 whitespace-normal'>
+              <div className='text-foreground text-sm font-semibold wrap-anywhere'>
+                {plan.title}
+              </div>
               {plan.subtitle && (
-                <div className='text-muted-foreground truncate text-xs'>
+                <div className='text-muted-foreground mt-0.5 text-xs wrap-anywhere'>
                   {plan.subtitle}
                 </div>
               )}
             </div>
           )
         },
-        size: 200,
+        size: 192,
       },
       {
         accessorFn: (row) => row.plan.price_amount,
         id: 'price',
         header: t('Price'),
+        meta: { mobileOrder: 1 },
         cell: ({ row }) => (
-          <span className='font-semibold text-emerald-600'>
+          <span className='text-foreground text-base font-semibold wrap-anywhere whitespace-normal tabular-nums'>
             ${Number(row.original.plan.price_amount || 0).toFixed(2)}
           </span>
         ),
@@ -77,35 +72,33 @@ export function useSubscriptionsColumns(): ColumnDef<PlanRecord>[] {
       {
         id: 'duration',
         header: t('Validity'),
+        meta: { mobileOrder: 2 },
         cell: ({ row }) => (
-          <span className='text-muted-foreground'>
-            {formatDuration(row.original.plan, t)}
-          </span>
+          <div className='flex min-w-0 flex-col gap-0.5 wrap-anywhere whitespace-normal'>
+            <span className='font-medium'>
+              {formatDuration(row.original.plan, t)}
+            </span>
+            <dl className='text-muted-foreground flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-xs'>
+              <dt>{t('Quota Reset')}</dt>
+              <dd>{formatResetPeriod(row.original.plan, t)}</dd>
+            </dl>
+          </div>
         ),
-        size: 100,
+        size: 140,
       },
       {
-        id: 'reset',
-        header: t('Quota Reset'),
-        meta: { mobileHidden: true },
-        cell: ({ row }) => (
-          <span className='text-muted-foreground'>
-            {formatResetPeriod(row.original.plan, t)}
-          </span>
-        ),
-        size: 100,
-      },
-      {
-        accessorFn: (row) => row.plan.sort_order,
-        id: 'sort_order',
-        header: t('Priority'),
-        meta: { mobileHidden: true },
-        cell: ({ row }) => (
-          <span className='text-muted-foreground'>
-            {row.original.plan.sort_order}
-          </span>
-        ),
-        size: 100,
+        id: 'total_amount',
+        header: t('Plan Quota'),
+        meta: { mobileOrder: 3 },
+        cell: ({ row }) => {
+          const total = Number(row.original.plan.total_amount || 0)
+          return (
+            <span className='font-medium wrap-anywhere whitespace-normal tabular-nums'>
+              {total > 0 ? formatQuota(total) : t('Unlimited')}
+            </span>
+          )
+        },
+        size: 130,
       },
       {
         accessorFn: (row) => row.plan.enabled,
@@ -118,17 +111,17 @@ export function useSubscriptionsColumns(): ColumnDef<PlanRecord>[] {
               label={t('Enabled')}
               variant='success'
               copyable={false}
-              className='-ml-1.5'
+              showDot
             />
           ) : (
             <StatusBadge
               label={t('Disabled')}
               variant='neutral'
               copyable={false}
-              className='-ml-1.5'
+              showDot
             />
           ),
-        size: 80,
+        size: 100,
       },
       {
         id: 'payment',
@@ -161,18 +154,16 @@ export function useSubscriptionsColumns(): ColumnDef<PlanRecord>[] {
         size: 140,
       },
       {
-        id: 'total_amount',
-        header: t('Plan Quota'),
+        accessorFn: (row) => row.plan.sort_order,
+        id: 'sort_order',
+        header: t('Priority'),
         meta: { mobileHidden: true },
-        cell: ({ row }) => {
-          const total = Number(row.original.plan.total_amount || 0)
-          return (
-            <span className='text-muted-foreground'>
-              {total > 0 ? formatQuota(total) : t('Unlimited')}
-            </span>
-          )
-        },
-        size: 150,
+        cell: ({ row }) => (
+          <span className='text-muted-foreground tabular-nums'>
+            {row.original.plan.sort_order}
+          </span>
+        ),
+        size: 85,
       },
       {
         id: 'upgrade_group',
@@ -194,10 +185,19 @@ export function useSubscriptionsColumns(): ColumnDef<PlanRecord>[] {
         size: 120,
       },
       {
+        accessorFn: (row) => row.plan.id,
+        id: 'id',
+        header: t('ID'),
+        meta: { mobileHidden: true },
+        cell: ({ row }) => <TableId value={row.original.plan.id} />,
+        size: 64,
+      },
+      {
         id: 'actions',
         header: () => t('Actions'),
         cell: ({ row }) => <DataTableRowActions row={row} />,
         meta: { pinned: 'right' as const },
+        size: 128,
       },
     ],
     [t]

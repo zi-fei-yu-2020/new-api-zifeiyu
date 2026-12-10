@@ -76,6 +76,11 @@ export function LogSettingsSection(props: LogSettingsSectionProps) {
   const recordingTitleId = useId()
   const searchTitleId = useId()
   const taskHistoryTitleId = useId()
+  const cleanupTitleId = useId()
+  const serverLogsTitleId = useId()
+  const recordingTitle = t('Log recording')
+  const searchTitle = t('Log search and export')
+  const taskHistoryTitle = t('System task records')
   const formDefaults = useMemo<LogSettingsFormValues>(
     () => ({
       LogConsumeEnabled: props.defaultValues.LogConsumeEnabled,
@@ -120,7 +125,17 @@ export function LogSettingsSection(props: LogSettingsSectionProps) {
   }
 
   return (
-    <SettingsSection title={t('Log Maintenance')} className='gap-6'>
+    <SettingsSection
+      title={t('Log Maintenance')}
+      className='gap-6'
+      outline={[
+        { id: recordingTitleId, title: recordingTitle },
+        { id: searchTitleId, title: searchTitle },
+        { id: taskHistoryTitleId, title: taskHistoryTitle },
+        { id: cleanupTitleId, title: t('Clean history logs') },
+        { id: serverLogsTitleId, title: t('Server Log Management') },
+      ]}
+    >
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)}>
           <SettingsPageFormActions
@@ -133,9 +148,13 @@ export function LogSettingsSection(props: LogSettingsSectionProps) {
             aria-labelledby={recordingTitleId}
             className='flex min-w-0 flex-col gap-4'
           >
-            <h4 id={recordingTitleId} className='font-medium'>
-              {t('Log recording')}
-            </h4>
+            <h3
+              id={recordingTitleId}
+              tabIndex={-1}
+              className='scroll-mt-4 text-base font-semibold wrap-anywhere'
+            >
+              {recordingTitle}
+            </h3>
             <FormField
               control={form.control}
               name='LogConsumeEnabled'
@@ -168,9 +187,13 @@ export function LogSettingsSection(props: LogSettingsSectionProps) {
             aria-labelledby={searchTitleId}
             className='flex min-w-0 flex-col gap-4'
           >
-            <h4 id={searchTitleId} className='font-medium'>
-              {t('Log search and export')}
-            </h4>
+            <h3
+              id={searchTitleId}
+              tabIndex={-1}
+              className='scroll-mt-4 text-base font-semibold wrap-anywhere'
+            >
+              {searchTitle}
+            </h3>
             <SettingsFormGrid>
               <FormField
                 control={form.control}
@@ -228,9 +251,13 @@ export function LogSettingsSection(props: LogSettingsSectionProps) {
             aria-labelledby={taskHistoryTitleId}
             className='flex min-w-0 flex-col gap-4'
           >
-            <h4 id={taskHistoryTitleId} className='font-medium'>
-              {t('System task records')}
-            </h4>
+            <h3
+              id={taskHistoryTitleId}
+              tabIndex={-1}
+              className='scroll-mt-4 text-base font-semibold wrap-anywhere'
+            >
+              {taskHistoryTitle}
+            </h3>
             <SettingsFormGrid>
               <FormField
                 control={form.control}
@@ -261,13 +288,12 @@ export function LogSettingsSection(props: LogSettingsSectionProps) {
         </SettingsForm>
       </Form>
 
-      <Separator />
-
-      <HistoryLogCleanup />
-
-      <Separator />
-
-      <ServerLogFiles />
+      <div className='mt-6 grid gap-6'>
+        <Separator />
+        <HistoryLogCleanup headingId={cleanupTitleId} />
+        <Separator />
+        <ServerLogFiles headingId={serverLogsTitleId} />
+      </div>
     </SettingsSection>
   )
 }

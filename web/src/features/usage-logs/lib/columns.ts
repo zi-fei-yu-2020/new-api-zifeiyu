@@ -20,11 +20,18 @@ For commercial licensing, please contact support@quantumnous.com
  * Column definitions factory
  */
 import type { ColumnDef } from '@tanstack/react-table'
+import { useMemo } from 'react'
 
 import { useCommonLogsColumns } from '../components/columns/common-logs-columns'
 import { useDrawingLogsColumns } from '../components/columns/drawing-logs-columns'
 import { useTaskLogsColumns } from '../components/columns/task-logs-columns'
 import type { LogCategory } from '../types'
+
+const LEADING_LOG_COLUMNS: Record<LogCategory, readonly string[]> = {
+  common: ['created_at', 'model_name', 'content', 'use_time', 'is_stream'],
+  drawing: ['prompt', 'image_url', 'action', 'submit_time'],
+  task: ['task_id', 'status', 'progress', 'submit_time', 'duration'],
+}
 
 /**
  * Get column definitions based on log category
@@ -41,14 +48,25 @@ export function useColumnsByCategory(
   const drawingColumns = useDrawingLogsColumns(isAdmin)
   const taskColumns = useTaskLogsColumns(isAdmin, isRoot)
 
-  switch (logCategory) {
-    case 'common':
-      return commonColumns
-    case 'drawing':
-      return drawingColumns
-    case 'task':
-      return taskColumns
-    default:
-      return commonColumns
-  }
+  return useMemo(() => {
+    const columns = {
+      common: commonColumns,
+      drawing: drawingColumns,
+      task: taskColumns,
+    }[logCategory]
+    const byId = new Map(
+      columns.map((column) => [
+        column.id ?? ('accessorKey' in column ? column.accessorKey : undefined),
+        column,
+      ])
+    )
+    const leading = LEADING_LOG_COLUMNS[logCategory].flatMap((id) => {
+      const column = byId.get(id)
+      return column ? [column] : []
+    })
+    return [
+      ...leading,
+      ...columns.filter((column) => !leading.includes(column)),
+    ]
+  }, [logCategory, commonColumns, drawingColumns, taskColumns])
 }

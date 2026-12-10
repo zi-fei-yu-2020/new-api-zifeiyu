@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 
 import { GroupBadge } from '@/components/group-badge'
 import { StatusBadgeTypeContext } from '@/components/status-badge'
+import { cn } from '@/lib/utils'
 
 import { isTagAggregateRow, parseGroupsList } from '../lib'
 import type { Channel } from '../types'
@@ -77,109 +78,143 @@ function ChannelCardComponent({
   const testCell = renderCell('test_time')
 
   const labelClass = 'text-muted-foreground text-[11px] font-medium select-none'
+  const routingControls = (
+    <div
+      key='routing-controls'
+      className={cn(
+        'grid grid-cols-2 gap-x-3 gap-y-1 px-1',
+        reorderEnabled && 'bg-secondary/55 rounded-md px-2.5 py-2'
+      )}
+    >
+      <div
+        data-column-id='priority'
+        className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'
+      >
+        <span className={labelClass}>{t('Priority')}</span>
+        {priorityCell}
+      </div>
+      <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
+        <span className={labelClass}>{t('Weight')}</span>
+        {weightCell}
+      </div>
+    </div>
+  )
 
   return (
     <ChannelRowActionsLayoutContext.Provider value='card'>
       <div
         data-state={isSelected ? 'selected' : undefined}
-        className={`channel-card flex min-w-0 flex-col gap-3 ${reorderEnabled ? 'cursor-grab select-none active:cursor-grabbing' : ''}`}
+        data-reordering={reorderEnabled || undefined}
+        className={cn(
+          'channel-card @container flex h-full min-w-0 flex-col gap-2.5',
+          reorderEnabled && 'cursor-grab select-none active:cursor-grabbing'
+        )}
         onPointerDown={(event) => {
-          if (!reorderEnabled || !priorityControls || priorityControls.reason)
+          if (!reorderEnabled || !priorityControls || priorityControls.reason) {
             return
+          }
           const target = event.target
           if (
             target instanceof Element &&
             target.closest(
               'button, a, input, textarea, select, [role="button"], [role="checkbox"], [role="switch"], [contenteditable="true"]'
             )
-          )
+          ) {
             return
+          }
           priorityControls.start(event, row.original.id)
         }}
       >
-        {/* Row 1: selection + type, with status badge + actions menu */}
-        <div className='flex items-center justify-between gap-2'>
-          <div className='flex min-w-0 flex-1 items-center gap-2'>
-            {reorderCell}
-            {!isTagRow && selectCell && (
-              <span className='shrink-0'>{selectCell}</span>
-            )}
-            <div className='min-w-0 overflow-hidden'>{typeCell}</div>
+        <div className='flex min-w-0 items-start gap-2'>
+          {reorderCell}
+          {!isTagRow && selectCell && (
+            <span className='shrink-0 py-0.5'>{selectCell}</span>
+          )}
+          <div className='channel-card-name min-w-0 flex-1 text-base leading-tight tracking-tight'>
+            {nameCell}
           </div>
-          <div className='flex shrink-0 items-center gap-1.5'>
-            <span className='channel-card-status'>{statusCell}</span>
-            {actionsCell}
-          </div>
+          {!isTagRow && (
+            <div className='text-muted-foreground pt-0.5 text-[11px] tabular-nums'>
+              #{sensitiveVisible ? row.original.id : SENSITIVE_MASK}
+            </div>
+          )}
         </div>
 
-        {/* Both rows share their columns: identity/balance on the left,
-          priority/response and weight/last tested on the right. */}
         <StatusBadgeTypeContext.Provider value='text'>
-          <div className='channel-card-metrics grid grid-cols-[minmax(0,1fr)_auto_auto] items-start gap-3'>
-            <div className='min-w-0 overflow-hidden text-sm'>
-              {!isTagRow && (
-                <div className={labelClass}>
-                  #{sensitiveVisible ? row.original.id : SENSITIVE_MASK}
-                </div>
-              )}
-              {nameCell}
-            </div>
-            <div
-              data-column-id='priority'
-              className='flex min-w-0 flex-col gap-1'
-            >
-              <span className={labelClass}>{t('Priority')}</span>
-              {priorityCell}
-            </div>
-            <div className='flex min-w-0 flex-col gap-1'>
-              <span className={labelClass}>{t('Weight')}</span>
-              {weightCell}
-            </div>
-            <dl className='col-span-3 grid grid-cols-subgrid gap-y-1'>
-              <div className='row-span-2 grid min-w-0 grid-rows-subgrid'>
-                <dt className={labelClass}>{t('Used / Remaining')}</dt>
-                <dd className='min-w-0 text-sm tabular-nums [&_[data-slot=status-badge]]:!ml-0 [&>div]:ml-0 [&>div]:flex-wrap [&>div]:gap-x-3'>
-                  {balanceCell ?? (
-                    <span className='text-muted-foreground'>-</span>
-                  )}
-                </dd>
+          {reorderEnabled && routingControls}
+          <div
+            key='diagnostics'
+            role='group'
+            aria-label={t('Response')}
+            className={cn(
+              'channel-card-metrics grid min-w-0 gap-2 rounded-lg border-s-2 px-2.5 py-2.5',
+              reorderEnabled
+                ? 'border-border bg-muted/35'
+                : 'border-primary/30 bg-secondary/50'
+            )}
+          >
+            <div className='flex min-w-0 items-center justify-between gap-3'>
+              <div className='min-w-0 flex-1'>{typeCell}</div>
+              <div className='max-w-[48%] min-w-0 text-end [&_[data-slot=status-badge]]:text-start [&_[data-slot=status-badge]>span:last-child]:wrap-anywhere [&_[data-slot=status-badge]>span:last-child]:whitespace-normal'>
+                {statusCell}
               </div>
-              <div className='row-span-2 grid min-w-0 grid-rows-subgrid'>
+            </div>
+            <dl className='grid min-w-0 grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] items-end gap-x-3'>
+              <div className='grid min-w-0 gap-1'>
                 <dt className={labelClass}>{t('Response')}</dt>
-                <dd className='min-w-0 text-sm tabular-nums [&_[data-slot=status-badge]]:!ml-0'>
+                <dd className='channel-card-response min-w-0'>
                   {responseCell ?? (
                     <span className='text-muted-foreground'>-</span>
                   )}
                 </dd>
               </div>
-              <div className='row-span-2 grid min-w-0 grid-rows-subgrid'>
+              <div className='grid min-w-0 gap-0.5 pb-0.5 text-end'>
                 <dt className={labelClass}>{t('Last Tested')}</dt>
-                <dd className='min-w-0 text-sm [&_[data-slot=status-badge]]:!ml-0'>
+                <dd className='min-w-0 leading-none [&_[data-slot=status-badge]>span]:wrap-anywhere [&_[data-slot=status-badge]>span]:whitespace-normal'>
                   {testCell ?? <span className='text-muted-foreground'>-</span>}
                 </dd>
               </div>
             </dl>
+            {actionsCell && (
+              <div className='border-border min-w-0 border-t pt-1.5 empty:hidden'>
+                {actionsCell}
+              </div>
+            )}
           </div>
-        </StatusBadgeTypeContext.Provider>
-
-        {/* Groups retain their compact, full-width footer. */}
-        <div className='min-w-0'>
-          {groups.length > 0 ? (
-            <div className='-ml-1.5 flex min-w-0 flex-wrap gap-1'>
-              {groups.map((g) => (
-                <GroupBadge
-                  key={g}
-                  group={g}
-                  label={sensitiveVisible ? undefined : SENSITIVE_MASK}
-                  size='sm'
-                  className='border-foreground/15 text-muted-foreground bg-transparent'
-                />
-              ))}
+          {!reorderEnabled && routingControls}
+          <dl
+            key='routing-metadata'
+            className='channel-card-metrics grid min-w-0 grid-cols-2 gap-x-3 gap-y-0.5 px-1'
+          >
+            <div className='row-span-2 grid min-w-0 grid-rows-subgrid'>
+              <dt className={labelClass}>{t('Used / Remaining')}</dt>
+              <dd className='min-w-0 tabular-nums [&_[data-slot=status-badge]]:ml-0 [&>div]:ml-0 [&>div]:flex-wrap [&>div]:gap-x-3'>
+                {balanceCell ?? (
+                  <span className='text-muted-foreground'>-</span>
+                )}
+              </dd>
             </div>
-          ) : (
-            <span className='text-muted-foreground text-sm'>-</span>
-          )}
-        </div>
+            <div className='row-span-2 grid min-w-0 grid-rows-subgrid'>
+              <dt className={labelClass}>{t('Groups')}</dt>
+              <dd className='flex min-w-0 flex-wrap gap-1'>
+                {groups.length > 0 ? (
+                  groups.map((group) => (
+                    <GroupBadge
+                      key={group}
+                      group={group}
+                      label={sensitiveVisible ? undefined : SENSITIVE_MASK}
+                      type='badge'
+                      size='sm'
+                      className='text-muted-foreground'
+                    />
+                  ))
+                ) : (
+                  <span className='text-muted-foreground text-sm'>-</span>
+                )}
+              </dd>
+            </div>
+          </dl>
+        </StatusBadgeTypeContext.Provider>
       </div>
     </ChannelRowActionsLayoutContext.Provider>
   )

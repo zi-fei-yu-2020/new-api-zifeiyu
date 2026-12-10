@@ -22,21 +22,21 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 const iconBadgeVariants = cva(
-  'flex shrink-0 items-center justify-center rounded-none border border-black [&>svg]:shrink-0',
+  'flex shrink-0 items-center justify-center rounded-md border border-border [&>svg]:shrink-0',
   {
     variants: {
       tone: {
-        neutral: 'bg-neutral-100 text-black',
-        primary: 'bg-black text-white',
-        success: 'bg-neutral-100 text-black',
-        warning: 'border-dashed bg-white text-black',
-        info: 'bg-neutral-100 text-black',
-        destructive: 'bg-black text-white font-bold',
-        'chart-1': 'bg-neutral-100 text-black',
-        'chart-2': 'bg-neutral-100 text-black',
-        'chart-3': 'bg-neutral-100 text-black',
-        'chart-4': 'bg-neutral-100 text-black',
-        'chart-5': 'bg-neutral-100 text-black',
+        neutral: 'bg-muted text-foreground',
+        primary: 'bg-primary text-primary-foreground',
+        success: 'bg-success/10 text-success',
+        warning: 'border-dashed bg-warning/10 text-warning',
+        info: 'bg-info/10 text-info',
+        destructive: 'bg-destructive/10 text-destructive font-bold',
+        'chart-1': 'bg-chart-1/10 text-chart-1',
+        'chart-2': 'bg-chart-2/10 text-chart-2',
+        'chart-3': 'bg-chart-3/10 text-chart-3',
+        'chart-4': 'bg-chart-4/10 text-chart-4',
+        'chart-5': 'bg-chart-5/10 text-chart-5',
       },
       size: {
         xs: 'size-5 [&>svg]:size-3',

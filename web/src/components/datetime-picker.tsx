@@ -121,7 +121,7 @@ export function DateTimePicker({
             <Button
               variant='outline'
               className={cn(
-                'flex-1 justify-between font-mono text-xs rounded-none border border-black bg-white text-black hover:bg-black hover:text-white transition-none',
+                'flex-1 justify-between font-mono text-xs rounded-md border border-border bg-card text-foreground hover:bg-accent hover:text-accent-foreground transition-none',
                 !date && 'text-neutral-500'
               )}
             />
@@ -131,7 +131,7 @@ export function DateTimePicker({
           <ChevronDown className='h-4 w-4 opacity-70' />
         </PopoverTrigger>
         <PopoverContent
-          className='w-auto overflow-hidden rounded-none border-2 border-black bg-white p-0 shadow-none'
+          className='border-border bg-card w-auto overflow-hidden rounded-md border p-0 shadow-none'
           align='start'
         >
           <Calendar
@@ -153,7 +153,7 @@ export function DateTimePicker({
         value={time}
         aria-label={t('Time')}
         onChange={handleTimeChange}
-        className='w-32 appearance-none rounded-none border border-black bg-white font-mono text-xs text-black [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none'
+        className='border-border bg-card text-foreground w-32 appearance-none rounded-md border font-mono text-xs [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none'
         disabled={!date}
       />
       {date && (
@@ -162,7 +162,7 @@ export function DateTimePicker({
           variant='outline'
           size='icon'
           onClick={handleClear}
-          className='shrink-0 rounded-none border border-black bg-white text-black transition-none hover:bg-black hover:text-white'
+          className='border-border bg-card text-foreground hover:bg-accent hover:text-accent-foreground shrink-0 rounded-md border transition-none'
           aria-label='Clear'
         >
           <X className='size-3.5' />

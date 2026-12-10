@@ -16,176 +16,221 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useQuery } from '@tanstack/react-query'
-import { useState, useMemo } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { useStatus } from '@/hooks/use-status'
+import {
+  getAnnouncementKey,
+  type AnnouncementIdentity,
+} from '@/lib/announcement'
 import { getNotice } from '@/lib/api'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { useNotificationStore } from '@/stores/notification-store'
 
-function hashString(input: string): string {
-  let hash = 0
-  if (!input) return '0'
+type NotificationTab = 'notice' | 'announcements'
+type NoticeResponse = Awaited<ReturnType<typeof getNotice>>
 
-  for (let i = 0; i < input.length; i += 1) {
-    const chr = input.charCodeAt(i)
-    hash = (hash << 5) - hash + chr
-    hash |= 0
-  }
+const NOTICE_QUERY_KEY = ['notice'] as const
+const INTERACTIVE_OVERLAY_SELECTOR = [
+  '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]',
+  'dialog[open], [data-slot="popover-content"]',
+  '[aria-expanded="true"]:is([role="combobox"], [aria-haspopup="menu"], [aria-haspopup="listbox"], [aria-haspopup="dialog"], [aria-haspopup="true"])',
+].join(', ')
 
-  return hash.toString(36)
+function getNoticeContent(response: NoticeResponse | undefined): string {
+  return response?.success ? (response.data?.trim() ?? '') : ''
 }
 
-/**
- * Generate a unique key for an announcement
- * Prefer backend id, fall back to a content hash so edits register
- */
-function getAnnouncementKey(item: Record<string, unknown>): string {
-  if (!item) return ''
-
-  if (item.id !== undefined && item.id !== null) {
-    return `id:${item.id}`
-  }
-
-  const fingerprint = JSON.stringify({
-    publishDate: (item?.publishDate as string) || '',
-    content: ((item?.content as string) || '').trim(),
-    extra: ((item?.extra as string) || '').trim(),
-    type: (item?.type as string) || '',
-    title: ((item?.title as string) || '').trim(),
-    link: ((item?.link as string) || '').trim(),
-  })
-  return `hash:${hashString(fingerprint)}`
-}
-
-/**
- * Hook to manage notifications (Notice + Announcements)
- * Provides unread counts and read status management
- */
-export function useNotifications() {
-  const [popoverOpen, setPopoverOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState<'notice' | 'announcements'>(
-    'notice'
+function hasInteractiveOverlay(): boolean {
+  return [...document.querySelectorAll(INTERACTIVE_OVERLAY_SELECTOR)].some(
+    (overlay) => {
+      if (overlay.closest('[hidden], dialog:not([open])')) return false
+      // Base UI can restore focus when the closing transition completes.
+      if (overlay.closest('[data-ending-style]')) return true
+      return !overlay.closest('[inert], [aria-hidden="true"], [data-closed]')
+    }
   )
+}
 
-  // Fetch Notice from API
+export function useNotifications({
+  autoOpenNotice = false,
+}: { autoOpenNotice?: boolean } = {}) {
+  const [popoverOpen, setPopoverOpen] = useState(false)
+  const [activeTab, setActiveTab] = useState<NotificationTab>('notice')
+  const [viewedNotice, setViewedNotice] = useState('')
+  const queryClient = useQueryClient()
+
   const {
     data: noticeResponse,
+    fetchStatus: noticeFetchStatus,
     isLoading: noticeLoading,
     refetch: refetchNotice,
   } = useQuery({
-    queryKey: ['notice'],
+    queryKey: NOTICE_QUERY_KEY,
     queryFn: async () => requireServerSuccess(await getNotice()),
     staleTime: 1000 * 60 * 5, // 5 minutes
   })
 
-  // Fetch Announcements from status
   const { status, loading: statusLoading } = useStatus()
   const announcementsEnabled = status?.announcements_enabled ?? false
-  const announcements = useMemo<Record<string, unknown>[]>(() => {
+  const announcements = useMemo<AnnouncementIdentity[]>(() => {
     if (!announcementsEnabled) return []
-    return ((status?.announcements || []) as Record<string, unknown>[]).slice(
+    return ((status?.announcements || []) as AnnouncementIdentity[]).slice(
       0,
       20
     )
   }, [announcementsEnabled, status?.announcements])
+  const loading = noticeLoading || statusLoading
 
-  // Notification store
-  const {
-    lastReadNotice,
-    markNoticeRead,
-    markAnnouncementsRead,
-    isAnnouncementRead,
-  } = useNotificationStore()
+  const lastReadNotice = useNotificationStore((state) => state.lastReadNotice)
+  const readAnnouncementKeys = useNotificationStore(
+    (state) => state.readAnnouncementKeys
+  )
+  const closedUntilDate = useNotificationStore((state) => state.closedUntilDate)
+  const markNoticeRead = useNotificationStore((state) => state.markNoticeRead)
+  const markAnnouncementsRead = useNotificationStore(
+    (state) => state.markAnnouncementsRead
+  )
 
-  // Extract notice content
-  const noticeContent = noticeResponse?.success
-    ? (noticeResponse.data || '').trim()
-    : ''
+  const noticeContent = getNoticeContent(noticeResponse)
+  const unreadNoticeCount =
+    noticeContent && noticeContent !== lastReadNotice ? 1 : 0
+  const isRead = useCallback(
+    (item: AnnouncementIdentity) =>
+      readAnnouncementKeys.includes(getAnnouncementKey(item)),
+    [readAnnouncementKeys]
+  )
+  const unreadAnnouncementsCount = useMemo(
+    () => announcements.filter((item) => !isRead(item)).length,
+    [announcements, isRead]
+  )
 
-  // Calculate unread counts
-  const unreadCounts = useMemo(() => {
-    const noticeUnread =
-      noticeContent && noticeContent !== lastReadNotice ? 1 : 0
-
-    const announcementsUnread = announcements.filter(
-      (item: Record<string, unknown>) => {
-        const key = getAnnouncementKey(item)
-        return !isAnnouncementRead(key)
-      }
-    ).length
-
-    return {
-      notice: noticeUnread,
-      announcements: announcementsUnread,
-      total: noticeUnread + announcementsUnread,
-    }
-  }, [noticeContent, lastReadNotice, announcements, isAnnouncementRead])
-
-  const markAnnouncementsAsRead = () => {
-    if (announcements.length > 0) {
-      const allKeys = announcements.map((item: Record<string, unknown>) =>
-        getAnnouncementKey(item)
-      )
-      markAnnouncementsRead(allKeys)
-    }
-  }
-
-  // Handle popover open
-  const handleOpenPopover = (tab?: 'notice' | 'announcements') => {
-    const nextTab = tab || activeTab
-
-    // Mark currently visible content as read when opening the notification center
-    if (noticeContent) {
+  useEffect(() => {
+    if (
+      popoverOpen &&
+      activeTab === 'notice' &&
+      noticeContent &&
+      !viewedNotice
+    ) {
+      // Keep the displayed text stable for the rest of this reading session.
+      setViewedNotice(noticeContent)
       markNoticeRead(noticeContent)
     }
-    if (nextTab === 'announcements') {
-      markAnnouncementsAsRead()
-    }
+  }, [popoverOpen, activeTab, noticeContent, viewedNotice, markNoticeRead])
 
-    setActiveTab(nextTab)
-    setPopoverOpen(true)
-  }
-
-  const handlePopoverOpenChange = (open: boolean) => {
-    if (open) {
-      handleOpenPopover(activeTab)
+  useEffect(() => {
+    if (
+      !autoOpenNotice ||
+      popoverOpen ||
+      noticeFetchStatus !== 'idle' ||
+      unreadNoticeCount === 0 ||
+      closedUntilDate === new Date().toDateString()
+    ) {
       return
     }
 
-    setPopoverOpen(false)
-  }
+    const tryOpenNotice = (): boolean => {
+      // A closing overlay can notify us before a newer query result renders.
+      const latest = queryClient.getQueryState<NoticeResponse>(NOTICE_QUERY_KEY)
+      if (
+        latest?.fetchStatus !== 'idle' ||
+        getNoticeContent(latest.data) !== noticeContent
+      ) {
+        return true
+      }
 
-  // Handle tab change - mark announcements as read when switching to that tab
-  const handleTabChange = (tab: 'notice' | 'announcements') => {
-    setActiveTab(tab)
+      // Another instance may already have opened the same Notice.
+      const store = useNotificationStore.getState()
+      if (store.lastReadNotice === noticeContent || store.isNoticeClosed()) {
+        return true
+      }
+      if (hasInteractiveOverlay()) return false
 
-    if (tab === 'announcements') {
-      markAnnouncementsAsRead()
+      setActiveTab('notice')
+      setViewedNotice(noticeContent)
+      setPopoverOpen(true)
+      store.markNoticeRead(noticeContent)
+      return true
+    }
+
+    if (tryOpenNotice()) return
+    const observer = new MutationObserver(() => {
+      if (tryOpenNotice()) observer.disconnect()
+    })
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributeFilter: [
+        'aria-expanded',
+        'aria-hidden',
+        'data-closed',
+        'data-ending-style',
+        'hidden',
+        'inert',
+        'open',
+        'role',
+      ],
+    })
+    return () => observer.disconnect()
+  }, [
+    autoOpenNotice,
+    closedUntilDate,
+    noticeContent,
+    noticeFetchStatus,
+    popoverOpen,
+    queryClient,
+    unreadNoticeCount,
+  ])
+
+  const markAnnouncementAsRead = useCallback(
+    (item: AnnouncementIdentity) =>
+      markAnnouncementsRead([getAnnouncementKey(item)]),
+    [markAnnouncementsRead]
+  )
+
+  const handleTabChange = (tab: NotificationTab) => {
+    if (tab !== activeTab) {
+      setActiveTab(tab)
+      setViewedNotice('')
     }
   }
 
+  const handleOpenPopover = (tab?: NotificationTab) => {
+    let nextTab = tab ?? activeTab
+    if (!tab && !popoverOpen) {
+      if (unreadNoticeCount > 0) nextTab = 'notice'
+      else if (unreadAnnouncementsCount > 0) nextTab = 'announcements'
+    }
+    handleTabChange(nextTab)
+    setPopoverOpen(true)
+  }
+
+  const closePopover = () => {
+    setPopoverOpen(false)
+    setViewedNotice('')
+  }
+
+  const handlePopoverOpenChange = (open: boolean) => {
+    if (open) handleOpenPopover()
+    else closePopover()
+  }
+
   return {
-    // Data
-    notice: noticeContent,
+    notice: viewedNotice || noticeContent,
     announcements,
-    loading: noticeLoading || statusLoading,
-
-    // Unread counts
-    unreadCount: unreadCounts.total,
-    unreadNoticeCount: unreadCounts.notice,
-    unreadAnnouncementsCount: unreadCounts.announcements,
-
-    // Popover state
+    loading,
+    unreadCount: unreadNoticeCount + unreadAnnouncementsCount,
+    unreadNoticeCount,
+    unreadAnnouncementsCount,
     popoverOpen,
     setPopoverOpen: handlePopoverOpenChange,
     activeTab,
     setActiveTab: handleTabChange,
-
-    // Actions
     openPopover: handleOpenPopover,
-    closePopover: () => setPopoverOpen(false),
+    closePopover,
     refetchNotice,
+    markAnnouncementAsRead,
+    isRead,
   }
 }

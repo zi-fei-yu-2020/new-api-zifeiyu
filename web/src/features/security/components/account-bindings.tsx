@@ -30,6 +30,7 @@ import {
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
+import { IconBadge } from '@/components/ui/icon-badge'
 import { createOAuthAuthorization } from '@/features/auth/api'
 import {
   openOAuthPopup,
@@ -56,6 +57,7 @@ import {
   authRequestOptions,
   authResult,
 } from '@/lib/secure-verification'
+import { cn } from '@/lib/utils'
 
 import { useAccountSecurity } from '../hooks/use-account-security'
 import { EmailBindDialog } from './dialogs/email-bind-dialog'
@@ -77,6 +79,11 @@ type PreparedOAuthBinding = AccountSecurityResult & {
   state: string
   url: string
 }
+
+const bindingRowClassName =
+  'grid min-w-0 grid-cols-[minmax(0,1fr)_fit-content(42%)] items-center gap-3 py-2'
+const bindingActionClassName =
+  'h-auto min-h-11 min-w-0 max-w-full px-2.5 py-1.5 text-xs wrap-anywhere whitespace-normal sm:min-h-9'
 
 export function AccountBindings({ profile, onUpdate }: AccountBindingsProps) {
   const { t } = useTranslation()
@@ -319,7 +326,7 @@ export function AccountBindings({ profile, onUpdate }: AccountBindingsProps) {
     <>
       <ul
         aria-label={t('Account Bindings')}
-        className='grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3'
+        className='divide-border min-w-0 divide-y'
       >
         {bindings.map((binding) => {
           let actionLabel = t('Bind')
@@ -330,20 +337,14 @@ export function AccountBindings({ profile, onUpdate }: AccountBindingsProps) {
           }
 
           return (
-            <li
-              key={binding.id}
-              className='flex min-w-0 items-center justify-between gap-2 rounded-lg border px-2.5 py-2'
-            >
-              <div className='flex min-w-0 items-center gap-2'>
-                <div className='bg-muted shrink-0 rounded-md p-1.5'>
-                  <binding.icon className='h-4 w-4' />
-                </div>
+            <li key={binding.id} className={bindingRowClassName}>
+              <div className='flex min-w-0 items-start gap-2.5 sm:items-center'>
+                <IconBadge size='md'>
+                  <binding.icon />
+                </IconBadge>
                 <div className='min-w-0'>
-                  <div className='flex items-center gap-1.5'>
-                    <p
-                      className='truncate text-sm font-medium'
-                      title={binding.label}
-                    >
+                  <div className='flex min-w-0 flex-wrap items-center gap-1.5'>
+                    <p className='text-sm font-medium wrap-anywhere'>
                       {binding.label}
                     </p>
                     {binding.isBound && (
@@ -354,7 +355,7 @@ export function AccountBindings({ profile, onUpdate }: AccountBindingsProps) {
                       />
                     )}
                   </div>
-                  <p className='text-muted-foreground truncate text-xs'>
+                  <p className='text-muted-foreground text-xs wrap-anywhere'>
                     {binding.value || t('Not bound')}
                   </p>
                 </div>
@@ -362,7 +363,7 @@ export function AccountBindings({ profile, onUpdate }: AccountBindingsProps) {
               <Button
                 variant='outline'
                 size='sm'
-                className='h-7 shrink-0 px-2.5 text-xs'
+                className={bindingActionClassName}
                 onClick={binding.onBind}
                 disabled={
                   bindingsLocked || (binding.isBound && binding.id !== 'email')
@@ -377,20 +378,14 @@ export function AccountBindings({ profile, onUpdate }: AccountBindingsProps) {
           const binding = customBindingsByProviderId.get(provider.id)
           const isBound = !!binding
           return (
-            <li
-              key={provider.id}
-              className='flex min-w-0 items-center justify-between gap-2 rounded-lg border px-2.5 py-2'
-            >
-              <div className='flex min-w-0 items-center gap-2'>
-                <div className='bg-muted shrink-0 rounded-md p-1.5'>
-                  <Link2 className='h-4 w-4' />
-                </div>
+            <li key={provider.id} className={bindingRowClassName}>
+              <div className='flex min-w-0 items-start gap-2.5 sm:items-center'>
+                <IconBadge size='md'>
+                  <Link2 />
+                </IconBadge>
                 <div className='min-w-0'>
-                  <div className='flex items-center gap-1.5'>
-                    <p
-                      className='truncate text-sm font-medium'
-                      title={provider.name}
-                    >
+                  <div className='flex min-w-0 flex-wrap items-center gap-1.5'>
+                    <p className='text-sm font-medium wrap-anywhere'>
                       {provider.name}
                     </p>
                     {isBound && (
@@ -401,7 +396,7 @@ export function AccountBindings({ profile, onUpdate }: AccountBindingsProps) {
                       />
                     )}
                   </div>
-                  <p className='text-muted-foreground truncate text-xs'>
+                  <p className='text-muted-foreground text-xs wrap-anywhere'>
                     {isBound
                       ? binding?.provider_user_id || t('Bound')
                       : t('Not bound')}
@@ -412,18 +407,21 @@ export function AccountBindings({ profile, onUpdate }: AccountBindingsProps) {
                 <Button
                   variant='ghost'
                   size='sm'
-                  className='text-destructive h-7 shrink-0 px-2.5 text-xs'
+                  className={cn(
+                    bindingActionClassName,
+                    'text-destructive hover:text-destructive'
+                  )}
                   onClick={() => setUnbindTarget(binding)}
                   disabled={bindingsLocked}
                 >
-                  <Unlink className='mr-1 h-3 w-3' />
+                  <Unlink aria-hidden className='size-3 max-sm:hidden' />
                   {t('Unbind')}
                 </Button>
               ) : (
                 <Button
                   variant='outline'
                   size='sm'
-                  className='h-7 shrink-0 px-2.5 text-xs'
+                  className={bindingActionClassName}
                   onClick={() => void handleBindCustomOAuth(provider)}
                   disabled={bindingsLocked}
                 >

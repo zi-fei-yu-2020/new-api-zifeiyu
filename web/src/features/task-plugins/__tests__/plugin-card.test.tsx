@@ -83,19 +83,25 @@ function PluginCardHarness({
     columns: stubColumns,
     getCoreRowModel: getCoreRowModel(),
   })
-  return <PluginCard row={table.getRowModel().rows[0]} kind={kind} />
+  return (
+    <PluginCard
+      row={table.getRowModel().rows[0]}
+      kind={kind}
+      onDetails={() => undefined}
+    />
+  )
 }
 
 describe('PluginCard layout', () => {
-  test('given a plugin, the plugin version reads as a pill beside the source and runtime badges', () => {
+  test('given a plugin, source and runtime information are visible alongside the identified version', () => {
     render(<PluginCardHarness item={makeItem()} />)
 
-    const version = screen.getByText('v1.2.3')
-    const badgeRow = version.parentElement
     expect(screen.queryByText('API v1')).not.toBeInTheDocument()
-    expect(badgeRow).toHaveClass('flex-wrap')
-    expect(badgeRow?.textContent).toContain('source-badge')
-    expect(badgeRow?.textContent).toContain('runtime-badge')
+    expect(screen.getByRole('button', { name: 'Kling' })).toBeVisible()
+    expect(screen.getByText('v1.2.3')).toBeVisible()
+    expect(screen.getByText('source-badge')).toBeVisible()
+    expect(screen.getByText('Runtime status')).toBeVisible()
+    expect(screen.getByText('runtime-badge')).toBeVisible()
   })
 
   test('given a plugin, the plugin version carries a labelled accessible name', () => {
@@ -158,13 +164,12 @@ describe('PluginCard layout', () => {
     expect(container.querySelector('table')).toBeNull()
   })
 
-  test('given a plugin, the footer pins the enabled toggle at the card bottom', () => {
+  test('the runtime label and configured enable control are both available', () => {
     render(<PluginCardHarness item={makeItem()} />)
 
-    const label = screen.getByText('Enabled')
-    const footer = label.parentElement
-    expect(footer).toHaveClass('mt-auto')
-    expect(screen.getByText('enabled-switch')).toBeInTheDocument()
+    expect(screen.getByText('Enabled')).toBeVisible()
+    expect(screen.getByText('enabled-switch')).toBeVisible()
+    expect(screen.getByText('Runtime status')).toBeVisible()
   })
 })
 
@@ -229,9 +234,8 @@ describe('PluginCard part tags', () => {
       />
     )
 
-    const badgeRow = screen.getByText('v1.2.3').parentElement
-    expect(badgeRow?.textContent).toContain('Channel')
-    expect(badgeRow?.textContent).toContain('Account login')
+    expect(screen.getByText('Channel')).toBeVisible()
+    expect(screen.getByText('Account login')).toBeVisible()
   })
 
   test('given a request processing plugin, the badge row carries the Request processing tag', () => {
@@ -241,9 +245,8 @@ describe('PluginCard part tags', () => {
       />
     )
 
-    const badgeRow = screen.getByText('v1.2.3').parentElement
-    expect(badgeRow?.textContent).toContain('Request processing')
-    expect(badgeRow?.textContent).not.toContain('Channel')
+    expect(screen.getByText('Request processing')).toBeVisible()
+    expect(screen.queryByText('Channel')).not.toBeInTheDocument()
   })
 
   test('given a task-only plugin, no part tags render', () => {
@@ -286,10 +289,9 @@ describe('PluginCard in a kind list', () => {
       />
     )
 
-    const badgeRow = screen.getByText('v1.2.3').parentElement
-    expect(badgeRow?.textContent).toContain('Task')
-    expect(badgeRow?.textContent).toContain('Account login')
-    expect(badgeRow?.textContent).not.toContain('Channel')
+    expect(screen.getByText('Task', { exact: true })).toBeVisible()
+    expect(screen.getByText('Account login')).toBeVisible()
+    expect(screen.queryByText('Channel')).not.toBeInTheDocument()
   })
 
   test('given the request processing list, the card names its stages instead of its models', () => {
@@ -310,9 +312,7 @@ describe('PluginCard in a kind list', () => {
     expect(screen.getByText('After the request')).toBeInTheDocument()
     expect(screen.queryByText('Models')).toBeNull()
     expect(screen.queryByText('kling-v1')).toBeNull()
-    expect(screen.getByText('v1.2.3').parentElement?.textContent).not.toContain(
-      'Request processing'
-    )
+    expect(screen.queryByText('Request processing')).not.toBeInTheDocument()
   })
 })
 

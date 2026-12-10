@@ -61,6 +61,8 @@ const profile: UserProfile = {
   }),
 }
 
+const providerName = 'EnterpriseIdentityProvider'.repeat(3)
+
 beforeEach(() => {
   vi.stubGlobal('localStorage', {
     getItem: () => null,
@@ -85,6 +87,23 @@ beforeEach(() => {
     }
     if (url === '/api/user/self') {
       return { data: { success: true, data: profile } }
+    }
+    if (url.startsWith('/api/user/checkin?month=')) {
+      return {
+        data: {
+          success: true,
+          data: {
+            enabled: true,
+            stats: {
+              checked_in_today: false,
+              total_checkins: 4,
+              total_quota: 500000,
+              checkin_count: 0,
+              records: [],
+            },
+          },
+        },
+      }
     }
     if (url === '/api/user/passkey') {
       return { data: { success: true, data: { enabled: false } } }
@@ -111,19 +130,19 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-async function renderPage(path = '/security') {
+async function renderPage(path = '/security', checkinEnabled = false) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   client.setQueryData(['status'], {
-    checkin_enabled: false,
+    checkin_enabled: checkinEnabled,
     wechat_login: true,
     github_oauth: true,
     oidc_enabled: true,
     custom_oauth_providers: [
       {
         id: 1,
-        name: 'Gitea',
+        name: providerName,
         slug: 'gitea',
         client_id: 'test-client',
         authorization_endpoint: 'https://example.com/oauth/authorize',
@@ -155,8 +174,8 @@ async function renderPage(path = '/security') {
   return { ...rendered, router }
 }
 
-describe('security page migration', () => {
-  it('places account management on the left and verification and privacy on the right', async () => {
+describe('account pages', () => {
+  it('places verification before credential management and keeps account deletion last', async () => {
     await renderPage()
     const login = await screen.findByRole('region', {
       name: 'Login & Authentication',
@@ -167,59 +186,115 @@ describe('security page migration', () => {
         .map((region) => within(region).getAllByRole('heading')[0].textContent)
     ).toEqual([
       'Login & Authentication',
+      'Security verification',
       'Sessions & Access',
-      'Account Actions',
       'Privacy',
+      'Account Actions',
     ])
     expect(
       within(login).getByRole('button', { name: 'Change Password' })
     ).toBeVisible()
     expect(within(login).getByText('Account Bindings')).toBeVisible()
-    const verification = screen.getByRole('complementary', {
+    const verification = screen.getByRole('region', {
       name: 'Security verification',
     })
     expect(await within(verification).findByText('Passkey Login')).toBeVisible()
     expect(
       await within(verification).findByText('Two-Factor Authentication')
     ).toBeVisible()
-    expect(
-      within(verification).getByRole('switch', { name: 'Record IP Address' })
-    ).toBeVisible()
-    expect(verification).toHaveClass('xl:sticky', 'xl:top-0')
-    expect(verification.parentElement).toHaveClass(
-      'grid',
-      'xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.46fr)]'
-    )
     const access = screen.getByRole('region', { name: 'Sessions & Access' })
     expect(within(access).getByText('Access tokens')).toBeVisible()
     expect(
       await within(access).findByText('No active login sessions')
     ).toBeVisible()
     expect(
-      screen.getByRole('switch', { name: 'Record IP Address' })
-    ).toBeVisible()
-    expect(
-      within(screen.getByRole('region', { name: 'Account Actions' })).getByRole(
-        'button',
-        { name: 'Delete Account' }
+      within(screen.getByRole('region', { name: 'Privacy' })).getByRole(
+        'switch',
+        { name: 'Record IP Address' }
       )
+    ).toBeVisible()
+    const actions = screen.getByRole('region', { name: 'Account Actions' })
+    expect(
+      verification.compareDocumentPosition(actions) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(
+      within(actions).getByRole('button', { name: 'Delete Account' })
     ).toBeVisible()
   })
 
-  it('built-in and custom bindings share one compact responsive grid', async () => {
+  it('keeps long custom binding labels readable with a reachable action', async () => {
     await renderPage()
     const bindings = await screen.findByRole('list', {
       name: 'Account Bindings',
     })
     expect(within(bindings).getAllByRole('listitem')).toHaveLength(5)
-    expect(within(bindings).getByText('Gitea')).toBeVisible()
-    expect(bindings).toHaveClass(
-      'grid-cols-1',
-      'sm:grid-cols-2',
-      'lg:grid-cols-3',
-      'gap-2'
-    )
+    const provider = within(bindings).getByText(providerName)
+    expect(provider).toHaveClass('wrap-anywhere')
+    const providerRow = within(bindings)
+      .getAllByRole('listitem')
+      .find((item) => item.contains(provider))
+    expect(providerRow).toBeDefined()
+    const action = within(providerRow as HTMLElement).getByRole('button', {
+      name: 'Bind',
+    })
+    expect(action).toBeEnabled()
+    expect(action).toHaveClass('min-h-11')
     expect(screen.queryByText('Custom OAuth')).not.toBeInTheDocument()
+  })
+
+  it('gives session and token actions their own row in narrow cards', async () => {
+    await renderPage()
+    const access = await screen.findByRole('region', {
+      name: 'Sessions & Access',
+    })
+
+    const signOutOthers = within(access).getByRole('button', {
+      name: 'Sign out other sessions',
+    })
+    const createToken = within(access).getByRole('button', {
+      name: 'Create access token',
+    })
+    for (const button of [signOutOthers, createToken]) {
+      expect(button).toBeVisible()
+      expect(button).toHaveClass('whitespace-normal')
+      expect(button.closest('[data-slot=card-header]')).toHaveClass(
+        'flex-col',
+        '@xl/security-card:flex-row'
+      )
+    }
+  })
+
+  it('lets verification statuses move to another line in narrow cards', async () => {
+    await renderPage()
+    const verification = await screen.findByRole('region', {
+      name: 'Security verification',
+    })
+
+    const statusTitle = await within(verification).findByText(
+      'Two-Step Verification'
+    )
+    expect(statusTitle.parentElement).toHaveClass('flex-wrap')
+    expect(
+      within(verification).getByRole('button', { name: 'Enable' })
+    ).toBeVisible()
+  })
+
+  it('moves keyboard focus and scroll to Sessions & Access from the security index', async () => {
+    const user = userEvent.setup()
+    await renderPage()
+    const index = within(
+      await screen.findByRole('navigation', { name: 'Security & Access' })
+    )
+    const heading = screen.getByRole('heading', { name: 'Sessions & Access' })
+    const scrollIntoView = vi.fn()
+    Object.defineProperty(heading, 'scrollIntoView', { value: scrollIntoView })
+
+    index.getByRole('button', { name: 'Sessions & Access' }).focus()
+    await user.keyboard('{Enter}')
+
+    expect(heading).toHaveFocus()
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'start' })
   })
 
   it('the password action opens the existing dialog by keyboard and Escape closes it', async () => {
@@ -250,6 +325,14 @@ describe('security page migration', () => {
         screen.getByRole('button', { name: 'Save Settings' })
       ).toBeVisible()
     )
+    const index = within(screen.getByRole('navigation', { name: 'Profile' }))
+    expect(index.getByRole('button', { name: 'Account Info' })).toBeVisible()
+    expect(
+      index.queryByRole('button', { name: 'Sidebar Personal Settings' })
+    ).not.toBeInTheDocument()
+    expect(
+      index.queryByRole('button', { name: 'Daily Check-in' })
+    ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Change Password' })
     ).not.toBeInTheDocument()
@@ -260,6 +343,104 @@ describe('security page migration', () => {
     expect(api.get).not.toHaveBeenCalledWith('/api/user/passkey')
     expect(api.get).not.toHaveBeenCalledWith('/api/user/2fa/status')
     expect(api.get).not.toHaveBeenCalledWith('/api/user/sessions')
+  })
+
+  it('jumps between profile sections without resetting unsaved notification preferences', async () => {
+    const user = userEvent.setup()
+    await renderPage('/profile')
+    const index = within(
+      await screen.findByRole('navigation', { name: 'Profile' })
+    )
+    const notifications = screen.getByRole('region', { name: 'Notifications' })
+    const jumpToNotifications = index.getByRole('button', {
+      name: 'Notifications',
+    })
+    await user.click(jumpToNotifications)
+    expect(notifications).toHaveFocus()
+    const email = await within(notifications).findByRole('textbox', {
+      name: 'Notification Email',
+    })
+    await user.type(email, 'alerts@example.test')
+
+    const jumpToPreferences = index.getByRole('button', { name: 'Preferences' })
+    expect(jumpToNotifications.closest('li')).toContainElement(
+      jumpToPreferences
+    )
+    jumpToPreferences.focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('heading', { name: 'Preferences' })).toHaveFocus()
+    expect(
+      within(notifications).getByRole('switch', {
+        name: 'Accept Unpriced Models',
+      })
+    ).toBeVisible()
+
+    await user.click(
+      index.getByRole('button', { name: 'Language Preferences' })
+    )
+    expect(
+      screen.getByRole('region', { name: 'Language Preferences' })
+    ).toHaveFocus()
+    await user.click(jumpToNotifications)
+
+    expect(notifications).toHaveFocus()
+    expect(email).toHaveValue('alerts@example.test')
+  })
+
+  it('exposes sidebar preferences through its index when permission allows', async () => {
+    const user = userEvent.setup()
+    useAuthStore.getState().auth.setUser({
+      ...profile,
+      permissions: { sidebar_settings: true },
+    })
+    await renderPage('/profile')
+    const index = within(
+      await screen.findByRole('navigation', { name: 'Profile' })
+    )
+    await user.click(
+      index.getByRole('button', { name: 'Sidebar Personal Settings' })
+    )
+
+    const sidebar = screen.getByRole('region', {
+      name: 'Sidebar Personal Settings',
+    })
+    expect(sidebar).toHaveFocus()
+    const playground = within(sidebar).getByRole('switch', {
+      name: 'Playground',
+    })
+    expect(playground).not.toHaveAttribute('aria-disabled', 'true')
+    await user.click(within(sidebar).getByRole('switch', { name: 'Chat Area' }))
+    expect(playground).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('jumps to enabled check-in and supports the calendar disclosure by keyboard', async () => {
+    const user = userEvent.setup()
+    await renderPage('/profile', true)
+    const index = within(screen.getByRole('navigation', { name: 'Profile' }))
+    await user.click(index.getByRole('button', { name: 'Daily Check-in' }))
+
+    const checkin = screen.getByRole('region', { name: 'Daily Check-in' })
+    expect(checkin).toHaveFocus()
+    const disclosure = await within(checkin).findByRole('button', {
+      name: 'Daily Check-in',
+    })
+    expect(disclosure).toHaveAttribute('aria-expanded', 'true')
+    disclosure.focus()
+    await user.keyboard('{Enter}')
+    expect(disclosure).toHaveAttribute('aria-expanded', 'false')
+    expect(
+      within(checkin).queryByRole('button', { name: 'Next' })
+    ).not.toBeInTheDocument()
+
+    await user.keyboard('{Enter}')
+    expect(disclosure).toHaveAttribute('aria-expanded', 'true')
+    expect(
+      within(checkin).getByRole('button', { current: 'date' })
+    ).toBeVisible()
+    expect(within(checkin).getByText('Total check-ins')).toBeVisible()
+    expect(
+      within(checkin).getByRole('button', { name: 'Check in now' })
+    ).toBeEnabled()
   })
 
   it('a failed profile load offers retry before exposing account actions', async () => {

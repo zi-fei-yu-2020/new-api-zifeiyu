@@ -18,134 +18,236 @@ For commercial licensing, please contact support@quantumnous.com
 */
 
 .image-studio {
-  --studio-ink: #000;
-  --studio-paper: #fff;
-  --studio-surface: #f5f5f5;
-  --studio-line: #e5e5e5;
-  --studio-muted: #525252;
+  --studio-ink: var(--foreground);
+  --studio-paper: var(--card);
+  --studio-line: var(--border);
+  --studio-muted: var(--muted-foreground);
+  container: image-studio / inline-size;
   width: 100%;
-  max-width: 1600px;
+  max-width: 1440px;
   margin-inline: auto;
-  padding: 32px clamp(20px, 3vw, 48px) 40px;
+  padding: clamp(20px, 3vw, 32px) clamp(16px, 3vw, 40px) 36px;
   color: var(--studio-ink);
-  background: var(--studio-paper);
+  background: var(--background);
 }
 
 .studio-heading {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 20px;
-  padding-bottom: 28px;
-  border-bottom: 2px solid var(--studio-ink);
+  align-items: center;
+  gap: 10px 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--studio-line);
+  overflow-wrap: anywhere;
 }
 
-.studio-preview-badge {
-  flex-shrink: 0;
-  border: 1px solid var(--studio-line);
-  padding: 7px 10px;
-  font-size: 11px;
-  color: var(--studio-muted);
-  letter-spacing: 0.04em;
+.studio-view-tools {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.studio-focus-toggle[aria-pressed='true'] {
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  border-color: var(--input);
 }
 
 .studio-workspace {
   display: grid;
-  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
-  gap: clamp(28px, 3vw, 48px);
-  padding-top: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(16px, 2.5vw, 24px);
+  padding-top: 12px;
+}
+
+.studio-preview,
+.studio-controls,
+.studio-output {
+  border: 1px solid var(--studio-line);
+  border-radius: var(--radius-xl);
+  background: var(--studio-paper);
+  color: var(--card-foreground);
+}
+
+.studio-preview {
+  --studio-sheet-width: 35rem;
+  --studio-sheet-height: clamp(10rem, 34cqi, 22rem);
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  padding: clamp(10px, 1.7cqi, 18px);
+  overflow-wrap: anywhere;
+}
+
+.studio-workspace[data-preview-focused='true'] .studio-preview {
+  --studio-sheet-width: 55rem;
+  --studio-sheet-height: clamp(12rem, 38cqi, 32rem);
+}
+
+.studio-controls[hidden],
+.studio-workspace[data-preview-focused='true'] .studio-inspiration {
+  display: none;
+}
+
+.studio-frame-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  border-block-end: 1px solid var(--studio-line);
+  padding-block-end: 6px;
 }
 
 .studio-controls {
-  display: flex;
+  display: grid;
   min-width: 0;
-  flex-direction: column;
+  align-content: start;
+  gap: 10px;
+  padding: clamp(12px, 2cqi, 20px);
+  overflow-wrap: anywhere;
 }
 .studio-caption {
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--studio-muted);
 }
-.studio-model-select [data-slot='input-group'] {
+.studio-model-select [data-slot='input-group'],
+.studio-protocol[data-size='default'] {
   min-height: 44px;
-  border: 1px solid var(--studio-line);
-  box-shadow: none;
+}
+.studio-protocol[data-size='default'] {
+  height: auto;
+  white-space: normal;
+}
+.studio-protocol [data-slot='select-value'] {
+  display: block;
+  min-width: 0;
+  overflow: visible;
+  -webkit-line-clamp: unset;
 }
 .studio-prompt {
   field-sizing: fixed;
 }
+.studio-modes [aria-pressed] {
+  border-radius: var(--radius-md);
+}
 .studio-modes [aria-pressed='true'] {
-  color: var(--studio-ink);
-  background: var(--studio-paper);
-  border-bottom: 2px solid var(--studio-ink);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
 }
 .studio-modes [aria-pressed='false'] {
   color: var(--studio-muted);
 }
 .studio-ratios [aria-pressed='true'] {
-  color: var(--studio-ink);
-  background: var(--studio-surface);
-  border-color: var(--studio-ink);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  border-color: var(--input);
 }
 .image-studio button:focus-visible {
-  outline: 2px solid var(--studio-ink);
+  outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
 
 .studio-canvas {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+  --studio-ruler: color-mix(in oklab, var(--primary) 26%, var(--studio-line));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
   align-items: center;
-  justify-content: center;
-  min-height: 480px;
-  margin-top: 16px;
-  padding: 74px 40px;
-  background-color: var(--studio-surface);
-  background-image: radial-gradient(#d9d9d9 0.65px, transparent 0.65px);
-  background-size: 16px 16px;
+  justify-items: center;
+  gap: clamp(14px, 2cqi, 23px);
+  padding: clamp(13px, 2.2cqi, 24px);
+  border: 1px solid var(--studio-line);
+  border-radius: var(--radius-lg);
+  background:
+    repeating-linear-gradient(
+        90deg,
+        var(--studio-ruler) 0 1px,
+        transparent 1px 12px
+      )
+      center top / calc(100% - 28px) 5px no-repeat,
+    repeating-linear-gradient(var(--studio-ruler) 0 1px, transparent 1px 12px)
+      left center / 5px calc(100% - 28px) no-repeat,
+    radial-gradient(
+        color-mix(in oklab, var(--secondary-foreground) 18%, transparent) 0.5px,
+        transparent 0.9px
+      )
+      center / 16px 16px,
+    color-mix(in oklab, var(--secondary) 66%, var(--studio-paper));
 }
 
 .studio-canvas-caption,
 .studio-canvas-bottom {
-  position: absolute;
-  inset-inline: 20px;
   display: flex;
+  width: 100%;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   color: var(--studio-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
-}
-.studio-canvas-caption {
-  top: 18px;
+  overflow-wrap: anywhere;
 }
 .studio-canvas-bottom {
-  bottom: 14px;
-  min-height: 32px;
+  min-height: 20px;
+}
+.studio-empty-caption {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-block-start: 8px;
+  border-top: 1px solid var(--studio-line);
+}
+.studio-empty-caption > p {
+  max-width: 37ch;
 }
 
 .studio-paper {
   position: relative;
-  width: min(100%, 480px, calc(320px * var(--studio-ratio)));
+  display: grid;
+  place-items: center;
+  width: min(
+    100%,
+    var(--studio-sheet-width),
+    calc(var(--studio-sheet-height) * var(--studio-ratio))
+  );
   aspect-ratio: var(--studio-ratio);
+  border-radius: var(--radius-sm);
   background: var(--studio-paper);
+  color: var(--card-foreground);
   border: 1px solid var(--studio-line);
+  box-shadow: 0 8px 20px color-mix(in oklab, var(--foreground) 9%, transparent);
 }
-.studio-paper-content {
-  display: flex;
-  min-height: 100%;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  padding: 24px;
-  text-align: center;
+.studio-paper:has(.studio-paper-mark) {
+  background:
+    linear-gradient(var(--studio-line), var(--studio-line)) center / 82% 1px
+      no-repeat,
+    linear-gradient(var(--studio-line), var(--studio-line)) center / 1px 82%
+      no-repeat,
+    var(--studio-paper);
+}
+.studio-paper-mark {
+  box-sizing: content-box;
+  width: clamp(17px, 3cqi, 26px);
+  height: clamp(17px, 3cqi, 26px);
+  border: 1px solid var(--studio-line);
+  border-radius: var(--radius-lg);
+  padding: clamp(5px, 0.9cqi, 10px);
+  color: var(--studio-muted);
+  background: var(--studio-paper);
 }
 .studio-crop {
   position: absolute;
   width: 12px;
   height: 12px;
-  border-color: var(--studio-ink);
+  color: var(--primary);
   pointer-events: none;
 }
 .studio-crop-tl {
@@ -173,59 +275,71 @@ For commercial licensing, please contact support@quantumnous.com
   border-right: 1px solid;
 }
 
-@media (min-width: 1440px) {
-  .studio-canvas {
-    min-height: 550px;
+.studio-output-preview {
+  display: grid;
+  min-height: 12rem;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: color-mix(in oklab, var(--secondary) 46%, var(--studio-paper));
+}
+
+@container results (min-width: 32rem) {
+  .studio-output:not(:only-child) .studio-output-preview {
+    position: relative;
+    min-height: 0;
+    max-height: 65dvh;
+    aspect-ratio: 4 / 3;
+  }
+
+  .studio-output:not(:only-child) .studio-output-preview > img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
   }
 }
-@media (max-width: 1100px) {
-  .studio-workspace {
-    grid-template-columns: minmax(260px, 310px) minmax(0, 1fr);
-    gap: 24px;
-  }
-  .studio-canvas {
-    padding-inline: 24px;
-  }
-  .studio-paper-content {
-    padding: 16px;
-  }
+
+.studio-preview-dialog [data-slot='dialog-header'] {
+  min-height: 28px;
+  padding-right: 40px;
 }
-@media (max-width: 900px) {
+.studio-preview-dialog [data-slot='dialog-close'] {
+  width: 44px;
+  height: 44px;
+}
+.studio-preview-image {
+  max-height: min(
+    75dvh,
+    max(8rem, calc(var(--dialog-available-height, 100dvh - 2rem) - 9rem))
+  );
+}
+
+@container image-studio (min-width: 46rem) {
   .studio-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(
+        0,
+        clamp(17.5rem, 31cqi, 24rem)
+      );
+    padding-top: 16px;
+  }
+  .studio-workspace[data-preview-focused='true'] {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+  }
+  .studio-settings-jump {
+    display: none;
   }
   .studio-canvas {
-    min-height: 400px;
-  }
-  .studio-heading {
-    align-items: flex-start;
+    min-height: 24rem;
   }
 }
-@media (max-width: 480px) {
-  .image-studio {
-    padding: 24px 16px 32px;
-  }
-  .studio-heading {
-    gap: 12px;
-  }
-  .studio-preview-badge {
-    font-size: 10px;
-    padding: 5px 7px;
-  }
-  .studio-canvas {
-    min-height: 370px;
-    padding: 60px 24px 74px;
-  }
-  .studio-paper-content h3 {
-    font-size: 22px;
-  }
-  .studio-paper-content {
-    padding: 12px;
-  }
-  .studio-paper-content svg {
-    margin-bottom: 10px;
-    width: 24px;
-    height: 24px;
+
+@media (min-height: 51rem) {
+  @container image-studio (min-width: 46rem) {
+    .studio-workspace[data-preview-focused='false']
+      .studio-preview:has(.studio-canvas) {
+      position: sticky;
+      inset-block-start: 12px;
+    }
   }
 }

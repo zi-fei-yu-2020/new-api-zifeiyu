@@ -19,11 +19,9 @@ For commercial licensing, please contact support@quantumnous.com
 import { Code, DollarSign, Gauge, KeyRound, Shield, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-interface FeaturesProps {
-  className?: string
-}
+import { cn } from '@/lib/utils'
 
-export function Features(_props: FeaturesProps) {
+export function Features(props: { className?: string }) {
   const { t } = useTranslation()
 
   const features = [
@@ -62,43 +60,45 @@ export function Features(_props: FeaturesProps) {
   ]
 
   return (
-    <section className='relative z-10 bg-white px-5 py-16 sm:px-8 md:py-24'>
-      <div className='mx-auto max-w-6xl'>
-        <div className='mb-10 grid gap-7 sm:mb-16 sm:gap-8 md:grid-cols-[1fr_auto] md:items-end'>
-          <div>
-            <div className='mm-label mb-5'>{t('Index')}</div>
-            <h2 className='mm-display text-[clamp(2.2rem,8vw,6rem)] uppercase'>
-              {t('Core Features')}
-            </h2>
-          </div>
-          <p className='max-w-xs border-l-2 border-black pl-5 text-sm leading-relaxed text-neutral-600'>
+    <section
+      aria-labelledby='gateway-features'
+      className={cn('px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8', props.className)}
+    >
+      <div className='mx-auto max-w-7xl'>
+        <div className='border-border flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2 border-b pb-5'>
+          <h2
+            id='gateway-features'
+            className='text-2xl font-semibold tracking-tight text-balance sm:text-4xl'
+          >
+            {t('Core Features')}
+          </h2>
+          <p className='text-muted-foreground text-sm leading-relaxed'>
             {t('Built for developers, designed for scale')}
           </p>
         </div>
-
-        <div className='grid gap-px border-4 border-black bg-black sm:grid-cols-2 lg:grid-cols-3'>
+        <ul className='grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-12'>
           {features.map((feature) => (
-            <div
+            <li
               key={feature.title}
-              className='group bg-white p-5 transition-colors duration-100 hover:bg-black hover:text-white sm:p-8'
+              className='border-border/75 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 border-b py-5 sm:py-7'
             >
-              <div className='flex items-start justify-between gap-6'>
-                <span className='text-black transition-colors group-hover:text-white'>
-                  {feature.icon}
-                </span>
-                <span className='mm-label text-neutral-400 transition-colors group-hover:text-neutral-500'>
-                  {t('Feature')}
-                </span>
+              <span
+                aria-hidden='true'
+                className='text-primary mt-0.5 self-start [&_svg]:size-5'
+              >
+                {feature.icon}
+              </span>
+              <div className='min-w-0'>
+                <h3 className='text-base leading-snug font-semibold wrap-anywhere'>
+                  {feature.title}
+                </h3>
+                <p className='text-muted-foreground mt-1.5 text-sm leading-relaxed wrap-anywhere'>
+                  {feature.desc}
+                </p>
               </div>
-              <h3 className='mt-8 text-xl font-semibold tracking-tight sm:mt-14 sm:text-2xl'>
-                {feature.title}
-              </h3>
-              <p className='mt-3 text-sm leading-relaxed text-neutral-600 transition-colors group-hover:text-neutral-400'>
-                {feature.desc}
-              </p>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   )

@@ -174,17 +174,20 @@ export function LoginSessionsCard() {
 
   return (
     <>
-      <Card data-card-hover='false'>
-        <CardHeader>
-          <CardTitle>{t('Login sessions')}</CardTitle>
-          <CardDescription>
-            {t('Review and sign out devices currently using your account.')}
-          </CardDescription>
-          <CardAction>
+      <Card data-card-hover='false' className='@container/security-card'>
+        <CardHeader className='flex flex-col gap-3 @xl/security-card:flex-row @xl/security-card:justify-between'>
+          <div className='min-w-0 space-y-1 wrap-anywhere'>
+            <CardTitle>{t('Login sessions')}</CardTitle>
+            <CardDescription>
+              {t('Review and sign out devices currently using your account.')}
+            </CardDescription>
+          </div>
+          <CardAction className='max-w-full @xl/security-card:max-w-[50%] @xl/security-card:shrink-0'>
             <Button
               type='button'
               variant='outline'
               size='sm'
+              className='h-auto min-h-11 max-w-full px-3 py-2 wrap-anywhere whitespace-normal sm:min-h-9'
               disabled={!hasOtherSessions || revokeOthersMutation.isPending}
               onClick={() => setConfirmOthers(true)}
             >

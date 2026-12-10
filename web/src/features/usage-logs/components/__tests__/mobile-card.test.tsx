@@ -150,6 +150,21 @@ it('opens long channel text on tap and copies the complete value', async () => {
   ).toHaveFocus()
 })
 
+it('opens the matching request from its summary and returns keyboard focus on close', async () => {
+  const user = userEvent.setup()
+  renderLogs({ logs: [{ ...log, request_id: 'request-2026-inspect' }] })
+
+  const record = screen.getByRole('article')
+  const preview = within(record).getByTitle('Click to view full details')
+  preview.focus()
+  await user.keyboard('{Enter}')
+
+  const dialog = await screen.findByRole('dialog', { name: /Log Details/ })
+  expect(within(dialog).getByText('request-2026-inspect')).toBeVisible()
+  await user.keyboard('{Escape}')
+  await waitFor(() => expect(preview).toHaveFocus())
+})
+
 it.each([false, true])(
   'copies the full mobile model name with the keyboard without opening details when there is no mapping or difference (response observed: %s)',
   async (observed) => {

@@ -40,7 +40,7 @@ export function FAQPanel() {
     <PanelWrapper
       title={
         <span className='flex items-center gap-2'>
-          <span className='flex size-7 shrink-0 items-center justify-center border border-black/15 bg-white text-black'>
+          <span className='border-border bg-secondary text-secondary-foreground flex size-7 shrink-0 items-center justify-center rounded-md border'>
             <HelpCircle className='size-3.5' />
           </span>
           {t('FAQ')}
@@ -59,18 +59,14 @@ export function FAQPanel() {
             const key = item.id ?? `faq-${idx}`
             const value = `item-${key}`
             return (
-              <AccordionItem
-                key={key}
-                value={value}
-                className='border-black/20'
-              >
+              <AccordionItem key={key} value={value} className='border-border'>
                 <AccordionTrigger className='text-start hover:no-underline'>
                   <Markdown className='text-sm leading-relaxed font-semibold'>
                     {item.question}
                   </Markdown>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <Markdown className='text-sm text-black/55'>
+                  <Markdown className='text-muted-foreground text-sm'>
                     {item.answer}
                   </Markdown>
                 </AccordionContent>

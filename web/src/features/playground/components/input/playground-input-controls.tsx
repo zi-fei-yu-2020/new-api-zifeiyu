@@ -21,105 +21,41 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PromptInputButton } from '@/components/ai-elements/prompt-input'
-import { ModelGroupSelector } from '@/components/model-group-selector'
-
-import { getInputControlState } from '../../lib'
-import type { GroupOption, ModelOption } from '../../types'
 
 type PlaygroundInputControlsProps = {
-  disabled?: boolean
-  groups: GroupOption[]
-  groupValue: string
-  isGenerating?: boolean
-  isModelLoading?: boolean
-  models: ModelOption[]
-  modelValue: string
-  onGroupChange: (value: string) => void
-  onModelChange: (value: string) => void
+  canSubmit: boolean
+  shouldShowStop: boolean
   onStop?: () => void
-  text: string
   tools: ReactNode
 }
 
 export function PlaygroundInputControls({
-  disabled,
-  groups,
-  groupValue,
-  isGenerating,
-  isModelLoading = false,
-  models,
-  modelValue,
-  onGroupChange,
-  onModelChange,
+  canSubmit,
+  shouldShowStop,
   onStop,
-  text,
   tools,
 }: PlaygroundInputControlsProps) {
   const { t } = useTranslation()
-  const { canSubmit, isSelectorDisabled, shouldShowStop } =
-    getInputControlState({
-      disabled,
-      groups,
-      hasStopHandler: Boolean(onStop),
-      isGenerating,
-      isModelLoading,
-      models,
-      text,
-    })
-
-  const renderSelector = () => (
-    <ModelGroupSelector
-      selectedModel={modelValue}
-      models={models}
-      onModelChange={onModelChange}
-      selectedGroup={groupValue}
-      groups={groups}
-      onGroupChange={onGroupChange}
-      disabled={isSelectorDisabled}
-    />
-  )
-
-  const renderSubmitButton = () =>
-    shouldShowStop ? (
-      <PromptInputButton
-        className='border-destructive/25 bg-destructive/10 text-destructive hover:bg-destructive/15 font-medium'
-        onClick={onStop}
-        variant='secondary'
-      >
-        <SquareIcon className='fill-current' size={16} />
-        <span className='hidden sm:inline'>{t('Stop')}</span>
-        <span className='sr-only sm:hidden'>{t('Stop')}</span>
-      </PromptInputButton>
-    ) : (
-      <PromptInputButton
-        className='bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground h-8 px-3 font-medium shadow-sm'
-        disabled={!canSubmit}
-        type='submit'
-        variant='default'
-      >
-        <SendIcon size={16} />
-        <span className='hidden sm:inline'>{t('Send')}</span>
-        <span className='sr-only sm:hidden'>{t('Send')}</span>
-      </PromptInputButton>
-    )
 
   return (
-    <div className='flex w-full flex-col gap-2.5 md:flex-row md:items-center md:justify-between'>
-      <div className='flex min-w-0 items-center justify-end md:hidden'>
-        {renderSelector()}
-      </div>
-
-      <div className='flex items-center justify-between gap-2 md:justify-start'>
-        {tools}
-        <div className='flex items-center gap-1.5 md:hidden'>
-          {renderSubmitButton()}
-        </div>
-      </div>
-
-      <div className='hidden min-w-0 items-center gap-2 md:flex'>
-        {renderSelector()}
-        {renderSubmitButton()}
-      </div>
+    <div className='grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2'>
+      <div className='flex min-w-0 flex-wrap items-center'>{tools}</div>
+      <PromptInputButton
+        className='h-10 min-w-10 rounded-lg px-3'
+        disabled={!shouldShowStop && !canSubmit}
+        onClick={shouldShowStop ? onStop : undefined}
+        type={shouldShowStop ? 'button' : 'submit'}
+        variant={shouldShowStop ? 'destructive' : 'default'}
+      >
+        {shouldShowStop ? (
+          <SquareIcon className='size-4 fill-current' aria-hidden='true' />
+        ) : (
+          <SendIcon className='size-4' aria-hidden='true' />
+        )}
+        <span className='sr-only @sm/playground:not-sr-only'>
+          {shouldShowStop ? t('Stop') : t('Send')}
+        </span>
+      </PromptInputButton>
     </div>
   )
 }

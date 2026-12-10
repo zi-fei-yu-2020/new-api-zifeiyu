@@ -74,7 +74,7 @@ type RequestPluginConfigFieldProps = {
   /**
    * `row` is a setting of the form: short controls sit beside the title.
    * `compact` is a field of a list item, with a small title. `cell` is a
-   * table cell: the control alone, its title read by assistive technology.
+   * table cell: the title moves to the column header when the editor is wide.
    */
   layout?: 'row' | 'compact' | 'cell'
   onChange: (value: unknown) => void
@@ -119,12 +119,24 @@ export function RequestPluginConfigField(props: RequestPluginConfigFieldProps) {
     return (
       <Field
         orientation={layout === 'cell' ? 'horizontal' : 'vertical'}
-        className={layout === 'cell' ? 'h-8 w-auto items-center' : 'gap-1.5'}
+        className={
+          layout === 'cell'
+            ? 'min-w-0 items-center justify-between gap-2 pe-3 @min-[34rem]/plugin-fields:min-h-8 @min-[34rem]/plugin-fields:pe-0'
+            : 'gap-1.5'
+        }
       >
         {layout === 'cell' ? (
-          <FieldLabel htmlFor={props.id} className='sr-only'>
-            {title}
-          </FieldLabel>
+          <div className='flex min-w-0 items-center gap-1 @min-[34rem]/plugin-fields:contents'>
+            <FieldLabel
+              htmlFor={props.id}
+              className='text-xs wrap-anywhere @min-[34rem]/plugin-fields:sr-only'
+            >
+              {label}
+            </FieldLabel>
+            <div className='@min-[34rem]/plugin-fields:hidden'>
+              <RequestPluginFieldHint text={description} />
+            </div>
+          </div>
         ) : (
           <div className='flex items-center gap-1'>
             <FieldLabel htmlFor={props.id} className='text-xs'>
@@ -436,13 +448,20 @@ export function RequestPluginConfigField(props: RequestPluginConfigFieldProps) {
   if (layout === 'cell') {
     return (
       <Field data-invalid={invalid} className='min-w-0 gap-1'>
-        <FieldLabel
-          id={`${props.id}-label`}
-          htmlFor={props.id}
-          className='sr-only'
-        >
-          {title}
-        </FieldLabel>
+        <div className='flex min-w-0 items-center gap-1 @min-[34rem]/plugin-fields:contents'>
+          <FieldLabel
+            id={`${props.id}-label`}
+            htmlFor={props.id}
+            className='text-xs wrap-anywhere @min-[34rem]/plugin-fields:sr-only'
+          >
+            {label}
+          </FieldLabel>
+          {description && (
+            <div className='@min-[34rem]/plugin-fields:hidden'>
+              <RequestPluginFieldHint text={description} />
+            </div>
+          )}
+        </div>
         {control}
         {error}
       </Field>
@@ -472,7 +491,7 @@ export function RequestPluginConfigField(props: RequestPluginConfigFieldProps) {
     return (
       <Field
         data-invalid={invalid}
-        className='gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6'
+        className='gap-3 @lg/plugin-config:flex-row @lg/plugin-config:items-start @lg/plugin-config:justify-between @lg/plugin-config:gap-6'
       >
         <FieldContent className='min-w-0'>
           <FieldLabel id={`${props.id}-label`} htmlFor={props.id}>
@@ -484,8 +503,10 @@ export function RequestPluginConfigField(props: RequestPluginConfigFieldProps) {
         </FieldContent>
         <div
           className={cn(
-            'shrink-0 sm:w-56',
-            kind === 'boolean' ? 'w-auto sm:flex sm:justify-end' : 'w-full'
+            'min-w-0 shrink-0 @lg/plugin-config:w-56',
+            kind === 'boolean'
+              ? 'w-fit @lg/plugin-config:flex @lg/plugin-config:justify-end'
+              : 'w-full'
           )}
         >
           {kind === 'boolean' ? (

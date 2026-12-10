@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import type { LucideIcon } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import type { IconBadgeTone } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -51,27 +52,25 @@ interface StatCardProps {
   error?: boolean
   action?: ReactNode
   iconTone?: IconBadgeTone
+  prominent?: boolean
   compactMobile?: boolean
 }
 
 const TONE_CLASSES: Record<StatCardTone, string> = {
-  'accent-1': 'bg-black/85',
-  'accent-2': 'bg-black/70',
-  'accent-3': 'bg-black/55',
-}
-
-const LINE_TONE_CLASSES: Record<StatCardTone, string> = {
-  'accent-1': 'text-black',
-  'accent-2': 'text-black/85',
-  'accent-3': 'text-black/70',
+  'accent-1':
+    'text-[color:color-mix(in_oklab,var(--overview-accent-1)_62%,var(--foreground))]',
+  'accent-2':
+    'text-[color:color-mix(in_oklab,var(--overview-accent-2)_62%,var(--foreground))]',
+  'accent-3':
+    'text-[color:color-mix(in_oklab,var(--overview-accent-3)_62%,var(--foreground))]',
 }
 
 const DETAIL_TONE_CLASSES: Record<StatCardDetailTone, string> = {
-  default: 'text-black',
-  muted: 'text-black/55',
-  success: 'text-black font-semibold',
-  warning: 'text-black/75 font-semibold',
-  destructive: 'text-black underline',
+  default: 'text-foreground',
+  muted: 'text-muted-foreground',
+  success: 'text-foreground font-semibold',
+  warning: 'text-muted-foreground font-semibold',
+  destructive: 'text-foreground underline',
 }
 
 interface SparklineBucket {
@@ -135,18 +134,23 @@ function buildLineSparkline(values?: number[]) {
   }
 }
 
-function LineSparkline(props: { values?: number[]; tone: StatCardTone }) {
+function LineSparkline(props: {
+  values?: number[]
+  tone: StatCardTone
+  prominent?: boolean
+}) {
   const rawGradientId = useId()
   const gradientId = `stat-card-line-${rawGradientId.replaceAll(':', '')}`
   const paths = buildLineSparkline(props.values)
 
-  if (!paths) return <div className='h-8' aria-hidden='true' />
+  if (!paths) return null
 
   return (
     <div
       className={cn(
-        'relative h-8 overflow-hidden',
-        LINE_TONE_CLASSES[props.tone]
+        'h-full overflow-hidden',
+        props.prominent && 'border-border border-b pb-1',
+        TONE_CLASSES[props.tone]
       )}
       aria-hidden='true'
     >
@@ -157,10 +161,23 @@ function LineSparkline(props: { values?: number[]; tone: StatCardTone }) {
       >
         <defs>
           <linearGradient id={gradientId} x1='0' x2='0' y1='0' y2='1'>
-            <stop offset='0%' stopColor='currentColor' stopOpacity='0.12' />
+            <stop
+              offset='0%'
+              stopColor='currentColor'
+              stopOpacity={props.prominent ? 0.19 : 0.12}
+            />
             <stop offset='100%' stopColor='currentColor' stopOpacity='0' />
           </linearGradient>
         </defs>
+        {props.prominent && (
+          <path
+            d='M0 9H160M0 18H160M0 27H160'
+            fill='none'
+            stroke='var(--border)'
+            strokeDasharray='3 4'
+            vectorEffect='non-scaling-stroke'
+          />
+        )}
         <path d={paths.areaPath} fill={`url(#${gradientId})`} />
         <path
           d={paths.linePath}
@@ -168,7 +185,7 @@ function LineSparkline(props: { values?: number[]; tone: StatCardTone }) {
           stroke='currentColor'
           strokeLinecap='round'
           strokeLinejoin='round'
-          strokeWidth='1.75'
+          strokeWidth={props.prominent ? 2.5 : 1.75}
           vectorEffect='non-scaling-stroke'
         />
       </svg>
@@ -180,13 +197,16 @@ function BarSparkline(props: { values?: number[]; tone: StatCardTone }) {
   const sparkline = normalizeSparkline(props.values)
 
   return (
-    <div className='flex h-8 items-end gap-1' aria-hidden='true'>
+    <div
+      className={cn('flex h-8 items-end gap-1', TONE_CLASSES[props.tone])}
+      aria-hidden='true'
+    >
       {sparkline.map((bucket) => (
         <span
           key={bucket.position}
           className={cn(
             'flex-1 transition-colors',
-            bucket.height <= 0 ? 'bg-black/10' : TONE_CLASSES[props.tone]
+            bucket.height <= 0 ? 'bg-muted' : 'bg-current'
           )}
           style={{ height: `${bucket.height}%` }}
         />
@@ -201,9 +221,9 @@ function StatCardDetails(props: { details: StatCardDetail[] }) {
       {props.details.map((detail) => (
         <div
           key={detail.label}
-          className='border border-black/10 bg-white px-2.5 py-2'
+          className='border-border bg-card rounded-md border px-2.5 py-2'
         >
-          <div className='truncate text-[10px] leading-none font-semibold tracking-[0.12em] text-black/55 uppercase'>
+          <div className='text-muted-foreground truncate text-[10px] leading-none font-semibold tracking-[0.12em] uppercase'>
             {detail.label}
           </div>
           <div
@@ -222,52 +242,38 @@ function StatCardDetails(props: { details: StatCardDetail[] }) {
 }
 
 export function StatCard(props: StatCardProps) {
+  const { t } = useTranslation()
   const Icon = props.icon
   const tone = props.tone ?? 'accent-3'
   const sparklineVariant = props.sparklineVariant ?? 'bars'
+  const plotHeight = props.prominent ? 'h-28 sm:h-40' : 'h-8'
   let valueContent: ReactNode
   if (props.loading) {
     valueContent = (
-      <div
-        className={cn(
-          'flex flex-col',
-          props.compactMobile ? 'gap-1' : 'gap-1.5'
-        )}
-      >
-        <Skeleton className='h-5 w-16 sm:h-7 sm:w-24' />
+      <div className='flex min-w-0 flex-col gap-1.5'>
+        <Skeleton className={props.prominent ? 'h-8 w-24' : 'h-5 w-16'} />
         <Skeleton
           className={cn(
-            'h-3 w-24 sm:h-3.5 sm:w-32',
+            'h-3 w-24 max-w-full sm:w-32',
             props.compactMobile && 'hidden sm:block'
           )}
         />
       </div>
     )
-  } else if (props.error) {
-    valueContent = (
-      <div className='flex flex-col gap-1'>
-        <div className='mt-0.5 font-mono text-base font-bold tracking-tight break-all text-black tabular-nums sm:text-2xl'>
-          --
-        </div>
-        <p
-          className={cn(
-            'line-clamp-1 text-[11px] text-black/55 sm:text-xs',
-            props.compactMobile && 'hidden sm:block'
-          )}
-        >
-          {props.description}
-        </p>
-      </div>
-    )
   } else {
     valueContent = (
-      <div className='flex flex-col gap-1'>
-        <div className='text-foreground font-mono text-base font-semibold tracking-tight break-all tabular-nums sm:text-2xl'>
-          {props.value}
+      <div className='flex min-w-0 flex-col gap-1'>
+        <div
+          className={cn(
+            'text-foreground leading-tight font-semibold tracking-tight wrap-anywhere tabular-nums',
+            props.prominent ? 'text-3xl sm:text-4xl' : 'text-lg sm:text-xl'
+          )}
+        >
+          {props.error ? '--' : props.value}
         </div>
         <p
           className={cn(
-            'line-clamp-1 text-[11px] leading-relaxed text-black/55 sm:text-xs',
+            'line-clamp-1 text-[11px] leading-relaxed text-muted-foreground sm:text-xs',
             props.compactMobile && 'hidden sm:block'
           )}
         >
@@ -280,42 +286,61 @@ export function StatCard(props: StatCardProps) {
   let visualization: ReactNode
   if (props.details?.length) {
     visualization = <StatCardDetails details={props.details} />
+  } else if (props.prominent && props.loading) {
+    visualization = <Skeleton className='h-full w-full' />
+  } else if (props.prominent && !props.sparkline?.length) {
+    visualization = (
+      <div className='border-border text-muted-foreground grid h-full place-items-center border-b text-xs'>
+        {t('No data available')}
+      </div>
+    )
   } else if (sparklineVariant === 'line') {
-    visualization = <LineSparkline values={props.sparkline} tone={tone} />
-  } else {
+    visualization = (
+      <LineSparkline
+        values={props.sparkline}
+        tone={tone}
+        prominent={props.prominent}
+      />
+    )
+  } else if (props.sparkline?.length) {
     visualization = <BarSparkline values={props.sparkline} tone={tone} />
   }
 
   return (
     <div
+      role='group'
+      aria-label={props.title}
+      aria-busy={props.loading}
       className={cn(
-        'group flex flex-col justify-between sm:min-h-32 sm:gap-3',
-        props.compactMobile ? 'gap-1' : 'gap-1.5'
+        'flex min-w-0',
+        props.prominent
+          ? 'flex-col gap-4 sm:gap-6'
+          : 'items-end justify-between gap-3 sm:gap-5'
       )}
     >
-      <div className='flex items-start justify-between gap-1'>
-        <div className='flex items-center gap-1 text-[11px] font-semibold text-black sm:gap-2 sm:text-xs'>
-          <span
-            className={cn(
-              'flex shrink-0 items-center justify-center rounded-none border border-black/15 bg-white text-black',
-              props.compactMobile
-                ? 'size-4 [&>svg]:size-2.5 sm:size-7 sm:[&>svg]:size-3.5'
-                : 'size-7 [&>svg]:size-3.5'
-            )}
-            aria-hidden='true'
-          >
-            <Icon />
-          </span>
-          <span className='line-clamp-1 leading-snug sm:line-clamp-2'>
-            {props.title}
-          </span>
+      <div className='flex min-w-0 flex-1 flex-col gap-2'>
+        <div className='flex items-start justify-between gap-2'>
+          <div className='text-muted-foreground flex min-w-0 items-center gap-2 text-sm font-medium'>
+            <Icon className='size-3.5 shrink-0' aria-hidden='true' />
+            <span className='min-w-0 leading-snug wrap-anywhere'>
+              {props.title}
+            </span>
+          </div>
+          {props.action && <div className='shrink-0'>{props.action}</div>}
         </div>
-        {props.action && <div className='shrink-0'>{props.action}</div>}
+        {valueContent}
       </div>
 
-      {valueContent}
-
-      <div className='hidden sm:block'>{visualization}</div>
+      {visualization && (
+        <div
+          className={cn(
+            !props.details?.length && plotHeight,
+            !props.prominent && 'hidden w-1/3 max-w-32 shrink-0 sm:block'
+          )}
+        >
+          {visualization}
+        </div>
+      )}
     </div>
   )
 }

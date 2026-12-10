@@ -19,12 +19,17 @@ For commercial licensing, please contact support@quantumnous.com
 import { cn } from '@/lib/utils'
 
 import { useSuppressSettingsSectionHeader } from './settings-page-context'
+import {
+  SettingsSectionNavigation,
+  type SettingsOutlineEntry,
+} from './settings-section-navigation'
 
 type SettingsSectionProps = {
   title: string
   titleProps?: React.HTMLAttributes<HTMLHeadingElement>
   children: React.ReactNode
   className?: string
+  outline?: readonly SettingsOutlineEntry[]
 }
 
 export function SettingsSection({
@@ -32,22 +37,38 @@ export function SettingsSection({
   titleProps,
   children,
   className,
+  outline,
 }: SettingsSectionProps) {
   const suppressHeader = useSuppressSettingsSectionHeader()
 
   return (
-    <section className={cn('flex flex-col gap-4', className)}>
-      {!suppressHeader && (
-        <div className='flex flex-col gap-1'>
-          <h3
-            {...titleProps}
-            className={cn('text-base font-semibold', titleProps?.className)}
-          >
-            {title}
-          </h3>
-        </div>
+    <section
+      className={cn(
+        '@container/settings bg-card text-card-foreground border-border flex min-w-0 flex-col gap-4 rounded-xl border p-4 sm:gap-5 sm:px-6 sm:py-5',
+        className
       )}
-      {children}
+    >
+      {!suppressHeader && (
+        <h3
+          {...titleProps}
+          className={cn(
+            'text-lg leading-snug font-semibold tracking-tight wrap-anywhere',
+            titleProps?.className
+          )}
+        >
+          {title}
+        </h3>
+      )}
+      {outline && outline.length > 1 ? (
+        <>
+          <SettingsSectionNavigation title={title} entries={outline} />
+          <div className='[&_[tabindex="-1"]:focus:is(h3,h4,label,[role=heading])]:text-primary min-w-0 [&_:is(input,button,textarea,select,[tabindex])]:scroll-mt-[calc(var(--settings-outline-height,3rem)+1rem)]'>
+            {children}
+          </div>
+        </>
+      ) : (
+        children
+      )}
     </section>
   )
 }

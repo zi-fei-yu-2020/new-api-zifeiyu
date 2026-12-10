@@ -31,17 +31,24 @@ import { cn } from '@/lib/utils'
 
 import { PanelWrapper } from '../ui/panel-wrapper'
 
-const STATUS_COLOR_MAP: Record<number, string> = {
-  1: 'bg-black',
-  0: 'bg-black/25',
-  2: 'bg-black/60',
-  3: 'bg-black/80',
+const STATUS_MARK_CLASSES: Record<number, string> = {
+  0: 'border-muted-foreground rounded-full border',
+  1: 'rounded-full bg-[color:color-mix(in_oklab,var(--success)_60%,var(--foreground))]',
+  2: 'rounded-xs bg-[color:color-mix(in_oklab,var(--warning)_60%,var(--foreground))]',
+  3: 'rotate-45 rounded-xs bg-[color:color-mix(in_oklab,var(--info)_60%,var(--foreground))]',
 }
-const DEFAULT_STATUS_COLOR = 'bg-black/15'
+const DEFAULT_STATUS_MARK =
+  'border-muted-foreground rounded-full border border-dashed'
 
 const StatusDot = memo(function StatusDot(props: { status: number }) {
-  const color = STATUS_COLOR_MAP[props.status] ?? DEFAULT_STATUS_COLOR
-  return <span className={cn('inline-block size-2 rounded-none', color)} />
+  return (
+    <span
+      className={cn(
+        'inline-block size-2 shrink-0',
+        STATUS_MARK_CLASSES[props.status] ?? DEFAULT_STATUS_MARK
+      )}
+    />
+  )
 })
 
 export function UptimePanel() {
@@ -97,7 +104,7 @@ export function UptimePanel() {
     <PanelWrapper
       title={
         <span className='flex items-center gap-2'>
-          <span className='flex size-7 shrink-0 items-center justify-center border border-black/15 bg-white text-black'>
+          <span className='border-border bg-secondary text-secondary-foreground flex size-7 shrink-0 items-center justify-center rounded-md border'>
             <Activity className='size-3.5' />
           </span>
           {t('Uptime')}
@@ -128,12 +135,12 @@ export function UptimePanel() {
         <div>
           {groups.map((group, groupIdx) => (
             <div key={group.categoryName}>
-              <div className='border-b border-black/10 bg-black/5 px-3 py-2 sm:px-5'>
+              <div className='border-border bg-muted border-b px-3 py-2 sm:px-5'>
                 <div className='flex items-center gap-2'>
-                  <h4 className='text-[10px] font-semibold tracking-[0.16em] text-black/55 uppercase'>
+                  <h4 className='text-muted-foreground text-[10px] font-semibold tracking-[0.16em] uppercase'>
                     {group.categoryName}
                   </h4>
-                  <span className='font-mono text-xs text-black/40 tabular-nums'>
+                  <span className='text-muted-foreground font-mono text-xs tabular-nums'>
                     {group.monitors?.length || 0}
                   </span>
                 </div>
@@ -144,19 +151,19 @@ export function UptimePanel() {
                   <div
                     key={monitor.name}
                     className={cn(
-                      'hover:bg-black/5 flex items-center justify-between gap-2 px-3 py-2 transition-colors sm:px-5 sm:py-2.5',
+                      'hover:bg-muted flex items-center justify-between gap-2 px-3 py-2 transition-colors sm:px-5 sm:py-2.5',
                       monitorIdx < (group.monitors?.length || 0) - 1 &&
-                        'border-black/20 border-b',
+                        'border-border border-b',
                       groupIdx < groups.length - 1 &&
                         monitorIdx === (group.monitors?.length || 0) - 1 &&
-                        'border-black/10 border-b'
+                        'border-border border-b'
                     )}
                   >
                     <div className='flex min-w-0 items-center gap-2.5'>
                       <StatusDot status={monitor.status} />
                       <span className='truncate text-sm'>{monitor.name}</span>
                       {monitor.group && (
-                        <span className='shrink-0 text-xs text-black/40'>
+                        <span className='text-muted-foreground shrink-0 text-xs'>
                           ({monitor.group})
                         </span>
                       )}

@@ -49,7 +49,7 @@ function InputOTPGroup({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot='input-otp-group'
       className={cn(
-        'has-aria-invalid:border-destructive has-aria-invalid:ring-destructive/20 flex items-center rounded-none has-aria-invalid:ring-3',
+        'has-aria-invalid:border-destructive has-aria-invalid:ring-destructive/20 flex items-center rounded-md has-aria-invalid:ring-3',
         className
       )}
       {...props}
@@ -72,7 +72,7 @@ function InputOTPSlot({
       data-slot='input-otp-slot'
       data-active={isActive}
       className={cn(
-        'border-input aria-invalid:border-destructive data-[active=true]:border-ring data-[active=true]:ring-ring/50 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 relative flex size-8 items-center justify-center border-y border-r border-black text-sm transition-none outline-none first:rounded-l-none first:border-l last:rounded-r-none data-[active=true]:z-10 data-[active=true]:ring-3',
+        'border-muted-foreground/75 aria-invalid:border-destructive data-[active=true]:border-ring data-[active=true]:ring-ring/50 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 relative flex size-8 items-center justify-center border-y border-r bg-card text-card-foreground text-sm transition-none outline-none first:rounded-l-md first:border-l last:rounded-r-md data-[active=true]:z-10 data-[active=true]:ring-3',
         className
       )}
       {...props}

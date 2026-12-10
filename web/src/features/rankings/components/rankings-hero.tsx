@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@/lib/utils'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 import type { RankingPeriod } from '../types'
 
@@ -42,52 +42,42 @@ export function RankingsHero(props: RankingsHeroProps) {
   const { t } = useTranslation()
 
   return (
-    <section className='space-y-5'>
-      <div className='space-y-2'>
-        <h1 className='font-serif text-[clamp(2.5rem,6vw,4rem)] leading-[0.95] font-semibold tracking-tighter'>
+    <section className='border-border flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:pb-5'>
+      <div className='min-w-0'>
+        <h1 className='text-foreground text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold tracking-tight wrap-anywhere'>
           {t('Rankings')}
         </h1>
-        <p className='text-muted-foreground mt-3 max-w-2xl text-sm leading-relaxed'>
+        <p className='text-muted-foreground mt-2 max-w-xl text-sm leading-relaxed text-pretty wrap-anywhere'>
           {t(
             'Discover the most-used models and rising vendors on the platform, updated from live usage data.'
           )}
         </p>
       </div>
 
-      {/* Underline tabs for period — clean and unobtrusive. */}
-      <div
-        role='tablist'
-        aria-label={t('Period')}
-        className='border-border flex items-center border-b'
+      <Tabs
+        value={props.period}
+        onValueChange={(value) => {
+          const period = PERIODS.find((option) => option.id === value)
+          if (period) props.onPeriodChange(period.id)
+        }}
+        className='w-full min-w-0 sm:w-auto sm:max-w-[48%] sm:shrink-0'
       >
-        {PERIODS.map((p) => {
-          const isActive = props.period === p.id
-          return (
-            <button
-              key={p.id}
-              role='tab'
-              type='button'
-              aria-selected={isActive}
-              onClick={() => props.onPeriodChange(p.id)}
-              className={cn(
-                'relative -mb-px px-3 py-2 font-mono text-xs tracking-[0.14em] uppercase transition-none outline-none focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4',
-                isActive
-                  ? 'text-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
+        <TabsList
+          variant='line'
+          aria-label={t('Period')}
+          className='grid h-auto w-full min-w-0 grid-cols-4 items-stretch gap-1 border-0'
+        >
+          {PERIODS.map((period) => (
+            <TabsTrigger
+              key={period.id}
+              value={period.id}
+              className='data-active:text-primary h-auto min-h-11 min-w-0 px-1.5 py-2 text-center text-xs leading-snug wrap-anywhere whitespace-normal sm:min-h-9 sm:px-3 sm:text-sm'
             >
-              {t(p.labelKey)}
-              <span
-                aria-hidden
-                className={cn(
-                  'bg-foreground absolute inset-x-2 -bottom-px h-[2px] transition-opacity',
-                  isActive ? 'opacity-100' : 'opacity-0'
-                )}
-              />
-            </button>
-          )
-        })}
-      </div>
+              {t(period.labelKey)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
     </section>
   )
 }

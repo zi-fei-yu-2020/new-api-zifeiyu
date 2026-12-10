@@ -69,8 +69,8 @@ export function PaymentConfirmDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className='max-sm:w-[calc(100vw-1.5rem)] sm:max-w-md'>
-        <AlertDialogHeader>
+      <AlertDialogContent className='w-[calc(100%-2rem)] p-4 sm:p-6'>
+        <AlertDialogHeader className='place-items-start text-start'>
           <AlertDialogTitle className='text-xl font-semibold'>
             {t('Confirm Payment')}
           </AlertDialogTitle>
@@ -79,83 +79,96 @@ export function PaymentConfirmDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <div className='space-y-3 py-3 sm:space-y-4 sm:py-4'>
-          <div className='flex items-center justify-between'>
-            <span className='text-muted-foreground text-sm'>
-              {t('Topup Amount')}
-            </span>
-            <span className='text-lg font-semibold'>
-              {formatLocalCurrencyAmount(topupAmount * usdExchangeRate, {
-                digitsLarge: 2,
-                digitsSmall: 2,
-                abbreviate: false,
-              })}
-            </span>
-          </div>
-
-          <div className='flex items-center justify-between'>
-            <span className='text-muted-foreground text-sm'>
-              {t('You Pay')}
-            </span>
-            {calculating ? (
-              <Skeleton className='h-6 w-24' />
-            ) : (
-              <div className='flex items-baseline gap-2'>
-                <span className='text-2xl font-semibold'>
-                  {formatCurrency(paymentAmount)}
-                  {isBepusdt && ' USD'}
-                </span>
-                {hasDiscount && (
-                  <span className='text-muted-foreground text-sm line-through'>
-                    {formatCurrency(originalAmount)}
-                    {isBepusdt && ' USD'}
-                  </span>
+        <div className='flex min-w-0 flex-col gap-2.5'>
+          <dl>
+            <div
+              aria-busy={calculating}
+              className='bg-primary/8 grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-start gap-3 rounded-lg p-3'
+            >
+              <dt className='font-medium wrap-anywhere'>{t('You Pay')}</dt>
+              <dd className='flex min-w-0 flex-col items-end gap-0.5 text-end tabular-nums'>
+                {calculating ? (
+                  <Skeleton className='h-7 w-24 max-w-full' />
+                ) : (
+                  <>
+                    <span className='max-w-full text-2xl leading-tight font-semibold wrap-anywhere'>
+                      {formatCurrency(paymentAmount)}
+                      {isBepusdt && ' USD'}
+                    </span>
+                    {hasDiscount && (
+                      <s className='text-muted-foreground max-w-full text-xs wrap-anywhere'>
+                        {formatCurrency(originalAmount)}
+                        {isBepusdt && ' USD'}
+                      </s>
+                    )}
+                  </>
                 )}
-              </div>
-            )}
-          </div>
+              </dd>
+            </div>
+          </dl>
 
-          {hasDiscount && !calculating && (
-            <div className='bg-muted/50 rounded-lg p-3'>
-              <div className='flex items-center justify-between text-sm'>
-                <span className='text-muted-foreground'>{t('You save')}</span>
-                <span className='font-semibold text-green-600'>
+          <dl className='divide-border divide-y'>
+            <div className='grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-baseline gap-3 px-3 py-2.5'>
+              <dt className='text-muted-foreground wrap-anywhere'>
+                {t('Topup Amount')}
+              </dt>
+              <dd className='min-w-0 text-end font-medium wrap-anywhere tabular-nums'>
+                {formatLocalCurrencyAmount(topupAmount * usdExchangeRate, {
+                  digitsLarge: 2,
+                  digitsSmall: 2,
+                  abbreviate: false,
+                })}
+              </dd>
+            </div>
+            {hasDiscount && !calculating && (
+              <div className='grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-baseline gap-3 px-3 py-2.5'>
+                <dt className='text-muted-foreground wrap-anywhere'>
+                  {t('You save')}
+                </dt>
+                <dd className='text-success-emphasis min-w-0 text-end font-semibold wrap-anywhere tabular-nums'>
                   {formatCurrency(discountAmount)}
                   {isBepusdt && ' USD'}
-                </span>
+                </dd>
               </div>
-            </div>
-          )}
-
-          <div className='border-t pt-4'>
-            <div className='flex items-center justify-between'>
-              <span className='text-muted-foreground text-sm'>
+            )}
+            <div className='grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-start gap-3 px-3 py-2.5'>
+              <dt className='text-muted-foreground wrap-anywhere'>
                 {t('Payment Method')}
-              </span>
-              <div className='flex items-center gap-2'>
-                {getPaymentIcon(
-                  paymentMethod?.type,
-                  'h-4 w-4',
-                  paymentMethod?.icon,
-                  paymentMethod?.name
-                )}
-                <span className='font-medium'>{paymentMethod?.name}</span>
-              </div>
+              </dt>
+              <dd className='flex min-w-0 items-start justify-end gap-1.5 text-end'>
+                <span aria-hidden='true' className='mt-0.5 shrink-0'>
+                  {getPaymentIcon(
+                    paymentMethod?.type,
+                    'h-4 w-4',
+                    paymentMethod?.icon,
+                    paymentMethod?.name
+                  )}
+                </span>
+                <span className='min-w-0 font-medium wrap-anywhere'>
+                  {paymentMethod?.name}
+                </span>
+              </dd>
             </div>
-          </div>
+          </dl>
         </div>
 
-        <AlertDialogFooter className='grid grid-cols-2 gap-2 sm:flex'>
-          <AlertDialogCancel disabled={processing}>
+        <AlertDialogFooter className='-mx-4 -mb-4 grid gap-2 min-[400px]:grid-cols-2 sm:-mx-6 sm:-mb-6 sm:flex'>
+          <AlertDialogCancel
+            className='h-auto min-h-9 max-w-full py-1 whitespace-normal'
+            disabled={processing}
+          >
             {t('Cancel')}
           </AlertDialogCancel>
           <AlertDialogAction
+            className='h-auto min-h-9 max-w-full py-1 whitespace-normal'
             onClick={onConfirm}
             disabled={
               processing || (isBepusdt && (calculating || paymentAmount <= 0))
             }
           >
-            {processing && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
+            {processing && (
+              <Loader2 aria-hidden='true' className='size-4 animate-spin' />
+            )}
             {t('Confirm Payment')}
           </AlertDialogAction>
         </AlertDialogFooter>

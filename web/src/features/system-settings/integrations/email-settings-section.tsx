@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
@@ -43,6 +43,8 @@ import {
   SettingsControlChildren,
   SettingsControlGroup,
   SettingsForm,
+  SettingsFormGrid,
+  SettingsFormGroup,
   SettingsSwitchContent,
   SettingsSwitchItem,
 } from '../components/settings-form-layout'
@@ -75,6 +77,10 @@ export function EmailSettingsSection({
   defaultValues,
 }: EmailSettingsSectionProps) {
   const { t } = useTranslation()
+  const deliveryId = useId()
+  const notificationsId = useId()
+  const deliveryTitle = t('Email')
+  const notificationsTitle = t('Notifications')
   const updateOption = useUpdateOption()
   const emailSchema = createEmailSchema(t)
   const initialValues = useMemo(
@@ -234,408 +240,447 @@ export function EmailSettingsSection({
   }
 
   return (
-    <SettingsSection title={t('Email & Notifications')}>
+    <SettingsSection
+      title={t('Email & Notifications')}
+      outline={[
+        { id: deliveryId, title: deliveryTitle },
+        { id: notificationsId, title: notificationsTitle },
+      ]}
+    >
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)} autoComplete='off'>
           <SettingsPageFormActions
             onSave={form.handleSubmit(onSubmit)}
             isSaving={isSaving}
           />
-          <FormField
-            control={form.control}
-            name='EmailProvider'
-            render={({ field }) => (
-              <FormItem data-settings-form-span='full'>
-                <FormLabel>{t('Email sending method')}</FormLabel>
-                <FormControl>
-                  <RadioGroup
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    disabled={isSaving}
-                    className='grid-cols-1 gap-3 sm:grid-cols-2'
-                  >
-                    <Label
-                      className='flex cursor-pointer items-center gap-3 rounded-lg border p-4'
-                      htmlFor='email-provider-smtp'
-                    >
-                      <RadioGroupItem value='smtp' id='email-provider-smtp' />
-                      SMTP
-                    </Label>
-                    <Label
-                      className='flex cursor-pointer items-center gap-3 rounded-lg border p-4'
-                      htmlFor='email-provider-resend'
-                    >
-                      <RadioGroupItem
-                        value='resend'
-                        id='email-provider-resend'
-                      />
-                      Resend API
-                    </Label>
-                  </RadioGroup>
-                </FormControl>
-                <FormDescription>
-                  {t(
-                    'Only the selected method sends email. The other method keeps its settings.'
-                  )}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          {provider === 'resend' ? (
-            <>
+          <SettingsFormGroup headingId={deliveryId} title={deliveryTitle}>
+            <SettingsFormGrid>
               <FormField
                 control={form.control}
-                name='ResendFrom'
+                name='EmailProvider'
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('Sender email address')}</FormLabel>
+                  <FormItem data-settings-form-span='full'>
+                    <FormLabel>{t('Email sending method')}</FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        autoComplete='off'
+                      <RadioGroup
+                        value={field.value}
+                        onValueChange={field.onChange}
                         disabled={isSaving}
-                        type='email'
-                        placeholder='noreply@example.com'
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      {t('The domain must be verified in Resend')}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name='ResendSenderName'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('Sender name')}</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        autoComplete='off'
-                        disabled={isSaving}
-                        placeholder='New API'
-                      />
+                        className='grid-cols-1 gap-3 sm:grid-cols-2'
+                      >
+                        <Label
+                          className='flex cursor-pointer items-center gap-3 rounded-lg border p-4'
+                          htmlFor='email-provider-smtp'
+                        >
+                          <RadioGroupItem
+                            value='smtp'
+                            id='email-provider-smtp'
+                          />
+                          SMTP
+                        </Label>
+                        <Label
+                          className='flex cursor-pointer items-center gap-3 rounded-lg border p-4'
+                          htmlFor='email-provider-resend'
+                        >
+                          <RadioGroupItem
+                            value='resend'
+                            id='email-provider-resend'
+                          />
+                          Resend API
+                        </Label>
+                      </RadioGroup>
                     </FormControl>
                     <FormDescription>
                       {t(
-                        'The name recipients see. Leave blank to use the site name.'
+                        'Only the selected method sends email. The other method keeps its settings.'
                       )}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name='ResendApiKey'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('Resend API key')}</FormLabel>
-                    <FormControl>
-                      <PasswordInput
-                        {...field}
-                        autoComplete='new-password'
-                        disabled={isSaving}
-                        placeholder={t('Enter new token to update')}
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      {t('Leave blank to keep the existing key')}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </>
-          ) : (
-            <>
-              <FormField
-                control={form.control}
-                name='SMTPServer'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('SMTP Host')}</FormLabel>
-                    <FormControl>
-                      <Input
-                        autoComplete='off'
-                        placeholder={t('smtp.example.com')}
-                        {...field}
-                        onChange={(event) => field.onChange(event.target.value)}
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      {t('Hostname or IP of your SMTP provider')}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {provider === 'resend' ? (
+                <>
+                  <FormField
+                    control={form.control}
+                    name='ResendFrom'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Sender email address')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            autoComplete='off'
+                            disabled={isSaving}
+                            type='email'
+                            placeholder='noreply@example.com'
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t('The domain must be verified in Resend')}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name='ResendSenderName'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Sender name')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            autoComplete='off'
+                            disabled={isSaving}
+                            placeholder='New API'
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t(
+                            'The name recipients see. Leave blank to use the site name.'
+                          )}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name='ResendApiKey'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Resend API key')}</FormLabel>
+                        <FormControl>
+                          <PasswordInput
+                            {...field}
+                            autoComplete='new-password'
+                            disabled={isSaving}
+                            placeholder={t('Enter new token to update')}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t('Leave blank to keep the existing key')}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </>
+              ) : (
+                <>
+                  <FormField
+                    control={form.control}
+                    name='SMTPServer'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('SMTP Host')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            autoComplete='off'
+                            placeholder={t('smtp.example.com')}
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t('Hostname or IP of your SMTP provider')}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              <div className='grid gap-6 md:grid-cols-2'>
-                <FormField
-                  control={form.control}
-                  name='SMTPPort'
-                  render={({ field }) => (
+                  <div className='grid gap-6 md:grid-cols-2'>
+                    <FormField
+                      control={form.control}
+                      name='SMTPPort'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t('Port')}</FormLabel>
+                          <FormControl>
+                            <Input
+                              autoComplete='off'
+                              type='number'
+                              placeholder='587'
+                              {...field}
+                              onChange={(event) =>
+                                field.onChange(event.target.value)
+                              }
+                            />
+                          </FormControl>
+                          <FormDescription>
+                            {t('Common ports include 25, 465, and 587')}
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
                     <FormItem>
-                      <FormLabel>{t('Port')}</FormLabel>
+                      <FormLabel>{t('SMTP encryption')}</FormLabel>
                       <FormControl>
-                        <Input
-                          autoComplete='off'
-                          type='number'
-                          placeholder='587'
-                          {...field}
-                          onChange={(event) =>
-                            field.onChange(event.target.value)
-                          }
-                        />
+                        <RadioGroup
+                          value={getSmtpSecurityMode({
+                            SMTPSSLEnabled: smtpSSL,
+                            SMTPStartTLSEnabled: smtpStartTLS,
+                          })}
+                          onValueChange={(value) => {
+                            const mode = value as SmtpSecurityMode
+                            form.setValue(
+                              'SMTPSSLEnabled',
+                              mode === 'ssl_tls',
+                              {
+                                shouldDirty: true,
+                              }
+                            )
+                            form.setValue(
+                              'SMTPStartTLSEnabled',
+                              mode === 'starttls',
+                              {
+                                shouldDirty: true,
+                              }
+                            )
+                          }}
+                          className='gap-3'
+                        >
+                          <div className='flex items-center gap-2'>
+                            <RadioGroupItem
+                              value='none'
+                              id='smtp-security-none'
+                            />
+                            <Label
+                              htmlFor='smtp-security-none'
+                              className='cursor-pointer font-normal'
+                            >
+                              {t('No encryption')}
+                            </Label>
+                          </div>
+                          <div className='flex items-center gap-2'>
+                            <RadioGroupItem
+                              value='ssl_tls'
+                              id='smtp-security-ssl-tls'
+                            />
+                            <Label
+                              htmlFor='smtp-security-ssl-tls'
+                              className='cursor-pointer font-normal'
+                            >
+                              {t('SSL/TLS')}
+                            </Label>
+                          </div>
+                          <div className='flex items-center gap-2'>
+                            <RadioGroupItem
+                              value='starttls'
+                              id='smtp-security-starttls'
+                            />
+                            <Label
+                              htmlFor='smtp-security-starttls'
+                              className='cursor-pointer font-normal'
+                            >
+                              {t('STARTTLS')}
+                            </Label>
+                          </div>
+                        </RadioGroup>
                       </FormControl>
                       <FormDescription>
-                        {t('Common ports include 25, 465, and 587')}
+                        {t('Choose one SMTP transport security mode')}
                       </FormDescription>
-                      <FormMessage />
                     </FormItem>
-                  )}
-                />
 
-                <FormItem>
-                  <FormLabel>{t('SMTP encryption')}</FormLabel>
-                  <FormControl>
-                    <RadioGroup
-                      value={getSmtpSecurityMode({
-                        SMTPSSLEnabled: smtpSSL,
-                        SMTPStartTLSEnabled: smtpStartTLS,
-                      })}
-                      onValueChange={(value) => {
-                        const mode = value as SmtpSecurityMode
-                        form.setValue('SMTPSSLEnabled', mode === 'ssl_tls', {
-                          shouldDirty: true,
-                        })
-                        form.setValue(
-                          'SMTPStartTLSEnabled',
-                          mode === 'starttls',
-                          {
-                            shouldDirty: true,
-                          }
-                        )
-                      }}
-                      className='gap-3'
-                    >
-                      <div className='flex items-center gap-2'>
-                        <RadioGroupItem value='none' id='smtp-security-none' />
-                        <Label
-                          htmlFor='smtp-security-none'
-                          className='cursor-pointer font-normal'
-                        >
-                          {t('No encryption')}
-                        </Label>
-                      </div>
-                      <div className='flex items-center gap-2'>
-                        <RadioGroupItem
-                          value='ssl_tls'
-                          id='smtp-security-ssl-tls'
-                        />
-                        <Label
-                          htmlFor='smtp-security-ssl-tls'
-                          className='cursor-pointer font-normal'
-                        >
-                          {t('SSL/TLS')}
-                        </Label>
-                      </div>
-                      <div className='flex items-center gap-2'>
-                        <RadioGroupItem
-                          value='starttls'
-                          id='smtp-security-starttls'
-                        />
-                        <Label
-                          htmlFor='smtp-security-starttls'
-                          className='cursor-pointer font-normal'
-                        >
-                          {t('STARTTLS')}
-                        </Label>
-                      </div>
-                    </RadioGroup>
-                  </FormControl>
-                  <FormDescription>
-                    {t('Choose one SMTP transport security mode')}
-                  </FormDescription>
-                </FormItem>
-
-                <FormField
-                  control={form.control}
-                  name='SMTPInsecureSkipVerify'
-                  render={({ field }) => (
-                    <SettingsSwitchItem>
-                      <SettingsSwitchContent>
-                        <FormLabel>
-                          {t('Skip SMTP TLS certificate verification')}
-                        </FormLabel>
-                        <FormDescription>
-                          {t(
-                            'Allow self-signed or hostname-mismatched SMTP certificates'
-                          )}
-                        </FormDescription>
-                      </SettingsSwitchContent>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                    </SettingsSwitchItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name='SMTPForceAuthLogin'
-                  render={({ field }) => (
-                    <SettingsSwitchItem>
-                      <SettingsSwitchContent>
-                        <FormLabel>{t('Force AUTH LOGIN')}</FormLabel>
-                        <FormDescription>
-                          {t(
-                            'Force SMTP authentication using AUTH LOGIN method'
-                          )}
-                        </FormDescription>
-                      </SettingsSwitchContent>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                    </SettingsSwitchItem>
-                  )}
-                />
-              </div>
-
-              <FormField
-                control={form.control}
-                name='SMTPAccount'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('Username')}</FormLabel>
-                    <FormControl>
-                      <Input
-                        autoComplete='off'
-                        placeholder={t('noreply@example.com')}
-                        {...field}
-                        onChange={(event) => field.onChange(event.target.value)}
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      {t(
-                        'Account used when authenticating with the SMTP server'
+                    <FormField
+                      control={form.control}
+                      name='SMTPInsecureSkipVerify'
+                      render={({ field }) => (
+                        <SettingsSwitchItem>
+                          <SettingsSwitchContent>
+                            <FormLabel>
+                              {t('Skip SMTP TLS certificate verification')}
+                            </FormLabel>
+                            <FormDescription>
+                              {t(
+                                'Allow self-signed or hostname-mismatched SMTP certificates'
+                              )}
+                            </FormDescription>
+                          </SettingsSwitchContent>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                        </SettingsSwitchItem>
                       )}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name='SMTPFrom'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('From Address')}</FormLabel>
-                    <FormControl>
-                      <Input
-                        autoComplete='off'
-                        placeholder={t('New API &lt;noreply@example.com&gt;')}
-                        {...field}
-                        onChange={(event) => field.onChange(event.target.value)}
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      {t('Display name and email used in outgoing messages')}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name='SMTPToken'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('Password / Access Token')}</FormLabel>
-                    <FormControl>
-                      <Input
-                        autoComplete='off'
-                        type='password'
-                        placeholder={t('Enter new token to update')}
-                        {...field}
-                        onChange={(event) => field.onChange(event.target.value)}
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      {t('Leave blank to keep the existing credential')}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </>
-          )}
-          <SettingsControlGroup>
-            <FormField
-              control={form.control}
-              name='QuotaRemindEnabled'
-              render={({ field }) => (
-                <SettingsSwitchItem>
-                  <SettingsSwitchContent>
-                    <FormLabel>{t('Low balance reminder')}</FormLabel>
-                    <FormDescription>
-                      {t(
-                        'Remind users through their chosen notification method when their balance drops below the threshold'
-                      )}
-                    </FormDescription>
-                  </SettingsSwitchContent>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
                     />
-                  </FormControl>
-                </SettingsSwitchItem>
-              )}
-            />
 
-            {quotaRemindEnabled && (
-              <SettingsControlChildren>
-                <FormField
-                  control={form.control}
-                  name='QuotaRemindThreshold'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
-                        {t('Default reminder threshold')} ({getCurrencyLabel()})
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          autoComplete='off'
-                          type='number'
-                          min={0}
-                          step={tokensOnly ? 1 : 0.000001}
-                          {...field}
-                          onChange={(event) =>
-                            field.onChange(event.target.value)
-                          }
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </SettingsControlChildren>
-            )}
-          </SettingsControlGroup>
+                    <FormField
+                      control={form.control}
+                      name='SMTPForceAuthLogin'
+                      render={({ field }) => (
+                        <SettingsSwitchItem>
+                          <SettingsSwitchContent>
+                            <FormLabel>{t('Force AUTH LOGIN')}</FormLabel>
+                            <FormDescription>
+                              {t(
+                                'Force SMTP authentication using AUTH LOGIN method'
+                              )}
+                            </FormDescription>
+                          </SettingsSwitchContent>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                        </SettingsSwitchItem>
+                      )}
+                    />
+                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name='SMTPAccount'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Username')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            autoComplete='off'
+                            placeholder={t('noreply@example.com')}
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t(
+                            'Account used when authenticating with the SMTP server'
+                          )}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='SMTPFrom'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('From Address')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            autoComplete='off'
+                            placeholder={t(
+                              'New API &lt;noreply@example.com&gt;'
+                            )}
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t(
+                            'Display name and email used in outgoing messages'
+                          )}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='SMTPToken'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Password / Access Token')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            autoComplete='off'
+                            type='password'
+                            placeholder={t('Enter new token to update')}
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t('Leave blank to keep the existing credential')}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </>
+              )}
+            </SettingsFormGrid>
+          </SettingsFormGroup>
+          <SettingsFormGroup
+            headingId={notificationsId}
+            title={notificationsTitle}
+            className='border-border border-t pt-5'
+          >
+            <SettingsControlGroup>
+              <FormField
+                control={form.control}
+                name='QuotaRemindEnabled'
+                render={({ field }) => (
+                  <SettingsSwitchItem>
+                    <SettingsSwitchContent>
+                      <FormLabel>{t('Low balance reminder')}</FormLabel>
+                      <FormDescription>
+                        {t(
+                          'Remind users through their chosen notification method when their balance drops below the threshold'
+                        )}
+                      </FormDescription>
+                    </SettingsSwitchContent>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </SettingsSwitchItem>
+                )}
+              />
+
+              {quotaRemindEnabled && (
+                <SettingsControlChildren>
+                  <FormField
+                    control={form.control}
+                    name='QuotaRemindThreshold'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          {t('Default reminder threshold')} (
+                          {getCurrencyLabel()})
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            autoComplete='off'
+                            type='number'
+                            min={0}
+                            step={tokensOnly ? 1 : 0.000001}
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </SettingsControlChildren>
+              )}
+            </SettingsControlGroup>
+          </SettingsFormGroup>
         </SettingsForm>
       </Form>
     </SettingsSection>

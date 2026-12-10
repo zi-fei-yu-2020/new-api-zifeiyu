@@ -160,15 +160,19 @@ function ScopeCards<Value extends string>(props: {
       onValueChange={(value) => props.onValueChange(value as Value)}
     >
       {props.options.map((item) => (
-        <FieldLabel key={item.value} htmlFor={`${props.id}-${item.value}`}>
+        <FieldLabel
+          key={item.value}
+          htmlFor={`${props.id}-${item.value}`}
+          className='border-border bg-card hover:bg-muted/55 has-data-checked:border-ring/50 has-data-checked:bg-secondary has-data-checked:text-secondary-foreground has-data-checked:hover:bg-secondary min-w-0'
+        >
           <Field orientation='horizontal' className='items-start'>
             <div className='min-w-0 flex-1 space-y-1'>
               <span className='flex items-center gap-1.5 text-sm font-medium'>
                 <item.icon
                   aria-hidden='true'
-                  className='text-muted-foreground size-4'
+                  className='text-muted-foreground size-4 shrink-0'
                 />
-                {t(item.title)}
+                <span className='min-w-0 wrap-anywhere'>{t(item.title)}</span>
               </span>
               <FieldDescription className='text-xs'>
                 {t(item.hint)}
@@ -355,7 +359,7 @@ function InstanceEditorDialog(props: RequestPluginInstanceEditorProps) {
             />
           ) : (
             <>
-              <span className='truncate text-lg font-semibold'>
+              <span className='min-w-0 text-lg font-semibold wrap-anywhere'>
                 {name || pluginName}
               </span>
               <Button
@@ -390,14 +394,17 @@ function InstanceEditorDialog(props: RequestPluginInstanceEditorProps) {
           : undefined
       }
       contentClassName={plugin ? 'sm:max-w-5xl' : 'sm:max-w-2xl'}
+      headerClassName='max-h-[35dvh] overflow-y-auto overscroll-contain'
+      footerClassName='py-2.5 sm:py-3 [@media(max-height:360px)]:max-h-[35dvh] [@media(max-height:360px)]:overflow-y-auto'
       footer={
-        <div className='flex w-full flex-wrap items-center justify-between gap-3'>
-          <div className='flex items-center gap-3'>
+        <div className='flex w-full min-w-0 flex-wrap items-center justify-between gap-2'>
+          <div className='flex min-w-0 flex-wrap items-center gap-2'>
             {!props.instance && (
               <Button
                 type='button'
                 variant='ghost'
                 size='sm'
+                className='h-auto min-h-8 max-w-full py-1.5 wrap-anywhere whitespace-normal'
                 disabled={props.saving}
                 onClick={() => setPluginKey('')}
               >
@@ -414,16 +421,22 @@ function InstanceEditorDialog(props: RequestPluginInstanceEditorProps) {
               {t('Enabled')}
             </label>
           </div>
-          <div className='flex gap-2'>
+          <div className='ms-auto flex min-w-0 flex-wrap justify-end gap-2'>
             <Button
               type='button'
               variant='outline'
+              className='h-auto min-h-8 max-w-full py-1.5 wrap-anywhere whitespace-normal'
               disabled={props.saving}
               onClick={() => props.onOpenChange(false)}
             >
               {t('Cancel')}
             </Button>
-            <Button type='submit' form={formId} disabled={props.saving}>
+            <Button
+              type='submit'
+              form={formId}
+              className='h-auto min-h-8 max-w-full py-1.5 wrap-anywhere whitespace-normal'
+              disabled={props.saving}
+            >
               {props.saving && <Spinner aria-hidden='true' />}
               {props.saving ? t('Saving...') : t('Save')}
             </Button>
@@ -433,43 +446,26 @@ function InstanceEditorDialog(props: RequestPluginInstanceEditorProps) {
     >
       <div
         className={
-          plugin ? 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]' : 'space-y-7'
+          plugin
+            ? 'grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22.5rem)]'
+            : 'min-w-0'
         }
       >
         <form
           id={formId}
-          className='min-w-0 space-y-7'
+          className='@container/plugin-editor min-w-0 space-y-7'
           onSubmit={(event) => {
             event.preventDefault()
             submit()
           }}
         >
-          <section className='space-y-2.5'>
-            <h3 className='text-muted-foreground text-xs font-medium'>
-              {t('Settings')}
-            </h3>
-            {plugin ? (
-              <RequestPluginConfigForm
-                pluginKey={pluginKey}
-                schema={plugin.configSchema}
-                draft={draft}
-                errors={parsed.errors}
-                showAllErrors={showAllErrors}
-                disabled={props.saving}
-                onChange={setDraft}
-              />
-            ) : (
-              <p className='text-muted-foreground rounded-xl border p-4 text-sm'>
-                {t(
-                  'This plugin is disabled or not installed, so the instance does not run. It keeps its settings.'
-                )}
-              </p>
-            )}
-          </section>
-          <section className='space-y-2.5'>
+          <section
+            aria-labelledby={`${formId}-scope`}
+            className='border-border bg-muted/35 min-w-0 space-y-3 rounded-xl border p-3 sm:p-4'
+          >
             <h3
               id={`${formId}-scope`}
-              className='text-muted-foreground text-xs font-medium'
+              className='text-base font-semibold tracking-tight'
             >
               {t('Where it runs')}
             </h3>
@@ -479,15 +475,11 @@ function InstanceEditorDialog(props: RequestPluginInstanceEditorProps) {
               value={scope}
               options={scopeOptions}
               disabled={props.saving}
-              className={
-                confirmedScope
-                  ? 'grid gap-2 sm:grid-cols-2'
-                  : 'grid gap-2 sm:grid-cols-3'
-              }
+              className='grid min-w-0 grid-cols-1 gap-2 @lg/plugin-editor:grid-cols-2'
               onValueChange={setScope}
             />
             {followsPlugin && (
-              <div className='space-y-2 rounded-xl border p-3'>
+              <div className='border-border bg-card min-w-0 space-y-2 rounded-lg border p-3 wrap-anywhere'>
                 {scopeChanged && (
                   <p className='text-sm font-medium'>
                     {t(
@@ -528,7 +520,7 @@ function InstanceEditorDialog(props: RequestPluginInstanceEditorProps) {
                 value={modelScope}
                 options={MODEL_SCOPES}
                 disabled={props.saving}
-                className='grid gap-2 pt-1 sm:grid-cols-2'
+                className='grid min-w-0 grid-cols-1 gap-2 pt-1 @lg/plugin-editor:grid-cols-2'
                 onValueChange={setModelScope}
               />
             )}
@@ -558,6 +550,34 @@ function InstanceEditorDialog(props: RequestPluginInstanceEditorProps) {
             )}
             {showAllErrors && modelsMissing && (
               <FieldError>{t('Pick at least one model')}</FieldError>
+            )}
+          </section>
+          <section
+            aria-labelledby={`${formId}-settings`}
+            className='border-border min-w-0 space-y-3 border-t pt-5'
+          >
+            <h3
+              id={`${formId}-settings`}
+              className='text-base font-semibold tracking-tight'
+            >
+              {t('Settings')}
+            </h3>
+            {plugin ? (
+              <RequestPluginConfigForm
+                pluginKey={pluginKey}
+                schema={plugin.configSchema}
+                draft={draft}
+                errors={parsed.errors}
+                showAllErrors={showAllErrors}
+                disabled={props.saving}
+                onChange={setDraft}
+              />
+            ) : (
+              <p className='bg-muted/45 text-muted-foreground rounded-lg p-4 text-sm'>
+                {t(
+                  'This plugin is disabled or not installed, so the instance does not run. It keeps its settings.'
+                )}
+              </p>
             )}
           </section>
           {props.error && (

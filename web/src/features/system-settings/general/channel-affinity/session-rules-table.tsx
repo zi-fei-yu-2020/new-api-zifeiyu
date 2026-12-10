@@ -31,6 +31,7 @@ import { useTranslation } from 'react-i18next'
 import {
   DataTableRowActionMenu,
   StaticDataTable,
+  staticDataTableClassNames,
   TruncatedCell,
 } from '@/components/data-table'
 import { EmptyState } from '@/components/empty-state'
@@ -48,6 +49,7 @@ import {
 } from '@/components/ui/tooltip'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatNumber } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 import { policyLabel } from '../../request-policies/policy-label'
 import type { AffinityRule, CacheStats, SessionMode } from './types'
@@ -87,7 +89,10 @@ export function SessionRulesTable(props: SessionRulesTableProps) {
 
   return (
     <StaticDataTable
-      className='focus-visible:outline-ring overflow-x-auto rounded-none border-0 focus-visible:-outline-offset-2'
+      className={cn(
+        staticDataTableClassNames.embeddedContainer,
+        'overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2'
+      )}
       containerProps={{
         role: 'region',
         'aria-label': t('Session rules table'),
@@ -95,7 +100,7 @@ export function SessionRulesTable(props: SessionRulesTableProps) {
       }}
       tableProps={{ withContainer: false }}
       tableClassName='min-w-[1120px] table-fixed [&_th]:px-4 [&_th]:text-muted-foreground [&_td]:px-4 [&_td]:py-4 [&_code]:font-mono!'
-      headerRowClassName='bg-muted/35 hover:bg-muted/35'
+      headerRowClassName={staticDataTableClassNames.mutedHeaderRow}
       data={props.rules}
       getRowKey={(rule) => rule.id ?? rule.name}
       columns={[

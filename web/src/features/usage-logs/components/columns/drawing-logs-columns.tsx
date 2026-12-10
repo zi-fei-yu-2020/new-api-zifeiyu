@@ -39,6 +39,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { StatusBadge } from '@/components/status-badge'
+import { Button } from '@/components/ui/button'
 import { formatTimestampToDate } from '@/lib/format'
 
 import { MJ_TASK_TYPES } from '../../constants'
@@ -96,7 +97,7 @@ export function useDrawingLogsColumns(
 
           return (
             <div className='flex min-w-0 flex-col gap-0.5'>
-              <span className='truncate font-mono text-xs tabular-nums'>
+              <span className='text-muted-foreground text-xs tabular-nums'>
                 {formatTimestampToDate(submitTime, 'milliseconds')}
               </span>
               <StatusBadge
@@ -104,6 +105,8 @@ export function useDrawingLogsColumns(
                 variant={mjStatusMapper.getVariant(log.status)}
                 size='sm'
                 copyable={false}
+                showDot
+                className='px-0'
               />
             </div>
           )
@@ -130,7 +133,7 @@ export function useDrawingLogsColumns(
             icon={getDrawingTypeIcon(action)}
             size='sm'
             copyable={false}
-            className='-ml-1.5'
+            className='px-0'
           />
         )
       },
@@ -182,7 +185,7 @@ export function useDrawingLogsColumns(
               variant={mjSubmitResultMapper.getVariant(String(code))}
               size='sm'
               copyable={false}
-              className='-ml-1.5'
+              className='px-0'
             />
           )
         },
@@ -204,24 +207,24 @@ export function useDrawingLogsColumns(
           }
 
           return (
-            <>
-              <button
-                type='button'
-                className='group text-left text-xs'
-                onClick={() => setDialogOpen(true)}
-                title={t('Click to view image')}
-              >
-                <span className='text-foreground truncate leading-snug group-hover:underline'>
+            <ImageDialog
+              imageUrl={imageUrl}
+              taskId={log.mj_id}
+              open={dialogOpen}
+              onOpenChange={setDialogOpen}
+              trigger={
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  className='h-auto min-h-8 px-2 py-1 wrap-anywhere whitespace-normal'
+                  title={t('Click to view image')}
+                >
+                  <ImageIcon className='size-3.5' aria-hidden />
                   {t('View')}
-                </span>
-              </button>
-              <ImageDialog
-                imageUrl={imageUrl}
-                taskId={log.mj_id}
-                open={dialogOpen}
-                onOpenChange={setDialogOpen}
-              />
-            </>
+                </Button>
+              }
+            />
           )
         },
       },
@@ -238,28 +241,32 @@ export function useDrawingLogsColumns(
           }
 
           return (
-            <>
-              <button
-                type='button'
-                className='group flex max-w-[220px] items-center text-left text-xs'
-                onClick={() => setDialogOpen(true)}
-                title={t('Click to view full prompt')}
-              >
-                <span className='text-muted-foreground truncate leading-snug group-hover:underline'>
-                  {prompt}
-                </span>
-              </button>
-              <PromptDialog
-                prompt={prompt}
-                promptEn={log.prompt_en}
-                open={dialogOpen}
-                onOpenChange={setDialogOpen}
-              />
-            </>
+            <PromptDialog
+              prompt={prompt}
+              promptEn={log.prompt_en}
+              open={dialogOpen}
+              onOpenChange={setDialogOpen}
+              trigger={
+                <Button
+                  type='button'
+                  variant='ghost'
+                  className='h-auto max-w-[15rem] justify-start gap-1.5 px-1 py-1 text-start text-sm font-medium'
+                  title={t('Click to view full prompt')}
+                >
+                  <span className='min-w-0 truncate leading-snug'>
+                    {prompt}
+                  </span>
+                  <Maximize2
+                    className='text-muted-foreground size-3.5'
+                    aria-hidden
+                  />
+                </Button>
+              }
+            />
           )
         },
-        size: 200,
-        maxSize: 220,
+        size: 240,
+        maxSize: 260,
       },
       createFailReasonColumn<MidjourneyLog>({
         headerLabel: t('Fail Reason'),

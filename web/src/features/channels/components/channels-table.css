@@ -16,57 +16,85 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-/* Apply state colors to the entire row/card through the shared table tokens. */
-.channel-manual-disabled {
-  --table-disabled: color-mix(
-    in oklch,
-    var(--foreground) 15%,
-    var(--background)
-  );
-  --table-disabled-hover: color-mix(
-    in oklch,
-    var(--foreground) 18%,
-    var(--background)
-  );
-  --table-disabled-border: color-mix(
-    in oklch,
-    var(--foreground) 30%,
-    var(--background)
-  );
+.channel-table
+  th:is(
+    [data-column-id='status'],
+    [data-column-id='response_time'],
+    [data-column-id='test_time']
+  ) {
+  background-color: color-mix(in oklch, var(--secondary) 60%, var(--card));
 }
 
-.channel-auto-disabled {
-  --table-disabled: color-mix(in oklch, var(--primary) 6%, var(--background));
-  --table-disabled-hover: color-mix(
-    in oklch,
-    var(--primary) 9%,
-    var(--background)
-  );
-  --table-disabled-border: color-mix(
-    in oklch,
-    var(--primary) 50%,
-    var(--background)
-  );
+.channel-table :is(th, td)[data-column-id='status'] {
+  border-inline-start: 1px solid var(--border);
 }
 
-/* Keep controls and metadata on the card surface, including disabled states. */
-.channel-card [data-slot='numeric-spinner'] {
-  border: 0;
-  border-bottom: 1px solid
-    color-mix(in oklch, var(--foreground) 20%, transparent);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+@media (max-width: 380px) {
+  .channel-table-toolbar [data-slot='collapsible-content'] > div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .channel-table-toolbar
+    [data-slot='collapsible-content']
+    > div
+    > :is([data-slot='input-group'], [data-slot='input']) {
+    grid-column: 1 / -1;
+  }
+
+  .channel-table-toolbar [data-slot='collapsible-content'] > div > button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    min-height: 2rem;
+    height: auto;
+    gap: 0.125rem 0.25rem;
+    padding-block: 0.25rem;
+    text-align: start;
+    white-space: normal;
+  }
+
+  .channel-table-toolbar
+    [data-slot='collapsible-content']
+    > div
+    > button
+    > [data-slot='badge'] {
+    grid-column: 1 / -1;
+    justify-self: start;
+    max-inline-size: 100%;
+  }
+
+  .channel-table-toolbar
+    [data-slot='collapsible-content']
+    > div
+    > button
+    > svg {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .channel-table-toolbar > div:has(> [data-slot='collapsible-trigger']),
+  .channel-table-toolbar > div > [role='group'] {
+    gap: 0.25rem;
+  }
+
+  .channel-table-toolbar [data-slot='collapsible-trigger'] {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .channel-table-toolbar > div > [role='group'] > button {
+    min-height: 2rem;
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+  }
 }
 
-.channel-card [data-slot='numeric-spinner']:hover,
-.channel-card [data-slot='numeric-spinner'] button:hover:not(:disabled) {
-  background: color-mix(in oklch, var(--foreground) 8%, transparent);
-}
-
-.channel-card [data-slot='numeric-spinner']:focus-within {
-  border-bottom-color: color-mix(in oklch, var(--foreground) 50%, transparent);
-  background: color-mix(in oklch, var(--foreground) 4%, transparent);
+.channel-card-name [data-slot='tooltip-trigger'].truncate,
+.channel-card-name [data-slot='tooltip-trigger'] > .truncate {
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .channel-card [data-slot='numeric-spinner']:focus-within {
@@ -74,11 +102,14 @@ For commercial licensing, please contact support@quantumnous.com
   outline-offset: 2px;
 }
 
-.channel-card [data-slot='provider-badge'] [data-slot='status-badge'] {
-  border: 0;
-  padding-inline: 0;
-  background: transparent;
-  color: var(--muted-foreground);
+@media (hover: none) {
+  .channel-card [data-slot='numeric-spinner'] button:not([data-slot]) {
+    color: var(--muted-foreground);
+  }
+
+  .channel-card [data-slot='numeric-spinner'] button:disabled:not([data-slot]) {
+    opacity: 0.4;
+  }
 }
 
 .channel-card-metrics
@@ -86,22 +117,29 @@ For commercial licensing, please contact support@quantumnous.com
   background: transparent;
 }
 
-:is(.channel-manual-disabled, .channel-auto-disabled)
-  .channel-card-metrics
-  :is([data-slot='status-badge'], dd [data-slot='tooltip-trigger']) {
-  color: var(--muted-foreground);
+.channel-card-response [data-slot='status-badge'] {
+  margin-left: 0;
+  font-size: clamp(1.75rem, 11cqi, 2.5rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
 }
 
-:is(.channel-manual-disabled, .channel-auto-disabled)
-  .channel-card-status
-  [data-slot='status-badge'] {
-  border-color: color-mix(in oklch, var(--foreground) 25%, transparent);
-  background: transparent;
-  color: var(--foreground);
+.channel-card-response [data-slot='status-badge'] > span {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: inherit;
 }
 
-/* Selection is an outline so it never erases the channel's state color. */
-[data-slot='data-table-card'].channel-row[data-state='selected'] {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+.channel-card[data-reordering]
+  .channel-card-response
+  [data-slot='status-badge']:not([data-response-untested]) {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.channel-card-response [data-slot='status-badge'][data-response-untested] {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: normal;
 }

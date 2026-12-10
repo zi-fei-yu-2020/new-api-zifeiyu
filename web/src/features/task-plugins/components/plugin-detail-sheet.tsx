@@ -172,23 +172,28 @@ function PluginDetailContent(props: { plugin: TaskPluginListItem }) {
   return (
     <SheetContent
       showCloseButton={false}
-      className='w-full gap-0 overflow-hidden sm:max-w-4xl'
+      className='bg-background w-full gap-0 overflow-hidden sm:max-w-4xl'
     >
       <SheetClose
         render={
           <Button
             variant='ghost'
             size='icon-sm'
-            className='absolute top-3 right-3'
+            className='absolute end-3 top-3'
             aria-label={t('Close')}
           />
         }
       >
         <X aria-hidden='true' />
       </SheetClose>
-      <SheetHeader className='shrink-0 gap-2 border-b p-4 pr-12 sm:p-6 sm:pr-14'>
+      <SheetHeader
+        role='region'
+        aria-label={t('Plugin details')}
+        tabIndex={0}
+        className='bg-secondary/45 border-border focus-visible:outline-ring max-h-[42dvh] shrink-0 gap-2.5 overflow-y-auto overscroll-contain border-b p-4 pe-12 focus-visible:outline-2 focus-visible:-outline-offset-2 sm:p-6 sm:pe-14 [@media(max-height:440px)]:py-2.5'
+      >
         <SheetTitle className='flex min-w-0 items-start gap-3'>
-          <span className='shrink-0'>
+          <span className='bg-card border-border grid size-12 shrink-0 place-items-center rounded-lg border'>
             <PluginIcon
               plugin={{
                 ...(detail?.meta ?? props.plugin.meta),
@@ -197,7 +202,7 @@ function PluginDetailContent(props: { plugin: TaskPluginListItem }) {
               size={32}
             />
           </span>
-          <span className='min-w-0 text-lg font-semibold break-words'>
+          <span className='min-w-0 self-center text-xl font-semibold tracking-tight wrap-anywhere'>
             {localizedPluginName(
               detail?.meta ?? props.plugin.meta,
               i18n.language
@@ -216,7 +221,7 @@ function PluginDetailContent(props: { plugin: TaskPluginListItem }) {
           />
           <Badge
             variant='secondary'
-            className='ml-auto h-auto max-w-[35%] shrink-0 font-mono break-all whitespace-normal'
+            className='ms-auto h-auto max-w-[35%] shrink-0 font-mono break-all whitespace-normal'
           >
             {detail?.meta.version ?? props.plugin.meta.version}
           </Badge>
@@ -230,7 +235,7 @@ function PluginDetailContent(props: { plugin: TaskPluginListItem }) {
             />
           </div>
         )}
-        <SheetDescription className='max-h-24 overflow-y-auto text-xs leading-relaxed break-words'>
+        <SheetDescription className='text-xs leading-relaxed wrap-anywhere'>
           {description || t('Not declared')}
         </SheetDescription>
       </SheetHeader>
@@ -242,10 +247,10 @@ function PluginDetailContent(props: { plugin: TaskPluginListItem }) {
         }}
         className='min-h-0 min-w-0 flex-1 gap-0'
       >
-        <div className='shrink-0 overflow-x-auto border-b px-4 sm:px-6'>
+        <div className='bg-card border-border shrink-0 overflow-x-auto border-b px-4 sm:px-6'>
           <TabsList
             variant='line'
-            className='min-w-max justify-start gap-4 group-data-horizontal/tabs:h-11'
+            className='min-w-max border-b-0 group-data-horizontal/tabs:h-11'
             aria-label={t('Plugin details')}
           >
             <TabsTrigger value='overview'>{t('Overview')}</TabsTrigger>

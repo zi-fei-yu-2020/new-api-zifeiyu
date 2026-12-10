@@ -21,18 +21,20 @@ import { AreaChart, BarChart3, WalletCards } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Button } from '@/components/ui/button'
 import { useThemeCustomization } from '@/context/theme-customization-provider'
 import {
   CONSUMPTION_DISTRIBUTION_CHART_OPTIONS,
   DEFAULT_TIME_GRANULARITY,
 } from '@/features/dashboard/constants'
+import { useDashboardChartTheme } from '@/features/dashboard/hooks/use-dashboard-chart-theme'
 import { processChartData } from '@/features/dashboard/lib'
 import type {
   ConsumptionDistributionChartType,
   QuotaDataItem,
 } from '@/features/dashboard/types'
 import type { TimeGranularity } from '@/lib/time'
-import { useChartTheme } from '@/lib/use-chart-theme'
+import { cn } from '@/lib/utils'
 import { VCHART_OPTION } from '@/lib/vchart'
 
 interface ConsumptionDistributionChartProps {
@@ -54,7 +56,7 @@ export function ConsumptionDistributionChart(
   props: ConsumptionDistributionChartProps
 ) {
   const { t } = useTranslation()
-  const { themeReady } = useChartTheme()
+  const { chartTheme, palette, themeReady } = useDashboardChartTheme()
   const { customization } = useThemeCustomization()
   const [chartType, setChartType] = useState<ConsumptionDistributionChartType>(
     props.defaultChartType ?? 'bar'
@@ -66,8 +68,15 @@ export function ConsumptionDistributionChart(
   }, [props.defaultChartType])
 
   const chartData = useMemo(
-    () => processChartData(props.loading ? [] : props.data, timeGranularity, t),
-    [props.data, props.loading, timeGranularity, t]
+    () =>
+      processChartData(
+        props.loading ? [] : props.data,
+        timeGranularity,
+        t,
+        undefined,
+        palette
+      ),
+    [props.data, props.loading, timeGranularity, t, palette]
   )
   const spec = chartType === 'bar' ? chartData.spec_line : chartData.spec_area
   const specType = typeof spec?.type === 'string' ? spec.type : chartType
@@ -80,37 +89,46 @@ export function ConsumptionDistributionChart(
   ].join('-')
 
   return (
-    <div className='border-border bg-card overflow-hidden rounded-none border'>
-      <div className='border-border bg-card flex w-full flex-col gap-1.5 border-b px-3 py-2 sm:gap-3 sm:px-5 sm:py-3 lg:flex-row lg:items-center lg:justify-between'>
-        <div className='flex items-center gap-2'>
-          <div className='border-border bg-background text-foreground flex size-7 shrink-0 items-center justify-center rounded-none border [&>svg]:size-3.5'>
-            <WalletCards />
-          </div>
-          <div className='text-foreground font-mono text-sm font-bold tracking-wider uppercase'>
+    <div className='border-border bg-card min-w-0 overflow-hidden rounded-xl border'>
+      <div className='border-border flex w-full min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-3 py-3 sm:px-5'>
+        <div className='flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1'>
+          <WalletCards
+            className='text-primary size-4 shrink-0'
+            aria-hidden='true'
+          />
+          <div className='text-foreground text-sm font-semibold'>
             {t('Quota Distribution')}
           </div>
-          <span className='border-border bg-muted text-muted-foreground rounded-none border px-2 py-0.5 font-mono text-xs'>
-            {t('Total:')} {chartData.totalQuotaDisplay}
+          <span className='text-muted-foreground text-xs wrap-anywhere'>
+            {t('Total:')}{' '}
+            <span className='text-foreground font-semibold tabular-nums'>
+              {chartData.totalQuotaDisplay}
+            </span>
           </span>
         </div>
 
-        <div className='border-border bg-background inline-flex h-7 w-full overflow-x-auto rounded-none border p-0.5 sm:h-8 sm:w-auto'>
+        <div className='border-border bg-muted/40 flex w-fit max-w-full flex-wrap gap-0.5 rounded-lg border p-0.5'>
           {CONSUMPTION_DISTRIBUTION_CHART_OPTIONS.map((item) => {
             const Icon = CHART_TYPE_ICONS[item.value]
+            const isActive = chartType === item.value
             return (
-              <button
+              <Button
                 key={item.value}
                 type='button'
+                variant='ghost'
+                size='sm'
+                aria-pressed={isActive}
                 onClick={() => setChartType(item.value)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-none px-3 font-mono text-xs font-medium transition-none ${
-                  chartType === item.value
-                    ? 'bg-foreground text-background'
+                className={cn(
+                  'h-auto min-h-8 max-w-full min-w-0 shrink-0 gap-1.5 px-2.5 py-1 text-xs leading-tight wrap-anywhere whitespace-normal focus-visible:ring-inset',
+                  isActive
+                    ? 'border-primary/35 bg-accent text-accent-foreground font-semibold'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                }`}
+                )}
               >
-                <Icon className='size-3.5' />
+                <Icon className='size-3.5' aria-hidden='true' />
                 {t(item.labelKey)}
-              </button>
+              </Button>
             )
           })}
         </div>
@@ -122,7 +140,7 @@ export function ConsumptionDistributionChart(
             key={chartKey}
             spec={{
               ...spec,
-              theme: 'light',
+              theme: chartTheme,
               background: 'transparent',
             }}
             option={VCHART_OPTION}

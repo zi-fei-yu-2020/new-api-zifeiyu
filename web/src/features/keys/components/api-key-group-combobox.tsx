@@ -105,9 +105,8 @@ export function ApiKeyGroupCombobox({
             data-auto-group-effect={isAutoSelected ? 'trigger' : undefined}
             disabled={disabled}
             className={cn(
-              'border border-border bg-popover hover:bg-accent hover:text-accent-foreground text-foreground relative h-auto min-h-14 w-full justify-between gap-2 rounded-none px-3 py-2 text-start shadow-none duration-100 sm:min-h-20 sm:gap-3 sm:px-4 sm:py-3',
-              isAutoSelected &&
-                cn(AUTO_GROUP_FRAME_CLASS_NAME, 'border border-border')
+              'bg-card relative h-auto min-h-14 w-full justify-between gap-2 px-3 py-2 text-start sm:min-h-20 sm:gap-3 sm:px-4 sm:py-3',
+              isAutoSelected && AUTO_GROUP_FRAME_CLASS_NAME
             )}
           />
         }
@@ -140,19 +139,19 @@ export function ApiKeyGroupCombobox({
         />
       </PopoverTrigger>
       <PopoverContent
-        className='border-border bg-popover w-[var(--anchor-width)] overflow-hidden rounded-none border p-0 shadow-none'
+        className='w-[var(--anchor-width)] overflow-hidden p-0'
         onWheel={(event) => event.stopPropagation()}
         onTouchMove={(event) => event.stopPropagation()}
         onPointerDown={(event) => event.stopPropagation()}
       >
-        <Command shouldFilter={false} className='rounded-none'>
+        <Command shouldFilter={false}>
           <CommandInput
             placeholder={t('Search...')}
             value={searchValue}
             onValueChange={setSearchValue}
-            className='border-border rounded-none border-b'
+            className='border-border border-b'
           />
-          <CommandList className='max-h-[360px] rounded-none'>
+          <CommandList className='max-h-[360px]'>
             <CommandEmpty>{t('No group found.')}</CommandEmpty>
             <CommandGroup className='p-1'>
               {filteredOptions.map((option) => {
@@ -165,9 +164,8 @@ export function ApiKeyGroupCombobox({
                     data-auto-group-effect={isAutoOption ? 'option' : undefined}
                     onSelect={() => handleSelect(option.value)}
                     className={cn(
-                      'data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground items-start gap-3 rounded-none px-3 py-3 duration-75',
-                      isAutoOption &&
-                        cn(AUTO_GROUP_FRAME_CLASS_NAME, 'border-border')
+                      'items-start gap-3 px-3 py-3',
+                      isAutoOption && AUTO_GROUP_FRAME_CLASS_NAME
                     )}
                   >
                     {isAutoOption && (

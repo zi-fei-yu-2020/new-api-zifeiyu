@@ -119,35 +119,40 @@ export function StudioResults(props: StudioResultsProps) {
   }
 
   return (
-    <section aria-label={t('Generated images')} className='min-w-0'>
-      <h2 className='mb-4 border-b border-neutral-200 pb-4 text-sm font-semibold'>
+    <section
+      aria-label={t('Generated images')}
+      className='studio-result @container/results min-w-0'
+    >
+      <h2 className='mb-2 flex min-h-10 items-center text-base font-semibold'>
         {t('Generated images')}
       </h2>
       {props.generating && (
         <div
           role='status'
-          className='mb-5 flex items-center gap-3 bg-neutral-50 p-5 text-sm'
+          className='border-border mb-4 flex items-start gap-3 border-b pb-3 text-sm'
         >
           <Loader2
-            className='size-5 animate-spin motion-reduce:animate-none'
+            className='text-primary size-5 shrink-0 animate-spin motion-reduce:animate-none'
             aria-hidden='true'
           />
           <div>
             {t('Generating images…')}
-            <p className='mt-2 text-xs text-neutral-500'>
+            <p className='text-muted-foreground mt-2 text-xs'>
               {t('This may take several minutes. Please do not submit again.')}
             </p>
           </div>
         </div>
       )}
       {props.error && (
-        <Alert className='mb-5 min-w-0 rounded-none border-0 border-l-2 border-black bg-neutral-50 p-4 text-neutral-950'>
-          <AlertTitle>{t('Image generation failed.')}</AlertTitle>
-          <AlertDescription className='min-w-0 space-y-3 leading-relaxed text-neutral-700'>
+        <Alert className='border-destructive/30 mb-4 min-w-0 p-3 sm:p-4'>
+          <AlertTitle className='text-destructive'>
+            {t('Image generation failed.')}
+          </AlertTitle>
+          <AlertDescription className='text-muted-foreground min-w-0 space-y-3 leading-relaxed'>
             <p className='[overflow-wrap:anywhere]'>{errorMessage}</p>
             {diagnostic?.reply && (
-              <div className='min-w-0 border-t border-neutral-200 pt-3'>
-                <p className='text-xs font-medium text-neutral-950'>
+              <div className='border-border min-w-0 border-t pt-3'>
+                <p className='text-foreground text-xs font-medium'>
                   {t('Model reply (excerpt)')}
                 </p>
                 <ScrollArea
@@ -162,7 +167,7 @@ export function StudioResults(props: StudioResultsProps) {
               </div>
             )}
             {diagnostic?.requestId && (
-              <div className='flex min-w-0 items-center gap-2 border-t border-neutral-200 pt-3'>
+              <div className='border-border flex min-w-0 items-center gap-2 border-t pt-3'>
                 <div className='min-w-0 flex-1'>
                   <span className='text-xs'>{t('Request ID')}</span>
                   <p className='font-mono text-xs [overflow-wrap:anywhere]'>
@@ -179,13 +184,17 @@ export function StudioResults(props: StudioResultsProps) {
           </AlertDescription>
         </Alert>
       )}
-      <div className='grid min-w-0 gap-6 sm:grid-cols-2'>
+      <div className='grid min-w-0 items-start gap-3 @lg/results:grid-cols-2'>
         {props.images.map((image, index) => (
           <article
             key={image.src}
-            className={props.images.length === 1 ? 'sm:col-span-2' : ''}
+            className={
+              props.images.length === 1
+                ? 'studio-output @lg/results:col-span-2'
+                : 'studio-output'
+            }
           >
-            <div className='flex min-h-48 items-center justify-center bg-neutral-50'>
+            <div className='studio-output-preview'>
               {failedImages.has(image.src) ? (
                 <p className='p-6 text-sm'>
                   {t(
@@ -196,7 +205,7 @@ export function StudioResults(props: StudioResultsProps) {
                 <img
                   src={image.src}
                   alt={t('Generated image {{number}}', { number: index + 1 })}
-                  className='max-h-[65dvh] w-full object-contain'
+                  className='max-h-[65dvh] w-full rounded-[inherit] object-contain'
                   referrerPolicy='no-referrer'
                   onError={() =>
                     setFailedImages((previous) =>
@@ -206,11 +215,11 @@ export function StudioResults(props: StudioResultsProps) {
                 />
               )}
             </div>
-            <div className='flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 py-2'>
-              <span className='text-xs text-neutral-500'>
+            <div className='border-border flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t px-3 py-1.5'>
+              <span className='text-muted-foreground text-xs'>
                 {t('Generated image {{number}}', { number: index + 1 })}
               </span>
-              <div className='flex gap-1'>
+              <div className='ms-auto flex max-w-full flex-wrap justify-end gap-1'>
                 <Button
                   variant='ghost'
                   className='size-11'
@@ -249,7 +258,7 @@ export function StudioResults(props: StudioResultsProps) {
               </div>
             </div>
             {image.revisedPrompt && (
-              <p className='mt-3 text-xs leading-relaxed break-words text-neutral-500'>
+              <p className='border-border text-muted-foreground border-t px-3 py-2.5 text-xs leading-relaxed wrap-anywhere'>
                 {image.revisedPrompt}
               </p>
             )}
@@ -262,14 +271,14 @@ export function StudioResults(props: StudioResultsProps) {
           if (!open) setExpanded(null)
         }}
         title={t('Generated images')}
-        contentClassName='sm:max-w-5xl'
+        contentClassName='studio-preview-dialog sm:max-w-5xl'
       >
         {expanded && (
           <img
             src={expanded.src}
             alt={t('Generated images')}
             referrerPolicy='no-referrer'
-            className='max-h-[75dvh] w-full object-contain'
+            className='studio-preview-image w-full object-contain'
           />
         )}
       </Dialog>

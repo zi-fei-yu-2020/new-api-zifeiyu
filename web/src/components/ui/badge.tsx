@@ -23,20 +23,21 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const badgeVariants = cva(
-  'group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-none border px-2 py-0.5 text-xs font-mono font-medium whitespace-nowrap transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-1 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:pointer-events-none [&>svg]:size-3!',
+  'group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-1 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:pointer-events-none [&>svg]:size-3!',
   {
     variants: {
       variant: {
-        default: 'border-black bg-black text-white [a]:hover:opacity-85',
+        default:
+          'border-transparent bg-primary text-primary-foreground [a]:hover:opacity-85',
         secondary:
-          'border-neutral-300 bg-neutral-100 text-neutral-900 [a]:hover:bg-neutral-200',
+          'border-transparent bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80',
         destructive:
-          'border-2 border-black bg-white text-black font-bold [a]:hover:bg-neutral-100',
-        warning: 'border border-dashed border-black bg-white text-black',
+          'border-destructive/30 bg-destructive/10 text-card-foreground font-semibold [a]:hover:bg-destructive/15',
+        warning: 'border-dashed border-warning/40 bg-warning/10 text-warning',
         outline:
-          'border border-black bg-white text-black [a]:hover:bg-neutral-100',
-        ghost: 'border-transparent hover:bg-neutral-100 hover:text-black',
-        link: 'text-black underline-offset-4 hover:underline border-transparent',
+          'border-border bg-card text-card-foreground [a]:hover:bg-muted',
+        ghost: 'border-transparent hover:bg-muted hover:text-foreground',
+        link: 'text-primary underline-offset-4 hover:underline border-transparent',
       },
     },
     defaultVariants: {

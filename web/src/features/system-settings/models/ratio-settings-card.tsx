@@ -442,8 +442,17 @@ export function RatioSettingsCard({
       }
 
       groupNormalizedDefaults.current = normalized
+      // A newer edit is still a draft, even if the preceding save succeeded.
+      const current = groupForm.getValues()
+      if (
+        (Object.keys(values) as Array<keyof GroupFormValues>).every(
+          (key) => current[key] === values[key]
+        )
+      ) {
+        groupForm.reset(values)
+      }
     },
-    [updateOption]
+    [groupForm, updateOption]
   )
 
   const handleResetRatios = useCallback(() => {

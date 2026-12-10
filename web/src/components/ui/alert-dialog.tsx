@@ -70,7 +70,8 @@ function AlertDialogContent({
         data-slot='alert-dialog-content'
         data-size={size}
         className={cn(
-          'group/alert-dialog-content bg-background text-foreground border border-border data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-[var(--dialog-viewport-center,50dvh)] left-1/2 z-50 grid max-h-[var(--dialog-available-height,calc(100dvh-2rem))] w-full overflow-y-auto overscroll-contain -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg p-6 shadow-lg duration-100 outline-none data-[size=default]:max-w-md data-[size=sm]:max-w-xs',
+          'group/alert-dialog-content bg-popover text-popover-foreground border border-border data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-[var(--dialog-viewport-center,50dvh)] left-1/2 z-50 grid max-h-[var(--dialog-available-height,calc(100dvh-2rem))] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl p-6 shadow-md duration-100 outline-none',
+          size === 'sm' ? 'max-w-xs' : 'max-w-md',
           className
         )}
         {...props}
@@ -103,7 +104,8 @@ function AlertDialogFooter({
     <div
       data-slot='alert-dialog-footer'
       className={cn(
-        'bg-muted/30 -mx-6 -mb-6 flex flex-col-reverse gap-2 border-t border-border p-4 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end',
+        'bg-muted/30 -mx-6 -mb-6 flex flex-col-reverse gap-2 border-t border-border p-4 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:flex-wrap sm:justify-end',
+        '[&>button]:h-auto [&>button]:min-h-8 [&>button]:max-w-full [&>button]:py-1.5 [&>button]:wrap-anywhere [&>button]:whitespace-normal max-sm:[&>button]:min-h-11',
         className
       )}
       {...props}
@@ -119,7 +121,7 @@ function AlertDialogMedia({
     <div
       data-slot='alert-dialog-media'
       className={cn(
-        "bg-neutral-100 border border-black mb-2 inline-flex size-10 items-center justify-center rounded-none sm:group-data-[size=default]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-5",
+        "bg-secondary text-secondary-foreground border border-border mb-2 inline-flex size-10 items-center justify-center rounded-md sm:group-data-[size=default]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-5",
         className
       )}
       {...props}
@@ -135,7 +137,7 @@ function AlertDialogTitle({
     <AlertDialogPrimitive.Title
       data-slot='alert-dialog-title'
       className={cn(
-        'text-base font-semibold tracking-tight sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
+        'text-base leading-snug font-semibold tracking-tight wrap-anywhere sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
         className
       )}
       {...props}
@@ -151,7 +153,7 @@ function AlertDialogDescription({
     <AlertDialogPrimitive.Description
       data-slot='alert-dialog-description'
       className={cn(
-        'text-muted-foreground *:[a]:hover:text-foreground text-sm leading-relaxed text-balance md:text-pretty *:[a]:underline *:[a]:underline-offset-3',
+        'text-muted-foreground *:[a]:hover:text-foreground text-sm leading-relaxed text-balance wrap-anywhere md:text-pretty *:[a]:underline *:[a]:underline-offset-3',
         className
       )}
       {...props}
@@ -166,7 +168,7 @@ function AlertDialogAction({
   return (
     <Button
       data-slot='alert-dialog-action'
-      className={cn('rounded-none tracking-tight', className)}
+      className={cn('tracking-tight', className)}
       {...props}
     />
   )
@@ -182,7 +184,7 @@ function AlertDialogCancel({
   return (
     <AlertDialogPrimitive.Close
       data-slot='alert-dialog-cancel'
-      className={cn('rounded-none tracking-tight', className)}
+      className={cn('tracking-tight', className)}
       render={<Button variant={variant} size={size} />}
       {...props}
     />

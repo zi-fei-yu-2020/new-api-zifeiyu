@@ -16,18 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-interface TaskMobileSummaryField {
-  id: string
-  label: string
-  primaryOnly?: boolean
-}
+export const navigationLinkClassName =
+  'text-muted-foreground focus-visible:outline-ring rounded-md font-medium transition-colors not-aria-[current=page]:hover:bg-muted not-aria-[current=page]:hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 motion-reduce:transition-none aria-[current=page]:font-semibold'
 
-export const TASK_MOBILE_SUMMARY_FIELDS: readonly TaskMobileSummaryField[] = [
-  { id: 'submit_time', label: 'Submit Time' },
-  { id: 'user', label: 'User', primaryOnly: true },
-  { id: 'plugin', label: 'Plugin' },
-  { id: 'channel_id', label: 'Channel', primaryOnly: true },
-  { id: 'duration', label: 'Duration', primaryOnly: true },
-  { id: 'progress', label: 'Progress' },
-  { id: 'artifacts', label: 'Artifacts' },
-]
+export const navigationMenuItemClassName =
+  'focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground aria-[current=page]:font-semibold aria-[current=page]:focus:bg-sidebar-accent aria-[current=page]:focus:text-sidebar-accent-foreground'

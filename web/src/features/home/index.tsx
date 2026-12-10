@@ -25,8 +25,6 @@ import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { CTA, Features, Hero } from './components'
-
-import './monochrome.css'
 import { useHomePageContent } from './hooks'
 
 export function Home() {
@@ -122,16 +120,9 @@ export function Home() {
 
   return (
     <PublicLayout showMainContainer={false}>
-      {/* Minimalist Monochrome editorial shell */}
-      <main className='mm mm-lines mm-noise relative flex min-h-svh flex-col overflow-hidden bg-white text-black'>
-        <div aria-hidden className='pointer-events-none absolute inset-0'>
-          <div className='absolute inset-y-0 left-8 hidden w-px bg-black/10 lg:block' />
-          <div className='absolute inset-y-0 right-8 hidden w-px bg-black/10 lg:block' />
-        </div>
+      <main className='relative flex min-h-svh flex-col pt-16'>
         <Hero isAuthenticated={isAuthenticated} />
-        <hr className='mm-rule relative z-10 mx-6 md:mx-10' />
         <Features />
-        <hr className='mm-rule relative z-10 mx-6 md:mx-10' />
         <CTA isAuthenticated={isAuthenticated} />
       </main>
     </PublicLayout>

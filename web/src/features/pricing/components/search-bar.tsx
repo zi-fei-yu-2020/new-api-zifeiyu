@@ -21,6 +21,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
 export interface SearchBarProps {
@@ -51,17 +52,19 @@ export function SearchBar(props: SearchBarProps) {
 
   return (
     <div className={cn('relative', props.className)}>
-      <Search className='text-muted-foreground/60 pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2' />
-      <input
+      <Search
+        aria-hidden='true'
+        className='text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2'
+      />
+      <Input
         ref={inputRef}
         type='text'
         placeholder={props.placeholder || t('Search models...')}
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
         className={cn(
-          'border-border bg-background placeholder:text-muted-foreground/60',
-          'focus:border-foreground focus:outline-none',
-          'h-10 w-full rounded-none border border-b-2 pr-16 pl-10 font-mono text-sm transition-none'
+          'h-11 rounded-lg pl-10 text-base focus-visible:ring-2 sm:pr-14 sm:text-sm',
+          props.value && 'pr-12'
         )}
         aria-label={t('Search models')}
       />
@@ -71,13 +74,13 @@ export function SearchBar(props: SearchBarProps) {
             variant='ghost'
             size='icon'
             onClick={props.onClear}
-            className='text-muted-foreground hover:text-foreground size-7'
+            className='text-muted-foreground hover:text-foreground size-8'
             aria-label={t('Clear search')}
           >
             <X className='size-4' />
           </Button>
         ) : (
-          <kbd className='bg-muted text-muted-foreground pointer-events-none hidden border px-1.5 py-0.5 font-mono text-[10px] sm:inline-block'>
+          <kbd className='bg-muted text-muted-foreground pointer-events-none hidden rounded-sm border px-1.5 py-0.5 font-mono text-[10px] sm:inline-block'>
             ⌘K
           </kbd>
         )}

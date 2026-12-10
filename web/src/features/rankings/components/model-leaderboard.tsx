@@ -27,6 +27,7 @@ import { GrowthText } from './growth-text'
 
 type ModelLeaderboardProps = {
   rows: ModelRanking[]
+  colors?: ReadonlyMap<string, string>
   /** Density variant. `compact` is used inside per-category sections; the
    * default fits the larger overall "Top Models" section. */
   variant?: 'default' | 'compact'
@@ -55,9 +56,11 @@ export function ModelLeaderboard(props: ModelLeaderboardProps) {
   }
 
   return (
-    <div className='grid grid-cols-1 gap-x-8 md:grid-cols-2'>
-      <ModelList rows={left} variant={variant} />
-      {right.length > 0 && <ModelList rows={right} variant={variant} />}
+    <div className='grid min-w-0 grid-cols-1 gap-x-8 md:grid-cols-2'>
+      <ModelList rows={left} variant={variant} colors={props.colors} />
+      {right.length > 0 && (
+        <ModelList rows={right} variant={variant} colors={props.colors} />
+      )}
     </div>
   )
 }
@@ -65,42 +68,48 @@ export function ModelLeaderboard(props: ModelLeaderboardProps) {
 function ModelList(props: {
   rows: ModelRanking[]
   variant: 'default' | 'compact'
+  colors?: ReadonlyMap<string, string>
 }) {
   const { t } = useTranslation()
   const compact = props.variant === 'compact'
   return (
-    <ul>
+    <ul className='divide-border/70 divide-y'>
       {props.rows.map((row) => (
         <li
           key={row.model_name}
-          className={
-            compact
-              ? 'flex items-center gap-3 py-2'
-              : 'flex items-center gap-3 py-2.5'
-          }
+          className={`grid min-w-0 grid-cols-[1.25rem_1.375rem_minmax(0,1fr)_minmax(3.75rem,auto)] items-center gap-2 sm:gap-3 ${compact ? 'py-2' : 'py-2.5'}`}
         >
-          <span className='text-muted-foreground/80 w-6 shrink-0 text-right font-mono text-xs tabular-nums'>
+          <span className='text-muted-foreground w-5 shrink-0 text-end text-xs tabular-nums'>
             {row.rank}.
           </span>
           <span className='shrink-0'>
             {getLobeIcon(row.vendor_icon, compact ? 20 : 22)}
           </span>
-          <div className='min-w-0 flex-1'>
-            <ModelLink
-              modelName={row.model_name}
-              className={
-                compact
-                  ? 'text-foreground block truncate font-mono text-xs font-medium'
-                  : 'text-foreground block truncate font-mono text-sm font-medium'
-              }
-            >
-              {row.model_name}
-            </ModelLink>
+          <div className='min-w-0'>
+            <div className='flex min-w-0 items-baseline gap-1.5'>
+              {props.colors?.has(row.model_name) && (
+                <span
+                  aria-hidden='true'
+                  className='size-2 shrink-0 rounded-sm'
+                  style={{ backgroundColor: props.colors.get(row.model_name) }}
+                />
+              )}
+              <ModelLink
+                modelName={row.model_name}
+                className={
+                  compact
+                    ? 'text-foreground min-w-0 text-xs font-medium wrap-anywhere'
+                    : 'text-foreground min-w-0 text-sm font-medium wrap-anywhere'
+                }
+              >
+                {row.model_name}
+              </ModelLink>
+            </div>
             <p
               className={
                 compact
-                  ? 'text-muted-foreground/80 truncate text-[11px] italic'
-                  : 'text-muted-foreground/80 truncate text-xs italic'
+                  ? 'text-muted-foreground text-[11px] wrap-anywhere'
+                  : 'text-muted-foreground text-xs wrap-anywhere'
               }
             >
               by{' '}
@@ -109,22 +118,20 @@ function ModelList(props: {
               </VendorLink>
             </p>
           </div>
-          <div className='shrink-0 text-right'>
+          <div className='min-w-0 text-end'>
             <div
               className={
                 compact
-                  ? 'text-foreground font-mono text-xs font-semibold tabular-nums'
-                  : 'text-foreground font-mono text-sm font-semibold tabular-nums'
+                  ? 'text-foreground text-xs font-semibold wrap-anywhere tabular-nums'
+                  : 'text-foreground text-sm font-semibold wrap-anywhere tabular-nums sm:text-base'
               }
             >
               {formatTokens(row.total_tokens)}
               {!compact && (
-                <>
+                <span className='text-muted-foreground block text-xs font-normal sm:inline'>
                   {' '}
-                  <span className='text-muted-foreground/80 font-normal'>
-                    {t('tokens')}
-                  </span>
-                </>
+                  {t('tokens')}
+                </span>
               )}
             </div>
             <GrowthText

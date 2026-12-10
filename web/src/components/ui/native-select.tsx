@@ -43,7 +43,7 @@ function NativeSelect({
       <select
         data-slot='native-select'
         data-size={size}
-        className='border-input selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 h-8 w-full min-w-0 appearance-none rounded-none border border-black bg-white py-1 pr-8 pl-2.5 font-mono text-sm transition-none outline-none select-none focus-visible:ring-3 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:ring-3 data-[size=sm]:h-7 data-[size=sm]:py-0.5'
+        className='border-muted-foreground/75 selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 bg-card text-card-foreground h-8 w-full min-w-0 appearance-none rounded-md border py-1 pr-8 pl-2.5 text-sm transition-none outline-none select-none focus-visible:ring-3 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:ring-3 data-[size=sm]:h-7 data-[size=sm]:py-0.5'
         {...props}
       />
       <HugeiconsIcon

@@ -112,19 +112,19 @@ export function ResetPasswordConfirm({
 
   return (
     <AuthLayout>
-      <div className='w-full space-y-8'>
-        <div className='space-y-2'>
-          <h2 className='text-center text-2xl font-semibold tracking-tight sm:text-left'>
+      <div className='grid min-w-0 gap-5 sm:gap-6'>
+        <div className='grid gap-2'>
+          <h1 className='text-3xl leading-tight font-semibold tracking-tight text-balance wrap-anywhere sm:text-4xl'>
             {t('Reset password')}
-          </h2>
-          <p className='text-muted-foreground text-left text-sm sm:text-base'>
+          </h1>
+          <p className='text-muted-foreground text-sm leading-relaxed sm:text-base'>
             {newPassword
               ? t('auth.resetPasswordConfirm.success')
               : t('auth.resetPasswordConfirm.description')}
           </p>
         </div>
 
-        <div className='space-y-4'>
+        <div className='grid min-w-0 gap-4'>
           {!isValidResetLink && (
             <Alert variant='destructive'>
               <AlertDescription>
@@ -140,6 +140,7 @@ export function ResetPasswordConfirm({
               type='email'
               value={email || ''}
               disabled
+              className='h-11 rounded-lg text-base'
               placeholder={t('Waiting for email...')}
             />
           </div>
@@ -152,12 +153,13 @@ export function ResetPasswordConfirm({
                   id='password'
                   value={newPassword}
                   disabled
-                  className='font-mono'
+                  className='h-11 rounded-lg font-mono text-base'
                 />
                 <Button
                   type='button'
                   size='icon'
                   variant='outline'
+                  className='size-11 rounded-lg'
                   onClick={handleCopy}
                 >
                   {copied ? (
@@ -174,7 +176,7 @@ export function ResetPasswordConfirm({
           )}
 
           <Button
-            className='w-full'
+            className='h-auto min-h-11 w-full min-w-0 rounded-lg py-2.5 text-center wrap-anywhere whitespace-normal'
             onClick={
               newPassword
                 ? () => navigate({ to: '/sign-in', replace: true })
@@ -198,7 +200,7 @@ export function ResetPasswordConfirm({
           {!newPassword && (
             <Button
               variant='link'
-              className='w-full'
+              className='text-foreground h-auto min-h-10 w-full min-w-0 py-2 text-center wrap-anywhere whitespace-normal'
               onClick={() => navigate({ to: '/sign-in', replace: true })}
             >
               {t('Back to login')}

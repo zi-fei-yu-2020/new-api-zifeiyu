@@ -75,6 +75,7 @@ function serializeRules(rules: AffinityRule[]): string {
 }
 
 interface Props {
+  headingId: string
   rulesJson: string
   onRulesChange: (rules: string) => void
   enabled?: boolean
@@ -179,20 +180,29 @@ export function ChannelAffinitySection(props: Props) {
   return (
     <>
       <section
-        aria-label={t('Session rules')}
-        className='bg-card min-w-0 overflow-hidden rounded-md border'
+        aria-labelledby={props.headingId}
+        className='bg-card border-border min-w-0 overflow-hidden rounded-xl border'
       >
-        <div className='flex flex-col gap-1.5 px-4 pt-5 sm:px-5'>
+        <header className='flex flex-col gap-1 px-4 pt-5 sm:px-5'>
           <div className='flex items-center gap-2'>
-            <h3 className='text-base font-semibold'>{t('Session rules')}</h3>
-            <Badge variant='secondary' className='tabular-nums'>
+            <h3
+              id={props.headingId}
+              tabIndex={-1}
+              className='scroll-mt-4 text-lg font-semibold tracking-tight wrap-anywhere'
+            >
+              {t('Session rules')}
+            </h3>
+            <Badge
+              variant='secondary'
+              className='bg-secondary text-secondary-foreground tabular-nums'
+            >
               {rules.length}
             </Badge>
           </div>
-          <p className='text-muted-foreground text-sm'>
+          <p className='text-muted-foreground max-w-prose text-sm leading-relaxed'>
             {t('How a session is identified and which channel it keeps.')}
           </p>
-        </div>
+        </header>
         <Tabs
           value={editMode}
           onValueChange={(value) => {
@@ -202,7 +212,10 @@ export function ChannelAffinitySection(props: Props) {
           className='gap-0'
         >
           <div className='flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5'>
-            <TabsList aria-label={t('Rule editor mode')}>
+            <TabsList
+              aria-label={t('Rule editor mode')}
+              className='[&>[data-active]]:bg-secondary [&>[data-active]]:text-secondary-foreground [&>[data-active]:hover]:bg-secondary [&>[data-active]:hover]:text-secondary-foreground w-fit max-w-full flex-wrap [&>[data-active]]:border-transparent [&>[data-active]]:shadow-none [&>[data-active]]:after:opacity-0'
+            >
               <TabsTrigger value='visual' className='px-3'>
                 <ListFilter aria-hidden='true' />
                 {t('Visual')}
@@ -215,6 +228,7 @@ export function ChannelAffinitySection(props: Props) {
             <div className='flex flex-wrap items-center gap-2'>
               <Button
                 variant='outline'
+                className='h-auto min-h-8 max-w-full py-1.5 wrap-anywhere whitespace-normal'
                 onClick={handleFillTemplates}
                 disabled={editMode === 'json'}
               >
@@ -223,7 +237,12 @@ export function ChannelAffinitySection(props: Props) {
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  render={<Button disabled={editMode === 'json'} />}
+                  render={
+                    <Button
+                      className='h-auto min-h-8 max-w-full py-1.5 wrap-anywhere whitespace-normal'
+                      disabled={editMode === 'json'}
+                    />
+                  }
                 >
                   <Plus aria-hidden='true' data-icon='inline-start' />
                   {t('Add Rule')}

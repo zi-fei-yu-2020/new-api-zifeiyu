@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { useForm, type Resolver } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -47,6 +47,7 @@ import {
 } from '@/lib/format'
 import { handleServerError } from '@/lib/handle-server-error'
 
+import { FormDirtyIndicator } from '../components/form-dirty-indicator'
 import {
   SettingsForm,
   SettingsSwitchField,
@@ -114,6 +115,12 @@ export function GameSettingsSection() {
 }
 function GameSettingsForm({ settings }: { settings: GameSettings }) {
   const { t } = useTranslation()
+  const generalId = useId()
+  const weeklyId = useId()
+  const pvpId = useId()
+  const generalTitle = t('Game reward settings')
+  const weeklyTitle = t('Weekly leaderboard rewards')
+  const pvpTitle = t('PvP duels')
   const client = useQueryClient()
   const [saving, setSaving] = useState(false)
   const defaults = useMemo(
@@ -194,14 +201,32 @@ function GameSettingsForm({ settings }: { settings: GameSettings }) {
     }
   }
   return (
-    <SettingsSection title={t('Game Center')}>
+    <SettingsSection
+      title={t('Game Center')}
+      outline={[
+        { id: generalId, title: generalTitle },
+        { id: weeklyId, title: weeklyTitle },
+        { id: pvpId, title: pvpTitle },
+      ]}
+    >
       <SettingsForm onSubmit={form.handleSubmit(submit)}>
         <SettingsPageFormActions
           onSave={form.handleSubmit(submit)}
           isSaving={saving}
           isSaveDisabled={!form.formState.isDirty}
+          hasUnsavedChanges={form.formState.isDirty}
+          status={
+            <FormDirtyIndicator inline isDirty={form.formState.isDirty} />
+          }
         />
         <FieldGroup>
+          <h3
+            id={generalId}
+            tabIndex={-1}
+            className='scroll-mt-4 text-base font-semibold wrap-anywhere'
+          >
+            {generalTitle}
+          </h3>
           <FieldDescription>
             {t(
               'Configure game availability and rewards. Navigation visibility is configured in Header navigation and Sidebar modules.'
@@ -282,8 +307,12 @@ function GameSettingsForm({ settings }: { settings: GameSettings }) {
           </div>
           <div className='space-y-4 border-t pt-5'>
             <div>
-              <h3 className='text-sm font-semibold'>
-                {t('Weekly leaderboard rewards')}
+              <h3
+                id={weeklyId}
+                tabIndex={-1}
+                className='scroll-mt-4 text-base font-semibold wrap-anywhere'
+              >
+                {weeklyTitle}
               </h3>
               <FieldDescription>
                 {t(
@@ -347,7 +376,13 @@ function GameSettingsForm({ settings }: { settings: GameSettings }) {
           <div className='space-y-4 border-t pt-5'>
             <div className='flex items-center justify-between gap-4'>
               <div>
-                <h3 className='text-sm font-semibold'>{t('PvP duels')}</h3>
+                <h3
+                  id={pvpId}
+                  tabIndex={-1}
+                  className='scroll-mt-4 text-base font-semibold wrap-anywhere'
+                >
+                  {pvpTitle}
+                </h3>
                 <FieldDescription>
                   {t(
                     'Stakes are escrowed when a duel starts and the winner takes the pot. Zero keeps the default bounds.'
@@ -408,7 +443,7 @@ function GameSettingsForm({ settings }: { settings: GameSettings }) {
               {t('Invalid game reward settings')}
             </p>
           )}
-          <div className='bg-muted/20 border p-4 text-sm'>
+          <div className='bg-secondary/35 rounded-lg p-4 text-sm'>
             <p>
               {t('Maximum reward for one run')}:{' '}
               <strong>{formatQuota(maximum)}</strong>

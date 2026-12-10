@@ -17,8 +17,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { Table } from '@tanstack/react-table'
-import { ChevronDown, Loader2 } from 'lucide-react'
-import { useState, type ComponentProps, type ReactNode } from 'react'
+import { ChevronDown, ListFilter, Loader2 } from 'lucide-react'
+import { useId, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -42,6 +42,7 @@ import { cn } from '@/lib/utils'
 
 interface LogsFilterToolbarProps<TData> {
   table: Table<TData>
+  embedded?: boolean
   primaryFilters: ReactNode
   advancedFilters?: ReactNode
   compactMobile?: boolean
@@ -71,7 +72,7 @@ export function LogsFilterField(props: LogsFilterFieldProps) {
     <div
       className={cn(
         'min-w-0 [&_[data-slot=select-trigger]]:w-full [&_[data-slot=select-trigger]]:text-sm [&_[data-slot=select-value]]:leading-5',
-        props.wide && 'sm:col-span-2',
+        props.wide && '@min-[21rem]/log-filters:col-span-2',
         props.className
       )}
     >
@@ -94,6 +95,7 @@ export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
   const { t } = useTranslation()
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  const advancedId = useId()
   const isMobile = useMediaQuery('(max-width: 640px)')
 
   const hasAdvancedFilters = props.advancedFilters != null
@@ -114,23 +116,24 @@ export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
   const advancedToggle = hasAdvancedFilters ? (
     <Button
       type='button'
-      variant='ghost'
+      variant={activeAdvancedCount > 0 ? 'secondary' : 'ghost'}
       onClick={() => setAdvancedOpen((open) => !open)}
       aria-expanded={advancedOpen}
-      className={cn(
-        'text-muted-foreground hover:text-foreground gap-1 px-2',
-        props.hasAdvancedActiveFilters &&
-          !advancedOpen &&
-          'text-primary hover:text-primary'
-      )}
+      aria-controls={advancedOpen ? advancedId : undefined}
+      className='h-auto min-h-9 max-w-full gap-1.5 px-2 py-1.5 wrap-anywhere whitespace-normal'
     >
+      <ListFilter aria-hidden className='size-3.5' />
       {advancedOpen ? t('Collapse') : t('Expand')}
       {activeAdvancedCount > 0 && (
-        <Badge className='ml-0.5 size-5 justify-center p-0 text-[10px]'>
+        <Badge
+          variant='outline'
+          className='ml-0.5 min-w-5 justify-center px-1 text-xs'
+        >
           {activeAdvancedCount}
         </Badge>
       )}
       <ChevronDown
+        aria-hidden
         className={cn(
           'size-3.5 transition-transform duration-200',
           advancedOpen && 'rotate-180'
@@ -144,25 +147,29 @@ export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
       <Drawer open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
         <DataTableMobileFilterPanel
           compact={props.compactMobile}
-          className={props.className}
+          className={cn(
+            props.embedded && 'rounded-none border-0 border-b bg-transparent',
+            props.className
+          )}
           actions={
             <>
               {props.actionStart}
               <DrawerTrigger asChild>
                 <Button
                   type='button'
-                  variant='ghost'
+                  variant={
+                    activeMobileFilterCount > 0 ? 'secondary' : 'outline'
+                  }
                   aria-label={t('Filter')}
                   className={cn(
-                    'text-muted-foreground hover:text-foreground gap-1 px-2',
-                    props.compactMobile && 'min-h-9 gap-1.5',
-                    activeMobileFilterCount > 0 &&
-                      'text-primary hover:text-primary'
+                    'gap-1 px-2',
+                    props.compactMobile && 'min-h-9 gap-1.5'
                   )}
                 >
                   {t('Filter')}
                   {activeMobileFilterCount > 0 && (
                     <Badge
+                      variant='outline'
                       className={cn(
                         !props.compactMobile &&
                           'ml-0.5 size-5 justify-center p-0 text-[10px]'
@@ -179,7 +186,12 @@ export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
                 disabled={props.searchLoading}
                 aria-busy={props.searchLoading}
               >
-                {props.searchLoading && <Loader2 className='animate-spin' />}
+                {props.searchLoading && (
+                  <Loader2
+                    aria-hidden
+                    className='animate-spin motion-reduce:animate-none'
+                  />
+                )}
                 {t('Search')}
               </Button>
               {props.actionEnd}
@@ -218,7 +230,7 @@ export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
                 </>
               )}
             </div>
-            <DrawerFooter className='border-border/70 grid grid-cols-2 gap-2 border-t px-4 py-3'>
+            <DrawerFooter className='border-border/70 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2 border-t px-4 py-3 [&>button]:h-auto [&>button]:min-h-9 [&>button]:wrap-anywhere [&>button]:whitespace-normal'>
               <Button
                 type='button'
                 variant='outline'
@@ -231,8 +243,14 @@ export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
                 type='button'
                 onClick={handleMobileSearch}
                 disabled={props.searchLoading}
+                aria-busy={props.searchLoading}
               >
-                {props.searchLoading && <Loader2 className='animate-spin' />}
+                {props.searchLoading && (
+                  <Loader2
+                    aria-hidden
+                    className='animate-spin motion-reduce:animate-none'
+                  />
+                )}
                 {t('Search')}
               </Button>
             </DrawerFooter>
@@ -245,12 +263,13 @@ export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
   return (
     <div
       className={cn(
-        'bg-card/50 rounded-lg border p-2.5 sm:p-3',
+        '@container/log-filters border-border bg-card text-card-foreground min-w-0 shrink-0 rounded-xl border px-3 py-2.5 sm:px-4',
+        props.embedded && 'rounded-none border-0 border-b bg-transparent',
         props.className
       )}
     >
-      <div className='flex flex-wrap items-start gap-2'>
-        <div className='grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]'>
+      <div className='grid items-start gap-2 @min-[34rem]/log-filters:flex'>
+        <div className='grid min-w-0 flex-1 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2'>
           {props.primaryFilters}
         </div>
         {advancedToggle && (
@@ -261,14 +280,17 @@ export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
       </div>
 
       {advancedOpen && props.advancedFilters && (
-        <div className='mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]'>
+        <div
+          id={advancedId}
+          className='border-border mt-2.5 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2 border-t pt-2.5'
+        >
           {props.advancedFilters}
         </div>
       )}
 
-      <div className='mt-2 flex flex-wrap items-center gap-2'>
+      <div className='border-border mt-2.5 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 border-t pt-2.5'>
         {props.stats}
-        <div className='ms-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2'>
+        <div className='ms-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2 [&>button]:h-auto [&>button]:min-h-8 [&>button]:max-w-full [&>button]:wrap-anywhere [&>button]:whitespace-normal'>
           {props.actionStart}
           <Button
             type='button'
@@ -282,8 +304,14 @@ export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
             type='button'
             onClick={props.onSearch}
             disabled={props.searchLoading}
+            aria-busy={props.searchLoading}
           >
-            {props.searchLoading && <Loader2 className='animate-spin' />}
+            {props.searchLoading && (
+              <Loader2
+                aria-hidden
+                className='animate-spin motion-reduce:animate-none'
+              />
+            )}
             {t('Search')}
           </Button>
           {props.actionEnd}

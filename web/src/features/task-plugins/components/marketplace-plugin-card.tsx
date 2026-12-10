@@ -82,10 +82,10 @@ export function MarketplacePluginCard(props: MarketplacePluginCardProps) {
       : null
 
   return (
-    <div className='flex h-full flex-col gap-2.5 rounded-xl border p-3'>
-      <div className='flex items-start justify-between gap-2'>
+    <div className='bg-card text-card-foreground border-border flex h-full min-w-0 flex-col gap-3 rounded-xl border p-3 sm:p-4'>
+      <div className='flex min-w-0 flex-wrap items-start justify-between gap-2'>
         <div className='flex min-w-0 flex-1 items-center gap-2.5'>
-          <span className='mt-0.5 shrink-0'>
+          <span className='bg-secondary/50 border-border grid size-9 shrink-0 place-items-center rounded-lg border'>
             {iconUrl ? (
               <MarketplacePluginLogo
                 plugin={plugin}
@@ -97,7 +97,9 @@ export function MarketplacePluginCard(props: MarketplacePluginCardProps) {
             )}
           </span>
           <div className='min-w-0'>
-            <div className='truncate text-sm font-medium'>{plugin.name}</div>
+            <div className='text-base leading-snug font-semibold tracking-tight wrap-anywhere'>
+              {plugin.name}
+            </div>
             <div className='text-muted-foreground truncate font-mono text-xs'>
               {plugin.key}
             </div>
@@ -116,38 +118,40 @@ export function MarketplacePluginCard(props: MarketplacePluginCardProps) {
       )}
 
       {description ? (
-        <p className='text-muted-foreground line-clamp-2 text-xs'>
+        <p className='text-muted-foreground line-clamp-2 text-sm leading-snug'>
           {description}
         </p>
       ) : null}
 
-      <div className='grid grid-cols-3 gap-x-3 gap-y-1'>
+      <dl className='bg-muted/50 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,5rem),1fr))] gap-2.5 rounded-lg p-2.5'>
         <div className='min-w-0'>
-          <div className={labelClass}>{t('Latest version')}</div>
-          <div className='truncate font-mono text-xs'>{plugin.latest}</div>
+          <dt className={labelClass}>{t('Latest version')}</dt>
+          <dd className='font-mono text-xs wrap-anywhere'>{plugin.latest}</dd>
         </div>
         {(parts.task || parts.provider) && (
           <div className='min-w-0'>
-            <div className={labelClass}>{t('Channel type')}</div>
-            <div className='truncate text-xs'>
+            <dt className={labelClass}>{t('Channel type')}</dt>
+            <dd className='text-xs wrap-anywhere'>
               {channelTypes.length > 0
                 ? t(getChannelTypeLabel(channelTypes[0]))
                 : noChannelType}
-            </div>
+            </dd>
           </div>
         )}
         {props.kind !== 'transform' && (
           <div className='min-w-0'>
-            <div className={labelClass}>{t('Models')}</div>
-            <div className='truncate text-xs'>{plugin.models?.length ?? 0}</div>
+            <dt className={labelClass}>{t('Models')}</dt>
+            <dd className='truncate text-xs tabular-nums'>
+              {plugin.models?.length ?? 0}
+            </dd>
           </div>
         )}
-      </div>
+      </dl>
 
       {builtInVersion && (
         <div className='text-xs'>
           <span className={labelClass}>{t('Versions')}</span>{' '}
-          <span className='font-mono'>
+          <span className='font-mono wrap-anywhere'>
             {t('Built-in v{{factory}} / marketplace v{{market}}', {
               factory: builtInVersion,
               market: plugin.latest,
@@ -163,13 +167,12 @@ export function MarketplacePluginCard(props: MarketplacePluginCardProps) {
         </div>
       )}
 
-      <div className='mt-auto border-t pt-2'>
+      <div className='border-border mt-auto flex justify-end border-t pt-2.5'>
         <Button
           size='sm'
           variant={
-            props.installState.status === 'up_to_date' ? 'outline' : 'default'
+            props.installState.status === 'up_to_date' ? 'outline' : 'secondary'
           }
-          className='w-full'
           onClick={props.onInstall}
         >
           <Download />
@@ -243,12 +246,17 @@ export function MarketplaceAuthorLine(props: { plugin: MarketplacePlugin }) {
 
 function InstallStateBadge({ state }: { state: InstallState }) {
   const { t } = useTranslation()
+  const wrap = 'h-auto max-w-full text-start wrap-anywhere whitespace-normal'
   if (state.status === 'not_installed') {
-    return <Badge variant='outline'>{t('Not installed')}</Badge>
+    return (
+      <Badge variant='outline' className={wrap}>
+        {t('Not installed')}
+      </Badge>
+    )
   }
   if (state.status === 'up_to_date') {
     return (
-      <Badge variant='secondary'>
+      <Badge variant='secondary' className={wrap}>
         <CheckCircle2 aria-hidden='true' />
         {t('Up to date')}
       </Badge>
@@ -257,6 +265,7 @@ function InstallStateBadge({ state }: { state: InstallState }) {
   if (state.status === 'upgradable') {
     return (
       <Badge
+        className={wrap}
         aria-label={t('Upgrade available: v{{installed}} to v{{latest}}', {
           installed: state.installedVersion,
           latest: state.latestVersion,
@@ -270,7 +279,7 @@ function InstallStateBadge({ state }: { state: InstallState }) {
     )
   }
   return (
-    <Badge variant='destructive'>
+    <Badge variant='destructive' className={wrap}>
       {t('Installed v{{installed}} not listed', {
         installed: state.installedVersion,
       })}

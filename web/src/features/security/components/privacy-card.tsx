@@ -69,8 +69,13 @@ export function PrivacyCard(props: PrivacyCardProps) {
       description={t('Log IP address for usage and error logs')}
       disableHoverEffect
     >
-      <div className='flex items-center justify-between gap-4'>
-        <Label htmlFor='security-record-ip'>{t('Record IP Address')}</Label>
+      <div className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-4'>
+        <Label
+          htmlFor='security-record-ip'
+          className='min-h-11 leading-snug wrap-anywhere'
+        >
+          {t('Record IP Address')}
+        </Label>
         <Switch
           id='security-record-ip'
           checked={recordIpLog}
@@ -78,11 +83,12 @@ export function PrivacyCard(props: PrivacyCardProps) {
           disabled={save.isPending}
         />
       </div>
-      <div className='mt-4 flex justify-end'>
+      <div className='border-border mt-3 flex justify-end border-t pt-3'>
         <Button
           type='button'
           onClick={() => save.mutate()}
           disabled={save.isPending}
+          className='h-auto min-h-11 w-full max-w-full px-4 py-2 text-center wrap-anywhere whitespace-normal sm:w-fit'
         >
           {save.isPending && <Loader2 className='size-4 animate-spin' />}
           {save.isPending ? t('Saving...') : t('Save Settings')}

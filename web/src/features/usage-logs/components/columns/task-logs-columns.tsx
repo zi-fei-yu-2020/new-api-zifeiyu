@@ -25,6 +25,7 @@ import { useTranslation } from 'react-i18next'
 
 import { StatusBadge } from '@/components/status-badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
 import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
 import { formatTimestampToDate } from '@/lib/format'
 import { translateServerText } from '@/lib/server-error-message'
@@ -51,35 +52,35 @@ function TaskDetailsCell(props: {
   const [dialogOpen, setDialogOpen] = useState(false)
 
   return (
-    <>
-      <div className='flex max-w-[220px] flex-col items-start gap-1'>
-        <button
-          type='button'
-          className='text-foreground inline-flex items-center gap-1 text-xs font-medium hover:underline'
-          onClick={() => setDialogOpen(true)}
-        >
-          <HugeiconsIcon
-            icon={ViewIcon}
-            className='size-3'
-            strokeWidth={2}
-            aria-hidden='true'
-          />
-          {t('View details')}
-        </button>
-        {props.log.fail_reason ? (
-          <span className='max-w-full truncate text-xs text-red-600'>
-            {translateServerText(t, props.log.fail_reason)}
-          </span>
-        ) : null}
-      </div>
+    <div className='flex max-w-[220px] min-w-0 flex-col items-start gap-1'>
       <TaskDetailsDialog
         log={props.log}
         isAdmin={props.isAdmin}
         isRoot={props.isRoot}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
+        trigger={
+          <Button
+            variant='ghost'
+            type='button'
+            className='h-auto min-h-8 max-w-full justify-start gap-1.5 px-1.5 py-1 text-start text-xs wrap-anywhere whitespace-normal'
+          >
+            <HugeiconsIcon
+              icon={ViewIcon}
+              className='size-3.5'
+              strokeWidth={2}
+              aria-hidden='true'
+            />
+            {t('View details')}
+          </Button>
+        }
       />
-    </>
+      {props.log.fail_reason ? (
+        <span className='text-destructive line-clamp-2 max-w-full text-xs wrap-anywhere'>
+          {translateServerText(t, props.log.fail_reason)}
+        </span>
+      ) : null}
+    </div>
   )
 }
 
@@ -98,17 +99,18 @@ export function useTaskLogsColumns(
           const submitTime = row.getValue('submit_time') as number
 
           return (
-            <div className='flex min-w-0 flex-col gap-0.5'>
-              <span className='truncate font-mono text-xs tabular-nums'>
+            <div className='flex min-w-0 flex-col gap-1'>
+              <span className='text-xs font-medium tabular-nums'>
                 {formatTimestampToDate(submitTime, 'seconds')}
               </span>
               {log.finish_time ? (
-                <span className='text-muted-foreground/60 truncate font-mono text-[11px] tabular-nums'>
-                  {formatTimestampToDate(log.finish_time, 'seconds')}
+                <span className='text-muted-foreground grid gap-0.5 text-xs tabular-nums'>
+                  <span>{t('Finish Time')}</span>
+                  <span>
+                    {formatTimestampToDate(log.finish_time, 'seconds')}
+                  </span>
                 </span>
-              ) : (
-                <span className='text-muted-foreground/50 text-[11px]'>-</span>
-              )}
+              ) : null}
             </div>
           )
         },
@@ -209,7 +211,7 @@ export function useTaskLogsColumns(
             return <span className='text-muted-foreground/60 text-xs'>-</span>
           }
           return (
-            <div className='flex max-w-[170px] flex-col gap-0.5'>
+            <div className='flex max-w-[12rem] min-w-0 flex-col gap-1'>
               <StatusBadge
                 label={taskId}
                 copyText={taskId}
@@ -217,12 +219,13 @@ export function useTaskLogsColumns(
                 size='sm'
                 className='border-border/60 bg-muted/30 !text-foreground max-w-full truncate rounded-md border px-1.5 py-0.5 font-mono'
               />
-              <span className='text-muted-foreground/60 truncate text-[11px]'>
+              <span className='text-muted-foreground text-xs wrap-anywhere'>
                 {t(log.platform)} · {t(taskActionMapper.getLabel(log.action))}
               </span>
             </div>
           )
         },
+        size: 196,
         meta: { mobileTitle: true },
       },
       createDurationColumn<TaskLog>({
@@ -237,16 +240,22 @@ export function useTaskLogsColumns(
         header: t('Status'),
         cell: ({ row }) => {
           const status = row.getValue('status') as string
+          const label = t(
+            taskStatusMapper.getLabel(status, status || 'Submitting')
+          )
           return (
             <StatusBadge
-              label={t(
-                taskStatusMapper.getLabel(status, status || 'Submitting')
-              )}
+              label={label}
               variant={taskStatusMapper.getVariant(status)}
               size='sm'
               copyable={false}
-              className='-ml-1.5'
-            />
+              showDot
+              className='h-auto min-h-5 py-0.5 whitespace-normal'
+            >
+              <span className='min-w-0 leading-snug wrap-anywhere'>
+                {label}
+              </span>
+            </StatusBadge>
           )
         },
       },

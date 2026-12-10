@@ -76,16 +76,20 @@ export function Rankings() {
           period={period}
         />
 
-        <MarketShareSection
-          history={snapshot.vendor_share_history}
-          rows={snapshot.vendors}
-          period={period}
-        />
+        <div className='grid min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
+          <MarketShareSection
+            history={snapshot.vendor_share_history}
+            rows={snapshot.vendors}
+            period={period}
+          />
 
-        <PulseSection
-          movers={snapshot.top_movers}
-          droppers={snapshot.top_droppers}
-        />
+          <div className='@container min-w-0'>
+            <PulseSection
+              movers={snapshot.top_movers}
+              droppers={snapshot.top_droppers}
+            />
+          </div>
+        </div>
       </>
     )
   }
@@ -93,7 +97,7 @@ export function Rankings() {
   return (
     <PublicLayout showMainContainer={false}>
       <div className='relative'>
-        <div className='relative mx-auto w-full max-w-[1280px] space-y-8 px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16 xl:px-8'>
+        <div className='relative mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16 xl:px-8'>
           <RankingsHero period={period} onPeriodChange={handlePeriodChange} />
           {content}
         </div>
@@ -115,7 +119,7 @@ function RankingsLoading() {
 function RankingsError(props: { message: string }) {
   const { t } = useTranslation()
   return (
-    <div className='bg-card border border-dashed px-6 py-12 text-center'>
+    <div className='bg-card rounded-xl border border-dashed px-6 py-12 text-center'>
       <h2 className='text-foreground text-base font-semibold'>
         {t('Unable to load rankings')}
       </h2>

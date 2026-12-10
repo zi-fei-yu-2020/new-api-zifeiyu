@@ -74,7 +74,7 @@ export function CustomOAuthSection(props: CustomOAuthSectionProps) {
 
   return (
     <SettingsSection title={t('Custom OAuth Providers')}>
-      <Alert>
+      <Alert className='bg-secondary/25'>
         <AlertTitle>{t('Callback URL format')}</AlertTitle>
         <AlertDescription className='space-y-3 text-sm'>
           <p>
@@ -83,7 +83,7 @@ export function CustomOAuthSection(props: CustomOAuthSectionProps) {
             )}
           </p>
           <div className='flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between'>
-            <span className='text-muted-foreground shrink-0'>
+            <span className='text-muted-foreground wrap-anywhere'>
               {t('OAuth callback URL')}
             </span>
             <span className='flex min-w-0 items-center gap-2'>

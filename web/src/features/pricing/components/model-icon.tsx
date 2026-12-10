@@ -16,25 +16,32 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import assert from 'node:assert/strict'
+import { IconBadge } from '@/components/ui/icon-badge'
+import { getLobeIcon } from '@/lib/lobe-icon'
+import { cn } from '@/lib/utils'
 
-import { describe, test } from 'vitest'
+export function ModelIcon(props: {
+  name: string
+  icon?: string
+  size?: 'sm' | 'lg'
+  className?: string
+}) {
+  const iconSize = props.size === 'sm' ? 16 : 22
 
-import { TASK_MOBILE_SUMMARY_FIELDS } from '../lib/task-mobile-layout'
-
-describe('task log mobile layout', () => {
-  test('keeps plugin, channel, duration, progress, and artifacts visible in the summary', () => {
-    assert.deepEqual(
-      TASK_MOBILE_SUMMARY_FIELDS.map((field) => field.id),
-      [
-        'submit_time',
-        'user',
-        'plugin',
-        'channel_id',
-        'duration',
-        'progress',
-        'artifacts',
-      ]
-    )
-  })
-})
+  return (
+    <IconBadge
+      size={props.size ?? 'lg'}
+      className={cn(
+        'border-border/70 rounded-lg text-sm font-semibold',
+        props.icon
+          ? 'bg-card text-card-foreground'
+          : 'bg-accent text-accent-foreground',
+        props.className
+      )}
+    >
+      {props.icon
+        ? getLobeIcon(props.icon, iconSize)
+        : props.name?.charAt(0).toUpperCase() || '?'}
+    </IconBadge>
+  )
+}

@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useTranslation } from 'react-i18next'
 
-import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatNumber } from '@/lib/format'
 
@@ -40,9 +40,9 @@ export function CreemProductsSection({
 
   if (loading) {
     return (
-      <div className='grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3 md:grid-cols-3'>
-        {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className='h-24 rounded-lg' />
+      <div className='grid gap-2'>
+        {['first', 'second', 'third'].map((placeholder) => (
+          <Skeleton key={placeholder} className='h-14 rounded-lg' />
         ))}
       </div>
     )
@@ -53,24 +53,27 @@ export function CreemProductsSection({
   }
 
   return (
-    <div className='grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3 md:grid-cols-3'>
+    <div className='grid gap-2'>
       {products.map((product) => (
-        <Card
+        <Button
           key={product.productId}
-          data-card-hover='false'
-          className='cursor-pointer'
+          type='button'
+          variant='outline'
+          className='grid h-auto min-h-14 min-w-0 grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] justify-between gap-3 px-3 py-2.5 text-start whitespace-normal'
           onClick={() => onProductSelect(product)}
         >
-          <CardContent className='p-3 text-center sm:p-4'>
-            <div className='mb-2 text-lg font-medium'>{product.name}</div>
-            <div className='text-muted-foreground mb-2 text-sm'>
+          <span className='min-w-0'>
+            <span className='block font-semibold wrap-anywhere'>
+              {product.name}
+            </span>
+            <span className='text-muted-foreground mt-0.5 block text-xs font-normal wrap-anywhere tabular-nums'>
               {t('Quota')}: {formatNumber(product.quota)}
-            </div>
-            <div className='text-primary text-lg font-semibold'>
-              {formatCreemPrice(product.price, product.currency)}
-            </div>
-          </CardContent>
-        </Card>
+            </span>
+          </span>
+          <span className='min-w-0 text-end text-base font-semibold wrap-anywhere tabular-nums'>
+            {formatCreemPrice(product.price, product.currency)}
+          </span>
+        </Button>
       ))}
     </div>
   )

@@ -109,11 +109,11 @@ export function ChannelsPrimaryButtons() {
 
   return (
     <>
-      <div className='flex flex-wrap items-center gap-2'>
+      <div className='flex max-w-full flex-wrap items-center justify-end gap-2'>
         <NodeSyncIndicator topics={['channels']} />
         <div ref={setPriorityActionContainer} className='empty:hidden' />
         {/* Desktop: Toggle switches visible */}
-        <div className='bg-muted/40 hidden h-8 shrink-0 items-center gap-2.5 rounded-lg border px-2.5 sm:flex'>
+        <div className='bg-muted/55 hidden h-8 shrink-0 items-center gap-2.5 rounded-md px-2.5 sm:flex'>
           <div className='text-muted-foreground has-data-checked:text-foreground flex items-center gap-2'>
             <Label
               htmlFor='channel-batch-mode'
@@ -163,6 +163,7 @@ export function ChannelsPrimaryButtons() {
         <Tooltip>
           <TooltipTrigger render={<span className='inline-flex' />}>
             <Button
+              className='max-[380px]:size-8 max-[380px]:p-0'
               onClick={() => {
                 if (!canEditSensitive) return
                 setCurrentRow(null)
@@ -172,7 +173,9 @@ export function ChannelsPrimaryButtons() {
             >
               <Plus className='h-4 w-4' />
               <span className='max-sm:hidden'>{t('Create Channel')}</span>
-              <span className='sm:hidden'>{t('Create')}</span>
+              <span className='max-[380px]:sr-only sm:hidden'>
+                {t('Create')}
+              </span>
             </Button>
           </TooltipTrigger>
           {!canEditSensitive && (

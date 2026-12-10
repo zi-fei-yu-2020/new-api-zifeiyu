@@ -21,7 +21,7 @@ import {
   useReactTable,
   type ColumnFiltersState,
 } from '@tanstack/react-table'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -29,6 +29,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
+import { DataTableMobileFilterPanel } from '../mobile-filter-panel'
 import { DataTableToolbar } from '../toolbar'
 
 const rows = [{ name: 'Channel', model: 'model', status: 'enabled' }]
@@ -158,4 +159,47 @@ it.each([
   expect(
     screen.queryByRole('button', { name: /^(Collapse|Expand)$/ })
   ).not.toBeInTheDocument()
+})
+
+it('keeps search full width until the table toolbar itself has room', () => {
+  render(<Fixture />)
+
+  const search = screen.getByRole('textbox', { name: 'Search channels' })
+  const group = search.closest('[data-slot=input-group]')
+  expect(group).toHaveClass('w-full', '@min-[28rem]/table-toolbar:w-56')
+  expect(group?.parentElement).toHaveClass('@container/table-toolbar')
+})
+
+it('wraps long actions in the mobile panel and leaves them keyboard reachable', async () => {
+  const user = userEvent.setup()
+  const onApply = vi.fn()
+  render(
+    <DataTableMobileFilterPanel
+      actions={
+        <>
+          <Button>Restore default filters for this table</Button>
+          <Button onClick={onApply}>Apply filters</Button>
+        </>
+      }
+    >
+      <Input aria-label='Filter by name' />
+    </DataTableMobileFilterPanel>
+  )
+
+  const actions = screen.getByRole('group', { name: 'Actions' })
+  const apply = within(actions).getByRole('button', { name: 'Apply filters' })
+  expect(actions).toHaveClass(
+    'min-w-0',
+    'flex-wrap',
+    '[&>button]:whitespace-normal'
+  )
+  screen.getByRole('button', { name: 'Collapse' }).focus()
+  await user.tab()
+  expect(
+    within(actions).getByRole('button', { name: /Restore default filters/ })
+  ).toHaveFocus()
+  await user.tab()
+  expect(apply).toHaveFocus()
+  await user.keyboard('{Enter}')
+  expect(onApply).toHaveBeenCalledOnce()
 })

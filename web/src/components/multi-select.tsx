@@ -309,7 +309,7 @@ export function MultiSelect(props: MultiSelectProps) {
           {(values: string[]) => {
             if (props.renderSelectedSummary) {
               return (
-                <span className='flex h-[calc(--spacing(5.25))] w-fit items-center justify-center rounded-none border border-black/30 bg-neutral-100 px-1.5 font-mono text-xs font-medium whitespace-nowrap text-black'>
+                <span className='border-border bg-muted text-foreground flex h-[calc(--spacing(5.25))] w-fit items-center justify-center rounded-md border px-1.5 font-mono text-xs font-medium whitespace-nowrap'>
                   {props.renderSelectedSummary(values)}
                 </span>
               )
@@ -346,7 +346,7 @@ export function MultiSelect(props: MultiSelectProps) {
                           }
                           onPointerDown={(event) => event.stopPropagation()}
                           title={t('Click to copy')}
-                          className='max-w-[16rem] cursor-pointer truncate rounded-none hover:underline'
+                          className='max-w-[16rem] cursor-pointer truncate rounded-md hover:underline'
                         >
                           {label}
                         </button>
@@ -375,7 +375,7 @@ export function MultiSelect(props: MultiSelectProps) {
                     }}
                     onPointerDown={(event) => event.stopPropagation()}
                     title={t('Show All')}
-                    className='flex h-[calc(--spacing(5.25))] w-fit cursor-pointer items-center justify-center rounded-none border border-black/30 bg-neutral-100 px-1.5 font-mono text-xs font-medium whitespace-nowrap text-black transition-none hover:bg-black hover:text-white'
+                    className='border-border bg-muted text-foreground hover:bg-accent hover:text-accent-foreground flex h-[calc(--spacing(5.25))] w-fit cursor-pointer items-center justify-center rounded-md border px-1.5 font-mono text-xs font-medium whitespace-nowrap transition-none'
                   >
                     {t('+{{count}} more', { count: hiddenCount })}
                   </button>
@@ -392,7 +392,7 @@ export function MultiSelect(props: MultiSelectProps) {
                       }}
                       onPointerDown={(event) => event.stopPropagation()}
                       title={t('Collapse')}
-                      className='flex h-[calc(--spacing(5.25))] w-fit cursor-pointer items-center justify-center rounded-none border border-black/30 bg-neutral-100 px-1.5 font-mono text-xs font-medium whitespace-nowrap text-black transition-none hover:bg-black hover:text-white'
+                      className='border-border bg-muted text-foreground hover:bg-accent hover:text-accent-foreground flex h-[calc(--spacing(5.25))] w-fit cursor-pointer items-center justify-center rounded-md border px-1.5 font-mono text-xs font-medium whitespace-nowrap transition-none'
                     >
                       {t('Collapse')}
                     </button>
@@ -432,7 +432,7 @@ export function MultiSelect(props: MultiSelectProps) {
                   {isCreate ? (
                     <>
                       <Plus
-                        className='size-3.5 shrink-0 text-black'
+                        className='text-foreground size-3.5 shrink-0'
                         aria-hidden='true'
                       />
                       <span className='truncate'>

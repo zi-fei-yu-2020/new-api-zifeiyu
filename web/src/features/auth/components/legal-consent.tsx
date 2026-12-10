@@ -52,7 +52,7 @@ export function LegalConsent({
   return (
     <div
       className={cn(
-        'flex items-start gap-3 border-2 border-black bg-white p-3',
+        'border-border flex items-start gap-3 rounded-lg border p-3',
         className
       )}
     >
@@ -60,11 +60,11 @@ export function LegalConsent({
         id='legal-consent'
         checked={checked}
         onCheckedChange={handleChange}
-        className='mt-0.5'
+        className='mt-0.5 shrink-0'
       />
       <Label
         htmlFor='legal-consent'
-        className='items-start gap-1 text-left text-xs leading-5 font-medium text-neutral-600'
+        className='text-muted-foreground min-w-0 items-start gap-1 text-start text-xs leading-5 font-medium wrap-anywhere'
       >
         <span>
           {t('I have read and agree to the')}{' '}
@@ -73,7 +73,7 @@ export function LegalConsent({
               href='/user-agreement'
               target='_blank'
               rel='noopener noreferrer'
-              className='font-semibold text-black underline decoration-2 underline-offset-4'
+              className='text-foreground decoration-primary font-semibold underline decoration-2 underline-offset-4'
             >
               {t('User Agreement')}
             </a>
@@ -84,7 +84,7 @@ export function LegalConsent({
               href='/privacy-policy'
               target='_blank'
               rel='noopener noreferrer'
-              className='font-semibold text-black underline decoration-2 underline-offset-4'
+              className='text-foreground decoration-primary font-semibold underline decoration-2 underline-offset-4'
             >
               {t('Privacy Policy')}
             </a>

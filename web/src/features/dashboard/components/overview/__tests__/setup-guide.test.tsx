@@ -114,14 +114,14 @@ describe('overview setup guide', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(
       screen.getAllByRole('heading').map((heading) => heading.textContent)
-    ).toEqual(['Overview', 'Usage at a glance'])
+    ).toEqual(['Overview', '24-hour activity'])
     expect(screen.queryByText('Setup guide complete')).not.toBeInTheDocument()
     expect(screen.queryByText('Setup progress: 3/3')).not.toBeInTheDocument()
     for (const name of ['API Keys', 'Channels', 'Usage Logs', 'Pricing']) {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
     }
-    const panel = document.getElementById(
-      toggle.getAttribute('aria-controls') ?? ''
+    const panel = document.querySelector(
+      `[id="${toggle.getAttribute('aria-controls')}"]`
     )
     expect(panel).toBeInTheDocument()
     expect(panel).not.toBeVisible()
@@ -137,7 +137,7 @@ describe('overview setup guide', () => {
     await user.keyboard('{Enter}')
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(
-      document.getElementById(toggle.getAttribute('aria-controls') ?? '')
+      document.querySelector(`[id="${toggle.getAttribute('aria-controls')}"]`)
     ).toBeVisible()
     expect(
       screen.getByRole('heading', {
@@ -175,6 +175,38 @@ describe('overview setup guide', () => {
       await screen.findByRole('button', { name: 'Setup guide' })
     ).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByText('Setup guide complete')).not.toBeInTheDocument()
+  })
+
+  it('keeps usage above the expanded guide and preserves its request and permitted shortcuts', async () => {
+    window.localStorage.setItem(storageKey, 'expanded')
+    await renderOverview()
+
+    const headings = screen
+      .getAllByRole('heading')
+      .map((heading) => heading.textContent)
+    expect(headings.slice(0, 3)).toEqual([
+      'Overview',
+      '24-hour activity',
+      'Build on your API gateway in minutes',
+    ])
+    expect(
+      await screen.findByRole('button', { name: 'Copy ready-to-run curl' })
+    ).toBeVisible()
+    expect(screen.getByRole('button', { name: /^API Keys/ })).toHaveAttribute(
+      'href',
+      '/keys'
+    )
+    expect(screen.getByRole('button', { name: /^Usage Logs/ })).toHaveAttribute(
+      'href',
+      '/usage-logs'
+    )
+    expect(screen.getByRole('button', { name: /^Pricing/ })).toHaveAttribute(
+      'href',
+      '/pricing'
+    )
+    expect(
+      screen.queryByRole('button', { name: /^Channels/ })
+    ).not.toBeInTheDocument()
   })
 
   it('keeps the existing progress banner when an incomplete guide is manually collapsed', async () => {

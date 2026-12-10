@@ -148,7 +148,7 @@ export function HeaderNavigationSection({
   }
 
   const resetToDefault = () => {
-    form.reset(toFormValues(HEADER_NAV_DEFAULT))
+    form.reset(toFormValues(HEADER_NAV_DEFAULT), { keepDefaultValues: true })
   }
 
   const simpleModules: Array<{
@@ -217,7 +217,7 @@ export function HeaderNavigationSection({
   ]
 
   return (
-    <SettingsSection title={t('Header navigation')}>
+    <SettingsSection title={t('Header navigation')} className='max-w-5xl'>
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)}>
           <SettingsPageFormActions
@@ -227,7 +227,7 @@ export function HeaderNavigationSection({
             resetLabel='Reset to default'
             saveLabel='Save navigation'
           />
-          <div className='grid gap-4 md:grid-cols-2'>
+          <div className='divide-border divide-y'>
             {simpleModules.map((module) => (
               <FormField
                 key={module.key}
@@ -252,7 +252,7 @@ export function HeaderNavigationSection({
             ))}
           </div>
 
-          <div className='grid gap-4 lg:grid-cols-2'>
+          <div className='grid gap-4 @3xl/settings:grid-cols-2'>
             {accessModules.map((module) => (
               <SettingsControlGroup key={module.enabledKey}>
                 <FormField

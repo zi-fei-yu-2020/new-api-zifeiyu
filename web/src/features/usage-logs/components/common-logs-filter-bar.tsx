@@ -487,6 +487,7 @@ export function CommonLogsFilterBar<TData>(
   return (
     <LogsFilterToolbar
       table={props.table}
+      embedded
       compactMobile
       stats={statsBar}
       actionStart={sensitiveToggle}

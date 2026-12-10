@@ -62,7 +62,7 @@ export function DataTableView<TData>(props: DataTableViewProps<TData>) {
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-none border-2 border-black bg-white',
+        'border-border bg-card text-card-foreground overflow-hidden rounded-xl border',
         props.containerClassName
       )}
       {...props.containerProps}
@@ -139,8 +139,6 @@ function SplitHeaderTableView<TData>({
       <div
         className={cn(
           'min-h-0 flex-1 overflow-auto',
-          '**:data-[slot=table-header]:[--table-header-bg:var(--table-header)]',
-          '**:data-[slot=table-header]:bg-(--table-header-bg)',
           props.splitHeaderScrollClassName,
           props.bodyContainerClassName
         )}
@@ -249,7 +247,9 @@ function renderTableBody<TData>(
   getColumnClassName: DataTableColumnClassName
 ) {
   return (
-    <TableBody className={props.tableBodyClassName}>
+    <TableBody
+      className={cn('[--table-row-bg:var(--card)]', props.tableBodyClassName)}
+    >
       {renderTableBodyContent(props, rows, colSpan, getColumnClassName)}
     </TableBody>
   )

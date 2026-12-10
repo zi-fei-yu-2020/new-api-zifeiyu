@@ -38,6 +38,7 @@ import {
 import { CachedPriceCell } from '../components/cached-price-cell'
 import { ModelCard } from '../components/model-card'
 import { ModelCardGrid } from '../components/model-card-grid'
+import { PricingTable } from '../components/pricing-table'
 import type { PricingModel } from '../types'
 
 function pricingModel(overrides: Partial<PricingModel> = {}): PricingModel {
@@ -144,16 +145,107 @@ describe('model cards', () => {
     const user = userEvent.setup()
     const onClick = vi.fn()
     const name = 'provider/model-with-a-long-name-and-a-version-suffix-20260906'
+    const newerName = name.replace('20260906', '20260907')
     render(
-      <ModelCard model={pricingModel({ model_name: name })} onClick={onClick} />
+      <>
+        {[name, newerName].map((modelName) => (
+          <article key={modelName} aria-label={modelName}>
+            <ModelCard
+              model={pricingModel({ model_name: modelName })}
+              onClick={onClick}
+            />
+          </article>
+        ))}
+      </>
     )
-    expect(screen.getByRole('heading', { name })).toHaveAttribute('title', name)
-    await user.click(screen.getByRole('button', { name: 'Copy model name' }))
+    for (const modelName of [name, newerName]) {
+      const heading = screen.getByRole('heading', { name: modelName })
+      expect(heading).toHaveClass('wrap-anywhere')
+      expect(heading.className).not.toMatch(/line-clamp-\d|truncate/)
+    }
+    const card = within(screen.getByRole('article', { name }))
+    await user.click(card.getByRole('button', { name: 'Copy model name' }))
     expect(await navigator.clipboard.readText()).toBe(name)
     expect(onClick).not.toHaveBeenCalled()
-    await user.click(screen.getByRole('button', { name: 'Details' }))
+    await user.click(card.getByRole('button', { name: 'Details' }))
     expect(onClick).toHaveBeenCalledOnce()
     expect(onClick).toHaveBeenCalledWith(name)
+  })
+
+  it('presents the input and output prices before the model description in a catalog card', () => {
+    const description = 'A model with separate input and output rates.'
+    render(
+      <ModelCard model={pricingModel({ description })} onClick={vi.fn()} />
+    )
+    const price = screen.getByRole('group', { name: 'Pricing' })
+    expect(within(price).getByText('Input')).toBeVisible()
+    expect(within(price).getByText('Output')).toBeVisible()
+    expect(
+      price.compareDocumentPosition(screen.getByText(description)) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+  })
+
+  it('opens the matching model only once when its table name is activated by keyboard', async () => {
+    const user = userEvent.setup()
+    const onModelClick = vi.fn()
+    const name = 'provider/model-with-a-long-versioned-name'
+    render(
+      <PricingTable
+        models={[pricingModel({ model_name: name })]}
+        onModelClick={onModelClick}
+      />
+    )
+
+    const model = screen.getByRole('button', { name })
+    model.focus()
+    await user.keyboard('{Enter}')
+
+    expect(onModelClick).toHaveBeenCalledExactlyOnceWith(name)
+  })
+
+  it('opens the full tag list from a compressed table row without opening the model', async () => {
+    const user = userEvent.setup()
+    const onModelClick = vi.fn()
+    const longTag = 'provider-capability-with-a-long-identifier'
+    render(
+      <PricingTable
+        models={[pricingModel({ tags: `${longTag},Vision,Audio` })]}
+        onModelClick={onModelClick}
+      />
+    )
+
+    expect(screen.getByText(longTag).closest('[title]')).toHaveAttribute(
+      'title',
+      longTag
+    )
+    const overflow = screen.getByRole('button', { name: 'Show all tags' })
+    expect(overflow).toHaveTextContent('+2')
+    overflow.focus()
+    await user.keyboard('{Enter}')
+    expect(await screen.findByText('Audio')).toBeVisible()
+    expect(onModelClick).not.toHaveBeenCalled()
+
+    await user.keyboard('{Escape}')
+    expect(overflow).toHaveFocus()
+    await user.click(screen.getByText('Input'))
+    expect(onModelClick).toHaveBeenCalledExactlyOnceWith('example-model')
+  })
+
+  it('updates the values in the adjacent price column when the token unit changes', () => {
+    const models = [pricingModel()]
+    const { rerender } = render(<PricingTable models={models} tokenUnit='M' />)
+    const [modelColumn, priceColumn] = screen.getAllByRole('columnheader')
+    expect(modelColumn).toHaveTextContent('Model')
+    expect(priceColumn).toHaveTextContent('Price')
+    const [, row] = screen.getAllByRole('row')
+    const [, price] = within(row).getAllByRole('cell')
+    expect(within(price).getByText('USD / 1M tokens')).toBeVisible()
+
+    rerender(<PricingTable models={models} tokenUnit='K' />)
+    expect(within(price).getByText('USD / 1K tokens')).toBeVisible()
+    expect(within(price).getByText('0.002')).toBeVisible()
+    expect(within(price).getByText('0.006')).toBeVisible()
   })
 
   it('shows missing values without placeholder bars when metrics are unavailable', () => {
@@ -195,6 +287,25 @@ describe('model cards', () => {
     })
     expect(statusStrip).toHaveClass('gap-px')
     expect(statusStrip).not.toHaveClass('justify-between')
+  })
+
+  it('keeps the details action reachable when card metrics have to wrap', async () => {
+    const user = userEvent.setup()
+    const onClick = vi.fn()
+    render(<ModelCard model={pricingModel()} onClick={onClick} />)
+    const metrics = screen.getByLabelText(
+      'Performance metrics for the last 24 hours'
+    )
+    expect(metrics).toHaveClass('flex-wrap')
+    expect(within(metrics).getByRole('img').closest('dl')).toHaveClass(
+      'flex-wrap'
+    )
+
+    screen.getByRole('button', { name: 'Copy model name' }).focus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Details' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(onClick).toHaveBeenCalledWith('example-model')
   })
 
   it('shows server history for idle models while preserving the current window metrics', async () => {

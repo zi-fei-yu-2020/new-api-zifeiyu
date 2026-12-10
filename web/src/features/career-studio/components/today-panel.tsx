@@ -21,7 +21,10 @@ import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Progress } from '@/components/ui/progress'
+import { toIntlLocale } from '@/i18n/languages'
+import { formatNumber } from '@/lib/format'
 import { useCareerStudioStore } from '@/stores/career-studio-store'
 
 import { planToday } from '../api'
@@ -47,7 +50,8 @@ function taskList(titles: string[]): DailyTask[] {
 type TodayPanelProps = { modelState: CareerModelState }
 
 export function TodayPanel(props: TodayPanelProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const { userId, workspace, completedDays } = useCareerWorkspace()
   const setDaily = useCareerStudioStore((state) => state.setDaily)
   const toggleTask = useCareerStudioStore((state) => state.toggleTask)
@@ -76,111 +80,140 @@ export function TodayPanel(props: TodayPanelProps) {
   }, [daily, ruleKey, setDaily, today, userId])
 
   const done = daily?.tasks.filter((task) => task.done).length ?? 0
+  const total = daily?.tasks.length ?? 0
+  const progressText = `${formatNumber(done, locale)} / ${formatNumber(total, locale)}`
 
   return (
-    <div className='space-y-6'>
-      <section className='space-y-3' aria-labelledby='career-today-title'>
-        <div className='flex flex-wrap items-end justify-between gap-2'>
-          <div>
-            <h2 id='career-today-title' className='text-lg font-semibold'>
+    <div className='grid gap-5 sm:gap-6'>
+      <Card
+        role='region'
+        aria-labelledby='career-today-title'
+        className='career-plan gap-0 overflow-visible py-0'
+      >
+        <CardHeader className='career-plan-heading flex flex-wrap items-center justify-between gap-x-5 gap-y-3 py-4 sm:p-5'>
+          <div className='min-w-0 flex-1 basis-64'>
+            <h2
+              id='career-today-title'
+              className='text-xl leading-snug font-semibold tracking-tight sm:text-2xl'
+            >
               {t("Today's three tasks")}
             </h2>
-            <p className='text-muted-foreground text-sm'>
+            <p className='text-muted-foreground mt-1 max-w-[58ch] text-sm leading-relaxed'>
               {t(
                 'You do not have to solve everything. Finish these three and today counts as a win.'
               )}
             </p>
           </div>
-          {streak > 0 && (
-            <p className='text-sm font-medium'>
-              {t('{{count}}-day streak', { count: streak })}
+          {(total > 0 || streak > 0) && (
+            <div className='grid w-full max-w-24 shrink-0 gap-1.5 sm:max-w-28'>
+              {total > 0 && (
+                <Progress
+                  className='career-plan-progress'
+                  aria-labelledby='career-today-title'
+                  value={done}
+                  max={total}
+                  getAriaValueText={() => progressText}
+                >
+                  <span
+                    aria-hidden='true'
+                    className='text-foreground text-lg leading-none font-semibold tabular-nums'
+                  >
+                    <bdi>{progressText}</bdi>
+                  </span>
+                </Progress>
+              )}
+              {streak > 0 && (
+                <p className='text-muted-foreground text-xs leading-snug'>
+                  {t('{{count}}-day streak', { count: streak })}
+                </p>
+              )}
+            </div>
+          )}
+        </CardHeader>
+        <CardContent className='grid gap-3 pt-1 pb-4 sm:px-5 sm:pb-5'>
+          <ul className='divide-border divide-y pb-1'>
+            {daily?.tasks.map((task) => (
+              <li key={task.id}>
+                <Button
+                  type='button'
+                  variant='ghost'
+                  aria-pressed={task.done}
+                  onClick={() => toggleTask(userId, task.id)}
+                  className='text-foreground hover:bg-muted/65 h-auto min-h-12 w-full justify-start gap-3 px-1.5 py-2.5 text-start leading-relaxed whitespace-normal'
+                >
+                  <span
+                    aria-hidden='true'
+                    className='border-input bg-card group-aria-pressed/button:bg-success/10 group-aria-pressed/button:text-success flex size-5 shrink-0 items-center justify-center rounded-sm border'
+                  >
+                    {task.done && <Check className='size-3.5' />}
+                  </span>
+                  <span className='group-aria-pressed/button:text-muted-foreground min-w-0 group-aria-pressed/button:line-through'>
+                    {t(task.title)}
+                  </span>
+                </Button>
+              </li>
+            ))}
+          </ul>
+          {daily && done === total && (
+            <p role='status' className='text-success text-sm font-medium'>
+              {t('All three done. Well played today.')}
             </p>
           )}
-        </div>
-        <ul className='space-y-2'>
-          {daily?.tasks.map((task) => (
-            <li key={task.id}>
-              <button
-                type='button'
-                aria-pressed={task.done}
-                onClick={() => toggleTask(userId, task.id)}
-                className={cn(
-                  'flex w-full items-center gap-3 border border-black px-3 py-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black',
-                  task.done && 'bg-neutral-100 text-neutral-500 line-through'
-                )}
-              >
-                <span
-                  aria-hidden='true'
-                  className={cn(
-                    'flex size-5 shrink-0 items-center justify-center border-2 border-black',
-                    task.done && 'bg-black text-white'
-                  )}
-                >
-                  {task.done && <Check className='size-3.5' />}
-                </span>
-                {t(task.title)}
-              </button>
-            </li>
-          ))}
-        </ul>
-        {daily && done === daily.tasks.length && (
-          <p role='status' className='text-sm font-medium'>
-            {t('All three done. Well played today.')}
-          </p>
-        )}
-        <CoachRun
-          action={action}
-          label={t('Plan with AI')}
-          disabled={!props.modelState.target}
-          onRun={() =>
-            void action.run({
-              screen: [],
-              request: (target, signal) =>
-                planToday(
-                  target,
-                  workspace.profile,
-                  JSON.stringify({
-                    total: stats.total,
-                    lastSevenDays: stats.thisWeek,
-                    interviewing: stats.interviewing,
-                    offers: stats.offers,
-                    rejected,
-                    interviewRate: stats.interviewRate,
-                  }),
-                  signal
-                ),
-              onResult: (titles) => {
-                const kept = daily?.tasks.filter((task) => task.done) ?? []
-                setDaily(userId, {
-                  day: today,
-                  tasks: [...kept, ...taskList(titles)].slice(
-                    0,
-                    Math.max(3, kept.length)
+          <CoachRun
+            action={action}
+            label={t('Plan with AI')}
+            disabled={!props.modelState.target}
+            onRun={() =>
+              void action.run({
+                screen: [],
+                request: (target, signal) =>
+                  planToday(
+                    target,
+                    workspace.profile,
+                    JSON.stringify({
+                      total: stats.total,
+                      lastSevenDays: stats.thisWeek,
+                      interviewing: stats.interviewing,
+                      offers: stats.offers,
+                      rejected,
+                      interviewRate: stats.interviewRate,
+                    }),
+                    signal
                   ),
-                })
-              },
-            })
-          }
-        >
-          <Button
-            variant='ghost'
-            onClick={() =>
-              setDaily(userId, {
-                day: today,
-                tasks: [
-                  ...(daily?.tasks.filter((task) => task.done) ?? []),
-                  ...taskList(ruleTasks),
-                ].slice(0, 3),
+                onResult: (titles) => {
+                  const kept = daily?.tasks.filter((task) => task.done) ?? []
+                  setDaily(userId, {
+                    day: today,
+                    tasks: [...kept, ...taskList(titles)].slice(
+                      0,
+                      Math.max(3, kept.length)
+                    ),
+                  })
+                },
               })
             }
           >
-            <RefreshCw aria-hidden='true' />
-            {t('Reset unfinished tasks')}
-          </Button>
-        </CoachRun>
-      </section>
-      <section className='space-y-3' aria-labelledby='career-week-title'>
-        <h2 id='career-week-title' className='text-lg font-semibold'>
+            <Button
+              variant='ghost'
+              className='h-auto min-h-11 max-w-full whitespace-normal'
+              onClick={() =>
+                setDaily(userId, {
+                  day: today,
+                  tasks: [
+                    ...(daily?.tasks.filter((task) => task.done) ?? []),
+                    ...taskList(ruleTasks),
+                  ].slice(0, 3),
+                })
+              }
+            >
+              <RefreshCw aria-hidden='true' />
+              {t('Reset unfinished tasks')}
+            </Button>
+          </CoachRun>
+        </CardContent>
+      </Card>
+      <section className='grid gap-2.5' aria-labelledby='career-week-title'>
+        <h2 id='career-week-title' className='text-base font-semibold'>
           {t('This week')}
         </h2>
         <StatTiles stats={stats} />

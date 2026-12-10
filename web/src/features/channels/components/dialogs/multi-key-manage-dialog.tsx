@@ -23,7 +23,10 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { StaticDataTable } from '@/components/data-table'
+import {
+  StaticDataTable,
+  staticDataTableClassNames,
+} from '@/components/data-table'
 import { Dialog } from '@/components/dialog'
 import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
@@ -431,7 +434,7 @@ export function MultiKeyManageDialog({
             )}
             {!isLoading && !(keys.length === 0) && (
               <StaticDataTable
-                className='rounded-none border-0'
+                className={staticDataTableClassNames.embeddedContainer}
                 tableClassName='min-w-[800px]'
                 data={keys}
                 getRowKey={(key) => key.index}

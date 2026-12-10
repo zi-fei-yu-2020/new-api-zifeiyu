@@ -21,7 +21,8 @@ import { BarChart3, Trophy } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useChartTheme } from '@/lib/use-chart-theme'
+import { useDashboardChartTheme } from '@/features/dashboard/hooks/use-dashboard-chart-theme'
+import { getDashboardChartColors } from '@/features/dashboard/lib/chart-colors'
 import { VCHART_OPTION } from '@/lib/vchart'
 
 import { formatTokens } from '../lib/format'
@@ -50,9 +51,16 @@ type ModelsSectionProps = {
  */
 export function ModelsSection(props: ModelsSectionProps) {
   const { t } = useTranslation()
-  const { themeReady } = useChartTheme()
-  const chartTextColor = 'rgba(15, 23, 42, 0.58)'
-  const chartGridColor = 'rgba(15, 23, 42, 0.12)'
+  const { chartTheme, palette, themeReady } = useDashboardChartTheme()
+  const series = useMemo(() => {
+    const domain = props.history.models.map((model) => model.name)
+    const range = getDashboardChartColors(domain.length, palette)
+    return {
+      domain,
+      range,
+      colors: new Map(domain.map((name, index) => [name, range[index]])),
+    }
+  }, [palette, props.history.models])
 
   // Order points so the largest model appears at the bottom of every stack.
   const orderedPoints = useMemo(() => {
@@ -81,11 +89,12 @@ export function ModelsSection(props: ModelsSectionProps) {
       seriesField: 'model',
       stack: true,
       legends: { visible: false },
+      color: { domain: series.domain, range: series.range },
       axes: [
         {
           orient: 'bottom',
           label: {
-            style: { fill: chartTextColor, fontSize: 10 },
+            style: { fontSize: 12 },
             autoHide: true,
             autoLimit: true,
           },
@@ -95,11 +104,11 @@ export function ModelsSection(props: ModelsSectionProps) {
           orient: 'left',
           label: {
             formatMethod: (val: number | string) => formatTokens(Number(val)),
-            style: { fill: chartTextColor, fontSize: 10 },
+            style: { fontSize: 12 },
           },
           grid: {
             visible: true,
-            style: { lineDash: [3, 3], stroke: chartGridColor },
+            style: { lineDash: [3, 3] },
           },
         },
       ],
@@ -155,45 +164,48 @@ export function ModelsSection(props: ModelsSectionProps) {
       },
       animationAppear: { duration: 500 },
     }
-  }, [chartGridColor, chartTextColor, orderedPoints, t])
+  }, [orderedPoints, series, t])
 
   return (
-    <section className='bg-card overflow-hidden border'>
+    <section className='border-border bg-card text-card-foreground min-w-0 overflow-hidden rounded-xl border'>
       {/* Chart block ----------------------------------------------------- */}
-      <header className='flex items-start justify-between gap-4 px-5 py-4'>
-        <div className='min-w-0 flex-1'>
-          <h2 className='text-foreground inline-flex items-center gap-2 text-base font-semibold'>
-            <BarChart3 className='text-foreground size-4' />
+      <header className='border-border flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b px-3 py-4 sm:px-7 sm:py-5'>
+        <div className='min-w-0'>
+          <h2 className='text-foreground inline-flex items-center gap-2.5 text-xl font-semibold tracking-tight'>
+            <BarChart3
+              className='text-primary size-4 shrink-0'
+              aria-hidden='true'
+            />
             {t('Top Models')}
           </h2>
           <p className='text-muted-foreground mt-1 text-sm'>
             {t(PERIOD_DESCRIPTIONS[props.period])}
           </p>
         </div>
-        <div className='shrink-0 text-right'>
-          <div className='text-foreground font-mono text-2xl font-semibold tabular-nums'>
+        <div className='flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-1 sm:justify-end'>
+          <div className='text-foreground min-w-0 text-3xl leading-none font-semibold tracking-tight wrap-anywhere tabular-nums sm:text-4xl'>
             {formatTokens(totalTokens)}
           </div>
-          <div className='text-muted-foreground/80 text-[10px] font-medium tracking-widest uppercase'>
+          <div className='text-muted-foreground text-xs font-medium'>
             {t('tokens')}
           </div>
         </div>
       </header>
 
-      <div className='px-5 pb-5'>
-        <div className='h-60 sm:h-72'>
+      <div className='px-3 pt-4 pb-3 sm:px-6 sm:py-5'>
+        <div className='h-60 min-w-0 sm:h-80'>
           {themeReady && spec ? (
             <VChart
               key={`models-history-${props.period}`}
               spec={{
                 ...spec,
-                theme: 'light',
+                theme: chartTheme,
                 background: 'transparent',
               }}
               option={VCHART_OPTION}
             />
           ) : (
-            <div className='text-muted-foreground/80 flex h-full items-center justify-center text-xs'>
+            <div className='text-muted-foreground flex h-full items-center justify-center text-xs'>
               {t('No history data available')}
             </div>
           )}
@@ -201,23 +213,26 @@ export function ModelsSection(props: ModelsSectionProps) {
       </div>
 
       {/* Leaderboard block ----------------------------------------------- */}
-      <div className='border-t'>
-        <header className='px-5 pt-4 pb-2'>
-          <h3 className='text-foreground inline-flex items-center gap-2 text-sm font-semibold'>
-            <Trophy className='text-foreground size-3.5' />
+      <div className='border-border border-t'>
+        <header className='bg-(--table-header) px-3 py-3 sm:px-7'>
+          <h3 className='text-foreground inline-flex items-center gap-2.5 text-sm font-semibold'>
+            <Trophy
+              className='text-muted-foreground size-3.5'
+              aria-hidden='true'
+            />
             {t('LLM Leaderboard')}
           </h3>
-          <p className='text-muted-foreground/80 mt-0.5 text-xs'>
+          <p className='text-muted-foreground mt-0.5 text-xs'>
             {t('Compare the most popular models on the platform')}
           </p>
         </header>
         {props.rows.length === 0 ? (
-          <div className='text-muted-foreground/80 px-5 py-8 text-center text-sm'>
+          <div className='text-muted-foreground px-5 py-8 text-center text-sm'>
             {t('No models match the selected filters')}
           </div>
         ) : (
-          <div className='px-5 pt-1 pb-4'>
-            <ModelLeaderboard rows={props.rows} />
+          <div className='px-3 pt-1 pb-3 sm:px-7'>
+            <ModelLeaderboard rows={props.rows} colors={series.colors} />
           </div>
         )}
       </div>

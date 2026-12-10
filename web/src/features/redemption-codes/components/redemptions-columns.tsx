@@ -29,6 +29,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { formatQuota, formatTimestampToDate } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 import { REDEMPTION_FILTER_EXPIRED, REDEMPTION_STATUSES } from '../constants'
 import { isRedemptionExpired, isTimestampExpired } from '../lib'
@@ -59,27 +60,27 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
       ),
       enableSorting: false,
       enableHiding: false,
-      size: 40,
+      size: 36,
     },
     {
       accessorKey: 'id',
       header: t('ID'),
       meta: { mobileHidden: true },
       cell: ({ row }) => {
-        return (
-          <TableId value={row.getValue('id') as number} className='w-[60px]' />
-        )
+        return <TableId value={row.getValue('id') as number} />
       },
-      size: 80,
+      size: 72,
     },
     {
       accessorKey: 'name',
       header: t('Name'),
       meta: { mobileTitle: true },
       cell: ({ row }) => (
-        <span className='font-medium'>{row.getValue('name')}</span>
+        <span className='font-semibold wrap-anywhere whitespace-normal'>
+          {row.getValue('name')}
+        </span>
       ),
-      size: 180,
+      size: 166,
     },
     {
       accessorKey: 'status',
@@ -95,8 +96,10 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
             <StatusBadge
               label={t('Expired')}
               variant='warning'
+              type='text'
+              showDot
               copyable={false}
-              className='-ml-1.5'
+              className='text-muted-foreground'
             />
           )
         }
@@ -111,8 +114,10 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
           <StatusBadge
             label={t(statusConfig.labelKey)}
             variant={statusConfig.variant}
+            type='text'
+            showDot
             copyable={false}
-            className='-ml-1.5'
+            className='text-muted-foreground'
           />
         )
       },
@@ -130,7 +135,7 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
         // Check regular status
         return value.includes(String(statusValue))
       },
-      size: 120,
+      size: 108,
     },
     {
       id: 'code',
@@ -152,7 +157,7 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
         )
       },
       enableSorting: false,
-      size: 320,
+      size: 272,
     },
     {
       accessorKey: 'quota',
@@ -160,12 +165,9 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
       cell: ({ row }) => {
         const quota = row.getValue('quota') as number
         return (
-          <StatusBadge
-            label={formatQuota(quota)}
-            variant='neutral'
-            copyable={false}
-            className='-ml-1.5'
-          />
+          <span className='font-semibold tabular-nums'>
+            {formatQuota(quota)}
+          </span>
         )
       },
       size: 120,
@@ -176,12 +178,12 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
       meta: { mobileHidden: true },
       cell: ({ row }) => {
         return (
-          <div className='min-w-[160px] font-mono text-sm'>
+          <div className='text-muted-foreground font-mono text-xs tabular-nums'>
             {formatTimestampToDate(row.getValue('created_time'))}
           </div>
         )
       },
-      size: 180,
+      size: 152,
     },
     {
       accessorKey: 'expired_time',
@@ -195,20 +197,23 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
               label={t('Never')}
               variant='neutral'
               copyable={false}
-              className='-ml-1.5'
+              type='text'
             />
           )
         }
         const isExpired = isTimestampExpired(expiredTime)
         return (
           <div
-            className={`min-w-[160px] font-mono text-sm ${isExpired ? 'text-destructive' : ''}`}
+            className={cn(
+              'font-mono text-xs tabular-nums',
+              isExpired && 'text-destructive-emphasis'
+            )}
           >
             {formatTimestampToDate(expiredTime)}
           </div>
         )
       },
-      size: 180,
+      size: 152,
     },
     {
       accessorKey: 'used_user_id',
@@ -233,7 +238,7 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
                   className='cursor-help'
                 />
               }
-            ></TooltipTrigger>
+            />
             <TooltipContent>
               <div className='space-y-1 text-xs'>
                 <div>
@@ -250,7 +255,7 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
           </Tooltip>
         )
       },
-      size: 140,
+      size: 124,
     },
     {
       id: 'actions',

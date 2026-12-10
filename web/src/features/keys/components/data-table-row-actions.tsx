@@ -85,7 +85,7 @@ export function DataTableRowActions<TData>({
     setOpen,
     setCurrentRow,
     triggerRefresh,
-    setResolvedKey,
+    openClientImport,
     resolveRealKey,
     loadingKeys,
   } = useApiKeys()
@@ -173,7 +173,7 @@ export function DataTableRowActions<TData>({
   }
 
   return (
-    <div className='-ml-1.5 flex items-center gap-1'>
+    <div className='flex shrink-0 items-center gap-1'>
       <Tooltip>
         <TooltipTrigger
           render={
@@ -183,11 +183,7 @@ export function DataTableRowActions<TData>({
               onClick={handleToggleStatus}
               disabled={isTogglingStatus}
               aria-label={toggleLabel}
-              className={
-                isEnabled
-                  ? 'text-destructive hover:text-destructive'
-                  : 'text-foreground hover:text-foreground'
-              }
+              className='text-muted-foreground hover:text-foreground max-sm:size-8'
             />
           }
         >
@@ -202,6 +198,7 @@ export function DataTableRowActions<TData>({
             <Button
               variant='ghost'
               size='icon-sm'
+              className='max-sm:size-8'
               onClick={() => {
                 setCurrentRow(apiKey)
                 setOpen('update')
@@ -253,16 +250,14 @@ export function DataTableRowActions<TData>({
           </DropdownMenuShortcut>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onClick={async () => {
-            const realKey = await resolveRealKey(apiKey.id)
-            if (!realKey) return
-            setResolvedKey(realKey)
-            setCurrentRow(apiKey)
-            setOpen('cc-switch')
-          }}
-        >
-          {t('CC Switch')}
+        <DropdownMenuItem onClick={() => openClientImport(apiKey, 'cc-switch')}>
+          {t('Import to CC Switch')}
+          <DropdownMenuShortcut>
+            <ArrowRightLeft size={16} />
+          </DropdownMenuShortcut>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => openClientImport(apiKey, 'magpie')}>
+          {t('Import to Magpie')}
           <DropdownMenuShortcut>
             <ArrowRightLeft size={16} />
           </DropdownMenuShortcut>

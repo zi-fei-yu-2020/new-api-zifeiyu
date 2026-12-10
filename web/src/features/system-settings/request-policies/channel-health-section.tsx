@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMemo, useRef, useEffect } from 'react'
+import { useId, useMemo, useRef, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -47,6 +47,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { handleServerError } from '@/lib/handle-server-error'
 import { parseHttpStatusCodeRules } from '@/lib/http-status-code-rules'
 
+import { FormDirtyIndicator } from '../components/form-dirty-indicator'
 import {
   SettingsControlChildren,
   SettingsControlGroup,
@@ -220,6 +221,11 @@ export function ChannelHealthSection({
   defaultValues,
 }: ChannelHealthSectionProps) {
   const { t } = useTranslation()
+  const sectionId = useId()
+  const checksId = `${sectionId}-checks`
+  const disableId = `${sectionId}-auto-disable`
+  const checksTitle = t('Channel health checks')
+  const disableTitle = t('Auto-disable rules')
   const updateOption = useSavePolicy()
   const channelHealthSchema = createChannelHealthSchema(t)
   const baselineRef = useRef<NormalizedChannelHealthValues>(
@@ -291,8 +297,14 @@ export function ChannelHealthSection({
   }
 
   return (
-    <SettingsSection title={t('Channel health')}>
-      <div className='text-muted-foreground space-y-1 text-sm'>
+    <SettingsSection
+      title={t('Channel health')}
+      outline={[
+        { id: checksId, title: checksTitle },
+        { id: disableId, title: disableTitle },
+      ]}
+    >
+      <div className='bg-muted/45 text-muted-foreground mb-5 space-y-1 rounded-lg px-4 py-3 text-sm leading-relaxed'>
         <p>{t('Source: global settings. Changes take effect after saving.')}</p>
         <p>
           {form.watch('AutomaticDisableChannelEnabled')
@@ -317,12 +329,23 @@ export function ChannelHealthSection({
           <SettingsPageFormActions
             onSave={form.handleSubmit(onSubmit)}
             isSaving={form.formState.isSubmitting}
+            hasUnsavedChanges={form.formState.isDirty}
+            status={
+              <FormDirtyIndicator inline isDirty={form.formState.isDirty} />
+            }
           />
 
-          <div className='flex min-w-0 flex-col gap-4'>
-            <h4 className='text-sm font-medium'>
-              {t('Channel health checks')}
-            </h4>
+          <section
+            aria-labelledby={checksId}
+            className='flex min-w-0 flex-col gap-4'
+          >
+            <h3
+              id={checksId}
+              tabIndex={-1}
+              className='scroll-mt-4 text-base font-semibold tracking-tight wrap-anywhere'
+            >
+              {checksTitle}
+            </h3>
             <SettingsFormGrid>
               <SettingsControlGroup>
                 <FormField
@@ -484,12 +507,21 @@ export function ChannelHealthSection({
                 )}
               />
             </SettingsFormGrid>
-          </div>
+          </section>
 
           <Separator />
 
-          <div className='flex min-w-0 flex-col gap-4'>
-            <h4 className='text-sm font-medium'>{t('Auto-disable rules')}</h4>
+          <section
+            aria-labelledby={disableId}
+            className='flex min-w-0 flex-col gap-4'
+          >
+            <h3
+              id={disableId}
+              tabIndex={-1}
+              className='scroll-mt-4 text-base font-semibold tracking-tight wrap-anywhere'
+            >
+              {disableTitle}
+            </h3>
             <SettingsFormGrid>
               <FormField
                 control={form.control}
@@ -595,7 +627,7 @@ export function ChannelHealthSection({
                 )}
               />
             </SettingsFormGrid>
-          </div>
+          </section>
         </SettingsForm>
       </Form>
     </SettingsSection>

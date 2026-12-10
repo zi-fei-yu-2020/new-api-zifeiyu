@@ -58,7 +58,7 @@ import {
   SettingsSwitchContent,
   SettingsSwitchItem,
 } from '../components/settings-form-layout'
-import { SettingsPageActionsPortal } from '../components/settings-page-context'
+import { SettingsPageFormActions } from '../components/settings-page-context'
 import { safeNumberFieldProps } from '../utils/numeric-field'
 import {
   GroupRatioVisualEditor,
@@ -119,7 +119,7 @@ export const GroupRatioForm = memo(function GroupRatioForm({
                 'Edit group settings as JSON. Changes are shared with the visual editor.'
               )}
         </p>
-        <div className='flex shrink-0 gap-2'>
+        <div className='flex max-w-full min-w-0 flex-wrap gap-2 [&_button]:h-auto [&_button]:min-h-8 [&_button]:max-w-full [&_button]:py-1.5 [&_button]:whitespace-normal'>
           <Button
             variant='outline'
             size='sm'
@@ -147,22 +147,17 @@ export const GroupRatioForm = memo(function GroupRatioForm({
       <GroupPricingGuide open={guideOpen} onOpenChange={setGuideOpen} />
 
       <Form {...form}>
-        <SettingsPageActionsPortal>
-          <Button
-            type='button'
-            size='sm'
-            onClick={form.handleSubmit(onSave, (errors) => {
-              if (errors.MaxTokenAutoGroups) {
-                setEditMode('visual')
-                setSection('auto')
-                requestAnimationFrame(() => form.setFocus('MaxTokenAutoGroups'))
-              }
-            })}
-            disabled={isSaving}
-          >
-            {isSaving ? t('Saving...') : t('Save group settings')}
-          </Button>
-        </SettingsPageActionsPortal>
+        <SettingsPageFormActions
+          saveLabel='Save group settings'
+          isSaving={isSaving}
+          onSave={form.handleSubmit(onSave, (errors) => {
+            if (errors.MaxTokenAutoGroups) {
+              setEditMode('visual')
+              setSection('auto')
+              requestAnimationFrame(() => form.setFocus('MaxTokenAutoGroups'))
+            }
+          })}
+        />
         {editMode === 'visual' ? (
           <GroupRatioVisualEditor
             section={section}

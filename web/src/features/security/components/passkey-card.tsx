@@ -163,7 +163,10 @@ export function PasskeyCard({ loading: pageLoading }: PasskeyCardProps) {
 
   return (
     <>
-      <Card data-card-hover='false' className='gap-0 overflow-hidden py-0'>
+      <Card
+        data-card-hover='false'
+        className='@container/security-factor gap-0 overflow-hidden py-0'
+      >
         <CardHeader className='p-3 sm:p-5'>
           <CardTitle className='text-lg tracking-tight sm:text-xl'>
             {t('Passkey Login')}
@@ -175,14 +178,16 @@ export function PasskeyCard({ loading: pageLoading }: PasskeyCardProps) {
 
         <CardContent className='p-3 sm:p-5'>
           <div className='space-y-6'>
-            <div className='flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between xl:flex-col 2xl:flex-row'>
+            <div className='flex flex-col gap-4 @lg/security-factor:flex-row @lg/security-factor:items-start @lg/security-factor:justify-between'>
               <div className='flex items-start gap-4'>
                 <IconBadge tone='info' size='sm'>
                   <KeyRound />
                 </IconBadge>
-                <div className='space-y-1'>
+                <div className='min-w-0 space-y-1 wrap-anywhere'>
                   <div className='flex flex-wrap items-center gap-2'>
-                    <p className='font-medium'>{t('Passkey Authentication')}</p>
+                    <p className='min-w-0 font-medium'>
+                      {t('Passkey Authentication')}
+                    </p>
                     <StatusBadge
                       label={enabled ? t('Enabled') : t('Disabled')}
                       variant={enabled ? 'success' : 'neutral'}
@@ -206,7 +211,7 @@ export function PasskeyCard({ loading: pageLoading }: PasskeyCardProps) {
 
               {!enabled && (
                 <Button
-                  className='w-full sm:w-auto xl:w-full 2xl:w-auto'
+                  className='h-auto min-h-11 w-full py-2 wrap-anywhere whitespace-normal @lg/security-factor:w-auto @lg/security-factor:max-w-[45%]'
                   onClick={handleRegister}
                   disabled={!supported || registering || verification.isActive}
                 >
@@ -219,13 +224,13 @@ export function PasskeyCard({ loading: pageLoading }: PasskeyCardProps) {
             </div>
 
             {enabled && (
-              <div className='flex flex-col gap-3 border-t pt-6 sm:flex-row xl:flex-col 2xl:flex-row'>
+              <div className='flex flex-col gap-3 border-t pt-4 @lg/security-factor:flex-row'>
                 <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
                   <AlertDialogTrigger
                     render={
                       <Button
                         variant='destructive'
-                        className='flex-1'
+                        className='h-auto min-h-11 min-w-0 flex-1 py-2 wrap-anywhere whitespace-normal'
                         disabled={removing}
                       />
                     }
@@ -270,7 +275,7 @@ export function PasskeyCard({ loading: pageLoading }: PasskeyCardProps) {
 
             {showUnsupportedNotice && (
               <div className='bg-muted/60 text-muted-foreground flex items-start gap-3 rounded-md p-4 text-sm'>
-                <ShieldAlert className='mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500' />
+                <ShieldAlert className='text-warning mt-0.5 h-4 w-4 flex-shrink-0' />
                 <div>
                   <p className='text-foreground font-medium'>
                     {t('Passkey not supported on this device')}

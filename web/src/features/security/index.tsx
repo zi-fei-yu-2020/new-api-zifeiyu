@@ -30,6 +30,7 @@ import {
 } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TitledCard } from '@/components/ui/titled-card'
+import { AccountSectionLinks } from '@/features/profile/components/account-section-links'
 import { useProfile } from '@/features/profile/hooks/use-profile'
 
 import { AccessTokensCard } from './components/access-tokens-card'
@@ -72,16 +73,12 @@ export function Security() {
       </Empty>
     )
   } else {
-    content = (
-      <div className='grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.46fr)] xl:items-start'>
-        <div className='min-w-0 space-y-4 sm:space-y-6'>
-          <section
-            aria-labelledby='security-authentication'
-            className='space-y-3'
-          >
-            <h3 id='security-authentication' className='text-sm font-semibold'>
-              {t('Login & Authentication')}
-            </h3>
+    const sections = [
+      {
+        id: 'security-authentication',
+        title: t('Login & Authentication'),
+        content: (
+          <>
             <AccountActionCard
               action='password'
               username={profile.username}
@@ -92,46 +89,74 @@ export function Security() {
               title={t('Account Bindings')}
               icon={<Link2 className='size-4' />}
               headerClassName='px-3 py-2.5 !pb-2.5 sm:px-4 sm:py-2.5 sm:!pb-2.5'
-              contentClassName='p-3 sm:p-3'
+              contentClassName='px-3 py-0 sm:px-4 sm:py-0'
               titleClassName='text-sm sm:text-sm'
               iconClassName='size-7 sm:size-7'
               disableHoverEffect
             >
               <AccountBindings profile={profile} onUpdate={refreshProfile} />
             </TitledCard>
-          </section>
-          <section aria-labelledby='security-access' className='space-y-4'>
-            <h3 id='security-access' className='text-sm font-semibold'>
-              {t('Sessions & Access')}
-            </h3>
-            <LoginSessionsCard />
-            <AccessTokensCard />
-          </section>
-          <section aria-labelledby='security-account' className='space-y-4'>
-            <h3 id='security-account' className='text-sm font-semibold'>
-              {t('Account Actions')}
-            </h3>
-            <AccountActionCard action='delete' username={profile.username} />
-          </section>
-        </div>
-        <aside
-          aria-labelledby='security-verification'
-          className='min-w-0 space-y-4 sm:space-y-6 xl:sticky xl:top-0'
-        >
-          <div className='space-y-3'>
-            <h3 id='security-verification' className='text-sm font-semibold'>
-              {t('Security verification')}
-            </h3>
+          </>
+        ),
+      },
+      {
+        id: 'security-verification',
+        title: t('Security verification'),
+        content: (
+          <div className='grid min-w-0 items-start gap-3 @5xl/account-page:grid-cols-2'>
             <PasskeyCard loading={loading} />
             <TwoFACard loading={loading} />
           </div>
-          <section aria-labelledby='security-privacy' className='space-y-4'>
-            <h3 id='security-privacy' className='text-sm font-semibold'>
-              {t('Privacy')}
-            </h3>
-            <PrivacyCard profile={profile} onUpdate={refreshProfile} />
-          </section>
-        </aside>
+        ),
+      },
+      {
+        id: 'security-access',
+        title: t('Sessions & Access'),
+        content: (
+          <>
+            <LoginSessionsCard />
+            <AccessTokensCard />
+          </>
+        ),
+      },
+      {
+        id: 'security-privacy',
+        title: t('Privacy'),
+        content: <PrivacyCard profile={profile} onUpdate={refreshProfile} />,
+      },
+      {
+        id: 'security-account',
+        title: t('Account Actions'),
+        content: (
+          <AccountActionCard action='delete' username={profile.username} />
+        ),
+      },
+    ]
+
+    content = (
+      <div className='grid min-w-0 items-start gap-4 @4xl/account-page:grid-cols-[12rem_minmax(0,1fr)] @4xl/account-page:gap-7'>
+        <AccountSectionLinks
+          label={t('Security & Access')}
+          sections={sections}
+        />
+        <div className='divide-border min-w-0 divide-y'>
+          {sections.map((section) => (
+            <section
+              key={section.id}
+              aria-labelledby={section.id}
+              className='grid min-w-0 gap-3 py-5 first:pt-0 sm:gap-4 sm:py-6'
+            >
+              <h3
+                id={section.id}
+                tabIndex={-1}
+                className='outline-ring text-foreground min-w-0 scroll-mt-4 rounded-sm px-1 text-lg leading-snug font-semibold tracking-tight wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-xl'
+              >
+                {section.title}
+              </h3>
+              <div className='grid min-w-0 gap-3'>{section.content}</div>
+            </section>
+          ))}
+        </div>
       </div>
     )
   }
@@ -142,7 +167,9 @@ export function Security() {
         {t('Security & Access')}
       </SectionPageLayout.Title>
       <SectionPageLayout.Content>
-        <div className='mx-auto w-full max-w-7xl'>{content}</div>
+        <div className='@container/account-page mx-auto w-full max-w-6xl'>
+          {content}
+        </div>
       </SectionPageLayout.Content>
     </SectionPageLayout>
   )

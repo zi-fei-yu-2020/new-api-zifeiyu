@@ -110,10 +110,7 @@ export function ChannelSortControl(props: {
         }}
         items={options}
       >
-        <SelectTrigger
-          aria-label={t('Sort channels by')}
-          className='bg-background min-w-24'
-        >
+        <SelectTrigger aria-label={t('Sort channels by')} className='min-w-24'>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -128,6 +125,7 @@ export function ChannelSortControl(props: {
         type='button'
         size='icon'
         variant='outline'
+        className='bg-card'
         disabled={props.disabled}
         aria-label={props.desc ? t('Descending') : t('Ascending')}
         title={props.desc ? t('Descending') : t('Ascending')}
@@ -184,13 +182,11 @@ export function ChannelPriorityModeToggle(props: {
   return (
     <ButtonGroup aria-label={t('Drag mode')} className='shrink-0'>
       <Tooltip>
-        <TooltipTrigger
-          render={<span className='inline-flex [&>button]:rounded-r-none' />}
-        >
+        <TooltipTrigger render={<span className='inline-flex' />}>
           <Button
             type='button'
             variant='outline'
-            className='text-muted-foreground aria-pressed:border-primary/30 aria-pressed:bg-primary/10 aria-pressed:text-primary aria-pressed:hover:bg-primary/15'
+            className='text-muted-foreground aria-pressed:border-primary/30 aria-pressed:bg-primary/10 aria-pressed:text-primary aria-pressed:hover:bg-primary/15 max-[380px]:size-8 max-[380px]:p-0'
             aria-pressed={props.active}
             disabled={!!props.reason}
             onClick={() => {
@@ -201,7 +197,9 @@ export function ChannelPriorityModeToggle(props: {
             }}
           >
             <GripVertical className='size-4' aria-hidden />
-            {props.active ? t('Finish reordering') : t('Drag mode')}
+            <span className='max-[380px]:sr-only'>
+              {props.active ? t('Finish reordering') : t('Drag mode')}
+            </span>
           </Button>
         </TooltipTrigger>
         <TooltipContent>{hint}</TooltipContent>

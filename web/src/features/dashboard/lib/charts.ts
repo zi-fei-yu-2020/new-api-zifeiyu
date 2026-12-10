@@ -25,6 +25,8 @@ import type {
 import { getCurrencyDisplay } from '@/lib/currency'
 import { formatChartTime, type TimeGranularity } from '@/lib/time'
 
+import { getDashboardChartColors } from './chart-colors'
+
 type TFunction = (key: string) => string
 type TooltipLineItem = {
   key: string
@@ -37,34 +39,21 @@ type TooltipLineItem = {
   shapeSize?: number
 }
 
-const LIGHT_SOFT_CHART_COLORS = [
-  '#a8c7e8',
-  '#e8a8b8',
-  '#a8d8cf',
-  '#c7b8e8',
-  '#e8d3a8',
-  '#b7c9e0',
-  '#e0b8c4',
-  '#b6dfd0',
-  '#d0bede',
-  '#e5d9b8',
-]
-
 const CHART_CORNER_RADIUS = 2
 const CHART_INTERACTION_LINE_WIDTH = 1.5
-const CHART_INTERACTION_STROKE = '#ffffff'
-
-export function getDashboardChartColors(domainLength: number): string[] {
-  const palette = LIGHT_SOFT_CHART_COLORS
-  if (domainLength <= 0) return [palette[0]]
-  if (domainLength <= palette.length) return palette.slice(0, domainLength)
-
-  const result: string[] = []
-  for (let i = 0; i < domainLength; i++) {
-    result.push(palette[i % palette.length])
-  }
-  return result
+const CHART_INTERACTION_STROKE = {
+  type: 'palette',
+  key: 'backgroundColor',
+} as const
+const CHART_LEGEND_ITEM = {
+  shape: { space: 6, style: { size: 9 } },
+  label: { style: { fontSize: 11, fontWeight: 500 } },
 }
+const SINGLE_SELECT_CHART_LEGEND = {
+  visible: true,
+  selectMode: 'single',
+  item: CHART_LEGEND_ITEM,
+} as const
 
 function renderQuotaCompat(rawQuota: number, digits = 4): string {
   const { config, meta } = getCurrencyDisplay()
@@ -87,7 +76,8 @@ export function processChartData(
   data: QuotaDataItem[],
   timeGranularity: TimeGranularity = 'day',
   t?: TFunction,
-  chartCornerRadius = CHART_CORNER_RADIUS
+  chartCornerRadius = CHART_CORNER_RADIUS,
+  palette?: readonly string[]
 ): ProcessedChartData {
   const tt: TFunction = t ?? ((x) => x)
   const otherLabel = tt('Other')
@@ -189,7 +179,7 @@ export function processChartData(
         yField: 'Usage',
         seriesField: 'Model',
         stack: true,
-        legends: { visible: true, selectMode: 'single' },
+        legends: SINGLE_SELECT_CHART_LEGEND,
       },
       spec_area: {
         type: 'area',
@@ -198,7 +188,7 @@ export function processChartData(
         yField: 'Usage',
         seriesField: 'Model',
         stack: true,
-        legends: { visible: true, selectMode: 'single' },
+        legends: SINGLE_SELECT_CHART_LEGEND,
       },
       spec_model_line: {
         type: 'area',
@@ -206,7 +196,7 @@ export function processChartData(
         xField: 'Time',
         yField: 'Count',
         seriesField: 'Model',
-        legends: { visible: true, selectMode: 'single' },
+        legends: SINGLE_SELECT_CHART_LEGEND,
         title: {
           visible: true,
           text: tt('Call Trend'),
@@ -218,7 +208,7 @@ export function processChartData(
         xField: 'Model',
         yField: 'Count',
         seriesField: 'Model',
-        legends: { visible: true, selectMode: 'single' },
+        legends: SINGLE_SELECT_CHART_LEGEND,
         title: {
           visible: true,
           text: tt('Call Count Ranking'),
@@ -287,10 +277,15 @@ export function processChartData(
     .map(([time]) => time)
   const sortedModels = [...allModels].sort()
   const modelColorDomain = [...new Set([...sortedModels, otherLabel])]
-  const modelColorRange = getDashboardChartColors(modelColorDomain.length)
+  const modelColorRange = getDashboardChartColors(
+    modelColorDomain.length,
+    palette
+  )
   const otherColor = modelColorRange[modelColorDomain.indexOf(otherLabel)]
   const otherTooltipColor =
-    typeof otherColor === 'string' ? otherColor : getDashboardChartColors(2)[1]
+    typeof otherColor === 'string'
+      ? otherColor
+      : getDashboardChartColors(2, palette)[1]
   const modelColor = {
     type: 'ordinal',
     domain: modelColorDomain,
@@ -492,7 +487,7 @@ export function processChartData(
           selected: {
             outerRadius: 0.85,
             stroke: chartInteractionStroke,
-            lineWidth: CHART_INTERACTION_LINE_WIDTH,
+            lineWidth: 2.5,
           },
         },
       },
@@ -500,7 +495,7 @@ export function processChartData(
         visible: true,
         text: tt('Call Count Distribution'),
       },
-      legends: { visible: true, orient: 'left' },
+      legends: { visible: true, orient: 'left', item: CHART_LEGEND_ITEM },
       label: { visible: true },
       color: modelColor,
       tooltip: {
@@ -524,7 +519,7 @@ export function processChartData(
       yField: 'Usage',
       seriesField: 'Model',
       stack: true,
-      legends: { visible: true, selectMode: 'single' },
+      legends: SINGLE_SELECT_CHART_LEGEND,
       color: modelColor,
       bar: {
         style: {
@@ -568,7 +563,7 @@ export function processChartData(
       yField: 'Usage',
       seriesField: 'Model',
       stack: false,
-      legends: { visible: true, selectMode: 'single' },
+      legends: SINGLE_SELECT_CHART_LEGEND,
       color: modelColor,
       tooltip: {
         mark: {
@@ -616,7 +611,7 @@ export function processChartData(
       yField: 'Count',
       seriesField: 'Model',
       stack: false,
-      legends: { visible: true, selectMode: 'single' },
+      legends: SINGLE_SELECT_CHART_LEGEND,
       color: modelColor,
       title: {
         visible: true,
@@ -693,7 +688,7 @@ export function processChartData(
       xField: 'Model',
       yField: 'Count',
       seriesField: 'Model',
-      legends: { visible: true, selectMode: 'single' },
+      legends: SINGLE_SELECT_CHART_LEGEND,
       color: modelColor,
       title: {
         visible: true,
@@ -733,36 +728,18 @@ export function processUserChartData(
   data: QuotaDataItem[],
   timeGranularity: TimeGranularity = 'day',
   t?: TFunction,
-  limit = 10
+  limit = 10,
+  palette?: readonly string[]
 ): ProcessedUserChartData {
   const tt: TFunction = t ?? ((x) => x)
   const { config } = getCurrencyDisplay()
   const quotaPerUnit = config.quotaPerUnit
-  const chartInteractionStroke = CHART_INTERACTION_STROKE
   const userPaletteLength = Number.isFinite(limit) ? Math.max(limit, 1) : 1
 
   const formatVal = (raw: number) => renderQuotaCompat(raw, 2)
 
   const emptyResult: ProcessedUserChartData = {
-    spec_user_rank: {
-      type: 'bar',
-      data: [{ id: 'userRankData', values: [] }],
-      xField: 'rawQuota',
-      yField: 'User',
-      seriesField: 'User',
-      direction: 'horizontal',
-      title: {
-        visible: true,
-        text: tt('User Consumption Ranking'),
-        subtext: tt('No data available'),
-      },
-      legends: { visible: false },
-      color: {
-        type: 'ordinal',
-        range: getDashboardChartColors(userPaletteLength),
-      },
-      background: { fill: 'transparent' },
-    },
+    ranking: { rows: [], totalDisplay: formatVal(0) },
     spec_user_trend: {
       type: 'area',
       data: [{ id: 'userTrendData', values: [] }],
@@ -774,10 +751,10 @@ export function processUserChartData(
         text: tt('User Consumption Trend'),
         subtext: tt('No data available'),
       },
-      legends: { visible: true, selectMode: 'single' },
+      legends: SINGLE_SELECT_CHART_LEGEND,
       color: {
         type: 'ordinal',
-        range: getDashboardChartColors(userPaletteLength),
+        range: getDashboardChartColors(userPaletteLength, palette),
       },
       point: { visible: false },
       background: { fill: 'transparent' },
@@ -793,18 +770,18 @@ export function processUserChartData(
     userQuotaTotal.set(username, prev + (Number(item.quota) || 0))
   })
 
-  const sorted = [...userQuotaTotal.entries()].sort((a, b) => b[1] - a[1])
-  const topUsers = sorted.slice(0, limit).map(([u]) => u)
+  const rankedUsers = [...userQuotaTotal.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+  const topUsers = rankedUsers.map(([username]) => username)
   const topUserSet = new Set(topUsers)
-  const totalQuota = sorted.slice(0, limit).reduce((s, [, q]) => s + q, 0)
+  const totalQuota = rankedUsers.reduce((sum, [, quota]) => sum + quota, 0)
 
-  const rankValues = sorted.slice(0, limit).map(([username, quota]) => ({
-    User: username,
-    rawQuota: quota,
-    Usage: Number((quota / quotaPerUnit).toFixed(4)),
-  }))
-
-  const userColors = getDashboardChartColors(topUsers.length)
+  const userColors = getDashboardChartColors(topUsers.length, palette)
+  const rankingHasShares =
+    Number.isFinite(totalQuota) &&
+    totalQuota > 0 &&
+    rankedUsers.every(([, quota]) => quota >= 0)
   const userColorMap = topUsers.reduce<Record<string, string>>(
     (acc, user, i) => {
       acc[user] = userColors[i % userColors.length]
@@ -853,67 +830,15 @@ export function processUserChartData(
   })
 
   return {
-    spec_user_rank: {
-      type: 'bar',
-      data: [{ id: 'userRankData', values: rankValues }],
-      xField: 'rawQuota',
-      yField: 'User',
-      seriesField: 'User',
-      direction: 'horizontal',
-      title: {
-        visible: true,
-        text: tt('User Consumption Ranking'),
-        subtext: `${tt('Total:')} ${formatVal(totalQuota)}`,
-      },
-      legends: { visible: false },
-      bar: {
-        style: { cornerRadius: CHART_CORNER_RADIUS },
-        state: {
-          hover: {
-            stroke: chartInteractionStroke,
-            lineWidth: CHART_INTERACTION_LINE_WIDTH,
-          },
-        },
-      },
-      label: {
-        visible: true,
-        position: 'outside',
-        formatMethod: (value: number) => formatVal(value),
-        style: { fontSize: 11 },
-      },
-      axes: [
-        { orient: 'left', type: 'band' },
-        { orient: 'bottom', type: 'linear', visible: false },
-      ],
-      tooltip: {
-        mark: {
-          content: [
-            {
-              key: (datum: Record<string, unknown>) => datum?.User,
-              value: (datum: Record<string, unknown>) =>
-                formatVal(Number(datum?.rawQuota) || 0),
-            },
-          ],
-          updateContent: (
-            array: Array<{
-              key: string
-              value: string | number
-              datum?: Record<string, unknown>
-            }>
-          ) => {
-            for (let i = 0; i < array.length; i++) {
-              const rawQuota = array[i].datum?.rawQuota
-              const value =
-                rawQuota === undefined ? array[i].value : Number(rawQuota)
-              array[i].value = formatVal(Number(value) || 0)
-            }
-            return array
-          },
-        },
-      },
-      color: { specified: userColorMap },
-      background: { fill: 'transparent' },
-      animation: true,
+    ranking: {
+      rows: rankedUsers.map(([username, quota], index) => ({
+        id: username,
+        label: username,
+        amount: formatVal(quota),
+        fraction: rankingHasShares ? quota / totalQuota : null,
+        color: userColors[index % userColors.length],
+      })),
+      totalDisplay: formatVal(totalQuota),
     },
     spec_user_trend: {
       type: 'area',
@@ -927,7 +852,7 @@ export function processUserChartData(
         text: tt('User Consumption Trend'),
         subtext: `${tt('Total:')} ${formatVal(totalQuota)}`,
       },
-      legends: { visible: true, selectMode: 'single' },
+      legends: SINGLE_SELECT_CHART_LEGEND,
       axes: [
         { orient: 'bottom', type: 'band' },
         {

@@ -16,17 +16,34 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useContext, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
-import { SettingsPageTitleStatusPortal } from './settings-page-context'
+import { SettingsPageContext } from './settings-context'
+
+type SettingsPageTitleStatusPortalProps = {
+  children: ReactNode
+}
+
+export function SettingsPageTitleStatusPortal(
+  props: SettingsPageTitleStatusPortalProps
+) {
+  const { titleStatusContainer } = useContext(SettingsPageContext)
+
+  if (!titleStatusContainer) return null
+
+  return createPortal(props.children, titleStatusContainer)
+}
 
 type FormDirtyIndicatorProps = {
   isDirty: boolean
   message?: string
+  inline?: boolean
 }
 
 /**
- * Compact page-title status indicator for unsaved form changes.
+ * Status indicator for unsaved form changes.
  *
  * @example
  * ```tsx
@@ -36,16 +53,26 @@ type FormDirtyIndicatorProps = {
 export function FormDirtyIndicator({
   isDirty,
   message,
+  inline,
 }: FormDirtyIndicatorProps) {
   const { t } = useTranslation()
   if (!isDirty) return null
 
-  return (
-    <SettingsPageTitleStatusPortal>
-      <span className='bg-warning/10 text-warning ring-warning/20 inline-flex h-5 items-center gap-1.5 rounded-md px-2 text-[11px] font-medium whitespace-nowrap ring-1 ring-inset'>
-        <span className='bg-warning size-1.5 rounded-md' />
-        {message ? t(message) : t('Unsaved changes')}
-      </span>
-    </SettingsPageTitleStatusPortal>
+  const status = (
+    <span
+      role='status'
+      className='bg-warning/10 text-warning-emphasis ring-warning/20 inline-flex min-h-5 max-w-full items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium wrap-anywhere ring-1 ring-inset'
+    >
+      <span
+        aria-hidden='true'
+        className='bg-warning size-1.5 shrink-0 rounded-full'
+      />
+      {message ? t(message) : t('Unsaved changes')}
+    </span>
+  )
+  return inline ? (
+    status
+  ) : (
+    <SettingsPageTitleStatusPortal>{status}</SettingsPageTitleStatusPortal>
   )
 }

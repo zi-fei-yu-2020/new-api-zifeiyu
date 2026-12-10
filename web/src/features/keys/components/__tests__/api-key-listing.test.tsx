@@ -53,6 +53,7 @@ import {
 import { apiKeySchema, type ApiKey } from '../../types'
 import { ApiKeyQuotaCell } from '../api-key-quota-cell'
 import { useApiKeysColumns } from '../api-keys-columns'
+import { ApiKeysDialogs } from '../api-keys-dialogs'
 import { ApiKeysProvider } from '../api-keys-provider'
 import { ApiKeysTable } from '../api-keys-table'
 
@@ -301,17 +302,28 @@ function KeysPage() {
   return (
     <ApiKeysProvider>
       <ApiKeysTable />
+      <ApiKeysDialogs />
       <Toaster />
     </ApiKeysProvider>
   )
 }
 
-async function renderKeysPage(status = 1, overrides: Partial<ApiKey> = {}) {
+async function renderKeysPage(
+  status = 1,
+  overrides: Partial<ApiKey> = {},
+  additionalKeys: ApiKey[] = []
+) {
   let currentKey = { ...key, status, ...overrides }
   vi.mocked(api.get).mockImplementation(async (url) => {
     if (url.startsWith('/api/token/')) {
       return {
-        data: { success: true, data: { items: [currentKey], total: 1 } },
+        data: {
+          success: true,
+          data: {
+            items: [currentKey, ...additionalKeys],
+            total: 1 + additionalKeys.length,
+          },
+        },
       }
     }
     return { data: { success: true, data: { default: { ratio: 1 } } } }
@@ -328,6 +340,7 @@ async function renderKeysPage(status = 1, overrides: Partial<ApiKey> = {}) {
     defaultOptions: { queries: { retry: false } },
   })
   client.setQueryData(['status'], {})
+  client.setQueryData(['user-models-ccswitch'], { success: true, data: [] })
   clients.push(client)
   const root = createRootRoute()
   const auth = createRoute({ getParentRoute: () => root, id: '_authenticated' })
@@ -389,6 +402,30 @@ it('restores dates hidden by the old default and preserves unrelated column pref
   expect(
     screen.queryByRole('columnheader', { name: 'Models' })
   ).not.toBeInTheDocument()
+})
+
+it('shows the selected key actions inside the result panel without resolving key material', async () => {
+  const user = userEvent.setup()
+  const { post } = await renderKeysPage()
+  const table = screen.getByRole('table')
+  const surface = table.closest('[data-slot=data-table-surface]')
+  const rowSelection = within(table).getByRole('checkbox', {
+    name: 'Select row',
+  })
+
+  await user.click(rowSelection)
+
+  const bulkActions = screen.getByRole('toolbar', {
+    name: 'Bulk actions for 1 selected records',
+  })
+  expect(surface).toContainElement(bulkActions)
+  expect(
+    within(bulkActions).getByRole('button', { name: 'Copy selected keys' })
+  ).toBeEnabled()
+  expect(surface).toContainElement(
+    screen.getByRole('navigation', { name: 'Page' })
+  )
+  expect(post).not.toHaveBeenCalled()
 })
 
 it.each([
@@ -488,7 +525,7 @@ it('keeps mobile quota readable and opens complete model and IP restrictions by 
     ...matchMedia(query),
     matches: query.includes('max-width'),
   }))
-  await renderKeysPage(1, {
+  const { post } = await renderKeysPage(1, {
     name: 'production-with-a-long-key-name',
     used_quota: 2245080000,
     unlimited_quota: true,
@@ -527,4 +564,132 @@ it('keeps mobile quota readable and opens complete model and IP restrictions by 
   details = await screen.findByRole('dialog')
   expect(within(details).getByText('192.0.2.1')).toBeVisible()
   expect(within(details).getByText('2001:db8::1')).toBeVisible()
+  expect(post).not.toHaveBeenCalled()
+})
+
+it('keeps a disabled mobile key selectable without resolving it from the search or action bar', async () => {
+  const matchMedia = window.matchMedia
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    ...matchMedia(query),
+    matches: query.includes('max-width'),
+  }))
+  const user = userEvent.setup()
+  const { post } = await renderKeysPage(2)
+  const nameSearch = screen.getByRole('textbox', { name: 'Filter by name...' })
+  const keySearch = screen.getByRole('textbox', {
+    name: 'Filter by API key...',
+  })
+  const surface = nameSearch.closest('[data-slot=data-table-surface]')
+  const record = screen.getByRole('article')
+  expect(surface).toContainElement(keySearch)
+  expect(surface).toContainElement(record)
+  expect(
+    within(record).getByRole('heading', { name: 'production' })
+  ).toBeVisible()
+  expect(within(record).getByText('Disabled')).toBeVisible()
+
+  await user.click(within(record).getByRole('checkbox', { name: 'Select row' }))
+  expect(record).toHaveAttribute('data-state', 'selected')
+  const bulkActions = screen.getByRole('toolbar', {
+    name: 'Bulk actions for 1 selected records',
+  })
+  expect(surface).toContainElement(bulkActions)
+  expect(
+    within(bulkActions).getByRole('button', { name: 'Import to client' })
+  ).toBeVisible()
+  await user.click(
+    within(bulkActions).getByRole('button', { name: 'Clear selection' })
+  )
+  expect(record).not.toHaveAttribute('data-state', 'selected')
+  const rowMenu = within(record).getByRole('button', { name: 'Open menu' })
+  await user.click(rowMenu)
+  expect(
+    await screen.findByRole('menuitem', { name: 'Import to Magpie' })
+  ).toBeVisible()
+  expect(
+    await screen.findByRole('menuitem', { name: 'Copy Key' })
+  ).toBeVisible()
+  expect(post).not.toHaveBeenCalled()
+})
+
+it('reveals the full mobile credential only after its masked value is activated', async () => {
+  const matchMedia = window.matchMedia
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    ...matchMedia(query),
+    matches: query.includes('max-width'),
+  }))
+  const user = userEvent.setup()
+  const { post } = await renderKeysPage()
+  const record = screen.getByRole('article')
+  const masked = within(record).getByRole('button', {
+    name: 'sk-demo********1234',
+  })
+  expect(
+    within(record).getByRole('button', { name: 'Copy API key' })
+  ).toBeVisible()
+  expect(
+    screen.queryByDisplayValue('sk-fake-key-for-test-only')
+  ).not.toBeInTheDocument()
+  expect(post).not.toHaveBeenCalled()
+
+  masked.focus()
+  await user.keyboard('{Enter}')
+  expect(
+    await screen.findByDisplayValue('sk-fake-key-for-test-only')
+  ).toBeVisible()
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(post).toHaveBeenCalledWith('/api/token/7/key')
+  await user.keyboard('{Escape}')
+  await waitFor(() => {
+    expect(
+      screen.queryByDisplayValue('sk-fake-key-for-test-only')
+    ).not.toBeInTheDocument()
+  })
+  expect(masked).toHaveFocus()
+})
+
+it('imports only the checked key and offers a direct Magpie action on each row', async () => {
+  const user = userEvent.setup()
+  const launch = vi.spyOn(window, 'open').mockReturnValue(null)
+  const second = { ...key, id: 37, name: 'Second key' }
+  const { post } = await renderKeysPage(2, {}, [second])
+  const table = within(screen.getByRole('table'))
+  const firstRow = table.getByRole('row', { name: /production/ })
+  const secondRow = table.getByRole('row', { name: /Second key/ })
+  const check = within(secondRow).getByRole('checkbox', { name: 'Select row' })
+  expect(within(firstRow).getByText('Disabled')).toBeVisible()
+  await user.click(check)
+  await user.click(
+    within(firstRow).getByRole('checkbox', { name: 'Select row' })
+  )
+  expect(
+    screen.queryByRole('button', { name: 'Import to client' })
+  ).not.toBeInTheDocument()
+  await user.click(
+    within(firstRow).getByRole('checkbox', { name: 'Select row' })
+  )
+  await user.click(screen.getByRole('button', { name: 'Import to client' }))
+  const dialog = within(
+    await screen.findByRole('dialog', { name: 'Import API key' })
+  )
+  expect(dialog.getByText('Second key · #37')).toBeVisible()
+  expect(post).not.toHaveBeenCalled()
+  await user.click(dialog.getByRole('tab', { name: 'Magpie' }))
+  await user.click(dialog.getByRole('button', { name: 'Open Magpie' }))
+  expect(post).toHaveBeenCalledExactlyOnceWith('/api/token/37/key')
+  expect(new URL(String(launch.mock.calls[0][0])).searchParams.get('key')).toBe(
+    'sk-fake-key-for-test-only'
+  )
+
+  await user.click(within(firstRow).getByRole('button', { name: 'Open menu' }))
+  await user.click(
+    await screen.findByRole('menuitem', { name: 'Import to Magpie' })
+  )
+  expect(
+    await screen.findByRole('tab', { name: 'Magpie', selected: true })
+  ).toBeVisible()
+  expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue(
+    'production'
+  )
+  expect(post).toHaveBeenCalledTimes(1)
 })

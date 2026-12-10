@@ -163,8 +163,14 @@ const ModelRatioVisualEditorComponent = forwardRef<
   const { t } = useTranslation()
   const { models: pricingModels } = usePricingData()
   const isMobile = useMediaQuery('(max-width: 767px)')
-  const [sheetOpen, setSheetOpen] = useState(false)
-  const [editorOpen, setEditorOpen] = useState(false)
+  const listRegion = useRef<HTMLDivElement>(null)
+  const [editorMode, setEditorMode] = useState<'panel' | 'sheet' | null>(null)
+  const editorOpen = editorMode !== null
+  // Choose when opening: resizing must not remount an editor with a draft.
+  const openEditor = useCallback(() => {
+    const width = listRegion.current?.clientWidth ?? 0
+    setEditorMode(isMobile || (width > 0 && width < 848) ? 'sheet' : 'panel')
+  }, [isMobile])
   const [editData, setEditData] = useState<ModelRatioData | null>(null)
   const [panelDirty, setPanelDirty] = useState(false)
   const pricingConfig = useModelPricing(
@@ -432,29 +438,24 @@ const ModelRatioVisualEditorComponent = forwardRef<
         pluginBillingExpr: editableModel.pluginBillingExpr,
         requestRuleExpr: editableModel.requestRuleExpr,
       })
-      setEditorOpen(true)
-      if (isMobile) setSheetOpen(true)
+      openEditor()
     },
-    [isMobile]
+    [openEditor]
   )
 
   const closeEditor = useCallback(() => {
     setEditData(null)
-    setEditorOpen(false)
-    setSheetOpen(false)
+    setEditorMode(null)
   }, [])
 
-  // The panel does not report when it closes, so only an open one counts.
-  const editorShown = isMobile ? sheetOpen : editorOpen
   useEffect(() => {
-    onEditorDirtyChange?.(editorShown && panelDirty)
-  }, [editorShown, panelDirty, onEditorDirtyChange])
+    onEditorDirtyChange?.(editorOpen && panelDirty)
+  }, [editorOpen, panelDirty, onEditorDirtyChange])
 
   const handleAdd = useCallback(() => {
     setEditData(null)
-    setEditorOpen(true)
-    if (isMobile) setSheetOpen(true)
-  }, [isMobile])
+    openEditor()
+  }, [openEditor])
 
   const handleGlobalFilterChange = useCallback<OnChangeFn<string>>(
     (updater) => {
@@ -462,8 +463,7 @@ const ModelRatioVisualEditorComponent = forwardRef<
         const next = typeof updater === 'function' ? updater(previous) : updater
         if (next !== previous) {
           setEditData(null)
-          setEditorOpen(false)
-          setSheetOpen(false)
+          setEditorMode(null)
         }
         return next
       })
@@ -760,7 +760,7 @@ const ModelRatioVisualEditorComponent = forwardRef<
     ) : undefined
 
   return (
-    <div className='flex min-h-0 flex-1 flex-col gap-4'>
+    <div className='@container/pricing-workspace flex min-h-0 min-w-0 flex-1 flex-col gap-4'>
       {filterMode === 'all' && (
         <ModelPricingIssueSummary
           count={attentionCount}
@@ -785,9 +785,11 @@ const ModelRatioVisualEditorComponent = forwardRef<
         />
       )}
       <div
+        ref={listRegion}
         role='region'
         aria-label={t('Model prices')}
-        className='grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-4 md:grid-cols-[minmax(300px,0.72fr)_minmax(520px,1.28fr)] xl:grid-cols-[minmax(320px,0.68fr)_minmax(640px,1.32fr)]'
+        data-panel-open={editorMode === 'panel' || undefined}
+        className='grid min-h-0 min-w-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] gap-4 @max-[848px]/pricing-workspace:data-[panel-open]:grid-rows-[minmax(16rem,1fr)_minmax(24rem,1fr)] @max-[848px]/pricing-workspace:data-[panel-open]:overflow-y-auto @min-[848px]/pricing-workspace:grid-cols-[minmax(300px,0.72fr)_minmax(520px,1.28fr)] @min-[1000px]/pricing-workspace:grid-cols-[minmax(320px,0.68fr)_minmax(640px,1.32fr)]'
       >
         <div className='flex min-h-0 min-w-0 flex-col gap-3'>
           <DataTableToolbar
@@ -904,8 +906,11 @@ const ModelRatioVisualEditorComponent = forwardRef<
           {hasRows && <DataTablePagination table={table} />}
         </div>
 
-        <div className='hidden min-h-0 min-w-0 md:block'>
-          {editorOpen ? (
+        <div
+          className='hidden min-h-0 min-w-0 data-[editing]:block @min-[848px]/pricing-workspace:block'
+          data-editing={editorMode === 'panel' || undefined}
+        >
+          {editorMode === 'panel' ? (
             <ModelPricingEditorPanel
               ref={editorPanelRef}
               editData={editData}
@@ -955,11 +960,13 @@ const ModelRatioVisualEditorComponent = forwardRef<
         </Button>
       </DataTableBulkActions>
 
-      {isMobile && (
+      {editorMode === 'sheet' && (
         <ModelPricingSheet
           ref={editorPanelRef}
-          open={sheetOpen}
-          onOpenChange={setSheetOpen}
+          open
+          onOpenChange={(open) => {
+            if (!open) setEditorMode(null)
+          }}
           editData={editData}
           scrollHeader={scrollHeader}
           onDirtyChange={setPanelDirty}

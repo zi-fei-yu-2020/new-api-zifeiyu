@@ -145,19 +145,12 @@ export function OAuthProviders({
   if (providerButtons.length === 0) return null
 
   return (
-    <div className={cn('space-y-3 pt-1', className)}>
-      <div className='relative'>
-        <div className='absolute inset-0 flex items-center'>
-          <span className='h-px w-full bg-black' />
-        </div>
-        <div className='relative flex justify-center text-xs'>
-          <span className='bg-white px-3 text-neutral-500'>
-            {t('Or continue with')}
-          </span>
-        </div>
-      </div>
+    <div className={cn('grid min-w-0 gap-2.5', className)}>
+      <p className='text-muted-foreground before:bg-border after:bg-border flex items-center gap-2.5 text-center text-xs wrap-anywhere before:h-px before:flex-1 after:h-px after:flex-1'>
+        {t('Or continue with')}
+      </p>
 
-      <div className='flex flex-col gap-2.5'>
+      <div className='grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2'>
         {providerButtons.map(
           ({ key, label, onClick, icon, disabled: extraDisabled }) => (
             <Button
@@ -166,10 +159,10 @@ export function OAuthProviders({
               type='button'
               disabled={disabled || isLoading || extraDisabled}
               onClick={onClick}
-              className='h-11 w-full justify-center gap-2 rounded-xl border-slate-200/90 bg-white shadow-sm transition-all hover:border-blue-200 hover:bg-blue-50/60 hover:text-blue-600'
+              className='h-auto min-h-11 w-full min-w-0 justify-start gap-2 rounded-lg px-3 py-2.5 text-start leading-snug wrap-anywhere whitespace-normal'
             >
               {icon}
-              {label}
+              <span className='min-w-0'>{label}</span>
             </Button>
           )
         )}

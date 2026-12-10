@@ -18,15 +18,13 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, Flame, ShieldCheck, TrendingDown } from 'lucide-react'
-import { useMemo, type CSSProperties } from 'react'
+import { ArrowRight, ShieldCheck, TrendingDown } from 'lucide-react'
+import { useId, useMemo, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { StaggerContainer, StaggerItem } from '@/components/page-transition'
 import { Button } from '@/components/ui/button'
 import { getUserQuotaDates } from '@/features/dashboard/api'
 import { useSummaryCardsConfig } from '@/features/dashboard/hooks/use-dashboard-config'
-import type { QuotaDataItem } from '@/features/dashboard/types'
 import { useStatus } from '@/hooks/use-status'
 import { getCurrencyLabel, isCurrencyDisplayEnabled } from '@/lib/currency'
 import { formatNumber, formatQuota } from '@/lib/format'
@@ -35,70 +33,10 @@ import { computeTimeRange } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
+import { ModelUsageComparison } from '../models/model-usage-comparison'
 import { StatCard } from '../ui/stat-card'
-
-const SUMMARY_SPARKLINE_BUCKETS = 12
-
-type SummarySparklineKey = 'balance' | 'usage' | 'requests'
-
-function getBucketIndex(
-  timestamp: number,
-  start: number,
-  end: number,
-  bucketCount: number
-): number {
-  if (end <= start) return 0
-  const ratio = (timestamp - start) / (end - start)
-  return Math.min(bucketCount - 1, Math.max(0, Math.floor(ratio * bucketCount)))
-}
-
-function buildSummarySparklines(
-  data: QuotaDataItem[],
-  currentBalance: number,
-  start: number,
-  end: number
-): Record<SummarySparklineKey, number[]> {
-  const usage = Array.from({ length: SUMMARY_SPARKLINE_BUCKETS }, () => 0)
-  const requests = Array.from({ length: SUMMARY_SPARKLINE_BUCKETS }, () => 0)
-
-  for (const item of data) {
-    const timestamp = Number(item.created_at) || start
-    const index = getBucketIndex(
-      timestamp,
-      start,
-      end,
-      SUMMARY_SPARKLINE_BUCKETS
-    )
-    usage[index] += Number(item.quota) || 0
-    requests[index] += Number(item.count) || 0
-  }
-
-  let balance = currentBalance
-  const balanceTrend = Array.from(
-    { length: SUMMARY_SPARKLINE_BUCKETS },
-    () => 0
-  )
-
-  for (let index = SUMMARY_SPARKLINE_BUCKETS - 1; index >= 0; index--) {
-    balanceTrend[index] = Math.max(0, balance)
-    balance += usage[index]
-  }
-
-  return {
-    balance: balanceTrend,
-    usage,
-    requests,
-  }
-}
-
-function getSummarySparkline(
-  key: string,
-  sparklineData: Record<SummarySparklineKey, number[]>
-): number[] | undefined {
-  if (key === 'usage') return sparklineData.usage
-  if (key === 'requests') return sparklineData.requests
-  return undefined
-}
+import { HourlyActivity } from './hourly-activity'
+import { summarizeHourlyActivity } from './hourly-activity-data'
 
 function getRunwayDays(
   remainQuota: number,
@@ -124,21 +62,22 @@ const HEALTH_CONFIG: Record<
   { dotClass: string; labelKey: string }
 > = {
   healthy: {
-    dotClass: 'bg-black',
+    dotClass: 'bg-success',
     labelKey: 'Healthy',
   },
   caution: {
-    dotClass: 'bg-black/40',
+    dotClass: 'bg-warning',
     labelKey: 'Low balance',
   },
   critical: {
-    dotClass: 'border border-black bg-white',
+    dotClass: 'bg-destructive',
     labelKey: 'Balance depleted',
   },
 }
 
 export function SummaryCards() {
   const { t } = useTranslation()
+  const headingId = useId()
   const user = useAuthStore((state) => state.auth.user)
   const { status, loading } = useStatus()
 
@@ -184,36 +123,14 @@ export function SummaryCards() {
       : currencyEnabledFromStore
   const currencyLabel = currencyEnabled ? getCurrencyLabel() : 'Tokens'
 
-  const sparklineData = useMemo(
-    () =>
-      buildSummarySparklines(
-        usageTrendQuery.data?.data ?? [],
-        remainQuota,
-        summaryTimeRange.start_timestamp,
-        summaryTimeRange.end_timestamp
-      ),
-    [
-      remainQuota,
-      summaryTimeRange.end_timestamp,
-      summaryTimeRange.start_timestamp,
-      usageTrendQuery.data?.data,
-    ]
-  )
-
-  const recentUsage = useMemo(
-    () =>
-      (usageTrendQuery.data?.data ?? []).reduce(
-        (total, item) => total + (Number(item.quota) || 0),
-        0
-      ),
-    [usageTrendQuery.data?.data]
-  )
+  const rows = usageTrendQuery.data?.data
+  const activity = useMemo(() => summarizeHourlyActivity(rows), [rows])
+  const recentUsage = activity.quota
 
   const healthLevel = getHealthLevel(remainQuota, recentUsage)
   const healthCfg = HEALTH_CONFIG[healthLevel]
   const runwayDays = getRunwayDays(remainQuota, recentUsage)
 
-  const todayUsageDisplay = formatQuota(recentUsage)
   const balanceDisplay = formatQuota(remainQuota)
   let runwayDisplay: string
   if (runwayDays !== null) {
@@ -232,74 +149,36 @@ export function SummaryCards() {
 
   const items = useSummaryCardsConfig({
     ...summaryValues,
-    todayUsageDisplay,
     currencyEnabled,
     currencyLabel,
-  }).map((config, index) => {
-    const tones = ['accent-1', 'accent-2', 'accent-3'] as const
-
-    return {
-      key: config.key,
-      title: config.title,
-      value: config.value,
-      desc: config.description,
-      icon: config.icon,
-      tone: tones[index] ?? 'accent-3',
-      sparkline:
-        config.key === 'todayUsage'
-          ? sparklineData.usage
-          : getSummarySparkline(config.key, sparklineData),
-      sparklineVariant: 'line' as const,
-    }
   })
 
   return (
-    <section className='border-b border-black/12 bg-white'>
-      <div className='grid lg:grid-cols-[minmax(0,1fr)_22rem]'>
-        <div className='flex flex-col gap-5 p-5 sm:p-6'>
-          <div className='flex flex-wrap items-end justify-between gap-4'>
-            <div>
-              <div className='mm-label'>{t('Usage at a glance')}</div>
-              <h3 className='mm-display mt-3 text-3xl uppercase sm:text-4xl'>
-                {t('Usage at a glance')}
-              </h3>
-              <p aria-hidden className='mt-2 text-sm text-neutral-600'>
-                {t('Monitor balance, usage, and request volume')}
-              </p>
-            </div>
-          </div>
-
-          <StaggerContainer className='grid grid-cols-1 sm:grid-cols-3'>
-            {items.map((it) => (
-              <StaggerItem
-                key={it.key}
-                className='group bg-white p-5 transition-colors duration-100 hover:bg-neutral-50 sm:not-last:border-r sm:not-last:border-black/10'
-              >
-                <StatCard
-                  title={it.title}
-                  value={it.value}
-                  description={it.desc}
-                  icon={it.icon}
-                  tone={it.tone}
-                  sparkline={it.sparkline}
-                  sparklineVariant={it.sparklineVariant}
-                  loading={loading}
-                  compactMobile
-                />
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </div>
-
-        <aside className='@container flex min-w-0 flex-col justify-between gap-5 bg-white p-5 sm:p-6 lg:border-l lg:border-black/10'>
-          <div className='flex flex-col gap-5'>
-            <div className='flex items-center justify-between'>
-              <span className='mm-label text-neutral-600'>
+    <section
+      aria-labelledby={headingId}
+      className='border-border bg-card text-card-foreground @container/summary overflow-hidden rounded-xl border'
+    >
+      <div className='grid min-w-0 @4xl/summary:grid-cols-[minmax(0,2.6fr)_minmax(16rem,1fr)]'>
+        <HourlyActivity
+          activity={activity}
+          periodStart={summaryTimeRange.start_timestamp}
+          periodEnd={summaryTimeRange.end_timestamp}
+          headingId={headingId}
+          loading={loading || usageTrendQuery.isPending}
+          unavailable={usageTrendQuery.isError && !usageTrendQuery.data}
+        />
+        <aside className='border-border @container grid min-w-0 content-start border-t @4xl/summary:border-s @4xl/summary:border-t-0'>
+          <div className='text-foreground grid min-w-0 gap-3 px-3 py-4 sm:px-4'>
+            <div className='flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1'>
+              <span className='text-muted-foreground text-sm font-medium'>
                 {t('Credit remaining')}
               </span>
-              <span className='flex items-center gap-1.5 text-[11px] font-medium text-neutral-600'>
+              <span className='text-muted-foreground inline-flex min-w-0 items-center gap-1.5 text-xs font-medium'>
                 <span
-                  className={cn('size-1.5 bg-current', healthCfg.dotClass)}
+                  className={cn(
+                    'size-1.5 shrink-0 rounded-full',
+                    healthCfg.dotClass
+                  )}
                   aria-hidden='true'
                 />
                 {t(healthCfg.labelKey)}
@@ -307,39 +186,21 @@ export function SummaryCards() {
             </div>
 
             <div
-              className='max-w-full font-mono text-[length:clamp(1rem,var(--balance-font-size),2.75rem)] leading-tight font-bold tracking-tight wrap-anywhere text-black tabular-nums'
+              className='max-w-full text-[length:clamp(1rem,var(--balance-font-size),2.75rem)] leading-none font-semibold tracking-tight wrap-anywhere text-[color:color-mix(in_oklab,var(--primary)_70%,var(--foreground))] tabular-nums'
               // Size against the card, not the viewport. Keep the complete value;
               // exceptionally long currency labels can wrap at the readable minimum.
               style={
                 {
-                  '--balance-font-size': `${150 / balanceDisplay.length}cqi`,
+                  '--balance-font-size': `${155 / balanceDisplay.length}cqi`,
                 } as CSSProperties
               }
             >
               {balanceDisplay}
             </div>
 
-            <Button
-              variant='outline'
-              className='h-10 rounded-none border border-black bg-white px-5 font-mono text-xs tracking-[0.14em] text-black uppercase transition-none hover:bg-black hover:text-white'
-              render={<Link to='/wallet' />}
-            >
-              {t('Wallet')}
-              <ArrowRight data-icon='inline-end' />
-            </Button>
-
-            <div className='grid gap-0 border border-white/25 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2'>
-              <div className='border-black/10 bg-white px-4 py-3'>
-                <div className='flex items-center gap-1.5 text-[11px] font-medium text-neutral-600'>
-                  <Flame className='size-3.5 shrink-0' aria-hidden='true' />
-                  <span className='truncate'>{t('Last 24h usage')}</span>
-                </div>
-                <div className='mt-2 truncate text-sm font-semibold text-black tabular-nums'>
-                  {formatQuota(recentUsage)}
-                </div>
-              </div>
-              <div className='border-black/10 bg-white px-4 py-3'>
-                <div className='flex items-center gap-1.5 text-[11px] font-medium text-neutral-600'>
+            <div className='flex min-w-0 flex-wrap items-center justify-between gap-2'>
+              <dl className='grid min-w-0 gap-0.5 text-xs'>
+                <dt className='text-muted-foreground flex items-center gap-1.5'>
                   {runwayDays !== null && runwayDays < 3 ? (
                     <TrendingDown
                       className='size-3.5 shrink-0'
@@ -351,21 +212,45 @@ export function SummaryCards() {
                       aria-hidden='true'
                     />
                   )}
-                  <span className='truncate'>{t('Runway')}</span>
-                </div>
-                <div
-                  className={cn(
-                    'mt-2 truncate text-sm font-semibold text-black tabular-nums',
-                    healthLevel === 'critical' && 'text-black',
-                    healthLevel === 'caution' && 'text-black'
-                  )}
-                >
+                  {t('Runway')}
+                </dt>
+                <dd className='min-w-0 font-medium wrap-anywhere tabular-nums'>
                   {runwayDisplay}
-                </div>
-              </div>
+                </dd>
+              </dl>
+              <Button
+                variant='outline'
+                size='sm'
+                className='h-auto min-h-8 px-2.5 py-1 whitespace-normal'
+                render={<Link to='/wallet' />}
+              >
+                {t('Wallet')}
+                <ArrowRight data-icon='inline-end' />
+              </Button>
             </div>
           </div>
+          {rows && rows.length > 0 && (
+            <ModelUsageComparison
+              data={rows}
+              overview
+              className='border-border border-t'
+            />
+          )}
         </aside>
+      </div>
+      <div className='border-border divide-border grid min-w-0 grid-cols-2 divide-x border-t'>
+        {items.map((item) => (
+          <div key={item.key} className='min-w-0 px-3 py-3 sm:px-6'>
+            <StatCard
+              title={item.title}
+              value={item.value}
+              description={item.description}
+              icon={item.icon}
+              loading={loading}
+              compactMobile
+            />
+          </div>
+        ))}
       </div>
     </section>
   )

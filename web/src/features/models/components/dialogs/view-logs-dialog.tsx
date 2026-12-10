@@ -203,7 +203,7 @@ export function ViewLogsDialog({
     )
   } else {
     logsContent = (
-      <div className='font-mono text-sm text-neutral-50'>
+      <div className='font-mono text-sm'>
         {keyedLogLines.map(({ key, line }) => (
           <div key={key} className='whitespace-pre-wrap'>
             {line}
@@ -323,7 +323,7 @@ export function ViewLogsDialog({
       </div>
       <div
         ref={scrollRef}
-        className='border-border flex-1 overflow-auto rounded-none border bg-neutral-950 p-3 font-mono text-neutral-50 sm:p-4'
+        className='border-border bg-muted text-foreground flex-1 overflow-auto rounded-lg border p-3 font-mono sm:p-4'
         onScroll={(e) => {
           const target = e.target as HTMLDivElement
           const isAtBottom =

@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ColumnDef, ColumnFiltersState } from '@tanstack/react-table'
-import { Eye, MoreHorizontal, Trash2, Upload } from 'lucide-react'
+import { ArrowUpRight, Eye, MoreHorizontal, Trash2, Upload } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -37,6 +37,7 @@ import { getChannelTypeLabel } from '@/features/channels/lib'
 import { MODEL_PRICING_ISSUES_QUERY_KEY } from '@/features/system-settings/models/pricing-issues'
 import { handleServerError } from '@/lib/handle-server-error'
 import { resolveLocalizedText } from '@/lib/localized-text'
+import { cn } from '@/lib/utils'
 
 import {
   deleteTaskPluginVersion,
@@ -73,9 +74,47 @@ const VIEW_MODE_STORAGE_KEY = 'task-plugins-view-mode'
 type PluginsTableProps = {
   /** The kind the page URL names; without one the default kind is shown. */
   kind?: PluginKind
+  fixedHeight?: boolean
   onKindChange: (kind: PluginKind) => void
   onDetails: (plugin: TaskPluginListItem) => void
   onUpload: (key: string) => void
+}
+
+function PluginRuntimeStatus(props: { plugin: TaskPluginListItem }) {
+  const { t } = useTranslation()
+  const status = props.plugin.runtime_status
+  let label = t('Not registered')
+  let dot = 'bg-muted-foreground'
+  if (status === 'registered') {
+    label = t('Registered')
+    dot = 'bg-success'
+  } else if (status === 'compile_failed') {
+    label = t('Compilation failed')
+    dot = 'bg-destructive'
+  } else if (status === 'disabled') {
+    label = t('Disabled')
+  } else if (status === 'disabled_fallback') {
+    label = props.plugin.factory_meta
+      ? t('Disabled; using built-in')
+      : t('Disabled; platform unavailable')
+    dot = 'bg-warning'
+  }
+
+  return (
+    <Badge
+      variant={status === 'compile_failed' ? 'destructive' : 'outline'}
+      title={
+        status === 'compile_failed' ? props.plugin.runtime_error : undefined
+      }
+      className='h-auto max-w-full gap-1.5 text-start wrap-anywhere whitespace-normal'
+    >
+      <span
+        className={cn('size-1.5 shrink-0 rounded-full', dot)}
+        aria-hidden='true'
+      />
+      {label}
+    </Badge>
+  )
 }
 
 export function PluginsTable(props: PluginsTableProps) {
@@ -197,7 +236,7 @@ export function PluginsTable(props: PluginsTableProps) {
               className='flex min-w-0 items-center gap-2'
               title={description || undefined}
             >
-              <span className='shrink-0'>
+              <span className='bg-secondary/50 border-border grid size-9 shrink-0 place-items-center rounded-lg border'>
                 <PluginIcon
                   plugin={{
                     ...row.original.meta,
@@ -207,9 +246,18 @@ export function PluginsTable(props: PluginsTableProps) {
                 />
               </span>
               <div className='min-w-0'>
-                <div className='truncate text-sm font-medium'>
+                <Button
+                  variant='link'
+                  size='sm'
+                  className='text-foreground h-auto justify-start px-0 py-0.5 text-start font-semibold wrap-anywhere whitespace-normal'
+                  onClick={() => props.onDetails(row.original)}
+                >
                   {localizedPluginName(row.original.meta, i18n.language)}
-                </div>
+                  <ArrowUpRight
+                    aria-hidden='true'
+                    className='text-muted-foreground size-3.5'
+                  />
+                </Button>
                 <div className='text-muted-foreground truncate font-mono text-xs'>
                   {row.original.meta.key}
                 </div>
@@ -249,7 +297,10 @@ export function PluginsTable(props: PluginsTableProps) {
               : undefined
             return (
               <div className='flex min-w-0 flex-col gap-0.5' title={staleHint}>
-                <Badge>
+                <Badge
+                  variant='secondary'
+                  className='h-auto max-w-full wrap-anywhere whitespace-normal'
+                >
                   {t('Custom (replaces built-in {{version}})', {
                     version: factoryVersion,
                   })}
@@ -262,7 +313,7 @@ export function PluginsTable(props: PluginsTableProps) {
               </div>
             )
           }
-          return <Badge>{t('Third-party')}</Badge>
+          return <Badge variant='outline'>{t('Third-party')}</Badge>
         },
       },
       {
@@ -324,32 +375,7 @@ export function PluginsTable(props: PluginsTableProps) {
       {
         id: 'runtime',
         header: t('Runtime status'),
-        cell: ({ row }) => {
-          const status = row.original.runtime_status
-          if (status === 'registered') {
-            return <Badge variant='outline'>{t('Registered')}</Badge>
-          }
-          if (status === 'compile_failed') {
-            return (
-              <Badge variant='destructive' title={row.original.runtime_error}>
-                {t('Compilation failed')}
-              </Badge>
-            )
-          }
-          if (status === 'disabled') {
-            return <Badge variant='secondary'>{t('Disabled')}</Badge>
-          }
-          if (status === 'disabled_fallback') {
-            return (
-              <Badge variant='secondary'>
-                {row.original.factory_meta
-                  ? t('Disabled; using built-in')
-                  : t('Disabled; platform unavailable')}
-              </Badge>
-            )
-          }
-          return <Badge variant='secondary'>{t('Not registered')}</Badge>
-        },
+        cell: ({ row }) => <PluginRuntimeStatus plugin={row.original} />,
       },
       {
         id: 'actions',
@@ -445,6 +471,8 @@ export function PluginsTable(props: PluginsTableProps) {
     <>
       <DataTablePage
         table={table}
+        fixedHeight={props.fixedHeight}
+        paginationInFooter={props.fixedHeight !== false}
         columns={columns}
         isLoading={pluginsQuery.isLoading}
         isFetching={pluginsQuery.isFetching}
@@ -459,10 +487,12 @@ export function PluginsTable(props: PluginsTableProps) {
             row={row}
             kind={kind}
             revoked={findRevokedEntry(communityIndex, row.original.source_hash)}
+            onDetails={props.onDetails}
           />
         )}
-        cardGridClassName='grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3'
+        cardGridClassName='grid min-w-0 grid-cols-1 gap-3 @min-[33rem]:grid-cols-2 @min-[68rem]:grid-cols-3 [&>[data-slot=data-table-card]]:min-w-0 [&>[data-slot=data-table-card]]:overflow-hidden [&>[data-slot=data-table-card]]:p-0'
         toolbarProps={{
+          className: 'border-border bg-card rounded-xl border p-2 sm:p-3',
           searchPlaceholder: t('Filter plugins...'),
           additionalSearch: (
             <PluginKindSwitch

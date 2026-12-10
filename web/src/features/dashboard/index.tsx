@@ -35,6 +35,7 @@ import { ROLE } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
+import { ModelUsageComparison } from './components/models/model-usage-comparison'
 import { ModelsChartPreferences } from './components/models/models-chart-preferences'
 import { ModelsFilter } from './components/models/models-filter-dialog'
 import { OverviewDashboard } from './components/overview/overview-dashboard'
@@ -117,28 +118,28 @@ const LazyFlowCharts = lazy(() =>
 
 function LogStatCardsFallback() {
   return (
-    <div className='overflow-hidden rounded-none border border-black bg-white'>
-      <div className='grid min-w-0 grid-cols-2 divide-x divide-black/15 sm:grid-cols-3 lg:grid-cols-7'>
+    <div className='border-border bg-card @container/stats overflow-hidden rounded-xl border'>
+      <div className='grid min-w-0 grid-cols-12'>
         {LOG_STAT_CARD_FALLBACK_KEYS.map((key, index) => (
           <div
             key={key}
             className={cn(
-              'min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-4 xl:px-4',
-              index === LOG_STAT_CARD_FALLBACK_KEYS.length - 1 &&
-                'col-span-2 sm:col-span-1'
+              'grid min-w-0 gap-2 px-3 sm:px-5',
+              index < 3
+                ? 'col-span-4 py-3.5 @lg/stats:py-5'
+                : 'border-border bg-muted/30 col-span-6 border-t py-3 @lg/stats:col-span-3'
             )}
           >
-            <div className='flex items-center gap-1.5 sm:gap-2'>
-              <Skeleton className='size-5 rounded-none border border-black/20 sm:size-7' />
-              <Skeleton className='h-4 w-16 rounded-none' />
-            </div>
-            <Skeleton className='mt-1 h-5 w-16 rounded-none sm:mt-2 sm:h-7 sm:w-20' />
-            <Skeleton className='mt-1 hidden h-3.5 w-28 rounded-none md:block' />
+            <Skeleton className='h-3.5 w-20 max-w-full' />
+            <Skeleton
+              className={cn(
+                'w-16 max-w-full',
+                index < 3 ? 'h-6 @lg/stats:h-9' : 'h-5 @lg/stats:h-6'
+              )}
+            />
+            <Skeleton className='hidden h-3 w-24 max-w-full @2xl/stats:block' />
           </div>
         ))}
-      </div>
-      <div className='border-t px-3 py-2'>
-        <Skeleton className='h-4 w-full max-w-md' />
       </div>
     </div>
   )
@@ -146,7 +147,7 @@ function LogStatCardsFallback() {
 
 function ModelChartsFallback() {
   return (
-    <div className='overflow-hidden rounded-none border border-black bg-white'>
+    <div className='border-border bg-card overflow-hidden rounded-xl border'>
       <div className='flex items-center justify-between border-b px-4 py-3 sm:px-5'>
         <Skeleton className='h-5 w-32' />
         <Skeleton className='h-8 w-72' />
@@ -160,7 +161,7 @@ function ModelChartsFallback() {
 
 function PerformanceOverviewFallback() {
   return (
-    <div className='overflow-hidden rounded-none border border-black bg-white'>
+    <div className='border-border bg-card overflow-hidden rounded-xl border'>
       <div className='flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-5'>
         <div className='flex items-center gap-2'>
           <Skeleton className='h-4 w-24' />
@@ -168,7 +169,7 @@ function PerformanceOverviewFallback() {
         {PERFORMANCE_METRIC_FALLBACK_KEYS.map((key) => (
           <div key={key} className='flex items-center gap-1.5'>
             <Skeleton className='h-3 w-14' />
-            <Skeleton className='h-4 w-16 rounded-none' />
+            <Skeleton className='h-4 w-16 rounded-md' />
           </div>
         ))}
         <div className='ml-auto flex items-center gap-2'>
@@ -205,7 +206,7 @@ export function Dashboard() {
     DASHBOARD_DEFAULT_SECTION) as DashboardSectionId
 
   const [modelData, setModelData] = useState<QuotaDataItem[]>([])
-  const [dataLoading, setDataLoading] = useState(false)
+  const [dataLoading, setDataLoading] = useState(true)
   const [chartPreferences, setChartPreferences] =
     useState<DashboardChartPreferences>(() => getSavedChartPreferences())
   const [modelFilters, setModelFilters] = useState<DashboardFilters>(() =>
@@ -327,32 +328,51 @@ export function Dashboard() {
   }
 
   return (
-    <SectionPageLayout>
+    <SectionPageLayout stackActionsOnMobile>
       <SectionPageLayout.Title>{t(meta.titleKey)}</SectionPageLayout.Title>
+      <SectionPageLayout.Actions>{sectionActions}</SectionPageLayout.Actions>
       <SectionPageLayout.Content>
-        <div className='space-y-3 sm:space-y-4'>
-          <div className='flex flex-wrap items-center justify-between gap-1.5 sm:gap-2'>
-            {showSectionTabs ? (
-              <Tabs value={activeSection} onValueChange={handleSectionChange}>
-                <TabsList className='max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto'>
-                  {visibleSections.map((section) => (
-                    <TabsTrigger key={section} value={section}>
-                      {t(SECTION_META[section].titleKey)}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </Tabs>
-            ) : (
-              <div />
-            )}
-            {sectionActions != null && (
-              <div className='flex shrink-0 flex-wrap items-center gap-1.5 sm:gap-2'>
-                {sectionActions}
-              </div>
-            )}
-          </div>
+        <div className='flex min-w-0 flex-col gap-4 sm:gap-5'>
+          {showSectionTabs && (
+            <Tabs value={activeSection} onValueChange={handleSectionChange}>
+              <TabsList
+                variant='line'
+                className='min-w-0 flex-wrap justify-start gap-x-4 sm:gap-x-6'
+              >
+                {visibleSections.map((section) => (
+                  <TabsTrigger
+                    key={section}
+                    value={section}
+                    className='min-w-0 flex-none px-2 text-start whitespace-normal sm:px-3'
+                  >
+                    {t(SECTION_META[section].titleKey)}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          )}
           {activeSection === 'models' && (
             <>
+              <div className='@container/models min-w-0'>
+                <div className='grid min-w-0 items-start gap-4 @4xl/models:grid-cols-[minmax(0,1.7fr)_minmax(18rem,1fr)]'>
+                  <Suspense fallback={<ModelChartsFallback />}>
+                    <LazyModelCharts
+                      data={modelData}
+                      loading={dataLoading}
+                      defaultChartTab={chartPreferences.modelAnalyticsChart}
+                      timeGranularity={
+                        modelFilters.time_granularity ||
+                        DEFAULT_TIME_GRANULARITY
+                      }
+                    />
+                  </Suspense>
+                  <ModelUsageComparison
+                    data={modelData}
+                    loading={dataLoading}
+                    className='border-border bg-card overflow-hidden rounded-xl border'
+                  />
+                </div>
+              </div>
               <FadeIn>
                 <Suspense fallback={<LogStatCardsFallback />}>
                   <LazyLogStatCards
@@ -361,14 +381,7 @@ export function Dashboard() {
                   />
                 </Suspense>
               </FadeIn>
-              {isAdmin && (
-                <FadeIn delay={0.05}>
-                  <Suspense fallback={<PerformanceOverviewFallback />}>
-                    <LazyPerformanceOverview />
-                  </Suspense>
-                </FadeIn>
-              )}
-              <FadeIn delay={0.1}>
+              <FadeIn delay={0.05}>
                 <Suspense fallback={<ModelChartsFallback />}>
                   <LazyConsumptionDistributionChart
                     data={modelData}
@@ -382,18 +395,13 @@ export function Dashboard() {
                   />
                 </Suspense>
               </FadeIn>
-              <FadeIn delay={0.15}>
-                <Suspense fallback={<ModelChartsFallback />}>
-                  <LazyModelCharts
-                    data={modelData}
-                    loading={dataLoading}
-                    defaultChartTab={chartPreferences.modelAnalyticsChart}
-                    timeGranularity={
-                      modelFilters.time_granularity || DEFAULT_TIME_GRANULARITY
-                    }
-                  />
-                </Suspense>
-              </FadeIn>
+              {isAdmin && (
+                <FadeIn delay={0.1}>
+                  <Suspense fallback={<PerformanceOverviewFallback />}>
+                    <LazyPerformanceOverview />
+                  </Suspense>
+                </FadeIn>
+              )}
             </>
           )}
           {activeSection === 'users' && (

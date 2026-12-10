@@ -46,17 +46,18 @@ export function DataTableMobileFilterPanel(
       open={open}
       onOpenChange={setOpen}
       className={cn(
-        'bg-background flex min-w-0 flex-col rounded-none border-2 border-black p-2.5',
+        'bg-card text-card-foreground flex min-w-0 flex-col rounded-xl border border-border p-2.5',
         open && (props.compact ? 'gap-2.5' : 'gap-2'),
         props.className
       )}
     >
-      <CollapsibleContent>{props.children}</CollapsibleContent>
+      <CollapsibleContent className='min-w-0'>
+        {props.children}
+      </CollapsibleContent>
       <div
         className={cn(
-          props.compact
-            ? 'grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-2'
-            : 'flex items-center justify-end gap-1.5'
+          'grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start',
+          props.compact ? 'gap-2' : 'gap-1.5'
         )}
       >
         <CollapsibleTrigger
@@ -65,18 +66,14 @@ export function DataTableMobileFilterPanel(
             <Button
               variant='ghost'
               size='icon'
-              className={cn(
-                'text-muted-foreground hover:text-foreground rounded-none',
-                props.compact ? 'size-9' : 'mr-auto size-7'
-              )}
+              className='text-muted-foreground hover:text-foreground size-10'
             />
           }
         >
           <ChevronDown
             aria-hidden='true'
             className={cn(
-              'transition-transform duration-150',
-              props.compact ? 'size-4' : 'size-3.5',
+              'size-4 transition-transform duration-150',
               open && 'rotate-180'
             )}
           />
@@ -84,11 +81,7 @@ export function DataTableMobileFilterPanel(
         <div
           role='group'
           aria-label={t('Actions')}
-          className={cn(
-            'flex items-center justify-end gap-1.5',
-            props.compact &&
-              'min-w-0 flex-wrap [&>button]:h-auto [&>button]:min-h-9 [&>button]:max-w-full [&>button]:[overflow-wrap:anywhere] [&>button]:whitespace-normal [&>button]:rounded-none'
-          )}
+          className='flex min-w-0 flex-wrap items-center justify-end gap-1.5 [&>button]:h-auto [&>button]:min-h-10 [&>button]:max-w-full [&>button]:wrap-anywhere [&>button]:whitespace-normal'
         >
           {props.actions}
         </div>

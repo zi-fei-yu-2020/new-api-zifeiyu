@@ -29,26 +29,20 @@ import { cn } from '@/lib/utils'
 type HeaderSlotProps = { children?: React.ReactNode }
 
 function HeaderLeft(props: HeaderSlotProps) {
-  return (
-    <div className='flex min-w-0 shrink-0 items-center gap-3'>
-      {props.children}
-    </div>
-  )
+  return <div className='flex min-w-0 items-center gap-2'>{props.children}</div>
 }
 
 function HeaderCenter(props: HeaderSlotProps) {
   return (
-    <div className='pointer-events-none absolute top-1/2 left-1/2 z-0 flex min-w-0 -translate-x-1/2 -translate-y-1/2 items-center justify-center px-2'>
-      <div className='pointer-events-auto flex min-w-0 items-center justify-center'>
-        {props.children}
-      </div>
+    <div className='flex min-w-0 items-center justify-center'>
+      {props.children}
     </div>
   )
 }
 
 function HeaderRight(props: HeaderSlotProps) {
   return (
-    <div className='flex min-w-0 shrink-0 items-center justify-end gap-2 sm:gap-3'>
+    <div className='flex min-w-0 items-center justify-end gap-2 sm:gap-3'>
       {props.children}
     </div>
   )
@@ -56,9 +50,10 @@ function HeaderRight(props: HeaderSlotProps) {
 
 export function Header({
   className,
+  contentClassName,
   children,
   ...props
-}: HTMLAttributes<HTMLElement>) {
+}: HTMLAttributes<HTMLElement> & { contentClassName?: string }) {
   const slots = {
     left: null as ReactNode,
     center: null as ReactNode,
@@ -78,20 +73,24 @@ export function Header({
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 h-16 w-full shrink-0 border-b border-border bg-background/95 text-foreground backdrop-blur supports-[backdrop-filter]:bg-background/85',
+        'border-border bg-card text-card-foreground sticky top-0 z-40 h-(--app-header-height) w-full shrink-0 border-b',
         className
       )}
       {...props}
     >
-      <div className='relative mx-auto flex h-full w-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8'>
-        <div className='min-w-0 flex-auto' />
-        <HeaderLeft>
-          {slots.left}
+      <div
+        className={cn(
+          'mx-auto grid h-full w-full max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1 px-2 sm:gap-x-3 sm:px-6 lg:px-8',
+          contentClassName
+        )}
+      >
+        <HeaderLeft>{slots.left}</HeaderLeft>
+        <HeaderCenter>{slots.center}</HeaderCenter>
+        <HeaderRight>
           {slots.rest}
-        </HeaderLeft>
-        <HeaderRight>{slots.right}</HeaderRight>
+          {slots.right}
+        </HeaderRight>
       </div>
-      <HeaderCenter>{slots.center}</HeaderCenter>
     </header>
   )
 }

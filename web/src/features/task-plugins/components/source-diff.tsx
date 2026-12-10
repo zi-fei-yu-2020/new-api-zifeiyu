@@ -94,10 +94,10 @@ export function SourceDiff(props: SourceDiffProps) {
         let color = ''
         if (line.kind === 'added') {
           prefix = '+'
-          color = 'bg-green-500/10 text-green-700'
+          color = 'bg-success/10 text-foreground'
         } else if (line.kind === 'removed') {
           prefix = '-'
-          color = 'bg-red-500/10 text-red-700'
+          color = 'bg-destructive/10 text-foreground'
         }
         return (
           <div key={line.id} className={`px-3 whitespace-pre ${color}`}>

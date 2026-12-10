@@ -68,11 +68,11 @@ export function UpgradePanel({
     )
   }
   return (
-    <div className='bg-background/65 absolute inset-0 z-10 flex items-center justify-center p-3 backdrop-blur-sm'>
+    <div className='bg-background/65 relative grid min-w-0 place-items-center p-2.5 backdrop-blur-sm sm:p-3'>
       <div
         role='dialog'
         aria-label={t('Choose your upgrade')}
-        className='bg-card w-full max-w-lg border p-3 shadow-lg sm:p-5'
+        className='bg-card w-full max-w-lg rounded-xl border p-3 shadow-lg sm:p-5'
       >
         <div className='mb-3 flex items-center justify-between gap-2'>
           <div>
@@ -85,7 +85,7 @@ export function UpgradePanel({
           </div>
           {state.version >= 2 && (
             <span
-              className='bg-muted flex size-10 items-center justify-center font-mono text-lg tabular-nums'
+              className='bg-secondary text-secondary-foreground flex size-10 shrink-0 items-center justify-center rounded-lg text-lg font-semibold tabular-nums'
               aria-label={t('Seconds to choose')}
             >
               {seconds}

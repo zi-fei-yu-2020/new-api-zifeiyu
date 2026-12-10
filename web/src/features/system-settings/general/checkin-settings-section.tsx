@@ -34,6 +34,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 
+import { FormDirtyIndicator } from '../components/form-dirty-indicator'
 import {
   SettingsForm,
   SettingsSwitchContent,
@@ -112,7 +113,7 @@ export function CheckinSettingsSection({
   }
 
   return (
-    <SettingsSection title={t('Check-in Settings')}>
+    <SettingsSection title={t('Check-in Settings')} className='max-w-4xl'>
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)} autoComplete='off'>
           <SettingsPageFormActions
@@ -120,6 +121,8 @@ export function CheckinSettingsSection({
             isSaving={updateOption.isPending || isSubmitting}
             isSaveDisabled={!isDirty}
             saveLabel='Save check-in settings'
+            hasUnsavedChanges={isDirty}
+            status={<FormDirtyIndicator inline isDirty={isDirty} />}
           />
           <FormField
             control={form.control}
@@ -146,7 +149,7 @@ export function CheckinSettingsSection({
           />
 
           {enabled && (
-            <div className='grid gap-6 sm:grid-cols-2'>
+            <div className='bg-secondary/25 grid min-w-0 gap-5 rounded-lg p-3 sm:p-4 @xl/settings:grid-cols-2'>
               <FormField
                 control={form.control}
                 name='minQuota'

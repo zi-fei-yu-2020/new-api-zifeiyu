@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useThemeCustomization } from '@/context/theme-customization-provider'
 import { getSuccessRateColor } from '@/features/performance-metrics/lib/format'
+import { useThemeColor } from '@/lib/theme-color'
 import { useThemeRadiusPx } from '@/lib/theme-radius'
 import { useChartTheme } from '@/lib/use-chart-theme'
 import { cn } from '@/lib/utils'
@@ -50,11 +51,11 @@ function formatDayLabel(date: string): string {
   })
 }
 
-function getChartThemeTokens() {
-  return {
-    textColor: 'rgba(15, 23, 42, 0.58)',
-    gridColor: 'rgba(15, 23, 42, 0.12)',
-  }
+function useChartAxisColors() {
+  const textColor =
+    useThemeColor('--muted-foreground') ?? 'rgba(15, 23, 42, 0.58)'
+  const gridColor = useThemeColor('--border') ?? 'rgba(15, 23, 42, 0.12)'
+  return { textColor, gridColor }
 }
 
 const UPTIME_AXIS_MAX = 100
@@ -93,7 +94,8 @@ export function LatencyTrendChart(props: {
 }) {
   const { t } = useTranslation()
   const { themeReady } = useChartTheme()
-  const { textColor, gridColor } = getChartThemeTokens()
+  const { textColor, gridColor } = useChartAxisColors()
+  const pointStroke = useThemeColor('--card') ?? '#ffffff'
 
   const spec = useMemo(() => {
     if (props.series.length === 0) return null
@@ -111,7 +113,7 @@ export function LatencyTrendChart(props: {
       smooth: true,
       point: {
         visible: true,
-        style: { size: 5, stroke: '#ffffff', lineWidth: 1.5 },
+        style: { size: 5, stroke: pointStroke, lineWidth: 1.5 },
       },
       line: {
         style: { lineWidth: 2 },
@@ -149,7 +151,7 @@ export function LatencyTrendChart(props: {
         },
       ],
     }
-  }, [gridColor, props.series, t, textColor])
+  }, [gridColor, pointStroke, props.series, t, textColor])
 
   if (props.series.length === 0) {
     return (
@@ -190,7 +192,8 @@ export function UptimeTrendChart(props: {
 }) {
   const { t } = useTranslation()
   const { themeReady } = useChartTheme()
-  const { textColor, gridColor } = getChartThemeTokens()
+  const { textColor, gridColor } = useChartAxisColors()
+  const pointStroke = useThemeColor('--card') ?? '#ffffff'
 
   const spec = useMemo(() => {
     if (props.series.length === 0) return null
@@ -223,7 +226,7 @@ export function UptimeTrendChart(props: {
         visible: true,
         style: {
           size: 5,
-          stroke: '#ffffff',
+          stroke: pointStroke,
           lineWidth: 1.5,
           fill: (datum: { uptime: number }) =>
             getSuccessRateColor(datum.uptime),
@@ -276,7 +279,7 @@ export function UptimeTrendChart(props: {
         },
       ],
     }
-  }, [gridColor, props.series, t, textColor])
+  }, [gridColor, pointStroke, props.series, t, textColor])
 
   if (props.series.length === 0) {
     return (
@@ -317,7 +320,8 @@ export function ThroughputBarChart(props: {
 }) {
   const { t } = useTranslation()
   const { themeReady } = useChartTheme()
-  const { textColor, gridColor } = getChartThemeTokens()
+  const { textColor, gridColor } = useChartAxisColors()
+  const barColor = useThemeColor('--chart-1') ?? '#6366f1'
   const { customization } = useThemeCustomization()
   const barRadius = useThemeRadiusPx(
     '--radius-sm',
@@ -339,7 +343,7 @@ export function ThroughputBarChart(props: {
       yField: 'group',
       bar: {
         style: {
-          fill: '#6366f1',
+          fill: barColor,
           ...(barRadius == null ? {} : { cornerRadius: barRadius }),
         },
       },
@@ -377,7 +381,7 @@ export function ThroughputBarChart(props: {
         },
       },
     }
-  }, [barRadius, filtered, gridColor, t, textColor])
+  }, [barColor, barRadius, filtered, gridColor, t, textColor])
 
   if (filtered.length === 0) {
     return null

@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Check, Copy, Loader2 } from 'lucide-react'
+import { Check, ChevronDown, Copy, KeyRound, Loader2 } from 'lucide-react'
 import { useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -85,17 +85,23 @@ export function ApiKeyCell({ apiKey }: { apiKey: ApiKey }) {
   }
 
   return (
-    <div className='flex max-w-full min-w-0 items-center gap-1'>
+    <div className='border-border bg-muted/45 flex w-full min-w-0 items-center rounded-md border [contain:inline-size]'>
       <Popover open={popoverOpen} onOpenChange={handlePopoverOpen}>
         <PopoverTrigger
-          render={<MaskedValueTrigger className='rounded-none' />}
+          render={
+            <MaskedValueTrigger
+              className='text-foreground hover:bg-accent/70 aria-expanded:bg-accent/70 h-8 flex-1 gap-1.5 rounded-e-none px-2'
+              title={maskedKey}
+            />
+          }
         >
+          <KeyRound
+            className='text-muted-foreground size-3.5'
+            aria-hidden='true'
+          />
           <span className='truncate font-mono'>{maskedKey}</span>
         </PopoverTrigger>
-        <PopoverContent
-          className='border-border bg-popover w-auto max-w-[min(90vw,28rem)] rounded-none border p-3 shadow-none'
-          align='start'
-        >
+        <PopoverContent className='w-80 max-w-[90vw] p-3' align='start'>
           <div className='space-y-2'>
             <p className='text-muted-foreground font-mono text-xs tracking-wider uppercase'>
               {t('Full API Key')}
@@ -113,7 +119,7 @@ export function ApiKeyCell({ apiKey }: { apiKey: ApiKey }) {
                 value={resolvedFullKey || maskedKey}
                 autoFocus
                 onFocus={(e) => e.target.select()}
-                className='bg-muted border-border w-full min-w-[280px] rounded-none border px-3 py-2 font-mono text-xs outline-none'
+                className='bg-muted border-input focus-visible:border-ring focus-visible:ring-ring w-full min-w-0 rounded-md border px-3 py-2 font-mono text-xs outline-hidden focus-visible:ring-1'
               />
             )}
           </div>
@@ -125,7 +131,8 @@ export function ApiKeyCell({ apiKey }: { apiKey: ApiKey }) {
             <Button
               variant='ghost'
               size='icon'
-              className='hover:bg-accent hover:text-accent-foreground size-7 shrink-0 rounded-none'
+              className='border-border text-muted-foreground size-8 rounded-s-none border-s'
+              aria-label={copyTooltip}
               onClick={handleCopy}
               disabled={isLoading}
             />
@@ -186,21 +193,13 @@ function ApiKeyRestrictionCell(props: {
   emptyLabel: string
   detailsTrigger?: 'hover' | 'click'
 }) {
-  if (!props.items.length) {
-    if (props.detailsTrigger === 'click') {
-      return (
-        <span className='inline-flex items-center gap-1.5 font-mono text-xs'>
-          <span className='text-muted-foreground'>{props.title}</span>
-          <span>{props.emptyLabel}</span>
-        </span>
-      )
-    }
+  if (!props.items.length && props.detailsTrigger !== 'click') {
     return (
       <StatusBadge
         label={props.emptyLabel}
         variant='neutral'
+        type='text'
         copyable={false}
-        className='-ml-1.5'
       />
     )
   }
@@ -217,41 +216,60 @@ function ApiKeyRestrictionCell(props: {
 
   if (props.detailsTrigger === 'click') {
     return (
-      <Popover>
-        <PopoverTrigger
-          render={
-            <Button
-              variant='ghost'
-              size='sm'
-              aria-label={`${props.title}: ${props.label}`}
-              className='o-7 max-w-full justify-start rounded-none px-0 text-xs font-normal underline decoration-dotted underline-offset-4'
-            />
-          }
-        >
-          {props.label}
-        </PopoverTrigger>
-        <PopoverContent
-          align='start'
-          className='border-border bg-popover max-w-[calc(100vw-2rem)] rounded-none border p-3 shadow-none'
-        >
-          <PopoverTitle className='mb-2 text-xs font-semibold'>
-            {props.title}
-          </PopoverTitle>
-          {details}
-        </PopoverContent>
-      </Popover>
+      <div className='row-span-2 grid min-w-0 grid-rows-subgrid'>
+        <dt className='text-muted-foreground wrap-anywhere'>{props.title}</dt>
+        <dd className='min-w-0'>
+          {props.items.length > 0 ? (
+            <Popover>
+              <PopoverTrigger
+                render={
+                  <Button
+                    variant='outline'
+                    size='sm'
+                    aria-label={`${props.title}: ${props.label}`}
+                    className='h-auto min-h-8 max-w-full justify-start gap-1 px-2 py-1 text-left text-xs whitespace-normal'
+                  />
+                }
+              >
+                <span className='min-w-0 wrap-anywhere'>{props.label}</span>
+                <ChevronDown
+                  className='text-muted-foreground size-3'
+                  aria-hidden='true'
+                />
+              </PopoverTrigger>
+              <PopoverContent
+                align='start'
+                className='max-w-[calc(100vw-2rem)] p-3'
+              >
+                <PopoverTitle className='mb-2 text-xs font-semibold'>
+                  {props.title}
+                </PopoverTitle>
+                {details}
+              </PopoverContent>
+            </Popover>
+          ) : (
+            <span className='block py-1.5 wrap-anywhere'>
+              {props.emptyLabel}
+            </span>
+          )}
+        </dd>
+      </div>
     )
   }
 
   return (
     <Tooltip>
-      <TooltipTrigger render={<BadgeCell />}>
+      <TooltipTrigger
+        render={
+          <BadgeCell
+            tabIndex={0}
+            className='focus-visible:outline-ring ml-0 w-fit cursor-help rounded-md focus-visible:outline-2 focus-visible:outline-offset-2'
+          />
+        }
+      >
         <StatusBadge label={props.label} variant='neutral' copyable={false} />
       </TooltipTrigger>
-      <TooltipContent
-        side='top'
-        className='border-border bg-popover text-foreground max-w-xs rounded-none border p-3 shadow-none'
-      >
+      <TooltipContent side='top' className='p-3'>
         {details}
       </TooltipContent>
     </Tooltip>

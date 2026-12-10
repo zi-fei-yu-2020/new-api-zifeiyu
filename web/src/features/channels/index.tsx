@@ -87,9 +87,9 @@ export function Channels() {
 
   return (
     <ChannelsProvider>
-      <SectionPageLayout fixedContent>
+      <SectionPageLayout fixedContent stackActionsOnMobile>
         <SectionPageLayout.Title>
-          <span className='flex min-w-0 items-center gap-2'>
+          <span className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
             <span className='truncate'>{t('Channels')}</span>
             {retryBadge}
           </span>

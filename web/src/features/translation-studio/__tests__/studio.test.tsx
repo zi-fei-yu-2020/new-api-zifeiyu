@@ -24,6 +24,7 @@ import {
   renderHook,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { strToU8, zipSync } from 'fflate'
@@ -43,6 +44,7 @@ import { useAuthStore } from '@/stores/auth-store'
 
 import { TranslationStudio } from '..'
 import { translateSource } from '../api'
+import { TranslationSourcePanel } from '../components/source-panel'
 import type { TranslationOptions } from '../types'
 
 let client: QueryClient
@@ -109,13 +111,54 @@ function renderStudio() {
 }
 
 describe('Translation Studio', () => {
+  it('keeps the source and translated text through keyboard changes to the reading view', async () => {
+    renderStudio()
+    const actor = userEvent.setup()
+    await actor.click(screen.getByRole('button', { name: 'Text' }))
+    const reader = screen.getByRole('group', { name: 'View mode' })
+    const sourceView = within(reader).getByRole('button', {
+      name: 'Source content',
+    })
+    const resultView = within(reader).getByRole('button', {
+      name: 'Translation result',
+    })
+    await actor.click(sourceView)
+    const source = screen.getByRole('textbox', { name: 'Text to translate' })
+    await actor.type(source, 'Invoice 42')
+    expect(
+      screen.queryByRole('region', { name: 'Translation result' })
+    ).toBeNull()
+
+    const translate = screen.getByRole('button', { name: 'Translate' })
+    await waitFor(() => expect(translate).toBeEnabled())
+    await actor.click(translate)
+    const result = await screen.findByRole('region', {
+      name: 'Translated text',
+    })
+    expect(result).toHaveTextContent('Translated invoice 42')
+    expect(resultView).toHaveAttribute('aria-pressed', 'true')
+    expect(source).not.toBeVisible()
+
+    resultView.focus()
+    await actor.keyboard('{Home} ')
+    expect(
+      within(reader).getByRole('button', { name: 'Compare' })
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(source).toBeVisible()
+    expect(source).toHaveValue('Invoice 42')
+    expect(result).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Download TXT' })).toBeEnabled()
+    expect(api.post).toHaveBeenCalledTimes(1)
+  })
+
   it('downloads an uploaded DOCX as a DOCX package after structured translation', async () => {
     const bytes = zipSync({
       'word/document.xml': strToU8(
         '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Invoice</w:t></w:r></w:p></w:body></w:document>'
       ),
     })
-    const file = new File([new Uint8Array(bytes)], 'invoice.docx', {
+    const basename = 'invoice'.repeat(16)
+    const file = new File([new Uint8Array(bytes)], `${basename}.docx`, {
       type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     })
     Object.defineProperty(file, 'arrayBuffer', {
@@ -146,21 +189,69 @@ describe('Translation Studio', () => {
       screen.getByLabelText('Upload translation source'),
       file
     )
+    expect(await screen.findByText(file.name)).toHaveClass('wrap-anywhere')
+    const extracted = await screen.findByRole('region', {
+      name: 'Extracted source text',
+    })
+    expect(extracted).toHaveClass('whitespace-pre-wrap', 'wrap-anywhere')
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Translate' })).toBeEnabled()
     )
     await userEvent.click(screen.getByRole('button', { name: 'Translate' }))
-    expect(await screen.findByLabelText('Translated text')).toHaveTextContent(
-      'Translated invoice'
-    )
-    await userEvent.click(screen.getByRole('button', { name: 'Download DOCX' }))
+    const result = await screen.findByLabelText('Translated text')
+    expect(result).toHaveTextContent('Translated invoice')
+    expect(result).toHaveClass('whitespace-pre-wrap', 'wrap-anywhere')
+    extracted.focus()
+    await userEvent.tab()
+    expect(result).toHaveFocus()
+    await userEvent.tab()
+    expect(
+      screen.getByRole('button', { name: 'Copy translation' })
+    ).toHaveFocus()
+    const download = screen.getByRole('button', { name: 'Download DOCX' })
+    expect(download).toHaveClass('min-h-11', 'whitespace-normal')
+    await userEvent.click(download)
     await waitFor(() => expect(click).toHaveBeenCalledOnce())
     expect(createURL.mock.calls[0][0]).toMatchObject({
       type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     })
     expect((click.mock.instances[0] as HTMLAnchorElement).download).toBe(
-      'invoice-zh-CN.docx'
+      `${basename}-zh-CN.docx`
     )
+  })
+
+  it('shows the rendered source page when a scanned PDF has no extracted text', async () => {
+    const pageImage =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jFdUAAAAASUVORK5CYII='
+    render(
+      <TranslationSourcePanel
+        mode='document'
+        text=''
+        onTextChange={vi.fn()}
+        source={{
+          name: 'scan.pdf',
+          format: 'pdf',
+          size: 2048,
+          text: '',
+          units: [],
+          pages: 1,
+          imagePages: 1,
+          renderedPages: [
+            { image: pageImage, width: 1, height: 1, regions: [] },
+          ],
+        }}
+        fileName='scan.pdf'
+        preparing={false}
+        busy={false}
+        onFile={vi.fn()}
+        onRemove={vi.fn()}
+      />
+    )
+    const preview = screen.getByRole('region', { name: 'Source preview' })
+    expect(within(preview).getByRole('img')).toHaveAttribute('src', pageImage)
+    screen.getByRole('button', { name: 'Remove source file' }).focus()
+    await userEvent.tab()
+    expect(preview).toHaveFocus()
   })
 
   it.each(Object.entries({ en, zhCN: zh, zhTW, fr, ru, ja, vi: viLocale }))(
@@ -181,6 +272,12 @@ describe('Translation Studio', () => {
       expect(
         screen.getByRole('heading', { name: copy['Translation Studio'] })
       ).toBeVisible()
+      const targetLanguage = screen.getByRole('combobox', {
+        name: copy['Target language'],
+      })
+      expect(
+        within(targetLanguage).getByText(copy['Simplified Chinese'])
+      ).toHaveClass('wrap-anywhere')
       expect(
         screen.getByText(
           copy[
@@ -240,6 +337,35 @@ describe('Translation Studio', () => {
       })
     )
     expect(screen.getByRole('button', { name: 'Download TXT' })).toBeEnabled()
+  })
+
+  it('keeps long language labels available when selecting and swapping languages', async () => {
+    i18next.addResourceBundle('fr', 'translation', fr.translation, true, true)
+    await act(async () => {
+      await i18next.changeLanguage('fr')
+    })
+    renderStudio()
+    const actor = userEvent.setup()
+    const copy = fr.translation
+    const source = screen.getByRole('combobox', {
+      name: copy['Source language'],
+    })
+    const target = screen.getByRole('combobox', {
+      name: copy['Target language'],
+    })
+
+    source.focus()
+    await actor.keyboard('{Enter}')
+    await actor.click(
+      await screen.findByRole('option', { name: copy['Traditional Chinese'] })
+    )
+    expect(source).toHaveTextContent(copy['Traditional Chinese'])
+    const swap = screen.getByRole('button', { name: copy['Swap languages'] })
+    swap.focus()
+    await actor.keyboard('{Enter}')
+    expect(source).toHaveTextContent(copy['Simplified Chinese'])
+    expect(target).toHaveTextContent(copy['Traditional Chinese'])
+    expect(api.post).not.toHaveBeenCalled()
   })
 
   it('shows an empty account state and cannot submit without an available model', async () => {

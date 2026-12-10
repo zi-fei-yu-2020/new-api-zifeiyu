@@ -17,7 +17,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { QueryClientProvider } from '@tanstack/react-query'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
 import { toast } from 'sonner'
@@ -172,6 +179,42 @@ it('leaves keyboard defaults and focus alone after the daily run has finished', 
 
   expect(allowed).toBe(true)
   expect(sessionInput.direction).toBe(0)
+})
+
+it('keeps the same arena as the opening instructions give way to live controls', async () => {
+  sessionRun = null
+  show()
+  const stage = within(screen.getByRole('region', { name: 'Daily challenge' }))
+  const start = await stage.findByRole('button', {
+    name: 'Start today’s challenge',
+  })
+  await waitFor(() => expect(start).toBeEnabled())
+  const board = stage.getByLabelText(/Game arena/)
+  expect(
+    start.compareDocumentPosition(board) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy()
+  expect(
+    stage.queryByRole('progressbar', { name: 'Integrity' })
+  ).not.toBeInTheDocument()
+
+  sessionRun = {
+    ...finishedRun(),
+    status: 'running',
+    finished_at: 0,
+    state: newGame(42),
+  }
+  act(() => client.setQueryData(['game-status'], createStatus(sessionRun)))
+
+  expect(
+    await stage.findByRole('progressbar', { name: 'Integrity' })
+  ).toBeVisible()
+  expect(stage.getByLabelText(/Game arena/)).toBe(board)
+  expect(start).not.toBeInTheDocument()
+  expect(
+    stage.getByRole('group', { name: 'Touch movement control' })
+  ).toBeInTheDocument()
+  await userEvent.click(stage.getByRole('button', { name: 'Dash' }))
+  expect(sessionInput.dash).toBe(true)
 })
 
 it('keeps status and ranking failures inline without automatic error toasts', async () => {

@@ -17,7 +17,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useLocation } from '@tanstack/react-router'
-import { ExternalLink, Loader2, ChevronRight } from 'lucide-react'
+import {
+  ChevronRight,
+  ExternalLink,
+  Loader2,
+  MessageSquare,
+} from 'lucide-react'
 import { useMemo, useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -30,7 +35,10 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import {
@@ -49,7 +57,9 @@ import {
   type ChatPreset,
 } from '@/features/chat/lib/chat-links'
 import { handleServerError } from '@/lib/handle-server-error'
+import { cn } from '@/lib/utils'
 
+import { navigationMenuItemClassName } from '../lib/navigation-styles'
 import { normalizeHref } from '../lib/url-utils'
 import type { NavChatPresets } from '../types'
 
@@ -80,6 +90,8 @@ function ChatMenuItem({
             <Link
               to='/chat/$chatId'
               params={{ chatId: preset.id }}
+              activeOptions={{ exact: true }}
+              aria-current={active ? 'page' : undefined}
               preload={preload}
               onClick={onNavigate}
             />
@@ -96,20 +108,24 @@ function ChatMenuItem({
   return (
     <SidebarMenuSubItem>
       <SidebarMenuSubButton
+        render={<button type='button' />}
         onClick={() => {
           if (!loading) void onOpen(preset)
         }}
         aria-disabled={loading ? 'true' : undefined}
         isActive={false}
-        className='justify-between'
+        className='w-full justify-between text-start'
       >
         <span className='min-w-0 flex-1 truncate whitespace-nowrap'>
           {preset.name}
         </span>
         {loading ? (
-          <Loader2 className='h-4 w-4 shrink-0 animate-spin' />
+          <Loader2
+            aria-hidden='true'
+            className='size-4 shrink-0 animate-spin'
+          />
         ) : (
-          <ExternalLink className='h-4 w-4 shrink-0' />
+          <ExternalLink aria-hidden='true' className='size-4 shrink-0' />
         )}
       </SidebarMenuSubButton>
     </SidebarMenuSubItem>
@@ -121,17 +137,27 @@ function ChatMenuItem({
  */
 function DropdownPresetItem({
   preset,
+  active,
   loading,
   onOpen,
 }: {
   preset: ChatPreset
+  active: boolean
   loading: boolean
   onOpen: (preset: ChatPreset) => void | Promise<void>
 }) {
   if (preset.type === 'web') {
     return (
       <DropdownMenuItem
-        render={<Link to='/chat/$chatId' params={{ chatId: preset.id }} />}
+        className={cn('min-w-0 wrap-anywhere', navigationMenuItemClassName)}
+        render={
+          <Link
+            to='/chat/$chatId'
+            params={{ chatId: preset.id }}
+            activeOptions={{ exact: true }}
+            aria-current={active ? 'page' : undefined}
+          />
+        }
       >
         {preset.name}
       </DropdownMenuItem>
@@ -145,11 +171,17 @@ function DropdownPresetItem({
         if (!loading) void onOpen(preset)
       }}
     >
-      {preset.name}
+      <span className='min-w-0 wrap-anywhere'>{preset.name}</span>
       {loading ? (
-        <Loader2 className='ml-auto h-4 w-4 animate-spin opacity-70' />
+        <Loader2
+          aria-hidden='true'
+          className='ms-auto size-4 animate-spin opacity-70'
+        />
       ) : (
-        <ExternalLink className='ml-auto h-4 w-4 opacity-70' />
+        <ExternalLink
+          aria-hidden='true'
+          className='ms-auto size-4 opacity-70'
+        />
       )}
     </DropdownMenuItem>
   )
@@ -158,11 +190,19 @@ function DropdownPresetItem({
 /**
  * Dynamic chat presets navigation item
  */
-export function ChatPresetsItem({ item }: { item: NavChatPresets }) {
+export function ChatPresetsItem({
+  item,
+  iconOnly,
+}: {
+  item: NavChatPresets
+  iconOnly: boolean
+}) {
   const { t } = useTranslation()
   const { chatPresets, serverAddress } = useChatPresets()
-  const { state, isMobile, setOpenMobile } = useSidebar()
-  const href = useLocation({ select: (location) => location.href })
+  const { isMobile, setOpenMobile } = useSidebar()
+  const pathname = useLocation({
+    select: (location) => normalizeHref(location.pathname),
+  })
   const [loadingPresetId, setLoadingPresetId] = useState<string | null>(null)
   const loadingPresetIdRef = useRef<string | null>(null)
 
@@ -170,6 +210,17 @@ export function ChatPresetsItem({ item }: { item: NavChatPresets }) {
     () => chatPresets.filter((preset) => preset.type !== 'fluent'),
     [chatPresets]
   )
+  const currentPreset = visiblePresets.find(
+    (preset) => preset.type === 'web' && pathname === `/chat/${preset.id}`
+  )?.id
+  const [disclosure, setDisclosure] = useState({
+    currentPreset,
+    open: currentPreset !== undefined,
+  })
+  const presetChanged = disclosure.currentPreset !== currentPreset
+  const isOpen =
+    disclosure.open || (presetChanged && currentPreset !== undefined)
+  if (presetChanged) setDisclosure({ currentPreset, open: isOpen })
 
   const handleOpenExternal = useCallback(
     async (preset: ChatPreset) => {
@@ -222,54 +273,75 @@ export function ChatPresetsItem({ item }: { item: NavChatPresets }) {
     [serverAddress, setOpenMobile, t]
   )
 
-  const normalizedHref = normalizeHref(href)
-
   // Don't render if no visible presets
   if (visiblePresets.length === 0) {
     return null
   }
 
-  // Collapsed state on non-mobile - render dropdown menu
-  if (state === 'collapsed' && !isMobile) {
+  if (iconOnly) {
+    const Icon = item.icon ?? MessageSquare
     return (
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger
-            render={<SidebarMenuButton tooltip={item.title} />}
-          >
-            {item.icon && <item.icon className='h-4 w-4 shrink-0' />}
-            <span className='min-w-0 flex-1 truncate'>{item.title}</span>
-            <ChevronRight className='ms-auto h-4 w-4 shrink-0 opacity-70' />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align='start'>
-            {visiblePresets.map((preset) => (
-              <DropdownPresetItem
-                key={preset.id}
-                preset={preset}
-                loading={loadingPresetId === preset.id}
-                onOpen={handleOpenExternal}
+            render={
+              <SidebarMenuButton
+                tooltip={item.title}
+                isActive={currentPreset !== undefined}
+                aria-current={currentPreset !== undefined ? 'true' : undefined}
               />
-            ))}
+            }
+          >
+            <Icon aria-hidden='true' className='size-4 shrink-0' />
+            <span className='sr-only'>{item.title}</span>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            side='inline-end'
+            align='start'
+            sideOffset={6}
+            className='w-max max-w-[min(16rem,var(--available-width))]'
+          >
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>{item.title}</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {visiblePresets.map((preset) => (
+                <DropdownPresetItem
+                  key={preset.id}
+                  preset={preset}
+                  active={currentPreset === preset.id}
+                  loading={loadingPresetId === preset.id}
+                  onOpen={handleOpenExternal}
+                />
+              ))}
+            </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
     )
   }
 
-  // Expanded state - render collapsible menu
+  const containsHiddenCurrent = !isOpen && currentPreset !== undefined
   return (
     <Collapsible
-      defaultOpen={normalizedHref.startsWith('/chat')}
-      className='group/collapsible'
+      open={isOpen}
+      onOpenChange={(open) => setDisclosure({ currentPreset, open })}
       render={<SidebarMenuItem />}
     >
       <CollapsibleTrigger
         className='group/collapsible-trigger'
-        render={<SidebarMenuButton />}
+        render={
+          <SidebarMenuButton
+            isActive={containsHiddenCurrent}
+            aria-current={containsHiddenCurrent ? 'true' : undefined}
+          />
+        }
       >
-        {item.icon && <item.icon className='shrink-0' />}
+        {item.icon && <item.icon aria-hidden='true' className='shrink-0' />}
         <span className='min-w-0 flex-1 truncate'>{item.title}</span>
-        <ChevronRight className='ms-auto size-4 shrink-0 transition-transform duration-200 group-data-[panel-open]/collapsible-trigger:rotate-90' />
+        <ChevronRight
+          aria-hidden='true'
+          className='ms-auto size-4 shrink-0 transition-transform duration-200 group-aria-expanded/collapsible-trigger:rotate-90 motion-reduce:transition-none rtl:-scale-x-100'
+        />
       </CollapsibleTrigger>
       <CollapsibleContent className='CollapsibleContent'>
         <SidebarMenuSub>
@@ -277,7 +349,7 @@ export function ChatPresetsItem({ item }: { item: NavChatPresets }) {
             <ChatMenuItem
               key={preset.id}
               preset={preset}
-              active={normalizedHref === `/chat/${preset.id}`}
+              active={currentPreset === preset.id}
               loading={loadingPresetId === preset.id}
               onOpen={handleOpenExternal}
               onNavigate={() => setOpenMobile(false)}

@@ -136,7 +136,7 @@ export function BoardPanel(props: BoardPanelProps) {
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(submit)}
-          className='grid gap-3 border border-black p-4 sm:grid-cols-2'
+          className='border-border bg-card grid gap-3 rounded-xl border p-3 sm:p-4 @md/career-panel:grid-cols-2'
           aria-label={t('Application form')}
         >
           {(
@@ -207,7 +207,7 @@ export function BoardPanel(props: BoardPanelProps) {
             control={form.control}
             name='jd'
             render={({ field }) => (
-              <FormItem className='sm:col-span-2'>
+              <FormItem className='@md/career-panel:col-span-2'>
                 <FormLabel>{t('Job description (optional)')}</FormLabel>
                 <FormControl>
                   <Textarea rows={3} {...field} />
@@ -216,7 +216,7 @@ export function BoardPanel(props: BoardPanelProps) {
               </FormItem>
             )}
           />
-          <div className='flex gap-2 sm:col-span-2'>
+          <div className='flex flex-wrap gap-2 @md/career-panel:col-span-2'>
             <Button type='submit'>
               {t(editing ? 'Save changes' : 'Add application')}
             </Button>
@@ -238,7 +238,7 @@ export function BoardPanel(props: BoardPanelProps) {
 
       {workspace.applications.length ? (
         <ul
-          className='divide-y divide-neutral-200 border border-black'
+          className='divide-border border-border bg-card divide-y rounded-xl border'
           aria-label={t('Applications')}
         >
           {workspace.applications.map((application) => (
@@ -246,7 +246,7 @@ export function BoardPanel(props: BoardPanelProps) {
               key={application.id}
               className='flex flex-wrap items-center gap-3 px-3 py-2 text-sm'
             >
-              <div className='min-w-40 flex-1'>
+              <div className='min-w-0 grow basis-40'>
                 <p className='font-semibold'>{application.company}</p>
                 <p className='text-muted-foreground text-xs'>
                   {[
@@ -343,13 +343,14 @@ export function BoardPanel(props: BoardPanelProps) {
         </h2>
         <StatTiles stats={stats} />
         <Insights stats={stats} />
-        <div className='grid gap-4 md:grid-cols-2'>
+        <div className='grid gap-4 @2xl/career-panel:grid-cols-2'>
           <ConversionTable title={t('Direction')} rows={stats.byTrack} />
           <ConversionTable title={t('Channel')} rows={stats.byChannel} />
         </div>
       </section>
 
       <ConfirmDialog
+        className='w-[calc(100%-2rem)] wrap-anywhere max-sm:[&_[data-slot=alert-dialog-footer]>button]:min-h-11'
         open={!!deleting}
         onOpenChange={(open) => !open && setDeleting(null)}
         title={t('Delete application')}

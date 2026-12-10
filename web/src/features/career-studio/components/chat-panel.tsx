@@ -77,7 +77,7 @@ export function ChatPanel(props: ChatPanelProps) {
         )}
       </p>
       <div
-        className='h-[50vh] space-y-2 overflow-y-auto border border-black p-3'
+        className='border-border bg-card h-[50dvh] space-y-2 overflow-y-auto rounded-lg border p-3'
         role='log'
         aria-live='polite'
         aria-label={t('Conversation')}
@@ -91,16 +91,16 @@ export function ChatPanel(props: ChatPanelProps) {
           message.role === 'user' ? (
             <p
               key={message.id}
-              className='ml-auto max-w-[85%] bg-black px-3 py-2 text-sm whitespace-pre-wrap text-white'
+              className='border-border bg-secondary/50 text-foreground ml-auto max-w-[85%] rounded-xl border px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap'
             >
               {message.content}
             </p>
           ) : (
             <div
               key={message.id}
-              className='flex max-w-[85%] items-start gap-1 bg-neutral-100 px-3 py-2'
+              className='bg-muted/60 flex max-w-[85%] items-start gap-1 rounded-xl px-3 py-2'
             >
-              <p className='min-w-0 flex-1 text-sm whitespace-pre-wrap'>
+              <p className='min-w-0 flex-1 text-sm leading-relaxed whitespace-pre-wrap'>
                 {message.content}
               </p>
               <SpeakButton

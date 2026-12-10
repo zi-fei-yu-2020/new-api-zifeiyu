@@ -21,7 +21,8 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+
+import { ErrorPage } from './error-page'
 
 const FEEDBACK_URL = 'https://github.com/QuantumNous/new-api/issues'
 
@@ -78,43 +79,45 @@ export function GeneralError({
     : t('Please try again later.')
 
   return (
-    <div className={cn('h-svh w-full', className)}>
-      <div className='m-auto flex h-full w-full flex-col items-center justify-center gap-2'>
-        {!minimal && status !== undefined && (
-          <h1 className='text-[7rem] leading-tight font-bold'>{status}</h1>
-        )}
-        <span className='font-medium'>{title}</span>
-        <p className='text-muted-foreground text-center'>
-          {t('We apologize for the inconvenience.')} <br /> {description}
-        </p>
-        {!minimal && (
-          <p className='text-muted-foreground text-center text-sm'>
-            {t('If this keeps happening, please report it on GitHub Issues.')}
+    <ErrorPage
+      status={minimal ? undefined : status}
+      title={title}
+      className={className}
+      description={
+        <>
+          <p>
+            {t('We apologize for the inconvenience.')} {description}
           </p>
-        )}
-        {!minimal && (
-          <div className='mt-6 flex flex-wrap justify-center gap-4'>
-            <Button variant='outline' onClick={() => history.go(-1)}>
-              {t('Go Back')}
-            </Button>
-            <Button
-              variant='outline'
-              render={
-                <a
-                  href={FEEDBACK_URL}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                />
-              }
-            >
-              {t('Report an issue')}
-            </Button>
-            <Button onClick={() => navigate({ to: '/' })}>
-              {t('Back to Home')}
-            </Button>
-          </div>
-        )}
-      </div>
-    </div>
+          {!minimal && (
+            <p className='text-sm'>
+              {t('If this keeps happening, please report it on GitHub Issues.')}
+            </p>
+          )}
+        </>
+      }
+    >
+      {!minimal && (
+        <>
+          <Button variant='outline' onClick={() => history.go(-1)}>
+            {t('Go Back')}
+          </Button>
+          <Button
+            variant='outline'
+            render={
+              <a
+                href={FEEDBACK_URL}
+                target='_blank'
+                rel='noopener noreferrer'
+              />
+            }
+          >
+            {t('Report an issue')}
+          </Button>
+          <Button onClick={() => navigate({ to: '/' })}>
+            {t('Back to Home')}
+          </Button>
+        </>
+      )}
+    </ErrorPage>
   )
 }

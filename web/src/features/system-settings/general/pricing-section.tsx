@@ -148,16 +148,17 @@ export function PricingSection({ defaultValues }: PricingSectionProps) {
     <>
       <FormNavigationGuard when={isDirty} />
 
-      <SettingsSection title={t('Pricing & Display')}>
+      <SettingsSection title={t('Pricing & Display')} className='max-w-5xl'>
         <Form {...form}>
           <SettingsForm onSubmit={handleSubmit}>
             <SettingsPageFormActions
+              guardNavigation={false}
               onSave={handleSubmit}
               onReset={handleReset}
               isSaving={updateOption.isPending || isSubmitting}
               isResetDisabled={!isDirty}
+              status={<FormDirtyIndicator inline isDirty={isDirty} />}
             />
-            <FormDirtyIndicator isDirty={isDirty} />
             {showQuotaPerUnit && (
               <FormField
                 control={form.control}
@@ -238,9 +239,7 @@ export function PricingSection({ defaultValues }: PricingSectionProps) {
                     <FormLabel>
                       {displayType === 'CNY'
                         ? t('CNY per USD')
-                        : displayType === 'USD'
-                          ? t('USD Exchange Rate')
-                          : t('USD Exchange Rate')}
+                        : t('USD Exchange Rate')}
                     </FormLabel>
                     <FormControl>
                       <Input

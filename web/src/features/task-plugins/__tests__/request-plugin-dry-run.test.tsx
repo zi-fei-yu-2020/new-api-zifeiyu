@@ -136,7 +136,12 @@ test('a dry run sends the sample request and shows the refusal with each step', 
     },
     expect.anything()
   )
-  const step = within(screen.getByRole('table', { name: 'Steps' }))
+  const scrollArea = screen.getByRole('region', { name: 'Steps' })
+  screen.getByRole('button', { name: 'Run' }).focus()
+  await user.tab()
+  expect(scrollArea).toHaveFocus()
+  expect(scrollArea).toHaveClass('overflow-x-auto')
+  const step = within(within(scrollArea).getByRole('table', { name: 'Steps' }))
     .getAllByRole('row')
     .at(1)
   expect(step).toHaveTextContent('Block secrets')

@@ -302,13 +302,13 @@ export function UserAuthForm({
   const alternativeLoginMethods = (
     <>
       {passkeyLoginEnabled && (
-        <div className='mt-2 space-y-1'>
+        <div className='grid min-w-0 gap-1.5'>
           <Button
             type='button'
             variant='outline'
             disabled={passkeyButtonDisabled}
             onClick={handlePasskeyLogin}
-            className='h-11 w-full justify-center gap-2 rounded-none border-2 border-black bg-white transition-none hover:bg-black hover:text-white'
+            className='h-auto min-h-11 w-full min-w-0 justify-start gap-2 rounded-lg px-3 py-2.5 text-start leading-snug wrap-anywhere whitespace-normal'
           >
             {isPasskeyLoading ? (
               <Loader2 className='h-4 w-4 animate-spin' />
@@ -346,7 +346,7 @@ export function UserAuthForm({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className={cn('space-y-5', className)}
+        className={cn('grid min-w-0 gap-4 sm:gap-5', className)}
         {...props}
       >
         {hasAlternativeLogin && alternativeLoginMethods}
@@ -358,20 +358,18 @@ export function UserAuthForm({
               control={form.control}
               name='username'
               render={({ field }) => (
-                <FormItem className='space-y-1.5'>
-                  <FormLabel className='mm-label text-black'>
-                    {t('Username or Email')}
-                  </FormLabel>
+                <FormItem className='min-w-0 gap-1.5'>
+                  <FormLabel>{t('Username or Email')}</FormLabel>
                   <div className='relative'>
                     <User
                       aria-hidden
-                      className='pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-black'
+                      className='text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2'
                     />
                     <FormControl>
                       <Input
                         placeholder={t('Enter your username or email')}
                         autoComplete='username'
-                        className='h-11 rounded-none border-2 border-black bg-white pr-3 pl-11 text-base text-black transition-none placeholder:text-neutral-500 focus-visible:border-4 focus-visible:border-black focus-visible:ring-0'
+                        className='h-11 rounded-lg pr-3 pl-11 text-base'
                         {...field}
                       />
                     </FormControl>
@@ -386,30 +384,30 @@ export function UserAuthForm({
               control={form.control}
               name='password'
               render={({ field }) => (
-                <FormItem className='space-y-1.5'>
-                  <div className='flex items-center justify-between gap-3'>
-                    <FormLabel className='mm-label text-black'>
-                      {t('Password')}
-                    </FormLabel>
+                <FormItem className='min-w-0 gap-1.5'>
+                  <div className='flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1'>
+                    <FormLabel>{t('Password')}</FormLabel>
                     <Link
                       to='/forgot-password'
-                      className='text-xs font-semibold text-black underline decoration-2 underline-offset-4'
+                      className='text-foreground decoration-primary min-w-0 text-xs font-semibold wrap-anywhere underline decoration-2 underline-offset-4'
                     >
                       {t('Forgot password?')}
                     </Link>
                   </div>
-                  <PasswordInput
-                    placeholder={t('Enter password')}
-                    autoComplete='current-password'
-                    inputClassName='h-11 rounded-none border-2 border-black bg-white pl-11 pr-11 text-base text-black transition-none placeholder:text-neutral-500 focus-visible:border-4 focus-visible:border-black focus-visible:ring-0'
-                    leftIcon={
-                      <Lock
-                        aria-hidden
-                        className='pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-black'
-                      />
-                    }
-                    {...field}
-                  />
+                  <FormControl>
+                    <PasswordInput
+                      placeholder={t('Enter password')}
+                      autoComplete='current-password'
+                      inputClassName='h-11 rounded-lg px-11 text-base'
+                      leftIcon={
+                        <Lock
+                          aria-hidden
+                          className='text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2'
+                        />
+                      }
+                      {...field}
+                    />
+                  </FormControl>
                   <FormMessage className='text-xs' />
                 </FormItem>
               )}
@@ -418,7 +416,7 @@ export function UserAuthForm({
             {/* Submit Button */}
             <Button
               type='submit'
-              className='h-12 w-full justify-center gap-2 rounded-none border-2 border-black bg-black font-mono text-xs tracking-[0.18em] text-white uppercase hover:bg-white hover:text-black'
+              className='h-auto min-h-11 w-full min-w-0 gap-2 rounded-lg py-2.5 text-center wrap-anywhere whitespace-normal'
               disabled={isLoading}
             >
               {isLoading ? <Loader2 className='animate-spin' /> : <LogIn />}
@@ -427,7 +425,7 @@ export function UserAuthForm({
 
             {/* Turnstile */}
             {isTurnstileEnabled && (
-              <div className='mt-2'>
+              <div className='-mx-3 min-w-0 overflow-x-auto px-px sm:mx-0'>
                 <Turnstile
                   key={turnstileWidgetKey}
                   siteKey={turnstileSiteKey}

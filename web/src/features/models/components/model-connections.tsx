@@ -29,71 +29,90 @@ import { ModelSquareStatus } from './model-square-status'
 export function ModelConnections(props: { model: Model }) {
   const { t } = useTranslation()
   return (
-    <div className='min-h-0 flex-1 space-y-6 overflow-auto p-4'>
-      <p className='text-muted-foreground text-sm'>
-        {t(
-          'Channel availability and group access are derived from enabled channels. Importing metadata does not create a callable channel.'
-        )}
-      </p>
-      <ModelSquareStatus model={props.model} detail />
-      <section className='space-y-3'>
-        <h3 className='font-medium'>{t('Bound Channels')}</h3>
-        {props.model.bound_channels?.length ? (
-          <StaticDataTable
-            data={props.model.bound_channels}
-            columns={[
-              {
-                id: 'name',
-                header: t('Channel'),
-                cell: (channel) => channel.name,
-              },
-              {
-                id: 'type',
-                header: t('Type'),
-                cell: (channel) => channel.type,
-              },
-            ]}
-          />
-        ) : (
-          <EmptyState title={t('No available channels')} />
-        )}
-      </section>
-      <section className='space-y-3'>
-        <h3 className='font-medium'>{t('Enable Groups')}</h3>
-        <div className='flex flex-wrap gap-2'>
-          {props.model.enable_groups?.map((group) => (
-            <GroupBadge key={group} group={group} />
-          ))}
-          {!props.model.enable_groups?.length && (
-            <span className='text-muted-foreground text-sm'>
-              {t('No enabled groups')}
-            </span>
+    <div className='@container/connections flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-auto px-4 py-3 sm:gap-4 sm:px-6'>
+      <div className='bg-secondary/30 flex min-w-0 shrink-0 flex-col gap-2 rounded-lg border p-3'>
+        <ModelSquareStatus model={props.model} detail />
+        <p className='text-muted-foreground text-xs leading-relaxed'>
+          {t(
+            'Channel availability and group access are derived from enabled channels. Importing metadata does not create a callable channel.'
           )}
-        </div>
-      </section>
-      <section className='space-y-3'>
-        <h3 className='font-medium'>{t('Supported endpoints')}</h3>
-        <div className='flex flex-wrap gap-2'>
-          {props.model.supported_endpoints?.map((endpoint) => (
-            <StatusBadge key={endpoint} variant='neutral' label={endpoint} />
-          ))}
-          {!props.model.supported_endpoints?.length && (
-            <span className='text-muted-foreground text-sm'>
-              {t('No endpoints inferred from channels')}
-            </span>
+        </p>
+      </div>
+      <div className='grid min-w-0 shrink-0 items-start gap-3 @min-[38rem]/connections:grid-cols-[minmax(0,1.4fr)_minmax(12rem,1fr)]'>
+        <section className='bg-card min-w-0 overflow-hidden rounded-lg border'>
+          <h3 className='bg-muted/40 border-b px-3 py-2.5 text-sm font-semibold'>
+            {t('Bound Channels')}
+          </h3>
+          {props.model.bound_channels?.length ? (
+            <StaticDataTable
+              className='rounded-none border-0'
+              data={props.model.bound_channels}
+              columns={[
+                {
+                  id: 'name',
+                  header: t('Channel'),
+                  cellClassName: 'wrap-anywhere whitespace-normal',
+                  cell: (channel) => channel.name,
+                },
+                {
+                  id: 'type',
+                  header: t('Type'),
+                  cell: (channel) => channel.type,
+                },
+              ]}
+            />
+          ) : (
+            <EmptyState
+              title={t('No available channels')}
+              className='min-h-24'
+            />
           )}
-        </div>
-      </section>
-      {props.model.name_rule !== 0 && (
-        <section className='space-y-3'>
-          <h3 className='font-medium'>{t('Matched models')}</h3>
-          <div className='flex flex-wrap gap-2'>
-            {props.model.matched_models?.map((name) => (
-              <StatusBadge key={name} variant='neutral' label={name} />
-            ))}
-          </div>
         </section>
-      )}
+        <div className='bg-card divide-border min-w-0 divide-y rounded-lg border'>
+          <section className='flex min-w-0 flex-col gap-2 p-3'>
+            <h3 className='text-sm font-semibold'>{t('Enable Groups')}</h3>
+            <div className='flex min-w-0 flex-wrap gap-1.5'>
+              {props.model.enable_groups?.map((group) => (
+                <GroupBadge key={group} group={group} />
+              ))}
+              {!props.model.enable_groups?.length && (
+                <span className='text-muted-foreground text-sm'>
+                  {t('No enabled groups')}
+                </span>
+              )}
+            </div>
+          </section>
+          <section className='flex min-w-0 flex-col gap-2 p-3'>
+            <h3 className='text-sm font-semibold'>
+              {t('Supported endpoints')}
+            </h3>
+            <div className='flex min-w-0 flex-wrap gap-1.5'>
+              {props.model.supported_endpoints?.map((endpoint) => (
+                <StatusBadge
+                  key={endpoint}
+                  variant='neutral'
+                  label={endpoint}
+                />
+              ))}
+              {!props.model.supported_endpoints?.length && (
+                <span className='text-muted-foreground text-sm'>
+                  {t('No endpoints inferred from channels')}
+                </span>
+              )}
+            </div>
+          </section>
+          {props.model.name_rule !== 0 && (
+            <section className='flex min-w-0 flex-col gap-2 p-3'>
+              <h3 className='text-sm font-semibold'>{t('Matched models')}</h3>
+              <div className='flex min-w-0 flex-wrap gap-1.5'>
+                {props.model.matched_models?.map((name) => (
+                  <StatusBadge key={name} variant='neutral' label={name} />
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

@@ -17,7 +17,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useLocation } from '@tanstack/react-router'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Compass } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
@@ -29,6 +30,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 
+import { navigationMenuItemClassName } from '../lib/navigation-styles'
 import type { TopNavLink } from '../types'
 import { PublicNavigation } from './public-navigation'
 
@@ -38,49 +40,131 @@ type TopNavProps = {
 }
 
 /**
- * Console wrapper around the shared public Mono navigation.
+ * Console wrapper around the shared public navigation.
  */
 export function TopNav({ links, className }: TopNavProps) {
   const { t } = useTranslation()
   const pathname = useLocation({ select: (location) => location.pathname })
+  const currentLink = links.find((link) => link.href === pathname)
+  const availableSpace = useRef<HTMLDivElement>(null)
+  const linkRow = useRef<HTMLDivElement>(null)
+  const menuTrigger = useRef<HTMLButtonElement>(null)
+  const menuContent = useRef<HTMLDivElement>(null)
+  const restoreNavigationFocus = useRef(false)
+  const [showInline, setShowInline] = useState(false)
+
+  useEffect(() => {
+    const available = availableSpace.current
+    const row = linkRow.current
+    if (!available || !row) return
+
+    // Keep the row measurable in dropdown mode so label and font changes
+    // can bring it back without waiting for the window to resize.
+    const observer = new ResizeObserver(() => {
+      const fits =
+        row.getBoundingClientRect().width <=
+        available.getBoundingClientRect().width
+      const focused = row.ownerDocument.activeElement
+      restoreNavigationFocus.current =
+        focused !== null &&
+        (fits
+          ? focused === menuTrigger.current ||
+            (menuContent.current?.contains(focused) ?? false)
+          : row.contains(focused))
+      setShowInline(fits)
+    })
+    observer.observe(available)
+    observer.observe(row)
+    return () => observer.disconnect()
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!restoreNavigationFocus.current) return
+    restoreNavigationFocus.current = false
+
+    // Keep keyboard focus in navigation when the focused control disappears.
+    const target = showInline
+      ? (linkRow.current?.querySelector<HTMLAnchorElement>(
+          'a[href][aria-current="page"]:not([aria-disabled="true"])'
+        ) ??
+        linkRow.current?.querySelector<HTMLAnchorElement>(
+          'a[href]:not([aria-disabled="true"])'
+        ))
+      : menuTrigger.current
+    target?.focus({ preventScroll: true })
+  }, [showInline])
 
   return (
-    <>
-      <PublicNavigation
-        links={links}
-        pathname={pathname}
-        className={cn('lg:hidden 2xl:flex', className)}
-      />
-      <div className='hidden lg:block 2xl:hidden'>
+    <div
+      ref={availableSpace}
+      className='relative grid w-full min-w-0 place-items-center'
+    >
+      <div
+        className={cn(
+          'max-w-full overflow-clip',
+          !showInline && 'invisible absolute inset-0'
+        )}
+        aria-hidden={!showInline}
+        inert={!showInline}
+      >
+        <div ref={linkRow} className='w-max'>
+          <PublicNavigation
+            links={links}
+            pathname={pathname}
+            className={cn('flex overflow-visible', className)}
+          />
+        </div>
+      </div>
+      {!showInline && (
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
               <Button
+                ref={menuTrigger}
                 variant='ghost'
-                className='h-9 max-w-48'
+                size='icon-lg'
+                className='max-w-full gap-1.5 px-0 max-[384px]:size-[2rem] sm:w-auto sm:px-2.5'
                 aria-label={t('Toggle navigation menu')}
               />
             }
           >
-            <span className='truncate'>
-              {links.find((link) => link.href === pathname)?.title ?? t('Home')}
-            </span>
-            <ChevronDown className='ml-2 size-4 shrink-0' />
+            <Compass aria-hidden='true' className='size-4 shrink-0' />
+            {currentLink && (
+              <span className='hidden truncate sm:block'>
+                {currentLink.title}
+              </span>
+            )}
+            <ChevronDown
+              aria-hidden='true'
+              className='hidden size-3 shrink-0 sm:block'
+            />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align='center'>
+          <DropdownMenuContent
+            ref={menuContent}
+            align='center'
+            className='w-max max-w-[min(24rem,var(--available-width))] overscroll-contain p-1.5'
+          >
             {links.map((link) => (
               <DropdownMenuItem
-                key={link.href}
+                key={`${link.title}:${link.href}`}
                 disabled={link.disabled}
+                className={cn(
+                  'min-h-10 min-w-0 px-2.5 wrap-anywhere sm:min-h-9',
+                  navigationMenuItemClassName
+                )}
                 render={
                   link.external ? (
                     <a
                       href={link.href}
                       target='_blank'
                       rel='noopener noreferrer'
+                      aria-current={link === currentLink ? 'page' : undefined}
                     />
                   ) : (
-                    <Link to={link.href} />
+                    <Link
+                      to={link.href}
+                      aria-current={link === currentLink ? 'page' : undefined}
+                    />
                   )
                 }
               >
@@ -89,7 +173,7 @@ export function TopNav({ links, className }: TopNavProps) {
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
-      </div>
-    </>
+      )}
+    </div>
   )
 }

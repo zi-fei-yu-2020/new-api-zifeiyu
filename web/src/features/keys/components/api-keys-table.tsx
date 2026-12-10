@@ -24,13 +24,11 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
-  DISABLED_ROW_DESKTOP,
-  DISABLED_ROW_MOBILE,
+  type DataTableColumnClassName,
   DataTablePage,
   useDebouncedColumnFilter,
   useDataTable,
 } from '@/components/data-table'
-import { StatusBadge } from '@/components/status-badge'
 import {
   Empty,
   EmptyDescription,
@@ -42,15 +40,9 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
 import { createServerError } from '@/lib/server-error-message'
-import { cn } from '@/lib/utils'
 
 import { getApiKeys, searchApiKeys } from '../api'
-import {
-  API_KEY_STATUS,
-  API_KEY_STATUS_OPTIONS,
-  API_KEY_STATUSES,
-  ERROR_MESSAGES,
-} from '../constants'
+import { API_KEY_STATUS_OPTIONS, ERROR_MESSAGES } from '../constants'
 import type { ApiKey } from '../types'
 import { ApiKeyQuotaCell } from './api-key-quota-cell'
 import { ApiKeyActivityCell } from './api-key-timestamp-cell'
@@ -71,27 +63,37 @@ const API_KEYS_MOBILE_SKELETON_IDS = Array.from(
   (_, index) => `api-key-mobile-skeleton-${index + 1}`
 )
 
-function isDisabledApiKeyRow(apiKey: ApiKey) {
-  return apiKey.status !== API_KEY_STATUS.ENABLED
+const getCredentialColumnClassName: DataTableColumnClassName = (id, kind) => {
+  if (id === 'actions') return 'px-3'
+  if (id === 'key') {
+    return kind === 'header'
+      ? 'bg-[color:color-mix(in_oklch,var(--secondary)_55%,var(--card))]'
+      : 'py-2.5'
+  }
+  if (id === 'quota' || id === 'model_limits' || id === 'activity_time') {
+    return 'border-border/75 border-s ps-3'
+  }
 }
 
 function ApiKeysMobileSkeleton() {
   return (
-    <div className='min-w-0 space-y-3'>
+    <div className='divide-border min-w-0 divide-y'>
       {API_KEYS_MOBILE_SKELETON_IDS.map((id) => (
-        <div
-          key={id}
-          className='border-border bg-card space-y-2 rounded-none border p-3.5'
-        >
-          <div className='flex items-center justify-between'>
-            <Skeleton className='h-4 w-32 rounded-none' />
-            <Skeleton className='h-5 w-16 rounded-none' />
+        <div key={id} className='grid min-w-0 gap-2.5 px-3.5 py-3.5'>
+          <div className='flex min-w-0 items-start justify-between gap-3'>
+            <div className='grid min-w-0 flex-1 gap-1.5'>
+              <Skeleton className='h-5 w-32 max-w-full' />
+              <Skeleton className='h-3 w-14 max-w-full' />
+            </div>
+            <Skeleton className='h-8 w-24 shrink-0' />
           </div>
-          <div className='flex items-center justify-between gap-3'>
-            <Skeleton className='h-7 w-44 rounded-none' />
-            <Skeleton className='h-8 w-16 rounded-none' />
+          <Skeleton className='h-8 w-full' />
+          <Skeleton className='h-20 w-full' />
+          <div className='grid grid-cols-2 gap-3'>
+            <Skeleton className='h-8 w-full' />
+            <Skeleton className='h-8 w-full' />
           </div>
-          <Skeleton className='h-3 w-28 rounded-none' />
+          <Skeleton className='h-7 w-full' />
         </div>
       ))}
     </div>
@@ -114,68 +116,64 @@ function ApiKeysMobileList({
 
   if (!rows.length) {
     return (
-      <div className='border-border bg-card rounded-none border p-8'>
-        <Empty className='border-none p-0'>
-          <EmptyHeader>
-            <EmptyMedia variant='icon'>
-              <Database className='size-6' />
-            </EmptyMedia>
-            <EmptyTitle>{t('No API Keys Found')}</EmptyTitle>
-            <EmptyDescription>
-              {t(
-                'No API keys available. Create your first API key to get started.'
-              )}
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      </div>
+      <Empty className='border-none p-8'>
+        <EmptyHeader>
+          <EmptyMedia variant='icon'>
+            <Database className='size-6' />
+          </EmptyMedia>
+          <EmptyTitle>{t('No API Keys Found')}</EmptyTitle>
+          <EmptyDescription>
+            {t(
+              'No API keys available. Create your first API key to get started.'
+            )}
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     )
   }
 
   return (
-    <div className='min-w-0 space-y-3'>
+    <div className='divide-border min-w-0 divide-y'>
       {rows.map((row) => {
         const apiKey = row.original
-        const statusConfig = API_KEY_STATUSES[apiKey.status]
-        const groupCell = row
-          .getAllCells()
-          .find((cell) => cell.column.id === 'group')
-        const expiryCell = row
-          .getAllCells()
-          .find((cell) => cell.column.id === 'expired_time')
+        const cells = row.getAllCells()
+        const selectCell = cells.find((cell) => cell.column.id === 'select')
+        const statusCell = cells.find((cell) => cell.column.id === 'status')
+        const groupCell = cells.find((cell) => cell.column.id === 'group')
+        const expiryCell = cells.find(
+          (cell) => cell.column.id === 'expired_time'
+        )
 
         return (
-          <div
+          <article
             key={row.id}
-            className={cn(
-              'min-w-0 space-y-2 rounded-none border border-border bg-popover p-3.5 text-xs leading-4',
-              isDisabledApiKeyRow(apiKey) && DISABLED_ROW_MOBILE
-            )}
+            data-state={row.getIsSelected() ? 'selected' : undefined}
+            className='data-[state=selected]:border-ring grid min-w-0 gap-2.5 border-s-2 border-transparent px-3 py-3.5 text-xs leading-4'
           >
-            <div className='flex items-start justify-between gap-3'>
-              <div className='min-w-0'>
-                <div className='text-sm leading-5 font-semibold break-words'>
-                  {apiKey.name}
+            <header className='grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5'>
+              {selectCell && (
+                <div className='flex h-6 items-center'>
+                  {flexRender(
+                    selectCell.column.columnDef.cell,
+                    selectCell.getContext()
+                  )}
                 </div>
-              </div>
-              {statusConfig && (
-                <StatusBadge
-                  label={t(statusConfig.label)}
-                  variant={statusConfig.variant}
-                  copyable={false}
-                  className='shrink-0 px-0 text-xs font-normal'
-                />
               )}
-            </div>
-
-            <div className='flex min-w-0 items-center justify-between gap-2'>
-              <div className='min-w-0 flex-1 [&_button:first-child]:max-w-full [&_button:first-child]:truncate [&_button:first-child]:px-0'>
-                <ApiKeyCell apiKey={apiKey} />
+              <h3 className='col-span-2 min-w-0 text-base leading-tight font-semibold tracking-tight wrap-anywhere'>
+                {apiKey.name}
+              </h3>
+              <div className='col-start-2 min-w-0 [&_[data-slot=status-badge]>span:last-child]:wrap-anywhere [&_[data-slot=status-badge]>span:last-child]:whitespace-normal'>
+                {statusCell &&
+                  flexRender(
+                    statusCell.column.columnDef.cell,
+                    statusCell.getContext()
+                  )}
               </div>
               <DataTableRowActions row={row} />
-            </div>
+            </header>
+            <ApiKeyCell apiKey={apiKey} />
 
-            <div className='min-w-0 space-y-3 py-1'>
+            <div className='flex min-w-0 flex-col gap-2 pt-0.5'>
               <div className='min-w-0'>
                 {groupCell &&
                   flexRender(
@@ -186,12 +184,12 @@ function ApiKeysMobileList({
               <ApiKeyQuotaCell apiKey={apiKey} now={now} variant='card' />
             </div>
 
-            <div className='flex flex-wrap items-center gap-x-5 gap-y-1'>
+            <dl className='border-border grid min-w-0 grid-cols-2 gap-x-3 gap-y-1.5 border-t pt-2'>
               <ModelLimitsCell apiKey={apiKey} detailsTrigger='click' />
               <IpRestrictionsCell apiKey={apiKey} detailsTrigger='click' />
-            </div>
+            </dl>
 
-            <div className='border-border grid grid-cols-3 items-start gap-3 border-t pt-2'>
+            <div className='border-border grid grid-cols-3 items-start gap-2 border-t pt-2.5'>
               <div className='col-span-2 min-w-0'>
                 <ApiKeyActivityCell
                   apiKey={apiKey}
@@ -199,8 +197,10 @@ function ApiKeysMobileList({
                   layout='columns'
                 />
               </div>
-              <div className='min-w-0 space-y-1 [&_[data-slot=status-badge]]:text-xs [&_[data-slot=status-badge]]:font-normal'>
-                <div className='text-muted-foreground'>{t('Expires')}</div>
+              <div className='border-border grid min-w-0 gap-1 border-s ps-2'>
+                <div className='text-muted-foreground wrap-anywhere'>
+                  {t('Expires')}
+                </div>
                 {expiryCell &&
                   flexRender(
                     expiryCell.column.columnDef.cell,
@@ -208,7 +208,7 @@ function ApiKeysMobileList({
                   )}
               </div>
             </div>
-          </div>
+          </article>
         )
       })}
     </div>
@@ -317,6 +317,7 @@ export function ApiKeysTable() {
     data: apiKeys,
     columns,
     enableRowSelection: true,
+    getRowId: (key) => String(key.id),
     columnFilters,
     columnVisibilityStorageKey: API_KEYS_COLUMN_VISIBILITY_STORAGE_KEY,
     globalFilter,
@@ -350,6 +351,7 @@ export function ApiKeysTable() {
 
   return (
     <DataTablePage
+      integrated
       table={table}
       columns={columns}
       isLoading={isLoading}
@@ -360,7 +362,9 @@ export function ApiKeysTable() {
       )}
       skeletonKeyPrefix='api-keys-skeleton'
       applyHeaderSize
+      getColumnClassName={getCredentialColumnClassName}
       toolbarProps={{
+        className: 'max-sm:gap-1.5',
         searchPlaceholder: t('Filter by name...'),
         searchDebounceMs: 500,
         additionalSearch: (
@@ -369,7 +373,7 @@ export function ApiKeysTable() {
             aria-label={t('Filter by API key...')}
             value={tokenFilterInput}
             onChange={(e) => setTokenFilterInput(e.target.value)}
-            className='w-full sm:w-50 lg:w-60'
+            className='border-input w-full sm:w-44 lg:w-56'
           />
         ),
         filters: [
@@ -384,9 +388,7 @@ export function ApiKeysTable() {
       mobile={
         <ApiKeysMobileList table={table} isLoading={isLoading} now={now} />
       }
-      getRowClassName={(row) =>
-        isDisabledApiKeyRow(row.original) ? DISABLED_ROW_DESKTOP : undefined
-      }
+      showMobileBulkActions
       bulkActions={<DataTableBulkActions table={table} />}
     />
   )

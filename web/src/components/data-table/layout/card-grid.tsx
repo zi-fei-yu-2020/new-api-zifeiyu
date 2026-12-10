@@ -49,6 +49,7 @@ export type DataTableCardHelpers = {
 
 export interface DataTableCardGridProps<TData> {
   table: Table<TData>
+  embedded?: boolean
   isLoading?: boolean
   emptyTitle?: string
   emptyDescription?: string
@@ -84,17 +85,17 @@ function CardGridSkeleton(props: {
       {[1, 2, 3, 4, 5, 6].map((i) => (
         <div
           key={`${prefix}-${i}`}
-          className='space-y-3 rounded-none border-2 border-black bg-white p-3'
+          className='border-border bg-card space-y-3 rounded-xl border p-3'
         >
           <div className='flex items-center justify-between gap-2'>
-            <Skeleton className='h-4 w-32 rounded-none' />
-            <Skeleton className='h-5 w-16 rounded-none' />
+            <Skeleton className='h-4 w-32 rounded-md' />
+            <Skeleton className='h-5 w-16 rounded-md' />
           </div>
           <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
             {[1, 2, 3, 4].map((j) => (
               <div key={j}>
-                <Skeleton className='mb-1 h-2 w-8 rounded-none' />
-                <Skeleton className='h-4 w-full rounded-none' />
+                <Skeleton className='mb-1 h-2 w-8 rounded-md' />
+                <Skeleton className='h-4 w-full rounded-md' />
               </div>
             ))}
           </div>
@@ -137,7 +138,13 @@ export function DataTableCardGrid<TData>(props: DataTableCardGridProps<TData>) {
 
   if (!rows || rows.length === 0) {
     return (
-      <div className='rounded-none border-2 border-black p-6'>
+      <div
+        className={cn(
+          'p-6',
+          !props.embedded &&
+            'border-border bg-card text-card-foreground rounded-xl border'
+        )}
+      >
         <Empty className='border-none p-0'>
           <EmptyHeader>
             <EmptyMedia variant='icon'>
@@ -163,7 +170,7 @@ export function DataTableCardGrid<TData>(props: DataTableCardGridProps<TData>) {
             data-sortable-id={row.id}
             data-state={isSelected ? 'selected' : undefined}
             className={cn(
-              'rounded-none border-2 border-black [--data-table-card-bg:var(--background)] bg-(--data-table-card-bg) px-3 py-2.5 transition-none data-[state=selected]:border-black data-[state=selected]:[--data-table-card-bg:var(--primary)] data-[state=selected]:text-primary-foreground',
+              'border-border bg-card text-card-foreground rounded-xl border px-3 py-2.5 data-[state=selected]:border-ring data-[state=selected]:bg-[color:var(--table-row-selected-bg,color-mix(in_oklch,var(--primary)_9%,var(--card)))]',
               props.getRowClassName?.(row)
             )}
           >

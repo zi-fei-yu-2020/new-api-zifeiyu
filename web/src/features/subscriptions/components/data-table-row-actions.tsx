@@ -56,13 +56,13 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   }
 
   return (
-    <div className='-ml-1.5 flex items-center gap-1'>
+    <div className='flex items-center justify-end gap-1'>
       <Tooltip>
         <TooltipTrigger
           render={
             <Button
               variant='ghost'
-              size='icon-sm'
+              size='icon'
               disabled={!complianceConfirmed}
               onClick={handleEdit}
               aria-label={t('Edit')}
@@ -79,7 +79,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           render={
             <Button
               variant='ghost'
-              size='icon-sm'
+              size='icon'
               disabled={!complianceConfirmed}
               onClick={handleResetSubscriptions}
               aria-label={t('Reset subscription quota')}
@@ -96,7 +96,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           render={
             <Button
               variant='ghost'
-              size='icon-sm'
+              size='icon'
               disabled={!complianceConfirmed}
               onClick={handleToggleStatus}
               aria-label={toggleLabel}

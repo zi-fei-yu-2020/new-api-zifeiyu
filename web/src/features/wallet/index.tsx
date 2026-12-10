@@ -20,9 +20,11 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SectionPageLayout } from '@/components/layout'
+import { Button } from '@/components/ui/button'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { getSelf } from '@/lib/api'
+import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { AffiliateRewardsCard } from './components/affiliate-rewards-card'
@@ -83,6 +85,7 @@ export function Wallet(props: WalletProps) {
   const [selectedCreemProduct, setSelectedCreemProduct] =
     useState<CreemProduct | null>(null)
   const [showSubscriptionPanel, setShowSubscriptionPanel] = useState(true)
+  const addFundsRef = useRef<HTMLElement>(null)
 
   const { status } = useStatus()
   const { currency } = useSystemConfig()
@@ -305,24 +308,56 @@ export function Wallet(props: WalletProps) {
       <SectionPageLayout>
         <SectionPageLayout.Title>{t('Wallet')}</SectionPageLayout.Title>
         <SectionPageLayout.Content>
-          <div className='mx-auto flex w-full max-w-7xl flex-col gap-4 sm:gap-5'>
-            <WalletStatsCard user={user} loading={userLoading} />
-            <BepusdtPaymentStatus
-              orderID={bepusdtCheckout?.orderID ?? props.bepusdtOrderID}
-              onPaid={fetchUser}
-              checkoutURL={bepusdtCheckout?.paymentURL}
-              checkoutOpen={bepusdtDialogOpen}
-              onCheckoutOpenChange={setBepusdtDialogOpen}
-            />
-
+          <div className='@container/wallet-page mx-auto flex w-full max-w-7xl flex-col gap-4 sm:gap-6'>
             <div
-              className={
-                showSubscriptionPanel
-                  ? 'grid gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] xl:items-start'
-                  : 'grid gap-4'
-              }
+              className={cn(
+                'grid min-w-0 items-start gap-4 sm:gap-5 @5xl/wallet-page:grid-cols-[minmax(19rem,0.85fr)_minmax(0,1.4fr)]',
+                showSubscriptionPanel && '@5xl/wallet-page:grid-rows-[auto_1fr]'
+              )}
             >
-              <div id='wallet-add-funds' className='scroll-mt-4'>
+              <div className='flex min-w-0 flex-col gap-3 @5xl/wallet-page:col-start-1 @5xl/wallet-page:row-start-1'>
+                <WalletStatsCard
+                  user={user}
+                  loading={userLoading}
+                  action={
+                    <div className='flex max-w-full min-w-0 flex-wrap items-center gap-2'>
+                      <Button
+                        size='lg'
+                        className='h-auto min-h-9 max-w-full py-1 whitespace-normal'
+                        onClick={() => {
+                          addFundsRef.current?.scrollIntoView({
+                            block: 'start',
+                          })
+                          addFundsRef.current?.focus({ preventScroll: true })
+                        }}
+                      >
+                        {t('Add Funds')}
+                      </Button>
+                      <BillingHistoryDialog
+                        open={billingDialogOpen}
+                        onOpenChange={setBillingDialogOpen}
+                      />
+                    </div>
+                  }
+                />
+                <BepusdtPaymentStatus
+                  orderID={bepusdtCheckout?.orderID ?? props.bepusdtOrderID}
+                  onPaid={fetchUser}
+                  checkoutURL={bepusdtCheckout?.paymentURL}
+                  checkoutOpen={bepusdtDialogOpen}
+                  onCheckoutOpenChange={setBepusdtDialogOpen}
+                />
+              </div>
+              <section
+                id='wallet-add-funds'
+                ref={addFundsRef}
+                aria-label={t('Add Funds')}
+                tabIndex={-1}
+                className={cn(
+                  'outline-ring min-w-0 scroll-mt-4 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 @5xl/wallet-page:col-start-2 @5xl/wallet-page:row-start-1',
+                  showSubscriptionPanel && '@5xl/wallet-page:row-span-2'
+                )}
+              >
                 <RechargeFormCard
                   topupInfo={topupInfo}
                   presetAmounts={presetAmounts}
@@ -347,7 +382,6 @@ export function Wallet(props: WalletProps) {
                   loading={topupLoading}
                   priceRatio={(status?.price as number) || 1}
                   usdExchangeRate={effectiveUsdExchangeRate}
-                  onOpenBilling={() => setBillingDialogOpen(true)}
                   creemProducts={topupInfo?.creem_products}
                   enableCreemTopup={topupInfo?.enable_creem_topup}
                   onCreemProductSelect={handleCreemProductSelect}
@@ -359,14 +393,19 @@ export function Wallet(props: WalletProps) {
                     topupInfo?.enable_waffo_pancake_topup
                   }
                 />
-              </div>
+              </section>
 
-              <SubscriptionPlansCard
-                topupInfo={topupInfo}
-                onAvailabilityChange={handleSubscriptionAvailabilityChange}
-                userQuota={user?.quota}
-                onPurchaseSuccess={fetchUser}
-              />
+              <div
+                hidden={!showSubscriptionPanel}
+                className='min-w-0 @5xl/wallet-page:col-start-1 @5xl/wallet-page:row-start-2'
+              >
+                <SubscriptionPlansCard
+                  topupInfo={topupInfo}
+                  onAvailabilityChange={handleSubscriptionAvailabilityChange}
+                  userQuota={user?.quota}
+                  onPurchaseSuccess={fetchUser}
+                />
+              </div>
             </div>
 
             <AffiliateRewardsCard
@@ -401,11 +440,6 @@ export function Wallet(props: WalletProps) {
         onConfirm={handleTransfer}
         availableQuota={user?.aff_quota ?? 0}
         transferring={transferring}
-      />
-
-      <BillingHistoryDialog
-        open={billingDialogOpen}
-        onOpenChange={setBillingDialogOpen}
       />
 
       <CreemConfirmDialog

@@ -257,7 +257,7 @@ export function SignUpForm({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className={cn('space-y-5', className)}
+        className={cn('grid min-w-0 gap-4 sm:gap-5', className)}
         {...props}
       >
         {/* Username Field */}
@@ -265,20 +265,18 @@ export function SignUpForm({
           control={form.control}
           name='username'
           render={({ field }) => (
-            <FormItem className='space-y-1.5'>
-              <FormLabel className='mm-label text-black'>
-                {t('Username')}
-              </FormLabel>
+            <FormItem className='min-w-0 gap-1.5'>
+              <FormLabel>{t('Username')}</FormLabel>
               <div className='relative'>
                 <User
                   aria-hidden
-                  className='pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-black'
+                  className='text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2'
                 />
                 <FormControl>
                   <Input
                     placeholder={t('Enter your username')}
                     autoComplete='username'
-                    className='h-11 rounded-none border-2 border-black bg-white pr-3 pl-11 text-base text-black transition-none placeholder:text-neutral-500 focus-visible:border-4 focus-visible:border-black focus-visible:ring-0'
+                    className='h-11 rounded-lg pr-3 pl-11 text-base'
                     {...field}
                   />
                 </FormControl>
@@ -293,19 +291,17 @@ export function SignUpForm({
           control={form.control}
           name='password'
           render={({ field }) => (
-            <FormItem className='space-y-1.5'>
-              <FormLabel className='mm-label text-black'>
-                {t('Password')}
-              </FormLabel>
+            <FormItem className='min-w-0 gap-1.5'>
+              <FormLabel>{t('Password')}</FormLabel>
               <FormControl describedBy='sign-up-password-strength'>
                 <PasswordInput
                   placeholder={t('Enter password (8–128 characters)')}
                   autoComplete='new-password'
-                  inputClassName='h-11 rounded-none border-2 border-black bg-white pl-11 pr-11 text-base text-black transition-none placeholder:text-neutral-500 focus-visible:border-4 focus-visible:border-black focus-visible:ring-0'
+                  inputClassName='h-11 rounded-lg px-11 text-base'
                   leftIcon={
                     <Lock
                       aria-hidden
-                      className='pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-black'
+                      className='text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2'
                     />
                   }
                   {...field}
@@ -325,19 +321,17 @@ export function SignUpForm({
           control={form.control}
           name='confirmPassword'
           render={({ field, fieldState }) => (
-            <FormItem className='space-y-1.5'>
-              <FormLabel className='mm-label text-black'>
-                {t('Confirm password')}
-              </FormLabel>
+            <FormItem className='min-w-0 gap-1.5'>
+              <FormLabel>{t('Confirm password')}</FormLabel>
               <FormControl describedBy='sign-up-password-confirmation-status'>
                 <PasswordInput
                   placeholder={t('Confirm password')}
                   autoComplete='new-password'
-                  inputClassName='h-11 rounded-none border-2 border-black bg-white pl-11 pr-11 text-base text-black transition-none placeholder:text-neutral-500 focus-visible:border-4 focus-visible:border-black focus-visible:ring-0'
+                  inputClassName='h-11 rounded-lg px-11 text-base'
                   leftIcon={
                     <Lock
                       aria-hidden
-                      className='pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-black'
+                      className='text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2'
                     />
                   }
                   {...field}
@@ -362,21 +356,21 @@ export function SignUpForm({
               control={form.control}
               name='email'
               render={({ field }) => (
-                <FormItem className='space-y-1.5'>
-                  <FormLabel className='mm-label text-black'>
+                <FormItem className='min-w-0 gap-1.5'>
+                  <FormLabel>
                     {t('Email (required for verification)')}
                   </FormLabel>
                   <div className='relative'>
                     <AtSign
                       aria-hidden
-                      className='pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-black'
+                      className='text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2'
                     />
                     <FormControl>
                       <Input
                         placeholder={t('name@example.com')}
                         type='email'
                         autoComplete='email'
-                        className='h-11 rounded-none border-2 border-black bg-white pr-3 pl-11 text-base text-black transition-none placeholder:text-neutral-500 focus-visible:border-4 focus-visible:border-black focus-visible:ring-0'
+                        className='h-11 rounded-lg pr-3 pl-11 text-base'
                         {...field}
                       />
                     </FormControl>
@@ -387,21 +381,22 @@ export function SignUpForm({
             />
 
             {/* Verification Code Field */}
-            <div className='space-y-1.5'>
+            <div className='grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,10rem)]'>
               <div className='relative'>
                 <KeyRound
                   aria-hidden
-                  className='pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-black'
+                  className='text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2'
                 />
                 <Input
                   placeholder={t('Verification code')}
+                  aria-label={t('Verification code')}
                   value={verificationCode}
                   onChange={(e) => setVerificationCode(e.target.value)}
                   autoComplete='one-time-code'
-                  className='h-11 rounded-none border-2 border-black bg-white pr-3 pl-11 text-base text-black transition-none placeholder:text-neutral-500 focus-visible:border-4 focus-visible:border-black focus-visible:ring-0'
+                  className='h-11 rounded-lg pr-3 pl-11 text-base'
                 />
               </div>
-              <div className='flex justify-end'>
+              <div className='flex min-w-0 justify-end'>
                 <Button
                   variant='outline'
                   type='button'
@@ -413,7 +408,7 @@ export function SignUpForm({
                     !turnstileReady
                   }
                   onClick={handleSendVerificationCode}
-                  className='h-11 rounded-none border-2 border-black bg-white transition-none hover:bg-black hover:text-white'
+                  className='h-auto min-h-11 w-full min-w-0 rounded-lg py-2 text-center wrap-anywhere whitespace-normal'
                 >
                   {verificationCodeAction}
                 </Button>
@@ -424,7 +419,7 @@ export function SignUpForm({
 
         {/* Turnstile */}
         {isTurnstileEnabled && (
-          <div className='mt-2'>
+          <div className='-mx-3 min-w-0 overflow-x-auto px-px sm:mx-0'>
             <Turnstile
               key={turnstileWidgetKey}
               siteKey={turnstileSiteKey}
@@ -443,7 +438,7 @@ export function SignUpForm({
         {/* Submit Button */}
         <Button
           type='submit'
-          className='h-12 w-full justify-center gap-2 rounded-none border-2 border-black bg-black font-mono text-xs tracking-[0.18em] text-white uppercase hover:bg-white hover:text-black'
+          className='h-auto min-h-11 w-full min-w-0 gap-2 rounded-lg py-2.5 text-center wrap-anywhere whitespace-normal'
           disabled={
             isLoading ||
             (requiresLegalConsent && !agreedToLegal) ||

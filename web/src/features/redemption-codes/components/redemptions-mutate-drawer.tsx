@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
 import { type FormEvent, useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { type Control, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -50,12 +50,14 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { toIntlLocale } from '@/i18n/languages'
 import {
   formatQuotaWithCurrency,
   getCurrencyDisplay,
   getCurrencyLabel,
 } from '@/lib/currency'
 import {
+  formatNumber,
   formatQuota,
   getEditableQuotaStep,
   parseQuotaFromDollars,
@@ -78,6 +80,49 @@ import {
   type RedemptionExportData,
 } from './redemptions-export-dialog'
 import { useRedemptions } from './redemptions-provider'
+
+function RedemptionBatchTotal(props: {
+  control: Control<RedemptionFormValues>
+}) {
+  const { t, i18n } = useTranslation()
+  const [count, amount] = useWatch({
+    control: props.control,
+    name: ['count', 'quota_dollars'],
+  })
+  if (
+    !count ||
+    !Number.isInteger(count) ||
+    count < 2 ||
+    count > 100 ||
+    !amount ||
+    amount <= 0
+  ) {
+    return null
+  }
+
+  const unitQuota = parseQuotaFromDollars(amount)
+  const total = unitQuota * count
+  if (!Number.isSafeInteger(total) || total <= 0) return null
+
+  const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
+  return (
+    <div className='border-primary/25 bg-primary/5 grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-end gap-x-4 rounded-lg border border-dashed px-4 py-3'>
+      <div className='min-w-0'>
+        <p className='text-sm font-medium'>{t('Total Quota')}</p>
+        <p className='text-muted-foreground text-xs wrap-anywhere tabular-nums'>
+          {formatNumber(count, locale)} ×{' '}
+          {formatQuotaWithCurrency(unitQuota, { abbreviate: false })}
+        </p>
+      </div>
+      <output
+        aria-label={t('Total Quota')}
+        className='text-primary max-w-full text-end text-lg font-semibold tracking-tight wrap-anywhere tabular-nums'
+      >
+        {formatQuotaWithCurrency(total, { abbreviate: false })}
+      </output>
+    </div>
+  )
+}
 
 type RedemptionsMutateDrawerProps = {
   open: boolean
@@ -427,6 +472,7 @@ export function RedemptionsMutateDrawer({
                       )}
                     />
                   )}
+                  {!isUpdate && <RedemptionBatchTotal control={form.control} />}
                 </SideDrawerSection>
               </fieldset>
             </form>

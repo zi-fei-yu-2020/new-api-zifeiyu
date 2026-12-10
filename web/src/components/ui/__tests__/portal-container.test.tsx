@@ -31,6 +31,7 @@ import {
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -84,6 +85,45 @@ function FilterDrawer(props: { children: ReactNode }) {
     </Drawer>
   )
 }
+
+it('keeps a long selected label within its trigger and preserves keyboard selection', async () => {
+  const user = userEvent.setup()
+  const onValueChange = vi.fn()
+  const providers = [
+    { value: 'default', label: 'Regional inference provider with a long name' },
+    { value: 'backup', label: 'Backup provider' },
+  ]
+  render(
+    <Select
+      items={providers}
+      defaultValue='default'
+      onValueChange={onValueChange}
+    >
+      <SelectTrigger aria-label='Provider' className='w-28'>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent alignItemWithTrigger={false}>
+        <SelectGroup>
+          {providers.map((provider) => (
+            <SelectItem key={provider.value} value={provider.value}>
+              {provider.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  )
+
+  const trigger = screen.getByRole('combobox', { name: 'Provider' })
+  expect(within(trigger).getByText(providers[0].label)).toHaveClass('min-w-0')
+  expect(trigger).toHaveClass('min-w-0')
+  trigger.focus()
+  await user.keyboard('{Enter}')
+  await screen.findByRole('option', { name: 'Backup provider' })
+  await user.keyboard('{End}{Enter}')
+  expect(onValueChange).toHaveBeenCalledWith('backup', expect.anything())
+  expect(trigger).toHaveTextContent('Backup provider')
+})
 
 // JSDOM does not implement the pointer-capture API used by the drawer.
 const pointerCapture = Object.getOwnPropertyDescriptor(

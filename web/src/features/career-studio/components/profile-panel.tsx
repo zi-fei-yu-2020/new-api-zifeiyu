@@ -82,7 +82,7 @@ export function ProfilePanel() {
       </p>
       <Form {...form}>
         <form
-          className='grid gap-3 border border-black p-4 sm:grid-cols-2'
+          className='border-border bg-card grid gap-3 rounded-xl border p-4 sm:grid-cols-2'
           onSubmit={form.handleSubmit((values) => {
             saveProfile(userId, values)
             toast.success(t('Profile saved'))
@@ -130,6 +130,7 @@ export function ProfilePanel() {
         </form>
       </Form>
       <ConfirmDialog
+        className='w-[calc(100%-2rem)] wrap-anywhere max-sm:[&_[data-slot=alert-dialog-footer]>button]:min-h-11'
         open={confirming}
         onOpenChange={setConfirming}
         title={t('Clear all career data')}

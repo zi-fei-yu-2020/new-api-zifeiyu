@@ -60,7 +60,7 @@ export function LanguageSwitcher() {
           <Button
             variant='ghost'
             size='icon'
-            className='h-9 w-9 rounded-none hover:bg-neutral-100'
+            className='hover:bg-muted h-9 w-9 rounded-md'
           />
         }
       >

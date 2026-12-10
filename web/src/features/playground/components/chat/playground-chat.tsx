@@ -129,7 +129,7 @@ export function PlaygroundChat({
 
     return (
       <Message
-        className='group flex-row-reverse py-2.5'
+        className='group min-w-0 flex-row-reverse py-2.5 @xl/playground:py-3.5'
         from={message.from}
         key={message.key}
       >
@@ -202,7 +202,7 @@ export function PlaygroundChat({
   if (isLoadingMessages) {
     chatContent = [
       <div
-        className='text-muted-foreground flex min-h-[min(520px,calc(100svh-18rem))] items-center justify-center gap-2 text-sm'
+        className='text-muted-foreground flex min-h-28 flex-1 items-center justify-center gap-2 text-sm'
         key='loading'
       >
         <Loader />
@@ -212,12 +212,16 @@ export function PlaygroundChat({
   }
 
   return (
-    <Conversation>
-      {/* Remove outer padding; apply padding to inner centered container to align with input */}
-      <ConversationContent className='p-0'>
-        <div className='mx-auto w-full max-w-4xl px-4 py-4'>{chatContent}</div>
+    <Conversation aria-label={t('Conversation')}>
+      <ConversationContent
+        className='flex min-h-full flex-col p-0'
+        scrollClassName='overflow-auto overscroll-contain'
+      >
+        <div className='mx-auto flex w-full max-w-4xl min-w-0 flex-1 flex-col px-3 py-3 @xl/playground:px-6 @xl/playground:py-5'>
+          {chatContent}
+        </div>
       </ConversationContent>
-      <ConversationScrollButton />
+      <ConversationScrollButton className='bg-card size-9 rounded-full shadow-sm' />
     </Conversation>
   )
 }

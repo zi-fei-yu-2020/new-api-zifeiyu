@@ -27,7 +27,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { cn } from '@/lib/utils'
 
 import type { SidebarView } from '../types'
 
@@ -46,15 +45,12 @@ export function SidebarViewHeader(props: SidebarViewHeaderProps) {
   const { isMobile, setOpenMobile } = useSidebar()
 
   return (
-    <SidebarHeader className='border-sidebar-border border-b px-2 py-2'>
-      <SidebarMenu>
+    <SidebarHeader className='border-sidebar-border shrink-0 border-b px-2.5 py-1.5 group-data-[collapsible=icon]:px-0 group-data-[collapsible=offcanvas]:invisible'>
+      <SidebarMenu className='group-data-[collapsible=icon]:items-center'>
         <SidebarMenuItem>
           <SidebarMenuButton
             tooltip={t(props.view.parent.label)}
-            className={cn(
-              'text-sidebar-foreground/70 hover:text-sidebar-foreground',
-              'gap-1.5 font-medium'
-            )}
+            className='text-muted-foreground hover:text-sidebar-foreground in-data-[mobile=true]:min-h-10'
             render={
               <Link
                 to={props.view.parent.to}
@@ -63,8 +59,13 @@ export function SidebarViewHeader(props: SidebarViewHeaderProps) {
               />
             }
           >
-            <ChevronLeft className='size-4 shrink-0' />
-            <span className='truncate'>{t(props.view.parent.label)}</span>
+            <ChevronLeft
+              aria-hidden='true'
+              className='size-4 shrink-0 rtl:rotate-180'
+            />
+            <span className='truncate group-data-[collapsible=icon]:sr-only'>
+              {t(props.view.parent.label)}
+            </span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>

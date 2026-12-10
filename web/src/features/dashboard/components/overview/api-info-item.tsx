@@ -42,11 +42,11 @@ export function ApiInfoItemComponent(props: ApiInfoItemProps) {
   const status = props.status
 
   return (
-    <div className='group flex items-center justify-between gap-2 px-3 py-2.5 transition-colors hover:bg-black/5 sm:gap-3 sm:px-5 sm:py-3'>
+    <div className='group hover:bg-muted flex items-center justify-between gap-2 px-3 py-2.5 transition-colors sm:gap-3 sm:px-5 sm:py-3'>
       <div className='flex min-w-0 flex-1 items-center gap-2 sm:gap-3'>
         <span
           className={cn(
-            'inline-block size-2 shrink-0 rounded-none',
+            'inline-block size-2 shrink-0 rounded-md',
             getBgColorClass(item.color)
           )}
         />
@@ -56,11 +56,11 @@ export function ApiInfoItemComponent(props: ApiInfoItemProps) {
             <span className='font-mono text-sm font-semibold'>
               {item.route}
             </span>
-            <span className='hidden truncate text-xs text-black/55 md:inline'>
+            <span className='text-muted-foreground hidden truncate text-xs md:inline'>
               {item.description}
             </span>
           </div>
-          <span className='truncate font-mono text-xs text-black/40'>
+          <span className='text-muted-foreground truncate font-mono text-xs'>
             {item.url}
           </span>
         </div>

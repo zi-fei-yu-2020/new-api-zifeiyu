@@ -17,8 +17,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useLocation } from '@tanstack/react-router'
-import { ChevronRight } from 'lucide-react'
-import { type ReactNode, useState, useEffect } from 'react'
+import { ChevronRight, Dot, List } from 'lucide-react'
+import { type ReactNode, useState } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import {
@@ -46,65 +46,133 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from '@/components/ui/sidebar'
+import type { Collapsible as SidebarCollapseMode } from '@/context/layout-provider'
+import { cn } from '@/lib/utils'
 
-import { checkIsActive } from '../lib/url-utils'
+import { navigationMenuItemClassName } from '../lib/navigation-styles'
+import { checkIsActive, normalizeHref } from '../lib/url-utils'
 import type {
   NavCollapsible,
   NavChatPresets,
+  NavItem,
   NavLink,
   NavGroup as NavGroupProps,
 } from '../types'
 import { ChatPresetsItem } from './chat-presets-item'
 
+function useSidebarDisclosure(currentPath: string | null, defaultOpen = false) {
+  const [disclosure, setDisclosure] = useState({
+    currentPath,
+    open: defaultOpen || currentPath !== null,
+  })
+
+  // Reveal the location after navigation, while allowing a manual close here.
+  const routeChanged = disclosure.currentPath !== currentPath
+  const open = disclosure.open || (routeChanged && currentPath !== null)
+  if (routeChanged) setDisclosure({ currentPath, open })
+
+  return [
+    open,
+    (open: boolean) => setDisclosure({ currentPath, open }),
+  ] as const
+}
+
+function isSidebarItemCurrent(href: string, item: NavItem) {
+  return (
+    checkIsActive(href, item) ||
+    (item.items?.some((subItem) => checkIsActive(href, subItem)) ?? false)
+  )
+}
+
 /**
  * Sidebar navigation group component
  * Renders a group of navigation items, supporting regular links and collapsible submenus
  */
-export function NavGroup({ title, items }: NavGroupProps) {
+export function NavGroup({
+  title,
+  items,
+  collapsible = 'icon',
+}: NavGroupProps & { collapsible?: SidebarCollapseMode }) {
   const { state, isMobile } = useSidebar()
-  const href = useLocation({ select: (location) => location.href })
+  const href = useLocation({
+    select: (location) => location.href.split('#')[0],
+  })
+  const iconOnly = collapsible === 'icon' && state === 'collapsed' && !isMobile
+  const pathname = normalizeHref(href)
+  const containsCurrentPage = items.some((item) =>
+    item.type === 'chat-presets'
+      ? pathname.startsWith('/chat/')
+      : isSidebarItemCurrent(href, item)
+  )
+  const [groupOpen, setGroupOpen] = useSidebarDisclosure(
+    containsCurrentPage ? pathname : null,
+    true
+  )
+  const groupTitle = title.trim()
+  const canCollapse = Boolean(groupTitle) && !iconOnly
+  const showItems = !canCollapse || groupOpen
+
+  if (items.length === 0) return null
 
   return (
-    <SidebarGroup className='border-sidebar-border border-b py-2 last:border-b-0'>
-      <SidebarGroupLabel className='px-2'>{title}</SidebarGroupLabel>
-      <SidebarMenu>
-        {items.map((item) => {
-          const key = `${item.title}-${item.url || item.type}`
+    <Collapsible
+      open={showItems}
+      onOpenChange={setGroupOpen}
+      render={<SidebarGroup />}
+      className='gap-1 px-2.5 py-0 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:not-first:pt-2'
+    >
+      {canCollapse && (
+        <SidebarGroupLabel
+          render={<CollapsibleTrigger />}
+          aria-current={containsCurrentPage && !showItems ? 'true' : undefined}
+          className={cn(
+            'group/group-label text-muted-foreground relative h-auto min-h-7 w-full justify-between gap-2 rounded-md px-2 py-1 text-start text-xs leading-snug tracking-normal normal-case focus-visible:ring-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring in-data-[mobile=true]:min-h-10 not-aria-[current=true]:hover:bg-sidebar-foreground/7 not-aria-[current=true]:hover:text-sidebar-foreground',
+            'aria-[current=true]:bg-sidebar-accent aria-[current=true]:text-sidebar-accent-foreground aria-[current=true]:before:absolute aria-[current=true]:before:inset-y-2 aria-[current=true]:before:start-0.5 aria-[current=true]:before:w-0.5 aria-[current=true]:before:rounded-full aria-[current=true]:before:bg-current'
+          )}
+        >
+          <span className='min-w-0 wrap-anywhere'>{title}</span>
+          <ChevronRight
+            aria-hidden='true'
+            className='transition-transform group-aria-expanded/group-label:rotate-90 motion-reduce:transition-none rtl:-scale-x-100'
+          />
+        </SidebarGroupLabel>
+      )}
+      <CollapsibleContent keepMounted inert={!showItems}>
+        <SidebarMenu
+          className='gap-0.5 group-data-[collapsible=icon]:items-center'
+          aria-label={groupTitle || undefined}
+        >
+          {items.map((item) => {
+            const key = `${item.title}-${item.url || item.type}`
 
-          // Special handling: dynamic chat presets list
-          if (item.type === 'chat-presets') {
-            return <ChatPresetsItem key={key} item={item as NavChatPresets} />
-          }
+            if (item.type === 'chat-presets') {
+              return (
+                <ChatPresetsItem
+                  key={key}
+                  item={item as NavChatPresets}
+                  iconOnly={iconOnly}
+                />
+              )
+            }
 
-          // If no sub-items, render regular link
-          if (!item.items) {
+            if (!item.items) {
+              return (
+                <SidebarMenuLink key={key} item={item as NavLink} href={href} />
+              )
+            }
+
             return (
-              <SidebarMenuLink key={key} item={item as NavLink} href={href} />
-            )
-          }
-
-          // In collapsed state on non-mobile, render dropdown menu
-          if (state === 'collapsed' && !isMobile) {
-            return (
-              <SidebarMenuCollapsedDropdown
+              <SidebarMenuCollapsible
                 key={key}
                 item={item as NavCollapsible}
                 href={href}
+                iconOnly={iconOnly}
               />
             )
-          }
-
-          // Render collapsible menu
-          return (
-            <SidebarMenuCollapsible
-              key={key}
-              item={item as NavCollapsible}
-              href={href}
-            />
-          )
-        })}
-      </SidebarMenu>
-    </SidebarGroup>
+          })}
+        </SidebarMenu>
+      </CollapsibleContent>
+    </Collapsible>
   )
 }
 
@@ -112,7 +180,14 @@ export function NavGroup({ title, items }: NavGroupProps) {
  * Navigation badge component
  */
 function NavBadge({ children }: { children: ReactNode }) {
-  return <Badge className='shrink-0 px-1 py-0 text-xs'>{children}</Badge>
+  return (
+    <Badge
+      variant='secondary'
+      className='px-1 py-0 text-xs group-data-[collapsible=icon]:sr-only'
+    >
+      {children}
+    </Badge>
+  )
 }
 
 /**
@@ -120,21 +195,33 @@ function NavBadge({ children }: { children: ReactNode }) {
  */
 function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
   const { isMobile, setOpenMobile } = useSidebar()
+  const isActive = checkIsActive(href, item)
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        isActive={checkIsActive(href, item)}
+        isActive={isActive}
         tooltip={item.title}
         render={
           <Link
             to={item.url}
+            activeOptions={{ exact: true }}
+            aria-current={isActive ? 'page' : undefined}
             preload={isMobile ? false : undefined}
             onClick={() => setOpenMobile(false)}
           />
         }
       >
-        {item.icon && <item.icon className='shrink-0' />}
-        <span className='min-w-0 flex-1 truncate'>{item.title}</span>
+        {item.icon ? (
+          <item.icon aria-hidden='true' className='shrink-0' />
+        ) : (
+          <Dot
+            aria-hidden='true'
+            className='hidden group-data-[collapsible=icon]:block'
+          />
+        )}
+        <span className='min-w-0 flex-1 truncate group-data-[collapsible=icon]:sr-only'>
+          {item.title}
+        </span>
         {item.badge && <NavBadge>{item.badge}</NavBadge>}
       </SidebarMenuButton>
     </SidebarMenuItem>
@@ -147,23 +234,27 @@ function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
 function SidebarMenuCollapsible({
   item,
   href,
+  iconOnly,
 }: {
   item: NavCollapsible
   href: string
+  iconOnly: boolean
 }) {
   const { isMobile, setOpenMobile } = useSidebar()
-  // Check whether the current path matches a child menu item.
-  const isSubItemActive = checkIsActive(href, item)
-  // Use controlled state, initialized from the current path match.
-  const [isOpen, setIsOpen] = useState(() => isSubItemActive)
+  const containsCurrentPage = isSidebarItemCurrent(href, item)
+  const [isOpen, setIsOpen] = useSidebarDisclosure(
+    containsCurrentPage ? normalizeHref(href) : null
+  )
 
-  // When the route changes and matches a child, expand its parent menu.
-  useEffect(() => {
-    if (isSubItemActive) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsOpen(true)
-    }
-  }, [isSubItemActive])
+  if (iconOnly) {
+    return (
+      <SidebarMenuCollapsedDropdown
+        item={item}
+        href={href}
+        containsCurrentPage={containsCurrentPage}
+      />
+    )
+  }
 
   return (
     <Collapsible
@@ -174,33 +265,51 @@ function SidebarMenuCollapsible({
     >
       <CollapsibleTrigger
         className='group/collapsible-trigger'
-        render={<SidebarMenuButton tooltip={item.title} />}
+        render={
+          <SidebarMenuButton
+            tooltip={item.title}
+            isActive={containsCurrentPage && !isOpen}
+            aria-current={containsCurrentPage && !isOpen ? 'true' : undefined}
+          />
+        }
       >
-        {item.icon && <item.icon className='shrink-0' />}
+        {item.icon && <item.icon aria-hidden='true' className='shrink-0' />}
         <span className='min-w-0 flex-1 truncate'>{item.title}</span>
         {item.badge && <NavBadge>{item.badge}</NavBadge>}
-        <ChevronRight className='ms-auto size-4 shrink-0 transition-transform duration-200 group-data-[panel-open]/collapsible-trigger:rotate-90' />
+        <ChevronRight
+          aria-hidden='true'
+          className='ms-auto size-4 shrink-0 transition-transform duration-200 group-aria-expanded/collapsible-trigger:rotate-90 motion-reduce:transition-none rtl:-scale-x-100'
+        />
       </CollapsibleTrigger>
       <CollapsibleContent className='CollapsibleContent'>
         <SidebarMenuSub>
-          {item.items.map((subItem) => (
-            <SidebarMenuSubItem key={subItem.title}>
-              <SidebarMenuSubButton
-                isActive={checkIsActive(href, subItem)}
-                render={
-                  <Link
-                    to={subItem.url}
-                    preload={isMobile ? false : undefined}
-                    onClick={() => setOpenMobile(false)}
-                  />
-                }
-              >
-                {subItem.icon && <subItem.icon className='shrink-0' />}
-                <span className='min-w-0 flex-1 truncate'>{subItem.title}</span>
-                {subItem.badge && <NavBadge>{subItem.badge}</NavBadge>}
-              </SidebarMenuSubButton>
-            </SidebarMenuSubItem>
-          ))}
+          {item.items.map((subItem) => {
+            const isActive = checkIsActive(href, subItem)
+            return (
+              <SidebarMenuSubItem key={subItem.title}>
+                <SidebarMenuSubButton
+                  isActive={isActive}
+                  render={
+                    <Link
+                      to={subItem.url}
+                      activeOptions={{ exact: true }}
+                      aria-current={isActive ? 'page' : undefined}
+                      preload={isMobile ? false : undefined}
+                      onClick={() => setOpenMobile(false)}
+                    />
+                  }
+                >
+                  {subItem.icon && (
+                    <subItem.icon aria-hidden='true' className='shrink-0' />
+                  )}
+                  <span className='min-w-0 flex-1 truncate'>
+                    {subItem.title}
+                  </span>
+                  {subItem.badge && <NavBadge>{subItem.badge}</NavBadge>}
+                </SidebarMenuSubButton>
+              </SidebarMenuSubItem>
+            )
+          })}
         </SidebarMenuSub>
       </CollapsibleContent>
     </Collapsible>
@@ -213,50 +322,63 @@ function SidebarMenuCollapsible({
 function SidebarMenuCollapsedDropdown({
   item,
   href,
+  containsCurrentPage,
 }: {
   item: NavCollapsible
   href: string
+  containsCurrentPage: boolean
 }) {
+  const Icon = item.icon ?? List
+
   return (
     <SidebarMenuItem>
       <DropdownMenu>
         <DropdownMenuTrigger
-          className='group/dropdown-trigger'
           render={
             <SidebarMenuButton
               tooltip={item.title}
-              isActive={checkIsActive(href, item)}
+              isActive={containsCurrentPage}
+              aria-current={containsCurrentPage ? 'true' : undefined}
             />
           }
         >
-          {item.icon && <item.icon className='shrink-0' />}
-          <span className='min-w-0 flex-1 truncate'>{item.title}</span>
+          <Icon aria-hidden='true' className='shrink-0' />
+          <span className='sr-only'>{item.title}</span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
-          <ChevronRight className='ms-auto size-4 shrink-0 transition-transform duration-200 group-data-[popup-open]/dropdown-trigger:rotate-90' />
         </DropdownMenuTrigger>
-        <DropdownMenuContent side='right' align='start' sideOffset={4}>
+        <DropdownMenuContent
+          side='inline-end'
+          align='start'
+          sideOffset={6}
+          className='w-max max-w-[min(16rem,var(--available-width))]'
+        >
           <DropdownMenuGroup>
             <DropdownMenuLabel>
               {item.title} {item.badge ? `(${item.badge})` : ''}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            {item.items.map((sub) => (
-              <DropdownMenuItem
-                key={`${sub.title}-${sub.url}`}
-                render={
-                  <Link
-                    to={sub.url}
-                    className={`${checkIsActive(href, sub) ? 'bg-secondary' : ''}`}
-                  />
-                }
-              >
-                {sub.icon && <sub.icon />}
-                <span className='max-w-52 text-wrap'>{sub.title}</span>
-                {sub.badge && (
-                  <span className='ms-auto text-xs'>{sub.badge}</span>
-                )}
-              </DropdownMenuItem>
-            ))}
+            {item.items.map((sub) => {
+              const isActive = checkIsActive(href, sub)
+              return (
+                <DropdownMenuItem
+                  key={`${sub.title}-${sub.url}`}
+                  className={navigationMenuItemClassName}
+                  render={
+                    <Link
+                      to={sub.url}
+                      activeOptions={{ exact: true }}
+                      aria-current={isActive ? 'page' : undefined}
+                    />
+                  }
+                >
+                  {sub.icon && <sub.icon aria-hidden='true' />}
+                  <span className='min-w-0 wrap-anywhere'>{sub.title}</span>
+                  {sub.badge && (
+                    <span className='ms-auto text-xs'>{sub.badge}</span>
+                  )}
+                </DropdownMenuItem>
+              )
+            })}
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>

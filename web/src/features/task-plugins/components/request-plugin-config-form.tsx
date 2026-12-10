@@ -72,7 +72,7 @@ export function RequestPluginConfigForm(props: RequestPluginConfigFormProps) {
   }
 
   return (
-    <div className='divide-y rounded-xl border'>
+    <div className='divide-border border-border bg-card @container/plugin-config min-w-0 divide-y rounded-xl border'>
       {entries.map(([name, field]) => {
         // A hidden field keeps its value for when it shows again.
         if (!requestPluginFieldVisible(field, properties, props.draft)) {
@@ -84,7 +84,7 @@ export function RequestPluginConfigForm(props: RequestPluginConfigFormProps) {
           return (
             <RequestPluginConfigModelValues
               key={name}
-              className='px-4 py-3.5'
+              className='px-3 py-3.5 sm:px-4'
               id={id}
               name={name}
               field={field}
@@ -100,7 +100,7 @@ export function RequestPluginConfigForm(props: RequestPluginConfigFormProps) {
           return (
             <RequestPluginConfigRows
               key={name}
-              className='px-4 py-3.5'
+              className='px-3 py-3.5 sm:px-4'
               id={id}
               name={name}
               field={field}
@@ -112,7 +112,7 @@ export function RequestPluginConfigForm(props: RequestPluginConfigFormProps) {
           )
         }
         return (
-          <div key={name} className='px-4 py-3.5'>
+          <div key={name} className='min-w-0 px-3 py-3.5 sm:px-4'>
             <RequestPluginConfigField
               id={id}
               name={name}

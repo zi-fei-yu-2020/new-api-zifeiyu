@@ -60,13 +60,13 @@ export function AutoGroupOrderItem(props: AutoGroupOrderItemProps) {
       dragListener={false}
       dragMomentum={false}
       dragControls={dragControls}
-      className='bg-background relative flex min-w-0 items-center gap-2 rounded-none border-2 border-black p-2'
+      className='bg-background border-border relative flex min-w-0 items-center gap-2 rounded-md border p-2'
     >
       <Button
         type='button'
         variant='ghost'
         size='icon-sm'
-        className='text-muted-foreground cursor-grab touch-none rounded-none hover:bg-black hover:text-white active:cursor-grabbing'
+        className='text-muted-foreground hover:bg-accent hover:text-accent-foreground cursor-grab touch-none rounded-md active:cursor-grabbing'
         aria-label={t('Drag {{group}} to reorder', { group: props.group })}
         title={t('Drag {{group}} to reorder', { group: props.group })}
         onPointerDown={handleDragStart}
@@ -89,7 +89,7 @@ export function AutoGroupOrderItem(props: AutoGroupOrderItemProps) {
           type='button'
           variant='ghost'
           size='icon-sm'
-          className='rounded-none hover:bg-black hover:text-white'
+          className='hover:bg-accent hover:text-accent-foreground rounded-md'
           disabled={props.index === 0}
           aria-label={t('Move {{group}} up', { group: props.group })}
           onClick={() => props.onMove(props.index, 'up')}
@@ -100,7 +100,7 @@ export function AutoGroupOrderItem(props: AutoGroupOrderItemProps) {
           type='button'
           variant='ghost'
           size='icon-sm'
-          className='rounded-none hover:bg-black hover:text-white'
+          className='hover:bg-accent hover:text-accent-foreground rounded-md'
           disabled={props.index === props.count - 1}
           aria-label={t('Move {{group}} down', { group: props.group })}
           onClick={() => props.onMove(props.index, 'down')}
@@ -111,7 +111,7 @@ export function AutoGroupOrderItem(props: AutoGroupOrderItemProps) {
           type='button'
           variant='ghost'
           size='icon-sm'
-          className='rounded-none hover:bg-black hover:text-white'
+          className='hover:bg-accent hover:text-accent-foreground rounded-md'
           aria-label={t('Remove {{group}}', { group: props.group })}
           onClick={() => props.onRemove(props.value ?? props.group)}
         >

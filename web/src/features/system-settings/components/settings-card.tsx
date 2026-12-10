@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { memo } from 'react'
+import { memo, useId } from 'react'
 
 import {
   Card,
@@ -25,12 +25,14 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 
 type SettingsCardProps = {
   title: string
   description?: string
   children: React.ReactNode
   className?: string
+  headingId?: string
 }
 
 export const SettingsCard = memo(function SettingsCard({
@@ -38,14 +40,34 @@ export const SettingsCard = memo(function SettingsCard({
   description,
   children,
   className,
+  headingId,
 }: SettingsCardProps) {
+  const generatedId = useId()
+  const titleId = headingId ?? generatedId
+
   return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
+    <Card
+      role='region'
+      aria-labelledby={titleId}
+      className={cn('gap-4 sm:py-5', className)}
+    >
+      <CardHeader className='sm:px-5'>
+        <CardTitle
+          id={titleId}
+          role='heading'
+          aria-level={3}
+          tabIndex={headingId ? -1 : undefined}
+          className='scroll-mt-4 text-lg font-semibold tracking-tight wrap-anywhere'
+        >
+          {title}
+        </CardTitle>
+        {description && (
+          <CardDescription className='max-w-prose leading-relaxed'>
+            {description}
+          </CardDescription>
+        )}
       </CardHeader>
-      <CardContent>{children}</CardContent>
+      <CardContent className='sm:px-5'>{children}</CardContent>
     </Card>
   )
 })

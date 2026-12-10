@@ -16,87 +16,93 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Activity, BarChart3, WalletCards } from 'lucide-react'
+import { WalletCards } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { IconBadge, type IconBadgeTone } from '@/components/ui/icon-badge'
+import { Card, CardContent } from '@/components/ui/card'
+import { IconBadge } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import { formatQuota } from '@/lib/format'
+import { formatNumber, formatQuota } from '@/lib/format'
 
 import type { UserWalletData } from '../types'
 
 interface WalletStatsCardProps {
   user: UserWalletData | null
   loading?: boolean
+  action?: ReactNode
 }
 
 export function WalletStatsCard(props: WalletStatsCardProps) {
   const { t } = useTranslation()
-  if (props.loading) {
-    return (
-      <div className='grid grid-cols-3 divide-x rounded-lg border'>
-        {['balance', 'usage', 'requests'].map((key) => (
-          <div key={key} className='min-w-0 px-2.5 py-2.5 sm:px-5 sm:py-4'>
-            <Skeleton className='h-3.5 w-full' />
-            <Skeleton className='mt-2 h-6 w-full sm:h-7' />
-            <Skeleton className='mt-1.5 hidden h-3.5 w-24 md:block' />
-          </div>
-        ))}
-      </div>
-    )
-  }
+  const user = props.user
+  const balance = user ? formatQuota(user.quota ?? 0) : '—'
 
-  const stats: {
-    label: string
-    value: string
-    description: string
-    icon: typeof WalletCards
-    tone: IconBadgeTone
-  }[] = [
-    {
-      label: t('Current Balance'),
-      value: formatQuota(props.user?.quota ?? 0),
-      description: t('Remaining quota'),
-      icon: WalletCards,
-      tone: 'success',
-    },
+  const summaries = [
     {
       label: t('Total Usage'),
-      value: formatQuota(props.user?.used_quota ?? 0),
+      value: user ? formatQuota(user.used_quota ?? 0) : '—',
       description: t('Total consumed quota'),
-      icon: BarChart3,
-      tone: 'info',
     },
     {
       label: t('API Requests'),
-      value: (props.user?.request_count ?? 0).toLocaleString(),
+      value: user ? formatNumber(user.request_count ?? 0) : '—',
       description: t('Total requests made'),
-      icon: Activity,
-      tone: 'chart-4',
     },
   ]
 
   return (
-    <div className='grid grid-cols-3 divide-x rounded-lg border'>
-      {stats.map((item) => (
-        <div key={item.label} className='min-w-0 px-2.5 py-2.5 sm:px-5 sm:py-4'>
-          <div className='flex items-center gap-1.5 sm:gap-2.5'>
-            <IconBadge tone={item.tone} size='stat'>
-              <item.icon />
-            </IconBadge>
-            <div className='text-muted-foreground truncate text-[11px] font-medium tracking-wider uppercase sm:text-xs'>
-              {item.label}
+    <Card data-card-hover='false' className='@container/wallet py-0'>
+      <CardContent className='grid px-0'>
+        <div className='border-border grid min-w-0 gap-4 border-b p-4 sm:p-5'>
+          <div className='min-w-0'>
+            <div className='flex min-w-0 items-center gap-2 font-medium'>
+              <IconBadge
+                size='sm'
+                className='border-primary/20 bg-primary/10 text-foreground'
+              >
+                <WalletCards />
+              </IconBadge>
+              <span className='wrap-anywhere'>{t('Current Balance')}</span>
             </div>
+            <div className='text-foreground mt-3 text-4xl leading-none font-semibold tracking-tight wrap-anywhere tabular-nums @sm/wallet:text-5xl'>
+              {props.loading ? (
+                <Skeleton className='h-[1em] w-36 max-w-full' />
+              ) : (
+                balance
+              )}
+            </div>
+            <p className='text-muted-foreground mt-2 text-xs sm:text-sm'>
+              {t('Remaining quota')}
+            </p>
           </div>
-
-          <div className='text-foreground mt-1.5 font-mono text-sm font-bold tracking-tight break-all tabular-nums sm:mt-2.5 sm:text-2xl'>
-            {item.value}
-          </div>
-          <div className='text-muted-foreground/60 mt-1 hidden text-xs md:block'>
-            {item.description}
-          </div>
+          {props.action}
         </div>
-      ))}
-    </div>
+        <dl className='divide-border divide-y px-4 sm:px-5'>
+          {summaries.map((item) => (
+            <div
+              key={item.label}
+              className='grid min-w-0 grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-baseline gap-x-4 py-2.5'
+            >
+              <dt className='min-w-0 wrap-anywhere'>
+                <span className='block text-xs font-medium sm:text-sm'>
+                  {item.label}
+                </span>
+                <span className='text-muted-foreground block text-xs'>
+                  {item.description}
+                </span>
+              </dt>
+              <dd className='min-w-0 justify-self-end text-end text-sm font-semibold wrap-anywhere tabular-nums sm:text-base'>
+                {props.loading ? (
+                  <Skeleton className='h-[1.25em] w-20 max-w-full' />
+                ) : (
+                  item.value
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </CardContent>
+    </Card>
   )
 }

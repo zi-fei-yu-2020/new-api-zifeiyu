@@ -17,28 +17,48 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { Gauge, HeartPulse, Timer } from 'lucide-react'
-import { useMemo } from 'react'
+import { ArrowDown, ArrowUp, ArrowUpDown, HeartPulse } from 'lucide-react'
+import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { IconBadgeTone } from '@/components/ui/icon-badge'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { getDashboardPerfMetricsSummary } from '@/features/performance-metrics/api'
 import {
   formatLatency,
   formatThroughput,
   formatUptimePct,
-  getSuccessRateDotClass,
   getSuccessRateTextClass,
 } from '@/features/performance-metrics/lib/format'
+import type { PerformanceSummary } from '@/features/performance-metrics/types'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
 
 const PERFORMANCE_WINDOW_HOURS = 24
 const TOP_MODEL_LIMIT = 6
 
-export function PerformanceHealthPanel() {
+type PerformanceMetric = keyof PerformanceSummary
+type PerformanceSort = {
+  metric: PerformanceMetric
+  direction: 'ascending' | 'descending'
+}
+
+function hasMetricValue(metric: PerformanceMetric, value: number) {
+  return Number.isFinite(value) && (metric === 'success_rate' || value > 0)
+}
+
+export function PerformanceHealthPanel(props: { compactEmpty?: boolean } = {}) {
   const { t } = useTranslation()
+  const headingId = useId()
+  const [sort, setSort] = useState<PerformanceSort | null>(null)
   const metricsQuery = useQuery({
     queryKey: ['dashboard-perf-metrics-summary', PERFORMANCE_WINDOW_HOURS],
     queryFn: async () =>
@@ -49,135 +69,171 @@ export function PerformanceHealthPanel() {
     retry: false,
   })
 
-  const models = useMemo(
-    () => metricsQuery.data?.data.models ?? [],
-    [metricsQuery.data]
-  )
-
   const summary = metricsQuery.data?.data.summary
-
-  const topModels = useMemo(() => models.slice(0, TOP_MODEL_LIMIT), [models])
   const loading = metricsQuery.isLoading
-  const hasData = models.length > 0
+  const topModels = useMemo(() => {
+    const rows = (metricsQuery.data?.data.models ?? []).slice(
+      0,
+      TOP_MODEL_LIMIT
+    )
+    if (!sort) return rows
+
+    const multiplier = sort.direction === 'ascending' ? 1 : -1
+    return rows.sort((a, b) => {
+      const left = a[sort.metric]
+      const right = b[sort.metric]
+      const hasLeft = hasMetricValue(sort.metric, left)
+      const hasRight = hasMetricValue(sort.metric, right)
+      if (hasLeft !== hasRight) return hasLeft ? -1 : 1
+      return hasLeft ? (left - right) * multiplier : 0
+    })
+  }, [metricsQuery.data, sort])
+
+  const columns = [
+    { metric: 'success_rate', label: t('Success rate') },
+    { metric: 'avg_latency_ms', label: t('Average latency') },
+    { metric: 'avg_tps', label: t('Throughput') },
+  ] as const
+
+  if (!loading && props.compactEmpty && topModels.length === 0) {
+    return (
+      <div className='border-border bg-card text-muted-foreground rounded-xl border px-4 py-3 text-sm'>
+        {t('No performance data available')}
+      </div>
+    )
+  }
 
   return (
-    <section className='h-full border-b border-black/12 bg-white'>
-      <div className='flex items-center gap-2 border-b border-black/12 px-4 py-3 sm:px-5'>
-        <span className='flex size-7 shrink-0 items-center justify-center border border-black/15 bg-white text-black'>
-          <HeartPulse className='size-3.5' />
-        </span>
-        <h3 className='text-sm font-semibold'>{t('Performance health')}</h3>
-        <span className='ml-auto font-mono text-[10px] tracking-[0.14em] text-black/55 uppercase'>
+    <section
+      aria-labelledby={headingId}
+      aria-busy={loading}
+      className='border-border bg-card h-full min-w-0 overflow-hidden rounded-xl border'
+    >
+      <div className='border-border flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b px-3 py-3 sm:px-5'>
+        <h3
+          id={headingId}
+          className='text-foreground flex items-center gap-2 text-base font-semibold tracking-tight'
+        >
+          <HeartPulse
+            className='text-primary size-4 shrink-0'
+            aria-hidden='true'
+          />
+          {t('Performance health')}
+        </h3>
+        <span className='text-muted-foreground text-xs'>
           {t('Performance metrics for the last 24 hours')}
         </span>
       </div>
 
-      <div className='space-y-3 p-4 sm:p-5'>
-        <div className='grid grid-cols-3 gap-2'>
-          <MetricCell
-            icon={HeartPulse}
-            label={t('Success rate')}
-            value={formatUptimePct(summary?.success_rate ?? Number.NaN)}
-            loading={loading}
-            valueClassName={getSuccessRateTextClass(
-              summary?.success_rate ?? Number.NaN
-            )}
-            tone='success'
-          />
-          <MetricCell
-            icon={Timer}
-            label={t('Average latency')}
-            value={formatLatency(summary?.avg_latency_ms ?? 0)}
-            loading={loading}
-            tone='warning'
-          />
-          <MetricCell
-            icon={Gauge}
-            label={t('Throughput')}
-            value={formatThroughput(summary?.avg_tps ?? 0)}
-            loading={loading}
-            tone='info'
-          />
-        </div>
-
-        {loading ? (
-          <div className='space-y-1'>
-            {['success', 'latency', 'throughput'].map((key) => (
-              <Skeleton key={key} className='h-5 w-full' />
-            ))}
-          </div>
-        ) : (
-          hasData && (
-            <div>
-              <span className='mb-1 block text-[10px] font-semibold tracking-[0.14em] text-black/55 uppercase'>
-                {t('Top models by traffic')}
-              </span>
-              <div className='grid grid-cols-1 gap-x-4 sm:grid-cols-2'>
-                {topModels.map((model) => (
-                  <div
-                    key={model.model_name}
-                    className='flex items-center justify-between gap-2 px-1.5 py-1'
+      <Table
+        aria-label={t('Top models by traffic')}
+        withContainer={false}
+        className='table-fixed text-xs sm:text-sm'
+      >
+        <TableHeader>
+          <TableRow>
+            <TableHead
+              scope='col'
+              className='w-[34%] px-3 wrap-anywhere whitespace-normal sm:px-5'
+            >
+              {t('Top models by traffic')}
+            </TableHead>
+            {columns.map(({ metric, label }) => {
+              const activeSort =
+                sort?.metric === metric ? sort.direction : undefined
+              const DirectionIcon =
+                activeSort === 'ascending' ? ArrowUp : ArrowDown
+              const SortIcon = activeSort ? DirectionIcon : ArrowUpDown
+              return (
+                <TableHead
+                  key={metric}
+                  scope='col'
+                  aria-sort={activeSort}
+                  className='px-0 text-end whitespace-normal last:pe-2 sm:last:pe-4'
+                >
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    disabled={topModels.length < 2}
+                    onClick={() =>
+                      setSort({
+                        metric,
+                        direction:
+                          activeSort === 'ascending'
+                            ? 'descending'
+                            : 'ascending',
+                      })
+                    }
+                    className='h-auto min-h-9 w-full min-w-0 justify-end gap-0.5 px-1 py-2 text-end text-xs leading-tight wrap-anywhere whitespace-normal disabled:opacity-100 sm:gap-1 sm:px-2'
                   >
-                    <span className='min-w-0 flex-1 truncate font-mono text-[11px]'>
-                      {model.model_name}
-                    </span>
-                    <span className='inline-flex shrink-0 items-center gap-1'>
-                      <span
-                        className={cn(
-                          'size-1.5 rounded-none',
-                          getSuccessRateDotClass(model.success_rate)
-                        )}
+                    <span className='min-w-0'>{label}</span>
+                    {topModels.length > 1 && (
+                      <SortIcon
+                        className='size-3 shrink-0'
                         aria-hidden='true'
                       />
-                      <span
-                        className={cn(
-                          'font-mono text-[11px] font-semibold tabular-nums',
-                          getSuccessRateTextClass(model.success_rate)
-                        )}
-                      >
-                        {formatUptimePct(model.success_rate)}
-                      </span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )
-        )}
-      </div>
+                    )}
+                  </Button>
+                </TableHead>
+              )
+            })}
+          </TableRow>
+        </TableHeader>
+        <TableBody className='[&>tr]:h-auto'>
+          <TableRow className='bg-accent/35 font-semibold'>
+            <th
+              scope='row'
+              className='px-3 py-2.5 text-start wrap-anywhere sm:px-5'
+            >
+              {t('All models')}
+            </th>
+            <PerformanceCells summary={summary} loading={loading} />
+          </TableRow>
+          {topModels.map((model) => (
+            <TableRow key={model.model_name}>
+              <th
+                scope='row'
+                className='px-3 py-2.5 text-start font-medium wrap-anywhere sm:px-5'
+              >
+                {model.model_name}
+              </th>
+              <PerformanceCells summary={model} />
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </section>
   )
 }
 
-function MetricCell(props: {
-  icon: React.ComponentType<{ className?: string }>
-  label: string
-  value: string
-  loading: boolean
-  valueClassName?: string
-  tone: IconBadgeTone
+function PerformanceCells(props: {
+  summary?: PerformanceSummary | null
+  loading?: boolean
 }) {
-  const Icon = props.icon
+  if (props.loading) {
+    return ['success', 'latency', 'throughput'].map((key) => (
+      <TableCell key={key} className='last:pe-3 sm:last:pe-5'>
+        <Skeleton className='ms-auto h-4 w-12 max-w-full' />
+      </TableCell>
+    ))
+  }
+  const rate = props.summary?.success_rate ?? Number.NaN
   return (
-    <div className='border border-black/10 bg-white px-3 py-2.5'>
-      <div className='flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.14em] text-black/55 uppercase'>
-        <span className='flex size-5 shrink-0 items-center justify-center border border-black/12 bg-neutral-100 text-black'>
-          <Icon className='size-3' />
-        </span>
-        <span className='truncate'>{props.label}</span>
-      </div>
-      {props.loading ? (
-        <Skeleton className='mt-1.5 h-5 w-16' />
-      ) : (
-        <div
-          className={cn(
-            'mt-1.5 font-mono text-sm font-semibold tabular-nums text-black',
-            props.valueClassName
-          )}
-        >
-          {props.value}
-        </div>
-      )}
-    </div>
+    <>
+      <TableCell
+        className={cn(
+          'text-end font-semibold wrap-anywhere whitespace-normal',
+          getSuccessRateTextClass(rate)
+        )}
+      >
+        {formatUptimePct(rate)}
+      </TableCell>
+      <TableCell className='text-end wrap-anywhere whitespace-normal'>
+        {formatLatency(props.summary?.avg_latency_ms ?? 0)}
+      </TableCell>
+      <TableCell className='pe-3 text-end wrap-anywhere whitespace-normal sm:pe-5'>
+        {formatThroughput(props.summary?.avg_tps ?? 0)}
+      </TableCell>
+    </>
   )
 }

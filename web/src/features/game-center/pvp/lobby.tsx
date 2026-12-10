@@ -29,7 +29,9 @@ import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { CopyButton } from '@/components/copy-button'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { IconBadge } from '@/components/ui/icon-badge'
 import { Input } from '@/components/ui/input'
 import { toIntlLocale } from '@/i18n/languages'
 import { api } from '@/lib/api'
@@ -40,7 +42,9 @@ import {
   parseQuotaFromDollars,
   quotaUnitsToDollars,
 } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
+import { ArenaFrame, ArenaHealthBar, ArenaStat } from '../arena-panel'
 import { pvpStatusQueryOptions } from '../query-options'
 import {
   createPvPFriendly,
@@ -91,8 +95,8 @@ function matchResultLabel(result: string, t: (key: string) => string) {
 }
 
 function matchResultClass(result: string) {
-  if (result === 'win') return 'text-emerald-600'
-  if (result === 'lose') return 'text-red-600'
+  if (result === 'win') return 'text-success'
+  if (result === 'lose') return 'text-destructive'
   return 'text-muted-foreground'
 }
 
@@ -181,7 +185,7 @@ export function PvpLobby(props: { visible?: boolean }) {
 
   if (status.isError && !status.data) {
     return (
-      <div role='alert' className='mb-5 border p-5'>
+      <div role='alert' className='bg-card mb-5 rounded-xl border p-5'>
         <p>{t('Unable to load PvP status')}</p>
         <Button
           variant='outline'
@@ -195,7 +199,7 @@ export function PvpLobby(props: { visible?: boolean }) {
   }
   if (!status.data) {
     return (
-      <div className='border p-5'>
+      <div className='bg-card rounded-xl border p-5'>
         <p className='text-muted-foreground text-sm'>{t('Loading...')}</p>
       </div>
     )
@@ -209,11 +213,11 @@ export function PvpLobby(props: { visible?: boolean }) {
   const showQueue = !inDuel && (!disabled || !!status.data.queue)
   const showFriendly = !inDuel && !waiting && !disabled
   return (
-    <div className='space-y-5'>
+    <div className='flex min-w-0 flex-col gap-3 sm:gap-4'>
       {status.isError ? (
         <div
           role='alert'
-          className='flex flex-wrap items-center justify-between gap-2 border p-3 text-sm'
+          className='bg-card flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-sm'
         >
           <p>
             {t('Unable to refresh PvP status. Showing the last known data.')}
@@ -228,7 +232,7 @@ export function PvpLobby(props: { visible?: boolean }) {
         </div>
       ) : null}
       {disabled && !inDuel ? (
-        <div className='border p-5'>
+        <div className='bg-card rounded-xl border p-5'>
           <p className='text-sm'>{t('PvP duels are currently disabled')}</p>
         </div>
       ) : null}
@@ -250,14 +254,25 @@ export function PvpLobby(props: { visible?: boolean }) {
       active.id !== dismissed ? (
         <ResultBanner match={active} onBack={leaveResult} />
       ) : null}
-      {showQueue ? (
-        <QueuePanel
-          queue={status.data.queue}
-          bounds={status.data}
-          disabled={disabled}
-        />
+      {showQueue || showFriendly ? (
+        <div
+          className={cn(
+            'grid min-w-0 gap-3 sm:gap-4',
+            showQueue &&
+              showFriendly &&
+              'lg:grid-cols-[minmax(0,3fr)_minmax(0,4fr)]'
+          )}
+        >
+          {showQueue ? (
+            <QueuePanel
+              queue={status.data.queue}
+              bounds={status.data}
+              disabled={disabled}
+            />
+          ) : null}
+          {showFriendly ? <FriendlyPanel bounds={status.data} /> : null}
+        </div>
       ) : null}
-      {showFriendly ? <FriendlyPanel bounds={status.data} /> : null}
       <HistoryPanel />
     </div>
   )
@@ -308,118 +323,196 @@ function DuelStage({
         : ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 10) % 8) + 1
   }
   return (
-    <section className='bg-card min-w-0 border' aria-label={t('PvP duel')}>
-      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-5'>
-        <div className='flex items-center gap-2 text-xs font-medium'>
-          <span
-            className={`size-1.5 ${finished ? 'bg-foreground' : 'bg-emerald-600'}`}
-          />
-          {finished ? t('Duel finished') : t('Duel in progress')}
-          <span className='text-muted-foreground ml-2'>
+    <section
+      className='game-stage bg-card isolate flex min-w-0 flex-col gap-2.5 rounded-xl border p-2.5 sm:gap-3 sm:p-3.5'
+      aria-label={t('PvP duel')}
+    >
+      <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5'>
+        <div className='flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs'>
+          <Badge
+            variant={finished ? 'outline' : 'secondary'}
+            className='h-auto max-w-full [overflow-wrap:anywhere] whitespace-normal'
+          >
+            <span
+              aria-hidden='true'
+              className={`size-1.5 shrink-0 rounded-full ${finished ? 'bg-muted-foreground' : 'bg-success'}`}
+            />
+            <span>{finished ? t('Duel finished') : t('Duel in progress')}</span>
+          </Badge>
+          <span className='text-muted-foreground min-w-0 [overflow-wrap:anywhere]'>
             {opponentLabel(match, t)}
           </span>
         </div>
-        <span className='text-muted-foreground text-xs'>
+        <span className='text-muted-foreground text-xs tabular-nums'>
           {t('Winner takes all')}: {formatQuota(match.stake * 2)}
         </span>
       </div>
-      <div className='grid grid-cols-3 divide-x border-b'>
-        <div className='p-3 sm:px-5'>
-          <p className='text-muted-foreground text-[11px]'>{t('Your score')}</p>
-          <p className='mt-1 font-mono text-xl font-medium sm:text-2xl'>
-            {formatNumber(myScore, locale)}
-          </p>
-        </div>
-        <div className='p-3 sm:px-5'>
-          <p className='text-muted-foreground text-[11px]'>
-            {t('Time remaining')}
-          </p>
-          <p className='mt-1 font-mono text-xl font-medium tabular-nums sm:text-2xl'>
-            {Math.floor(secondsLeft / 60)}:
-            {String(secondsLeft % 60).padStart(2, '0')}
-          </p>
-        </div>
-        <div className='p-3 sm:px-5'>
-          <p className='text-muted-foreground text-[11px]'>
-            {t('Opponent score')}
-          </p>
-          <p className='mt-1 font-mono text-xl font-medium sm:text-2xl'>
-            {formatNumber(opponentScore, locale)}
-          </p>
-        </div>
-      </div>
-      <div className='text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 border-b px-4 py-2 text-[11px] sm:px-5'>
-        <span>
-          {t('Your HP')}: {myHp}/{me.max_hp}
-        </span>
-        <span>
-          {t('Opponent HP')}: {opponentHp}/{opponent.max_hp}
-        </span>
+      <dl className='divide-border grid grid-cols-3 divide-x overflow-hidden rounded-lg border'>
+        <ArenaStat
+          label={t('Your score')}
+          detail={
+            <>
+              <p className='text-muted-foreground mb-1 text-xs leading-snug [overflow-wrap:anywhere] tabular-nums'>
+                {t('Your HP')}: {myHp}/{me.max_hp}
+              </p>
+              <ArenaHealthBar
+                label={t('Your HP')}
+                value={myHp}
+                max={me.max_hp}
+              />
+            </>
+          }
+        >
+          {formatNumber(myScore, locale)}
+        </ArenaStat>
+        <ArenaStat label={t('Time remaining')} className='[&>dd]:text-primary'>
+          {Math.floor(secondsLeft / 60)}:
+          {String(secondsLeft % 60).padStart(2, '0')}
+        </ArenaStat>
+        <ArenaStat
+          label={t('Opponent score')}
+          detail={
+            <>
+              <p className='text-muted-foreground mb-1 text-xs leading-snug [overflow-wrap:anywhere] tabular-nums'>
+                {t('Opponent HP')}: {opponentHp}/{opponent.max_hp}
+              </p>
+              <ArenaHealthBar
+                label={t('Opponent HP')}
+                value={opponentHp}
+                max={opponent.max_hp}
+                className='[&_[data-slot=progress-indicator]]:bg-destructive'
+              />
+            </>
+          }
+        >
+          {formatNumber(opponentScore, locale)}
+        </ArenaStat>
+      </dl>
+      <div className='text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 px-1 text-xs tabular-nums sm:gap-x-4'>
         <span>{t('Damage {{value}}', { value: me.power })}</span>
         <span>{t('Targets {{count}}', { count: 1 + me.extra_targets })}</span>
       </div>
-      <div className='relative overflow-hidden'>
-        <DuelArena
-          state={session.state}
-          mySlot={mySlot}
-          active={visible}
-          input={input}
-        />
-        {session.countdown > 0 && !finished ? (
-          <div
-            role='status'
-            className='absolute inset-0 flex items-center justify-center bg-white/35 p-4'
-          >
-            <p className='bg-background/95 border px-6 py-4 text-center text-lg font-semibold shadow-sm'>
-              {t('Get ready. The duel starts in {{seconds}}s', {
-                seconds: session.countdown,
-              })}
-            </p>
-          </div>
-        ) : null}
-        {upgradeReady && !finished ? (
-          <div className='bg-background/90 absolute top-3 right-3 w-56 border p-3 shadow-sm'>
-            <p className='text-xs font-semibold'>{t('Choose your upgrade')}</p>
-            <div className='mt-2 grid gap-1'>
-              {[1, 2, 3].map((choice) => (
-                <Button
-                  key={choice}
-                  variant='outline'
-                  size='sm'
-                  className='justify-start'
-                  onClick={() => {
-                    input.current.upgrade = choice
-                  }}
-                >
-                  {choice}. {upgradeLabel(choice, t)}
-                </Button>
-              ))}
-            </div>
-            <p className='text-muted-foreground mt-2 text-[10px]'>
-              {t('Combat keeps running while you choose.')}
-            </p>
-          </div>
-        ) : null}
-        {finished ? (
-          <div className='absolute inset-0 flex items-center justify-center bg-white/35 p-4'>
-            <div className='bg-background/95 w-full max-w-[340px] border p-5 text-center shadow-sm sm:p-7'>
-              <Trophy className='mx-auto mb-3 size-7 stroke-[1.4]' />
-              <h2 className='text-xl font-semibold'>
-                {duelOutcomeLabel(match.winner_slot, mySlot, t)}
-              </h2>
-              <p className='mt-2 text-sm'>
-                {t('Quota change')}: {formatQuota(match.you_delta_quota ?? 0)}
+      <div className='game-playfield min-w-0'>
+        <ArenaFrame>
+          <DuelArena
+            state={session.state}
+            mySlot={mySlot}
+            active={visible}
+            input={input}
+          />
+          {session.countdown > 0 && !finished ? (
+            <div
+              role='status'
+              className='bg-background/50 relative grid place-items-center p-2.5 sm:p-4'
+            >
+              <p className='bg-card rounded-xl border px-4 py-3 text-center text-base font-semibold tabular-nums sm:text-lg'>
+                {t('Get ready. The duel starts in {{seconds}}s', {
+                  seconds: session.countdown,
+                })}
               </p>
-              <Button className='mt-5 h-11 w-full' onClick={onExit}>
-                {t('Back to lobby')}
+            </div>
+          ) : null}
+          {upgradeReady && !finished ? (
+            <div className='bg-card relative m-1.5 self-start rounded-lg border p-2 shadow-sm sm:m-2.5 sm:w-56 sm:justify-self-end sm:p-3'>
+              <p className='text-xs font-semibold'>
+                {t('Choose your upgrade')}
+              </p>
+              <div className='mt-1.5 grid grid-cols-3 gap-1 sm:grid-cols-1'>
+                {[1, 2, 3].map((choice) => (
+                  <Button
+                    key={choice}
+                    variant='outline'
+                    size='sm'
+                    className='h-auto min-h-8 min-w-0 px-1.5 py-1 [overflow-wrap:anywhere] whitespace-normal sm:justify-start sm:px-2.5'
+                    onClick={() => {
+                      input.current.upgrade = choice
+                    }}
+                  >
+                    {choice}. {upgradeLabel(choice, t)}
+                  </Button>
+                ))}
+              </div>
+              <p className='text-muted-foreground mt-1.5 text-xs'>
+                {t('Combat keeps running while you choose.')}
+              </p>
+            </div>
+          ) : null}
+          {finished ? (
+            <div className='bg-background/50 relative grid min-w-0 place-items-center p-2.5 sm:p-4'>
+              <div className='bg-card w-full max-w-sm rounded-xl border p-3 text-center sm:p-5'>
+                <Trophy className='text-primary mx-auto mb-2 size-6 stroke-[1.5] sm:size-7' />
+                <h3 className='text-base font-semibold tracking-tight sm:text-xl'>
+                  {duelOutcomeLabel(match.winner_slot, mySlot, t)}
+                </h3>
+                <p className='mt-1.5 text-sm tabular-nums'>
+                  {t('Quota change')}: {formatQuota(match.you_delta_quota ?? 0)}
+                </p>
+                <Button
+                  className='mt-3 h-auto min-h-11 w-full py-1.5 whitespace-normal sm:mt-4'
+                  onClick={onExit}
+                >
+                  {t('Back to lobby')}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </ArenaFrame>
+        {!finished ? (
+          <div className='game-touch-controls bg-card mt-2 items-center justify-between gap-2 rounded-xl border px-3 py-1.5 shadow-sm'>
+            <div
+              role='group'
+              aria-label={t('Touch movement control')}
+              className='bg-muted after:border-border relative size-24 shrink-0 touch-none rounded-full border select-none after:pointer-events-none after:absolute after:inset-2 after:rounded-full after:border after:border-dashed'
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId)
+                moveStick(e)
+              }}
+              onPointerMove={moveStick}
+              onPointerUp={(e) => {
+                e.currentTarget.releasePointerCapture(e.pointerId)
+                input.current.direction = 0
+                setStick({ x: 0, y: 0 })
+              }}
+              onPointerCancel={() => {
+                input.current.direction = 0
+                setStick({ x: 0, y: 0 })
+              }}
+            >
+              <span
+                className='bg-card text-muted-foreground pointer-events-none absolute top-1/2 left-1/2 z-10 grid size-9 place-items-center rounded-full border shadow-sm'
+                style={{
+                  transform: `translate(calc(-50% + ${stick.x}px),calc(-50% + ${stick.y}px))`,
+                }}
+              >
+                <Move aria-hidden='true' className='size-4' />
+              </span>
+            </div>
+            <div className='min-w-0 text-center'>
+              <Button
+                className='h-auto min-h-14 w-full min-w-24 touch-manipulation py-1.5 whitespace-normal'
+                disabled={display.tick < me.dash_ready}
+                onPointerDown={() => {
+                  input.current.dash = true
+                }}
+                onClick={() => {
+                  input.current.dash = true
+                }}
+              >
+                <Zap className='size-4' />
+                {t('Dash')}
               </Button>
+              <p className='text-muted-foreground mt-1 text-xs tabular-nums'>
+                {display.tick < me.dash_ready
+                  ? `${((me.dash_ready - display.tick) / 10).toFixed(1)}s`
+                  : t('Ready')}
+              </p>
             </div>
           </div>
         ) : null}
       </div>
       <div
         aria-live='polite'
-        className='text-muted-foreground flex min-h-11 flex-wrap items-center justify-between gap-2 border-t px-4 py-2 text-xs'
+        className='text-muted-foreground flex min-h-8 flex-wrap items-center justify-between gap-2 px-1 text-xs'
       >
         <span>
           {connection === 'reconnecting'
@@ -436,57 +529,6 @@ function DuelStage({
           </Button>
         ) : null}
       </div>
-      {!finished ? (
-        <div className='game-touch-controls items-center justify-between gap-4 border-t p-4'>
-          <div
-            role='group'
-            aria-label={t('Touch movement control')}
-            className='bg-muted/40 relative size-24 touch-none rounded-full border select-none'
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId)
-              moveStick(e)
-            }}
-            onPointerMove={moveStick}
-            onPointerUp={(e) => {
-              e.currentTarget.releasePointerCapture(e.pointerId)
-              input.current.direction = 0
-              setStick({ x: 0, y: 0 })
-            }}
-            onPointerCancel={() => {
-              input.current.direction = 0
-              setStick({ x: 0, y: 0 })
-            }}
-          >
-            <Move className='text-muted-foreground/40 absolute top-1/2 left-1/2 size-5 -translate-1/2' />
-            <span
-              className='bg-background pointer-events-none absolute top-1/2 left-1/2 size-9 rounded-full border shadow-sm'
-              style={{
-                transform: `translate(calc(-50% + ${stick.x}px),calc(-50% + ${stick.y}px))`,
-              }}
-            />
-          </div>
-          <div className='text-center'>
-            <Button
-              className='h-14 min-w-24 touch-manipulation'
-              disabled={display.tick < me.dash_ready}
-              onPointerDown={() => {
-                input.current.dash = true
-              }}
-              onClick={() => {
-                input.current.dash = true
-              }}
-            >
-              <Zap className='mr-2 size-4' />
-              {t('Dash')}
-            </Button>
-            <p className='text-muted-foreground mt-2 font-mono text-xs'>
-              {display.tick < me.dash_ready
-                ? `${((me.dash_ready - display.tick) / 10).toFixed(1)}s`
-                : t('Ready')}
-            </p>
-          </div>
-        </div>
-      ) : null}
       <ConfirmDialog
         open={confirmQuit}
         onOpenChange={(open) => {
@@ -539,7 +581,10 @@ function InvitePanel({
       reportError(error, 'Unable to cancel the friendly duel', t),
   })
   return (
-    <section className='border p-5' aria-label={t('Friendly duel invite')}>
+    <section
+      className='bg-card rounded-xl border p-5'
+      aria-label={t('Friendly duel invite')}
+    >
       <div className='flex items-center justify-between text-sm font-medium'>
         <span>{t('Waiting for your friend')}</span>
         <Users className='text-muted-foreground size-4' />
@@ -581,7 +626,7 @@ function ResultBanner({
   const won = match.winner_slot === match.you.slot
   const draw = match.winner_slot === 3
   return (
-    <section className='flex flex-wrap items-center justify-between gap-3 border p-5'>
+    <section className='bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl border p-5'>
       <div className='flex items-center gap-3'>
         {draw ? (
           <Timer className='size-5 stroke-[1.5]' />
@@ -648,10 +693,17 @@ function QueuePanel({
   const tiers = stakeTiers(bounds.min_stake, bounds.max_stake)
   const waited = queue ? Math.floor(queue.waited_ms / 1000) : 0
   return (
-    <section className='border p-5' aria-label={t('Ranked matchmaking')}>
-      <div className='flex items-center justify-between text-sm font-medium'>
-        <span>{t('Ranked matchmaking')}</span>
-        <Swords className='text-muted-foreground size-4' />
+    <section
+      className='bg-card border-t-primary/65 min-w-0 rounded-2xl border border-t-2 p-4 sm:p-5'
+      aria-label={t('Ranked matchmaking')}
+    >
+      <div className='flex items-center gap-2.5'>
+        <IconBadge className='bg-secondary text-primary'>
+          <Swords />
+        </IconBadge>
+        <h3 className='text-lg font-semibold tracking-tight wrap-anywhere'>
+          {t('Ranked matchmaking')}
+        </h3>
       </div>
       {queue?.waiting ? (
         <>
@@ -682,13 +734,14 @@ function QueuePanel({
           <div
             role='group'
             aria-label={t('Stake amount')}
-            className='mt-4 flex flex-wrap gap-2'
+            className='border-border mt-4 flex flex-wrap gap-1.5 border-y py-3'
           >
             {tiers.map((tier) => (
               <Button
                 key={tier}
-                variant={tier === stake ? 'default' : 'outline'}
+                variant={tier === stake ? 'secondary' : 'outline'}
                 size='sm'
+                className='aria-pressed:border-primary/40 min-h-9'
                 aria-pressed={tier === stake}
                 onClick={() => setStake(tier)}
               >
@@ -700,7 +753,7 @@ function QueuePanel({
             {t('Winner takes all')}: {formatQuota(stake * 2)}
           </p>
           <Button
-            className='mt-4'
+            className='mt-3 h-auto min-h-11 max-w-full whitespace-normal'
             disabled={disabled || join.isPending}
             onClick={() => join.mutate()}
           >
@@ -747,18 +800,25 @@ function FriendlyPanel({
       reportError(error, 'Unable to join the friendly duel', t),
   })
   return (
-    <section className='border p-5' aria-label={t('Friendly duel')}>
-      <div className='flex items-center justify-between text-sm font-medium'>
-        <span>{t('Friendly duel')}</span>
-        <Users className='text-muted-foreground size-4' />
+    <section
+      className='bg-card min-w-0 rounded-2xl border p-4 sm:p-5'
+      aria-label={t('Friendly duel')}
+    >
+      <div className='flex items-center gap-2.5'>
+        <IconBadge tone='neutral'>
+          <Users />
+        </IconBadge>
+        <h3 className='text-lg font-semibold tracking-tight wrap-anywhere'>
+          {t('Friendly duel')}
+        </h3>
       </div>
       <p className='text-muted-foreground mt-2 text-xs leading-relaxed'>
         {t(
           'Play a friend with a custom stake. The stake cannot exceed either player’s balance.'
         )}
       </p>
-      <div className='mt-4 grid gap-4 sm:grid-cols-2'>
-        <div>
+      <div className='border-border mt-4 grid gap-3 border-t pt-3 sm:grid-cols-2'>
+        <div className='flex min-w-0 flex-col gap-2'>
           <label
             htmlFor='pvp-friendly-stake'
             className='text-muted-foreground text-xs'
@@ -773,17 +833,17 @@ function FriendlyPanel({
             step={getEditableQuotaStep()}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className='mt-1'
+            className='min-h-10 text-base'
           />
           <Button
-            className='mt-2'
+            className='mt-auto h-auto min-h-10 max-w-full self-start whitespace-normal'
             disabled={!valid || create.isPending}
             onClick={() => create.mutate()}
           >
             {t('Create duel room')}
           </Button>
         </div>
-        <div>
+        <div className='border-border flex min-w-0 flex-col gap-2 border-t pt-3 sm:border-s sm:border-t-0 sm:ps-3 sm:pt-0'>
           <label
             htmlFor='pvp-friendly-code'
             className='text-muted-foreground text-xs'
@@ -799,10 +859,11 @@ function FriendlyPanel({
             spellCheck={false}
             placeholder='a1b2c3d4'
             onChange={(e) => setCode(e.target.value)}
-            className='mt-1'
+            className='min-h-10 text-base'
           />
           <Button
-            className='mt-2'
+            variant='outline'
+            className='mt-auto h-auto min-h-10 max-w-full self-start whitespace-normal'
             disabled={code.trim().length < 4 || join.isPending}
             onClick={() => join.mutate()}
           >
@@ -856,8 +917,8 @@ function HistoryPanel() {
             key={item.id}
             className='flex flex-wrap items-center justify-between gap-2 py-3'
           >
-            <div className='min-w-0'>
-              <p className='truncate text-sm font-medium'>
+            <div className='min-w-0 flex-[1_1_11rem]'>
+              <p className='text-sm font-medium wrap-anywhere'>
                 {playerName(item.opponent_name, t) || '—'}
                 <span className='text-muted-foreground ml-2 text-xs font-normal'>
                   {item.mode === 'friendly' ? t('Friendly') : t('Ranked')}
@@ -897,9 +958,12 @@ function HistoryPanel() {
     )
   }
   return (
-    <section className='border p-5' aria-label={t('PvP match history')}>
-      <div className='flex items-center justify-between text-sm font-medium'>
-        <span>{t('PvP match history')}</span>
+    <section
+      className='border-border min-w-0 rounded-none border-t px-1 pt-4 sm:px-2'
+      aria-label={t('PvP match history')}
+    >
+      <div className='flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1'>
+        <h3 className='text-base font-semibold'>{t('PvP match history')}</h3>
         <span className='text-muted-foreground text-xs font-normal'>
           {formatNumber(total, locale)} {t('duels')}
         </span>
@@ -911,7 +975,7 @@ function HistoryPanel() {
       ) : null}
       {matchList()}
       {pages > 1 ? (
-        <div className='mt-4 flex items-center justify-end gap-2'>
+        <div className='mt-4 flex flex-wrap items-center justify-end gap-2'>
           <Button
             variant='outline'
             size='sm'

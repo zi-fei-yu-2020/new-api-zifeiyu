@@ -48,11 +48,18 @@ export function StatTiles(props: StatsProps) {
     },
   ]
   return (
-    <dl className='grid grid-cols-2 gap-2 sm:grid-cols-5'>
+    <dl className='border-border grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.5rem),1fr))] gap-x-4 gap-y-3 border-y py-3'>
       {tiles.map((tile) => (
-        <div key={tile.label} className='border border-black px-3 py-2'>
-          <dt className='text-muted-foreground text-xs'>{tile.label}</dt>
-          <dd className='text-xl font-semibold tabular-nums'>{tile.value}</dd>
+        <div
+          key={tile.label}
+          className='border-border min-w-0 border-s-2 ps-2.5'
+        >
+          <dt className='text-muted-foreground text-xs leading-snug'>
+            {tile.label}
+          </dt>
+          <dd className='text-foreground mt-1 text-xl leading-none font-semibold tabular-nums'>
+            {tile.value}
+          </dd>
         </div>
       ))}
     </dl>
@@ -67,7 +74,7 @@ export function Insights(props: StatsProps) {
       {props.stats.insights.map((insight) => (
         <li
           key={insight.key + JSON.stringify(insight.values ?? {})}
-          className='border-l-2 border-black bg-neutral-50 px-3 py-2 text-sm'
+          className='border-border bg-muted/50 border-l-2 px-3 py-2 text-sm'
         >
           {t(insight.key, insight.values)}
         </li>
@@ -86,7 +93,7 @@ export function ConversionTable(props: ConversionTableProps) {
     <table className='w-full border-collapse text-sm'>
       <caption className='py-1 text-left font-semibold'>{props.title}</caption>
       <thead>
-        <tr className='border-b border-black text-left'>
+        <tr className='border-border border-b text-left'>
           <th className='py-1 pr-2 font-medium'>{props.title}</th>
           <th className='py-1 pr-2 font-medium'>{t('Applications')}</th>
           <th className='py-1 pr-2 font-medium'>{t('Interviews')}</th>
@@ -95,7 +102,7 @@ export function ConversionTable(props: ConversionTableProps) {
       </thead>
       <tbody>
         {props.rows.map((row) => (
-          <tr key={row.name} className='border-b border-neutral-200'>
+          <tr key={row.name} className='border-border border-b'>
             <td className='py-1 pr-2'>{row.name || t('Uncategorized')}</td>
             <td className='py-1 pr-2 tabular-nums'>
               {formatNumber(row.total, locale)}

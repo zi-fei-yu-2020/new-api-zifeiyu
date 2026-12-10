@@ -37,6 +37,7 @@ import { Switch } from '@/components/ui/switch'
 
 import {
   SettingsForm,
+  SettingsControlChildren,
   SettingsSwitchContent,
   SettingsSwitchItem,
 } from '../components/settings-form-layout'
@@ -138,7 +139,7 @@ export function GrokSettingsCard(props: Props) {
   const enabled = form.watch('grok.violation_deduction_enabled')
 
   return (
-    <SettingsSection title={t('Grok Settings')}>
+    <SettingsSection title={t('Grok Settings')} className='max-w-4xl'>
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)}>
           <SettingsPageFormActions
@@ -176,30 +177,32 @@ export function GrokSettingsCard(props: Props) {
             )}
           />
 
-          <FormField
-            control={form.control}
-            name='grok.violation_deduction_amount'
-            render={({ field }) => (
-              <FormItem className='max-w-xs'>
-                <FormLabel>{t('Violation deduction amount')}</FormLabel>
-                <FormControl>
-                  <Input
-                    type='number'
-                    step={0.01}
-                    min={0}
-                    {...safeNumberFieldProps(field)}
-                    disabled={!enabled}
-                  />
-                </FormControl>
-                <FormDescription>
-                  {t(
-                    'Base amount. Actual deduction = base amount × system group rate.'
-                  )}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <SettingsControlChildren>
+            <FormField
+              control={form.control}
+              name='grok.violation_deduction_amount'
+              render={({ field }) => (
+                <FormItem className='max-w-xs'>
+                  <FormLabel>{t('Violation deduction amount')}</FormLabel>
+                  <FormControl>
+                    <Input
+                      type='number'
+                      step={0.01}
+                      min={0}
+                      {...safeNumberFieldProps(field)}
+                      disabled={!enabled}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {t(
+                      'Base amount. Actual deduction = base amount × system group rate.'
+                    )}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </SettingsControlChildren>
         </SettingsForm>
       </Form>
     </SettingsSection>

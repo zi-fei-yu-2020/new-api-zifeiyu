@@ -61,16 +61,16 @@ export function ApiKeysPrimaryButtons() {
       ]
 
   return (
-    <div className='flex flex-wrap gap-2'>
+    <div className='flex max-w-full flex-wrap justify-end gap-2'>
       <Popover>
         <PopoverTrigger render={<Button variant='outline' size='sm' />}>
-          <Globe aria-hidden='true' />
+          <Globe className='size-3.5 max-[380px]:hidden' aria-hidden='true' />
           {t('API Addresses')}
-          <ChevronDown aria-hidden='true' />
+          <ChevronDown className='size-3.5' aria-hidden='true' />
         </PopoverTrigger>
         <PopoverContent
           align='end'
-          className='border-border bg-popover max-h-[min(28rem,var(--available-height))] w-96 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-none border p-4 shadow-none'
+          className='max-h-[min(28rem,var(--available-height))] w-96 max-w-[calc(100vw-2rem)] overflow-y-auto p-4'
         >
           <PopoverTitle className='mb-3 text-sm font-semibold'>
             {t('API Addresses')}
@@ -78,14 +78,13 @@ export function ApiKeysPrimaryButtons() {
           {loading ? (
             <LoadingState inline size='sm' message={t('Loading...')} />
           ) : (
-            <ItemGroup className='gap-2'>
+            <ItemGroup className='has-data-[size=xs]:gap-0'>
               {addresses.map((address) => (
                 <Item
                   key={address.url}
                   role='listitem'
-                  variant='muted'
                   size='xs'
-                  className='border-border bg-muted flex-nowrap items-start rounded-none border p-2.5'
+                  className='border-border flex-nowrap items-start rounded-none border-0 px-0 py-2.5 not-last:border-b'
                 >
                   <ItemContent className='min-w-0 gap-1'>
                     <ItemTitle className='line-clamp-none text-xs font-medium break-all'>

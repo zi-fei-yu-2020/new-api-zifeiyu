@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 
 import { ArrowUpRight, ImagePlus, Layers, Type, Loader2 } from 'lucide-react'
+import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
@@ -34,16 +35,12 @@ import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { ModelOption } from '@/features/playground/types'
 
-import {
-  STUDIO_RATIOS,
-  type ReferenceImage,
-  type StudioMode,
-  type StudioRatio,
-  type StudioProtocol,
-} from '../types'
+import type { ReferenceImage, StudioMode, StudioProtocol } from '../types'
 import { ReferenceUpload } from './reference-upload'
 
 type StudioControlsProps = {
+  hidden: boolean
+  promptInput: Ref<HTMLTextAreaElement>
   protocol: StudioProtocol
   onProtocolChange: (value: StudioProtocol) => void
   generating: boolean
@@ -60,8 +57,6 @@ type StudioControlsProps = {
   onModeChange: (value: StudioMode) => void
   prompt: string
   onPromptChange: (value: string) => void
-  ratio: StudioRatio
-  onRatioChange: (value: StudioRatio) => void
   count: string
   onCountChange: (value: string) => void
   reference: ReferenceImage | null
@@ -74,7 +69,15 @@ export function StudioControls(props: StudioControlsProps) {
   const { t } = useTranslation()
 
   return (
-    <section aria-label={t('Creation settings')} className='studio-controls'>
+    <section
+      id='studio-settings'
+      aria-labelledby='studio-settings-title'
+      className='studio-controls'
+      hidden={props.hidden}
+    >
+      <h2 id='studio-settings-title' className='text-base font-semibold'>
+        {t('Creation settings')}
+      </h2>
       <fieldset disabled={props.generating} className='min-w-0'>
         <ToggleGroup
           disabled={props.generating}
@@ -84,20 +87,61 @@ export function StudioControls(props: StudioControlsProps) {
             const value = values[0]
             if (value === 'text' || value === 'image') props.onModeChange(value)
           }}
-          className='studio-modes w-full border-b border-neutral-200'
+          className='studio-modes border-border w-full items-stretch gap-1 border-b pb-2'
         >
-          <ToggleGroupItem value='text' className='h-12 flex-1 gap-2'>
+          <ToggleGroupItem
+            value='text'
+            className='h-auto min-h-12 min-w-0 flex-1 gap-2 whitespace-normal'
+          >
             <Type size={16} strokeWidth={1.5} aria-hidden='true' />
             {t('Text to image')}
           </ToggleGroupItem>
-          <ToggleGroupItem value='image' className='h-12 flex-1 gap-2'>
+          <ToggleGroupItem
+            value='image'
+            className='h-auto min-h-12 min-w-0 flex-1 gap-2 whitespace-normal'
+          >
             <ImagePlus size={16} strokeWidth={1.5} aria-hidden='true' />
             {t('Image to image')}
           </ToggleGroupItem>
         </ToggleGroup>
 
-        <div className='space-y-6 py-6'>
-          <div className='space-y-3'>
+        <div className='grid gap-4 py-3.5'>
+          <div className='grid gap-2'>
+            <div className='flex flex-wrap items-center justify-between gap-x-2 gap-y-1'>
+              <Label htmlFor='studio-prompt'>{t('Describe your image')}</Label>
+              <span className='studio-caption tabular-nums'>
+                {props.prompt.length} / 2000
+              </span>
+            </div>
+            <Textarea
+              ref={props.promptInput}
+              id='studio-prompt'
+              className='studio-prompt min-h-32 resize-y p-3 leading-relaxed'
+              maxLength={2000}
+              value={props.prompt}
+              onChange={(event) => props.onPromptChange(event.target.value)}
+              placeholder={
+                props.mode === 'text'
+                  ? t(
+                      'Describe the subject, setting, light and style you have in mind…'
+                    )
+                  : t(
+                      'Describe what to change or preserve in your reference image…'
+                    )
+              }
+            />
+          </div>
+
+          {props.mode === 'image' && (
+            <ReferenceUpload
+              image={props.reference}
+              error={props.uploadError}
+              onSelect={props.onReferenceChange}
+              onRemove={props.onReferenceRemove}
+            />
+          )}
+
+          <div className='grid gap-2'>
             <div className='flex min-w-0 items-center justify-between gap-3'>
               <Label htmlFor='studio-model'>{t('Model')}</Label>
               <span className='studio-caption flex min-w-0 items-center gap-1.5'>
@@ -155,7 +199,7 @@ export function StudioControls(props: StudioControlsProps) {
             </div>
           </div>
 
-          <div className='space-y-3'>
+          <div className='grid gap-2'>
             <Label htmlFor='studio-protocol'>{t('Generation protocol')}</Label>
             <Select
               disabled={props.generating}
@@ -172,9 +216,9 @@ export function StudioControls(props: StudioControlsProps) {
             >
               <SelectTrigger
                 id='studio-protocol'
-                className='border-neutral-200 data-[size=default]:h-11'
+                className='studio-protocol min-w-0'
               >
-                <SelectValue />
+                <SelectValue className='wrap-anywhere' />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value='images'>{t('Images API')}</SelectItem>
@@ -187,82 +231,6 @@ export function StudioControls(props: StudioControlsProps) {
               {t('Choose the protocol supported by your channel.')}
             </p>
           </div>
-          {props.mode === 'image' && (
-            <ReferenceUpload
-              image={props.reference}
-              error={props.uploadError}
-              onSelect={props.onReferenceChange}
-              onRemove={props.onReferenceRemove}
-            />
-          )}
-
-          <div className='space-y-3'>
-            <div className='flex items-center justify-between'>
-              <Label htmlFor='studio-prompt'>{t('Describe your image')}</Label>
-              <span className='studio-caption font-mono'>
-                {props.prompt.length} / 2000
-              </span>
-            </div>
-            <Textarea
-              id='studio-prompt'
-              className='studio-prompt min-h-40 resize-y border-neutral-200 p-4 leading-7'
-              maxLength={2000}
-              value={props.prompt}
-              onChange={(event) => props.onPromptChange(event.target.value)}
-              placeholder={
-                props.mode === 'text'
-                  ? t(
-                      'Describe the subject, setting, light and style you have in mind…'
-                    )
-                  : t(
-                      'Describe what to change or preserve in your reference image…'
-                    )
-              }
-            />
-          </div>
-
-          <fieldset className='space-y-3'>
-            <legend className='text-sm font-semibold'>
-              {t('Aspect ratio')}
-            </legend>
-            <ToggleGroup
-              aria-label={t('Aspect ratio')}
-              value={[props.ratio]}
-              onValueChange={(values) => {
-                const ratio = STUDIO_RATIOS.find(
-                  (item) => item.value === values[0]
-                )
-                if (ratio) props.onRatioChange(ratio.value)
-              }}
-              className='studio-ratios grid w-full grid-cols-4 gap-2'
-            >
-              {STUDIO_RATIOS.map((ratio) => (
-                <ToggleGroupItem
-                  key={ratio.value}
-                  value={ratio.value}
-                  disabled={
-                    props.generating ||
-                    (props.protocol === 'images' &&
-                      props.model.toLowerCase().includes('gpt-image') &&
-                      ratio.value === '16:9')
-                  }
-                  aria-label={ratio.value}
-                  className='h-16 flex-col gap-2 border border-neutral-200 font-mono text-xs'
-                >
-                  <span
-                    aria-hidden='true'
-                    className='block max-h-5 border border-current'
-                    style={{
-                      width: (ratio.width / ratio.height) * 16,
-                      height: 16,
-                    }}
-                  />
-                  {ratio.value}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </fieldset>
-
           <div className='flex items-center justify-between gap-4'>
             <Label htmlFor='studio-count'>{t('Number of images')}</Label>
             <Select
@@ -274,7 +242,7 @@ export function StudioControls(props: StudioControlsProps) {
             >
               <SelectTrigger
                 id='studio-count'
-                className='w-24 border-neutral-200 data-[size=default]:h-11'
+                className='border-border w-24 data-[size=default]:h-11'
               >
                 <SelectValue />
               </SelectTrigger>
@@ -290,12 +258,12 @@ export function StudioControls(props: StudioControlsProps) {
         </div>
       </fieldset>
 
-      <div className='mt-auto space-y-3 border-t border-neutral-200 pt-6'>
+      <div className='border-border grid gap-2 border-t pt-4'>
         <Button
           disabled={!props.canGenerate || props.generating}
           onClick={props.onGenerate}
           aria-describedby='studio-preview-note'
-          className='h-12 w-full justify-between px-5 disabled:opacity-60'
+          className='h-auto min-h-12 w-full justify-between px-4 py-2 text-start wrap-anywhere whitespace-normal disabled:opacity-60'
         >
           {props.generating ? t('Generating images…') : t('Generate image')}
           {props.generating ? (

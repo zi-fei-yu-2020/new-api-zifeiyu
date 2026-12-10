@@ -280,7 +280,7 @@ export function RuleEditorDialog(props: Props) {
       <form
         id={RULE_FORM_ID}
         onSubmit={form.handleSubmit(handleSave)}
-        className='min-w-0 space-y-4 overflow-x-clip'
+        className='min-w-0 space-y-5 overflow-x-clip'
       >
         <div className='grid gap-1.5'>
           <Label required htmlFor='affinity-rule-name'>
@@ -345,10 +345,17 @@ export function RuleEditorDialog(props: Props) {
 
         <Separator />
 
-        {/* Key Sources */}
-        <div>
-          <div className='mb-2 flex items-center justify-between'>
-            <Label>{t('Key Sources')}</Label>
+        <section
+          aria-labelledby={`${RULE_FORM_ID}-key-sources`}
+          className='space-y-2.5'
+        >
+          <div className='flex flex-wrap items-center justify-between gap-2'>
+            <h3
+              id={`${RULE_FORM_ID}-key-sources`}
+              className='text-base font-semibold tracking-tight'
+            >
+              {t('Key Sources')}
+            </h3>
             <Button
               type='button'
               variant='outline'
@@ -361,7 +368,7 @@ export function RuleEditorDialog(props: Props) {
               {t('Add')}
             </Button>
           </div>
-          <p className='text-muted-foreground mb-2 text-xs'>
+          <p className='text-muted-foreground text-xs leading-relaxed'>
             {t('Common Keys')}: {CONTEXT_KEY_PRESETS.join(', ')}
           </p>
           <div className='space-y-2'>
@@ -430,12 +437,14 @@ export function RuleEditorDialog(props: Props) {
               </div>
             ))}
           </div>
-        </div>
-
-        <Separator />
+        </section>
 
         {/* Advanced */}
-        <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
+        <Collapsible
+          open={advancedOpen}
+          onOpenChange={setAdvancedOpen}
+          className='bg-muted/45 rounded-xl p-1.5'
+        >
           <CollapsibleTrigger
             render={
               <Button
@@ -447,7 +456,7 @@ export function RuleEditorDialog(props: Props) {
           >
             {advancedOpen ? '▼' : '▶'} {t('Advanced Settings')}
           </CollapsibleTrigger>
-          <CollapsibleContent className='space-y-3 pt-2'>
+          <CollapsibleContent className='space-y-3 px-2 pt-2 pb-3'>
             <div className='grid gap-1.5'>
               <Label>{t('User-Agent include (one per line)')}</Label>
               <Textarea

@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -56,16 +57,32 @@ export function PluginTransformSection(props: {
   const scope = declaredPluginScope({ scope: props.scope })
   return (
     <section
-      className='space-y-4 rounded-lg border p-4'
+      className='border-border space-y-4 border-t pt-4'
       aria-label={t('Request processing')}
     >
       <h3 className='text-sm font-semibold'>{t('Request processing')}</h3>
       <div className='space-y-2'>
         <h4 className='text-muted-foreground text-xs'>{t('When it runs')}</h4>
         {props.hooks.length ? (
-          <ol className='list-decimal space-y-1 pl-5 text-sm'>
-            {props.hooks.map((hook) => (
-              <li key={hook}>{t(REQUEST_PLUGIN_STAGE_LABELS[hook] ?? hook)}</li>
+          <ol
+            role='list'
+            className='flex min-w-0 flex-wrap items-center gap-1.5 text-sm'
+          >
+            {props.hooks.map((hook, index) => (
+              <li
+                key={hook}
+                className='flex max-w-full min-w-0 items-center gap-1.5'
+              >
+                {index > 0 && (
+                  <ArrowRight
+                    aria-hidden='true'
+                    className='text-muted-foreground size-3.5 shrink-0 rtl:rotate-180'
+                  />
+                )}
+                <span className='bg-secondary text-secondary-foreground min-w-0 rounded-md px-2 py-1 text-xs wrap-anywhere'>
+                  {t(REQUEST_PLUGIN_STAGE_LABELS[hook] ?? hook)}
+                </span>
+              </li>
             ))}
           </ol>
         ) : (
@@ -73,7 +90,7 @@ export function PluginTransformSection(props: {
         )}
       </div>
       {scope && (
-        <div className='space-y-2'>
+        <div className='bg-accent/45 min-w-0 space-y-2 rounded-lg p-3'>
           <h4 className='text-muted-foreground text-xs'>
             {t('Where the plugin suggests')}
           </h4>
@@ -99,7 +116,7 @@ export function PluginTransformSection(props: {
                 )
                 return (
                   <TableRow key={name}>
-                    <TableCell className='max-w-72 break-words whitespace-normal'>
+                    <TableCell className='max-w-72 wrap-anywhere whitespace-normal'>
                       <div className='font-medium'>
                         {resolveLocalizedText(field.title, i18n.language) ||
                           name}

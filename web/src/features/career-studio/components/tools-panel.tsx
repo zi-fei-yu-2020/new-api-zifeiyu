@@ -84,7 +84,7 @@ function RunwaySection() {
           'Knowing how long you can last removes half the anxiety. Calculated in your browser and never sent anywhere.'
         )}
       </p>
-      <div className='grid gap-3 sm:grid-cols-3'>
+      <div className='grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3'>
         <div className='space-y-1'>
           <Label htmlFor='career-runway-savings'>
             {t('Available savings')}
@@ -144,7 +144,10 @@ function RunwaySection() {
         {t('Calculate')}
       </Button>
       {result && (
-        <div className='space-y-2 border border-black p-4' role='status'>
+        <div
+          className='border-border bg-card space-y-2 rounded-xl border p-4'
+          role='status'
+        >
           <p className='text-3xl font-semibold tabular-nums'>
             {t('{{months}} months', { months: months(result.months) })}
           </p>
@@ -222,7 +225,7 @@ function ScamSection(props: { modelState: CareerModelState }) {
       </CoachRun>
       {result && (
         <div
-          className='space-y-2 border-2 border-black p-4'
+          className='border-border bg-card space-y-2 rounded-xl border p-4'
           role='status'
           data-risk={result.risk}
         >
@@ -251,7 +254,7 @@ function PolicySection() {
       <h2 id='career-policy-title' className='text-lg font-semibold'>
         {t('Policy guide')}
       </h2>
-      <Accordion className='border border-black px-3'>
+      <Accordion className='border-border bg-card rounded-xl border px-3'>
         {POLICY_CARDS.map((card) => (
           <AccordionItem key={card.id} value={card.id}>
             <AccordionTrigger>{t(card.title)}</AccordionTrigger>

@@ -38,6 +38,7 @@ import { Switch } from '@/components/ui/switch'
 
 import {
   SettingsForm,
+  SettingsFormGrid,
   SettingsSwitchContent,
   SettingsControlGroup,
   SettingsSwitchItem,
@@ -234,99 +235,100 @@ export function GeminiSettingsCard({ defaultValues }: GeminiSettingsCardProps) {
   )
 
   return (
-    <SettingsSection title={t('Gemini')}>
+    <SettingsSection title={t('Gemini')} className='max-w-6xl'>
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)}>
           <SettingsPageFormActions
             onSave={form.handleSubmit(onSubmit)}
             isSaving={updateOption.isPending}
           />
-          <FormField
-            control={form.control}
-            name='gemini.safety_settings'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('Safety Settings')}</FormLabel>
-                <FormControl>
-                  <JsonCodeEditor
-                    value={field.value}
-                    onChange={field.onChange}
-                    name={field.name}
-                    onBlur={field.onBlur}
-                    textareaRef={field.ref}
-                    aria-invalid={Boolean(
-                      form.formState.errors.gemini?.safety_settings
+          <SettingsFormGrid className='@3xl/settings:grid-cols-2 [&_[data-slot=form-description]]:wrap-anywhere [&_label]:wrap-anywhere'>
+            <FormField
+              control={form.control}
+              name='gemini.safety_settings'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Safety Settings')}</FormLabel>
+                  <FormControl>
+                    <JsonCodeEditor
+                      value={field.value}
+                      onChange={field.onChange}
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      textareaRef={field.ref}
+                      aria-invalid={Boolean(
+                        form.formState.errors.gemini?.safety_settings
+                      )}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {t(
+                      'Provide per-category safety overrides as JSON. Use `default` for fallback values.'
                     )}
-                  />
-                </FormControl>
-                <FormDescription>
-                  {t(
-                    'Provide per-category safety overrides as JSON. Use `default` for fallback values.'
-                  )}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <FormField
-            control={form.control}
-            name='gemini.version_settings'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('Version Overrides')}</FormLabel>
-                <FormControl>
-                  <JsonCodeEditor
-                    value={field.value}
-                    onChange={field.onChange}
-                    name={field.name}
-                    onBlur={field.onBlur}
-                    textareaRef={field.ref}
-                    aria-invalid={Boolean(
-                      form.formState.errors.gemini?.version_settings
+            <FormField
+              control={form.control}
+              name='gemini.version_settings'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Version Overrides')}</FormLabel>
+                  <FormControl>
+                    <JsonCodeEditor
+                      value={field.value}
+                      onChange={field.onChange}
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      textareaRef={field.ref}
+                      aria-invalid={Boolean(
+                        form.formState.errors.gemini?.version_settings
+                      )}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {t(
+                      'Map model identifiers to Gemini API versions. A `default` entry applies when no specific match is found.'
                     )}
-                  />
-                </FormControl>
-                <FormDescription>
-                  {t(
-                    'Map model identifiers to Gemini API versions. A `default` entry applies when no specific match is found.'
-                  )}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <FormField
-            control={form.control}
-            name='gemini.supported_imagine_models'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('Supported Imagine Models')}</FormLabel>
-                <FormControl>
-                  <JsonCodeEditor
-                    value={field.value}
-                    onChange={field.onChange}
-                    name={field.name}
-                    onBlur={field.onBlur}
-                    textareaRef={field.ref}
-                    placeholder={imaginePlaceholder}
-                    heightClassName='h-40 min-h-40 max-h-40'
-                    aria-invalid={Boolean(
-                      form.formState.errors.gemini?.supported_imagine_models
+            <FormField
+              control={form.control}
+              name='gemini.supported_imagine_models'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Supported Imagine Models')}</FormLabel>
+                  <FormControl>
+                    <JsonCodeEditor
+                      value={field.value}
+                      onChange={field.onChange}
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      textareaRef={field.ref}
+                      placeholder={imaginePlaceholder}
+                      heightClassName='h-40 min-h-40 max-h-40'
+                      aria-invalid={Boolean(
+                        form.formState.errors.gemini?.supported_imagine_models
+                      )}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {t(
+                      'Accepts a JSON array of model identifiers that support the Imagine API.'
                     )}
-                  />
-                </FormControl>
-                <FormDescription>
-                  {t(
-                    'Accepts a JSON array of model identifiers that support the Imagine API.'
-                  )}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </SettingsFormGrid>
           <SettingsControlGroup>
             <FormField
               control={form.control}

@@ -19,7 +19,6 @@ For commercial licensing, please contact support@quantumnous.com
 import { useQueryClient } from '@tanstack/react-query'
 import type { Row } from '@tanstack/react-table'
 import {
-  MoreHorizontal,
   Boxes,
   Pencil,
   PlugZap,
@@ -38,14 +37,12 @@ import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { DataTableRowActionMenu } from '@/components/data-table'
 import { Button } from '@/components/ui/button'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
-  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import {
   Tooltip,
@@ -57,6 +54,7 @@ import {
   ADMIN_PERMISSION_RESOURCES,
   hasPermission,
 } from '@/lib/admin-permissions'
+import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
 import {
@@ -82,6 +80,8 @@ interface DataTableRowActionsProps {
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { t } = useTranslation()
   const layout = useContext(ChannelRowActionsLayoutContext)
+  const isCard = layout === 'card'
+  const testLabel = t('Test Connection')
   const channel = row.original
   const modelFetchable = useChannelModelFetchable(channel)
   const balanceQueryable = useChannelBalanceQueryable(channel)
@@ -167,37 +167,27 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   }
 
   return (
-    <div className='-ml-1.5 flex items-center gap-1'>
-      {layout !== 'card' && (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant='ghost'
-                size='icon-sm'
-                onClick={(e) => {
-                  e.stopPropagation()
-                  handleEdit()
-                }}
-                aria-label={t('Edit')}
-              />
-            }
-          >
-            <Pencil className='size-4' />
-          </TooltipTrigger>
-          <TooltipContent>{t('Edit')}</TooltipContent>
-        </Tooltip>
+    <div
+      className={cn(
+        'flex min-w-0 items-center gap-1',
+        isCard && 'justify-between gap-2'
       )}
-
+    >
       <Tooltip>
         <TooltipTrigger
           render={
             <Button
-              variant='ghost'
-              size='icon-sm'
+              variant={isCard ? 'outline' : 'ghost'}
+              size={isCard ? 'sm' : 'icon-sm'}
+              className={cn(
+                'text-primary hover:text-primary',
+                isCard &&
+                  'h-auto min-h-9 min-w-0 shrink justify-start text-start whitespace-normal'
+              )}
               onClick={handleDirectTest}
               disabled={isTesting}
-              aria-label={t('Test Connection')}
+              aria-busy={isTesting}
+              aria-label={testLabel}
             />
           }
         >
@@ -206,17 +196,19 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           ) : (
             <Gauge className='size-4' />
           )}
+          {isCard && <span className='min-w-0 wrap-anywhere'>{testLabel}</span>}
         </TooltipTrigger>
-        <TooltipContent>{t('Test Connection')}</TooltipContent>
+        <TooltipContent>{testLabel}</TooltipContent>
       </Tooltip>
 
-      {layout === 'card' && (
+      <div className='flex shrink-0 items-center gap-0.5'>
         <Tooltip>
           <TooltipTrigger
             render={
               <Button
                 variant='ghost'
                 size='icon-sm'
+                className={isCard ? 'size-9' : 'max-sm:hidden'}
                 onClick={(e) => {
                   e.stopPropagation()
                   handleTest()
@@ -229,42 +221,56 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           </TooltipTrigger>
           <TooltipContent>{t('Test Channel Connection')}</TooltipContent>
         </Tooltip>
-      )}
 
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              variant='ghost'
-              size='icon-sm'
-              onClick={handleToggleStatus}
-              disabled={isTogglingStatus}
-              aria-label={isEnabled ? t('Disable') : t('Enable')}
-              className='text-muted-foreground hover:text-foreground'
-            />
-          }
-        >
-          {statusIcon}
-        </TooltipTrigger>
-        <TooltipContent>
-          {isEnabled ? t('Disable') : t('Enable')}
-        </TooltipContent>
-      </Tooltip>
+        {!isCard && (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant='ghost'
+                  size='icon-sm'
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleEdit()
+                  }}
+                  aria-label={t('Edit')}
+                />
+              }
+            >
+              <Pencil className='size-4' />
+            </TooltipTrigger>
+            <TooltipContent>{t('Edit')}</TooltipContent>
+          </Tooltip>
+        )}
 
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant='ghost'
-              className='data-popup-open:bg-muted flex h-8 w-8 p-0'
-            />
-          }
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant='ghost'
+                size='icon-sm'
+                onClick={handleToggleStatus}
+                disabled={isTogglingStatus}
+                aria-label={isEnabled ? t('Disable') : t('Enable')}
+                className={cn(
+                  'text-muted-foreground hover:text-foreground',
+                  isCard && 'size-9'
+                )}
+              />
+            }
+          >
+            {statusIcon}
+          </TooltipTrigger>
+          <TooltipContent>
+            {isEnabled ? t('Disable') : t('Enable')}
+          </TooltipContent>
+        </Tooltip>
+
+        <DataTableRowActionMenu
+          ariaLabel={t('Open menu')}
+          contentClassName='w-52 max-w-[calc(100vw-1.5rem)]'
         >
-          <MoreHorizontal className='h-4 w-4' />
-          <span className='sr-only'>{t('Open menu')}</span>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align='end' className='w-48'>
-          {layout === 'card' && (
+          {isCard && (
             <DropdownMenuItem onClick={handleEdit}>
               {t('Edit')}
               <DropdownMenuShortcut>
@@ -366,8 +372,8 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
               <Trash2 size={16} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+        </DataTableRowActionMenu>
+      </div>
 
       <ConfirmDialog
         open={deleteConfirmOpen}

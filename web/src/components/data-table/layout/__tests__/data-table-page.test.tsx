@@ -1,0 +1,177 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+import {
+  getCoreRowModel,
+  useReactTable,
+  type ColumnDef,
+} from '@tanstack/react-table'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it, vi } from 'vitest'
+
+import { Input } from '@/components/ui/input'
+
+import { DISABLED_ROW_DESKTOP, DISABLED_ROW_MOBILE } from '../../index'
+import { DataTableBulkActions } from '../../toolbar/bulk-actions'
+import { DataTablePage } from '../data-table-page'
+
+const rows = [
+  { name: 'Primary', disabled: false },
+  { name: 'Suspended', disabled: true },
+]
+const columns: ColumnDef<(typeof rows)[number], unknown>[] = [
+  { accessorKey: 'name', header: 'Name' },
+]
+
+function Fixture(props: {
+  cardView?: boolean
+  toolbar?: React.ReactNode
+  integrated?: boolean
+}) {
+  const table = useReactTable({
+    data: rows,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+  })
+
+  return (
+    <DataTablePage
+      table={table}
+      columns={columns}
+      integrated={props.integrated}
+      showPagination={props.integrated ?? false}
+      enableCardView={props.cardView}
+      defaultViewMode='table'
+      pinnedColumns={[{ columnId: 'name', side: 'left' }]}
+      tableHeaderClassName='bg-secondary'
+      toolbar={props.toolbar}
+      toolbarProps={{
+        searchPlaceholder: 'Filter channels',
+        expandable: <Input aria-label='Filter by region' />,
+      }}
+      mobileProps={{ enableRowSelection: true }}
+      showMobileBulkActions={props.integrated}
+      bulkActions={
+        props.integrated && (
+          <DataTableBulkActions
+            table={table}
+            entityName='channel'
+            placement='inline'
+          />
+        )
+      }
+      getRowClassName={(row, { isMobile }) => {
+        if (!row.original.disabled) return undefined
+        return isMobile ? DISABLED_ROW_MOBILE : DISABLED_ROW_DESKTOP
+      }}
+    />
+  )
+}
+
+it('keeps the shared desktop toolbar above the sticky table scroll region', () => {
+  render(<Fixture />)
+
+  const filter = screen.getByPlaceholderText('Filter channels')
+  const table = screen.getByRole('table')
+  const surface = filter.closest('[data-slot=data-table-surface]')
+  expect(surface).toContainElement(table)
+  expect(table.parentElement).toHaveClass('overflow-auto')
+  expect(table.parentElement).not.toContainElement(filter)
+  expect(
+    screen.getByRole('columnheader', { name: 'Name' }).closest('thead')
+  ).toHaveClass('sticky', 'top-0')
+})
+
+it('keeps the pinned column on the custom header surface', () => {
+  render(<Fixture integrated />)
+
+  const heading = screen.getByRole('columnheader', { name: 'Name' })
+  expect(heading).toHaveClass('sticky', 'bg-inherit')
+  expect(heading.closest('tr')).toHaveClass('bg-inherit')
+  expect(heading.closest('thead')).toHaveClass('bg-secondary')
+})
+
+it('preserves custom toolbars outside the desktop table surface', () => {
+  render(<Fixture toolbar={<button type='button'>Custom filters</button>} />)
+
+  expect(
+    screen.getByRole('table').closest('[data-slot=data-table-surface]')
+  ).toBeNull()
+  expect(screen.getByRole('button', { name: 'Custom filters' })).toBeVisible()
+})
+
+it('keeps an expanded filter mounted when switching between desktop card and table views', async () => {
+  const user = userEvent.setup()
+  render(<Fixture cardView />)
+
+  await user.click(screen.getByRole('button', { name: 'Expand' }))
+  await user.type(
+    screen.getByRole('textbox', { name: 'Filter by region' }),
+    'eu'
+  )
+  await user.click(screen.getByRole('button', { name: 'Card view' }))
+
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Collapse' })).toHaveAttribute(
+    'aria-expanded',
+    'true'
+  )
+  expect(screen.getByRole('textbox', { name: 'Filter by region' })).toHaveValue(
+    'eu'
+  )
+
+  await user.click(screen.getByRole('button', { name: 'Table view' }))
+
+  expect(screen.getByRole('table')).toBeVisible()
+  expect(screen.getByRole('textbox', { name: 'Filter by region' })).toHaveValue(
+    'eu'
+  )
+})
+
+it('keeps mobile selection and its row indicator in sync', async () => {
+  const matchMedia = window.matchMedia
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    ...matchMedia(query),
+    matches: query === '(max-width: 640px)',
+  }))
+  const user = userEvent.setup()
+  render(<Fixture integrated />)
+
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  const checkbox = screen.getByRole('checkbox', { name: 'Select row 2' })
+  const filters = screen.getByRole('textbox', { name: 'Filter channels' })
+  const surface = filters.closest('[data-slot=data-table-surface]')
+  expect(surface).toContainElement(checkbox)
+  expect(surface).toContainElement(
+    screen.getByRole('navigation', { name: 'Page' })
+  )
+
+  await user.click(checkbox)
+
+  expect(checkbox).toBeChecked()
+  expect(checkbox.closest('[data-state=selected]')).toHaveTextContent(
+    'Suspended'
+  )
+  expect(surface).toContainElement(
+    screen.getByRole('toolbar', { name: 'Bulk actions for 1 selected records' })
+  )
+  await user.click(screen.getByRole('button', { name: 'Clear selection' }))
+  expect(checkbox).not.toBeChecked()
+  expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()
+})

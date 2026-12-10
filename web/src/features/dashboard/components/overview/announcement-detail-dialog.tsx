@@ -16,67 +16,35 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useRef, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Dialog } from '@/components/dialog'
-import { RichContent } from '@/components/rich-content'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { formatDateTimeObject } from '@/lib/time'
+import {
+  AnnouncementDetails,
+  AnnouncementDialog,
+} from '@/components/announcement-content'
+import type { AnnouncementItem } from '@/features/dashboard/types'
 
 interface AnnouncementDetailModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  announcement: {
-    title?: string
-    content?: string
-    tag?: string
-    publishDate?: string
-    extra?: string
-  } | null
+  announcement: AnnouncementItem | null
+  finalFocus: RefObject<HTMLButtonElement | null>
 }
 
-export function AnnouncementDetailModal({
-  open,
-  onOpenChange,
-  announcement,
-}: AnnouncementDetailModalProps) {
+export function AnnouncementDetailModal(props: AnnouncementDetailModalProps) {
   const { t } = useTranslation()
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={onOpenChange}
+    <AnnouncementDialog
+      open={props.open}
+      onOpenChange={props.onOpenChange}
+      titleRef={titleRef}
+      finalFocus={props.finalFocus}
       title={t('Announcement Details')}
-      description={
-        announcement?.publishDate
-          ? `${t('Published:')} ${formatDateTimeObject(new Date(announcement.publishDate))}`
-          : undefined
-      }
-      contentClassName='sm:max-w-lg'
-      contentHeight='auto'
-      bodyClassName='space-y-4'
     >
-      <ScrollArea className='max-h-[min(58vh,520px)] pr-4'>
-        <div className='space-y-4'>
-          {announcement?.content && (
-            <div>
-              <h4 className='mb-2 font-medium'>{t('Content')}</h4>
-              <RichContent breaks content={announcement.content} />
-            </div>
-          )}
-          {announcement?.extra && (
-            <div>
-              <h4 className='mb-2 font-medium'>
-                {t('Additional Information')}
-              </h4>
-              <RichContent
-                breaks
-                content={announcement.extra}
-                className='text-black/55'
-              />
-            </div>
-          )}
-        </div>
-      </ScrollArea>
-    </Dialog>
+      {props.announcement && <AnnouncementDetails item={props.announcement} />}
+    </AnnouncementDialog>
   )
 }

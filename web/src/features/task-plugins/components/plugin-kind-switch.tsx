@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatNumber } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 import {
   PLUGIN_KIND_LABELS,
@@ -38,7 +39,7 @@ type PluginKindSwitchProps = {
 export const SEGMENTED_SWITCH_CLASS =
   'bg-muted h-8 max-w-full shrink-0 overflow-x-auto rounded-lg p-[3px]'
 export const SEGMENTED_SWITCH_ITEM_CLASS =
-  'text-muted-foreground hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground dark:aria-pressed:bg-input/40 h-full gap-1.5 rounded-md px-2.5 hover:bg-transparent aria-pressed:shadow-sm'
+  'text-muted-foreground hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground h-full gap-1.5 rounded-md px-2.5 hover:bg-transparent aria-pressed:shadow-sm'
 
 /** Task / Provider / Request processing, each with its plugin count. */
 export function PluginKindSwitch(props: PluginKindSwitchProps) {
@@ -55,16 +56,22 @@ export function PluginKindSwitch(props: PluginKindSwitchProps) {
       }}
       aria-label={t('Plugin kind')}
       spacing={1}
-      className={SEGMENTED_SWITCH_CLASS}
+      className={cn(
+        SEGMENTED_SWITCH_CLASS,
+        'h-auto flex-wrap overflow-visible'
+      )}
     >
       {PLUGIN_KINDS.map((kind) => (
         <ToggleGroupItem
           key={kind}
           value={kind}
-          className={SEGMENTED_SWITCH_ITEM_CLASS}
+          className={cn(
+            SEGMENTED_SWITCH_ITEM_CLASS,
+            'h-auto min-h-7 max-w-full py-1 whitespace-normal wrap-anywhere'
+          )}
         >
           {t(PLUGIN_KIND_LABELS[kind])}{' '}
-          <span className='bg-foreground/[0.06] group-aria-pressed/toggle:bg-primary/10 group-aria-pressed/toggle:text-primary min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums'>
+          <span className='bg-card group-aria-pressed/toggle:bg-secondary group-aria-pressed/toggle:text-secondary-foreground min-w-5 shrink-0 rounded-full px-1.5 text-center text-xs tabular-nums'>
             {formatNumber(props.counts[kind], locale)}
           </span>
         </ToggleGroupItem>

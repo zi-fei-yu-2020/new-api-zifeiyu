@@ -31,6 +31,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { IconBadge } from '@/components/ui/icon-badge'
 import { cn } from '@/lib/utils'
 
 type LoadingPhase = 'idle' | 'settings' | 'connection' | 'done'
@@ -70,25 +71,35 @@ function LoadingStep({
   status: 'pending' | 'loading' | 'done'
 }) {
   return (
-    <div className='flex items-center gap-3'>
+    <li className='flex min-w-0 items-center gap-2.5 px-3 py-2'>
       {status === 'loading' && (
-        <Loader2 className='text-primary h-5 w-5 animate-spin' />
+        <Loader2
+          aria-hidden='true'
+          className='text-primary size-4 shrink-0 motion-safe:animate-spin'
+        />
       )}
-      {status === 'done' && <CheckCircle2 className='h-5 w-5 text-green-500' />}
+      {status === 'done' && (
+        <CheckCircle2
+          aria-hidden='true'
+          className='text-success size-4 shrink-0'
+        />
+      )}
       {status === 'pending' && (
-        <Circle className='text-muted-foreground/40 h-5 w-5' />
+        <Circle
+          aria-hidden='true'
+          className='text-muted-foreground size-4 shrink-0'
+        />
       )}
       <span
         className={cn(
-          'text-sm',
+          'text-sm wrap-anywhere',
           status === 'loading' && 'text-foreground font-medium',
-          status === 'done' && 'text-muted-foreground',
-          status === 'pending' && 'text-muted-foreground/60'
+          status !== 'loading' && 'text-muted-foreground'
         )}
       >
         {label}
       </span>
-    </div>
+    </li>
   )
 }
 
@@ -118,10 +129,15 @@ export function DeploymentAccessGuard({
     const connectionStatus = getConnectionStatus(loadingPhase, connectionOk)
 
     return (
-      <div className='mx-auto mt-8 max-w-md'>
-        <div className='flex flex-col items-center justify-center py-12'>
-          <Loader2 className='text-primary mb-6 h-10 w-10 animate-spin' />
-          <div className='space-y-3'>
+      <div className='h-full overflow-auto'>
+        <div
+          role='status'
+          className='bg-card flex w-full max-w-lg flex-wrap items-start gap-3 rounded-xl border p-3 sm:p-4'
+        >
+          <IconBadge tone='chart-1' size='title'>
+            <Server />
+          </IconBadge>
+          <ol className='border-border min-w-0 flex-1 divide-y rounded-lg border'>
             <LoadingStep
               label={t('Loading configuration')}
               status={settingsStatus}
@@ -130,7 +146,7 @@ export function DeploymentAccessGuard({
               label={t('Checking connection')}
               status={connectionStatus}
             />
-          </div>
+          </ol>
         </div>
       </div>
     )
@@ -139,16 +155,16 @@ export function DeploymentAccessGuard({
   // Disabled state
   if (!isEnabled) {
     return (
-      <div className='mx-auto mt-8 max-w-md'>
-        <div className='text-center'>
-          <div className='border-border bg-muted mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-none border'>
-            <Server className='text-foreground h-8 w-8' />
+      <div className='h-full overflow-auto'>
+        <section className='bg-card flex max-w-2xl min-w-0 flex-col gap-3 rounded-xl border p-3.5 sm:p-5'>
+          <div className='flex items-center gap-2.5'>
+            <IconBadge size='title'>
+              <Server />
+            </IconBadge>
+            <h3 className='text-base font-semibold tracking-tight wrap-anywhere sm:text-lg'>
+              {t('Model deployment service is disabled')}
+            </h3>
           </div>
-          <h3 className='mb-6 text-xl font-semibold'>
-            {t('Model deployment service is disabled')}
-          </h3>
-        </div>
-        <div className='space-y-4'>
           <Alert variant='default'>
             <AlertCircle className='h-4 w-4' />
             <AlertTitle>{t('Configuration required')}</AlertTitle>
@@ -158,11 +174,14 @@ export function DeploymentAccessGuard({
               )}
             </AlertDescription>
           </Alert>
-          <Button onClick={handleGoToSettings} className='w-full'>
-            <Settings className='mr-2 h-4 w-4' />
+          <Button
+            onClick={handleGoToSettings}
+            className='h-auto min-h-8 max-w-full self-start whitespace-normal'
+          >
+            <Settings data-icon='inline-start' />
             {t('Go to settings')}
           </Button>
-        </div>
+        </section>
       </div>
     )
   }
@@ -170,31 +189,36 @@ export function DeploymentAccessGuard({
   // Connection error state
   if (connectionOk === false && connectionError) {
     return (
-      <div className='mx-auto mt-8 max-w-md'>
-        <div className='text-center'>
-          <div className='border-border bg-muted mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-none border'>
-            <WifiOff className='text-foreground h-8 w-8' />
+      <div className='h-full overflow-auto'>
+        <section className='bg-card flex max-w-2xl min-w-0 flex-col gap-3 rounded-xl border p-3.5 sm:p-5'>
+          <div className='flex items-center gap-2.5'>
+            <IconBadge tone='destructive' size='title'>
+              <WifiOff />
+            </IconBadge>
+            <h3 className='text-base font-semibold tracking-tight wrap-anywhere sm:text-lg'>
+              {t('Connection failed')}
+            </h3>
           </div>
-          <h3 className='mb-6 text-xl font-semibold'>
-            {t('Connection failed')}
-          </h3>
-        </div>
-        <div className='space-y-4'>
           <Alert variant='destructive'>
             <AlertCircle className='h-4 w-4' />
             <AlertTitle>{t('Connection error')}</AlertTitle>
-            <AlertDescription>{t(connectionError)}</AlertDescription>
+            <AlertDescription className='wrap-anywhere'>
+              {t(connectionError)}
+            </AlertDescription>
           </Alert>
-          <div className='flex gap-2'>
-            <Button variant='outline' onClick={onRetry} className='flex-1'>
+          <div className='flex flex-wrap items-center gap-2'>
+            <Button variant='outline' onClick={onRetry}>
               {t('Retry')}
             </Button>
-            <Button onClick={handleGoToSettings} className='flex-1'>
-              <Settings className='mr-2 h-4 w-4' />
+            <Button
+              onClick={handleGoToSettings}
+              className='h-auto min-h-8 max-w-full whitespace-normal'
+            >
+              <Settings data-icon='inline-start' />
               {t('Go to settings')}
             </Button>
           </div>
-        </div>
+        </section>
       </div>
     )
   }

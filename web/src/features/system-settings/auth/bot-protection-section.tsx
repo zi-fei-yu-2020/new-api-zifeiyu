@@ -36,6 +36,7 @@ import { Switch } from '@/components/ui/switch'
 
 import {
   SettingsForm,
+  SettingsFormGrid,
   SettingsSwitchContent,
   SettingsSwitchItem,
 } from '../components/settings-form-layout'
@@ -91,7 +92,7 @@ export function BotProtectionSection({
   }
 
   return (
-    <SettingsSection title={t('Bot Protection')}>
+    <SettingsSection title={t('Bot Protection')} className='max-w-4xl'>
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)} autoComplete='off'>
           <SettingsPageFormActions
@@ -121,42 +122,44 @@ export function BotProtectionSection({
             )}
           />
 
-          <FormField
-            control={form.control}
-            name='TurnstileSiteKey'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('Site Key')}</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder={t('Your Turnstile site key')}
-                    autoComplete='off'
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <SettingsFormGrid className='bg-secondary/25 rounded-lg p-3 sm:p-4'>
+            <FormField
+              control={form.control}
+              name='TurnstileSiteKey'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Site Key')}</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder={t('Your Turnstile site key')}
+                      autoComplete='off'
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <FormField
-            control={form.control}
-            name='TurnstileSecretKey'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('Secret Key')}</FormLabel>
-                <FormControl>
-                  <Input
-                    type='password'
-                    placeholder={t('Your Turnstile secret key')}
-                    autoComplete='new-password'
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+            <FormField
+              control={form.control}
+              name='TurnstileSecretKey'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Secret Key')}</FormLabel>
+                  <FormControl>
+                    <Input
+                      type='password'
+                      placeholder={t('Your Turnstile secret key')}
+                      autoComplete='new-password'
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </SettingsFormGrid>
         </SettingsForm>
       </Form>
     </SettingsSection>

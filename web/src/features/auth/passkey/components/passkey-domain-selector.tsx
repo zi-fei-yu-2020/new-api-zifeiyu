@@ -66,7 +66,7 @@ export function PasskeyDomainSelector(props: PasskeyDomainSelectorProps) {
         type='button'
         variant='link'
         size='sm'
-        className='h-auto p-0'
+        className='text-foreground h-auto max-w-full p-0 text-start wrap-anywhere whitespace-normal'
         disabled={props.disabled}
         onClick={() => setExpanded(!expanded)}
         aria-expanded={expanded}

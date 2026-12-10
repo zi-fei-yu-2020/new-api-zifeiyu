@@ -32,21 +32,24 @@ export function WeeklyRewards(props: {
   const { t } = useTranslation()
   const ranks = ['First place', 'Second place', 'Third place'] as const
   return (
-    <section className='border p-5' aria-label={t('Weekly podium rewards')}>
+    <section className='p-3.5 sm:p-4' aria-label={t('Weekly podium rewards')}>
       <h2 className='flex items-center gap-2 text-sm font-semibold'>
-        <Crown className='size-4' />
+        <Crown aria-hidden='true' className='text-warning size-4' />
         {t('Weekly podium rewards')}
       </h2>
-      <div className='mt-4 grid grid-cols-3 divide-x border-y'>
+      <dl className='divide-border mt-3 divide-y border-y'>
         {ranks.map((rank, index) => (
-          <div key={rank} className='min-w-0 px-2 py-4 text-center'>
-            <p className='text-muted-foreground text-xs'>{t(rank)}</p>
-            <p className='mt-2 font-mono text-lg font-medium [overflow-wrap:anywhere]'>
+          <div
+            key={rank}
+            className='flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2'
+          >
+            <dt className='text-muted-foreground text-xs'>{t(rank)}</dt>
+            <dd className='text-sm font-semibold wrap-anywhere tabular-nums'>
               {formatQuota(props.prizes[index] ?? 0)}
-            </p>
+            </dd>
           </div>
         ))}
-      </div>
+      </dl>
       <div className='mt-3 flex items-center justify-between gap-3 text-xs'>
         <span className='text-muted-foreground'>{t('Weekly prize pool')}</span>
         <strong className='font-mono'>{formatQuota(props.total)}</strong>

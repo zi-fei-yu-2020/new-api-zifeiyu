@@ -23,6 +23,7 @@ import {
   renderHook,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -79,6 +80,34 @@ test('BEpusdt confirmation identifies USD and prevents unquoted payments', () =>
   expect(screen.getByText('2.5 USD')).toBeVisible()
   rerender(<PaymentConfirmDialog {...props} paymentAmount={0} calculating />)
   expect(screen.getByRole('button', { name: 'Confirm Payment' })).toBeDisabled()
+})
+
+test('keeps discounted payment figures and a long payment method readable in the confirmation', () => {
+  const name = 'Payment-provider-with-a-long-custom-display-name'
+  render(
+    <PaymentConfirmDialog
+      open
+      onOpenChange={vi.fn()}
+      onConfirm={vi.fn()}
+      topupAmount={10}
+      paymentAmount={8}
+      paymentMethod={{ name, type: 'bepusdt' }}
+      calculating={false}
+      processing={false}
+      discountRate={0.8}
+    />
+  )
+
+  const confirmation = within(
+    screen.getByRole('alertdialog', { name: 'Confirm Payment' })
+  )
+  expect(
+    confirmation.getByText('You Pay').nextElementSibling
+  ).toHaveTextContent(/8 USD.*10 USD/)
+  expect(
+    confirmation.getByText('You save').nextElementSibling
+  ).toHaveTextContent('2 USD')
+  expect(confirmation.getByText(name)).toHaveClass('wrap-anywhere')
 })
 
 test('returning from checkout waits for server confirmation and refreshes the balance once', async () => {

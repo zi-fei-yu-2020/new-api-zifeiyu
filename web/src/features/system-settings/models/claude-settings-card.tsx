@@ -38,6 +38,7 @@ import { Switch } from '@/components/ui/switch'
 
 import {
   SettingsForm,
+  SettingsFormGrid,
   SettingsSwitchContent,
   SettingsControlGroup,
   SettingsSwitchItem,
@@ -181,7 +182,7 @@ export function ClaudeSettingsCard({ defaultValues }: ClaudeSettingsCardProps) {
   }
 
   return (
-    <SettingsSection title={t('Claude')}>
+    <SettingsSection title={t('Claude')} className='max-w-6xl'>
       <Form {...form}>
         {/* eslint-disable-next-line react-hooks/refs */}
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)}>
@@ -189,61 +190,62 @@ export function ClaudeSettingsCard({ defaultValues }: ClaudeSettingsCardProps) {
             onSave={form.handleSubmit(onSubmit)}
             isSaving={updateOption.isPending}
           />
-          <FormField
-            control={form.control}
-            name='claude.model_headers_settings'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('Request Header Overrides')}</FormLabel>
-                <FormControl>
-                  <JsonCodeEditor
-                    value={field.value}
-                    onChange={field.onChange}
-                    name={field.name}
-                    onBlur={field.onBlur}
-                    textareaRef={field.ref}
-                    aria-invalid={Boolean(
-                      form.formState.errors.claude?.model_headers_settings
+          <SettingsFormGrid className='@3xl/settings:grid-cols-2 [&_[data-slot=form-description]]:wrap-anywhere [&_label]:wrap-anywhere'>
+            <FormField
+              control={form.control}
+              name='claude.model_headers_settings'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Request Header Overrides')}</FormLabel>
+                  <FormControl>
+                    <JsonCodeEditor
+                      value={field.value}
+                      onChange={field.onChange}
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      textareaRef={field.ref}
+                      aria-invalid={Boolean(
+                        form.formState.errors.claude?.model_headers_settings
+                      )}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {t(
+                      'Provide per-model header overrides as JSON. Useful for enabling beta features such as expanded context windows.'
                     )}
-                  />
-                </FormControl>
-                <FormDescription>
-                  {t(
-                    'Provide per-model header overrides as JSON. Useful for enabling beta features such as expanded context windows.'
-                  )}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <FormField
-            control={form.control}
-            name='claude.default_max_tokens'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('Default Max Tokens')}</FormLabel>
-                <FormControl>
-                  <JsonCodeEditor
-                    value={field.value}
-                    onChange={field.onChange}
-                    name={field.name}
-                    onBlur={field.onBlur}
-                    textareaRef={field.ref}
-                    aria-invalid={Boolean(
-                      form.formState.errors.claude?.default_max_tokens
-                    )}
-                  />
-                </FormControl>
-                <FormDescription>
-                  {t('Example')}{' '}
-                  {`{ "default": 8192, "claude-3-haiku-20240307": 4096, "claude-3-opus-20240229": 4096, "claude-3-7-sonnet-20250219-thinking": 8192 }`}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
+            <FormField
+              control={form.control}
+              name='claude.default_max_tokens'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Default Max Tokens')}</FormLabel>
+                  <FormControl>
+                    <JsonCodeEditor
+                      value={field.value}
+                      onChange={field.onChange}
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      textareaRef={field.ref}
+                      aria-invalid={Boolean(
+                        form.formState.errors.claude?.default_max_tokens
+                      )}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {t('Example')}{' '}
+                    {`{ "default": 8192, "claude-3-haiku-20240307": 4096, "claude-3-opus-20240229": 4096, "claude-3-7-sonnet-20250219-thinking": 8192 }`}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </SettingsFormGrid>
           <SettingsControlGroup>
             <FormField
               control={form.control}

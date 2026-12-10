@@ -497,18 +497,22 @@ function CodeSamplesSection(props: {
   })
 
   return (
-    <section>
+    <section className='bg-card min-w-0 rounded-xl border p-3 sm:p-4'>
       <SectionTitle icon={ScrollText}>{t('Code samples')}</SectionTitle>
 
       <div className='flex flex-wrap items-center gap-2'>
         {endpoints.length > 1 && (
-          <Tabs value={endpointType} onValueChange={setEndpointType}>
-            <TabsList className='bg-muted/40 h-8 p-0.5'>
+          <Tabs
+            value={endpointType}
+            onValueChange={setEndpointType}
+            className='max-w-full min-w-0'
+          >
+            <TabsList className='max-w-full flex-wrap group-data-horizontal/tabs:h-auto'>
               {endpoints.map((ep) => (
                 <TabsTrigger
                   key={ep.type}
                   value={ep.type}
-                  className='h-7 px-2.5 text-xs'
+                  className='max-w-full min-w-0 px-2 text-xs [overflow-wrap:anywhere] whitespace-normal'
                 >
                   {ep.type}
                 </TabsTrigger>
@@ -520,9 +524,9 @@ function CodeSamplesSection(props: {
         <Tabs
           value={lang}
           onValueChange={(v) => setLang(v as Lang)}
-          className='ml-auto'
+          className='max-w-full min-w-0 sm:ml-auto'
         >
-          <TabsList className='bg-muted/40 h-8 p-0.5'>
+          <TabsList className='max-w-full flex-wrap group-data-horizontal/tabs:h-auto'>
             {(Object.keys(LANG_LABELS) as Lang[]).map((l) => (
               <TabsTrigger key={l} value={l} className='h-7 px-2.5 text-xs'>
                 {LANG_LABELS[l]}
@@ -764,7 +768,7 @@ export function ModelDetailsApi(props: {
   endpointMap: Record<string, { path?: string; method?: string }>
 }) {
   return (
-    <div className='space-y-6'>
+    <div className='flex min-w-0 flex-col gap-4 sm:gap-6'>
       <CodeSamplesSection model={props.model} endpointMap={props.endpointMap} />
       <AuthSection />
       <SupportedParametersSection model={props.model} />

@@ -17,7 +17,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { Copy, ExternalLink, Loader2, RefreshCcw } from 'lucide-react'
+import {
+  ChevronDown,
+  Copy,
+  ExternalLink,
+  Loader2,
+  RefreshCcw,
+} from 'lucide-react'
 /*
 Copyright (C) 2023-2026 QuantumNous
 
@@ -47,7 +53,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
-import { Separator } from '@/components/ui/separator'
 import { handleServerError } from '@/lib/handle-server-error'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
@@ -164,12 +169,16 @@ export function ViewDetailsDialog({
       }
     >
       <div className='max-h-[calc(100dvh-8.5rem)] space-y-3 overflow-y-auto py-2 pr-1 sm:max-h-[72vh] sm:space-y-4'>
-        <div className='flex flex-wrap items-center justify-between gap-2'>
-          <div className='text-muted-foreground text-sm'>
-            {t('Deployment ID')}:{' '}
-            <span className='font-mono'>{deploymentId}</span>
-          </div>
-          <div className='grid grid-cols-2 gap-2 sm:flex sm:items-center'>
+        <div className='bg-secondary/30 flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border p-3'>
+          <dl className='min-w-0'>
+            <dt className='text-muted-foreground text-xs'>
+              {t('Deployment ID')}
+            </dt>
+            <dd className='text-foreground mt-0.5 font-mono text-sm wrap-anywhere'>
+              {deploymentId}
+            </dd>
+          </dl>
+          <div className='flex flex-wrap items-center gap-2'>
             <Button variant='outline' size='sm' onClick={handleCopyId}>
               <Copy className='mr-2 h-4 w-4' />
               {t('Copy')}
@@ -190,8 +199,6 @@ export function ViewDetailsDialog({
           </div>
         </div>
 
-        <Separator />
-
         {isDetailsLoading ? (
           <div className='flex items-center justify-center py-10'>
             <Loader2 className='text-muted-foreground h-6 w-6 animate-spin' />
@@ -204,39 +211,39 @@ export function ViewDetailsDialog({
         ) : null}
         {showDetailsContent ? (
           <>
-            <div className='grid gap-3 sm:grid-cols-2'>
-              <div className='rounded-lg border p-3'>
-                <div className='text-muted-foreground text-xs'>
-                  {t('Status')}
-                </div>
-                <div className='mt-1 font-medium'>
+            <dl className='bg-border grid min-w-0 grid-cols-2 gap-px overflow-hidden rounded-lg border'>
+              <div className='bg-card min-w-0 p-2.5 sm:p-3'>
+                <dt className='text-muted-foreground text-xs'>{t('Status')}</dt>
+                <dd className='mt-1 font-medium wrap-anywhere'>
                   {String(details?.status ?? '-')}
-                </div>
+                </dd>
               </div>
-              <div className='rounded-lg border p-3'>
-                <div className='text-muted-foreground text-xs'>
+              <div className='bg-card min-w-0 p-2.5 sm:p-3'>
+                <dt className='text-muted-foreground text-xs'>
                   {t('Hardware')}
-                </div>
-                <div className='mt-1 font-medium'>
+                </dt>
+                <dd className='mt-1 font-medium wrap-anywhere'>
                   {String(details?.brand_name ?? '')}{' '}
                   {String(details?.hardware_name ?? '')}
-                </div>
+                </dd>
               </div>
-              <div className='rounded-lg border p-3'>
-                <div className='text-muted-foreground text-xs'>
+              <div className='bg-card min-w-0 p-2.5 sm:p-3'>
+                <dt className='text-muted-foreground text-xs'>
                   {t('Total GPUs')}
-                </div>
-                <div className='mt-1 font-medium'>
+                </dt>
+                <dd className='mt-1 font-medium tabular-nums'>
                   {String(details?.total_gpus ?? details?.hardware_qty ?? '-')}
-                </div>
+                </dd>
               </div>
-              <div className='rounded-lg border p-3'>
-                <div className='text-muted-foreground text-xs'>
+              <div className='bg-card min-w-0 p-2.5 sm:p-3'>
+                <dt className='text-muted-foreground text-xs'>
                   {t('Containers')}
-                </div>
-                <div className='mt-1 font-medium'>{containers.length}</div>
+                </dt>
+                <dd className='mt-1 font-medium tabular-nums'>
+                  {containers.length}
+                </dd>
               </div>
-            </div>
+            </dl>
 
             {locations.length ? (
               <div className='rounded-lg border p-3'>
@@ -254,11 +261,11 @@ export function ViewDetailsDialog({
             ) : null}
 
             {containers.length ? (
-              <div className='rounded-lg border p-3'>
-                <div className='text-muted-foreground mb-2 text-xs'>
+              <div className='bg-card overflow-hidden rounded-lg border'>
+                <h3 className='bg-muted/40 px-3 py-2.5 text-sm font-semibold'>
                   {t('Containers')}
-                </div>
-                <div className='space-y-2'>
+                </h3>
+                <div className='divide-border divide-y border-t'>
                   {containers.map((c) => {
                     const id = c?.container_id
                     if (typeof id !== 'string' || !id) {
@@ -271,10 +278,12 @@ export function ViewDetailsDialog({
                     return (
                       <div
                         key={id}
-                        className='flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2'
+                        className='flex min-w-0 flex-wrap items-center justify-between gap-2 px-3 py-2'
                       >
                         <div className='min-w-0'>
-                          <div className='truncate font-mono text-sm'>{id}</div>
+                          <div className='font-mono text-sm wrap-anywhere'>
+                            {id}
+                          </div>
                           <div className='text-muted-foreground text-xs'>
                             {status ? `${t('Status')}: ${status}` : ''}
                           </div>
@@ -296,12 +305,23 @@ export function ViewDetailsDialog({
               </div>
             ) : null}
 
-            <Collapsible className='rounded-lg border p-3'>
-              <CollapsibleTrigger className='cursor-pointer text-sm font-medium'>
+            <Collapsible className='rounded-lg border'>
+              <CollapsibleTrigger
+                render={
+                  <Button
+                    variant='ghost'
+                    className='group/disclosure w-full justify-between px-3'
+                  />
+                }
+              >
                 {t('Raw JSON')}
+                <ChevronDown
+                  aria-hidden='true'
+                  className='size-4 group-aria-expanded/disclosure:rotate-180'
+                />
               </CollapsibleTrigger>
-              <CollapsibleContent>
-                <pre className='bg-muted text-foreground mt-3 max-h-[360px] overflow-auto rounded-md p-3 text-xs'>
+              <CollapsibleContent className='px-2 pb-2'>
+                <pre className='bg-muted text-foreground max-h-[360px] overflow-auto rounded-md p-3 text-xs'>
                   {payloadJson || '-'}
                 </pre>
               </CollapsibleContent>

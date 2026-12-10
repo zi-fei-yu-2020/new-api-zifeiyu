@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { IconBadge } from '@/components/ui/icon-badge'
+import { cn } from '@/lib/utils'
 
 import { ChangePasswordDialog } from './dialogs/change-password-dialog'
 import { DeleteAccountDialog } from './dialogs/delete-account-dialog'
@@ -56,17 +57,21 @@ export function AccountActionCard(props: AccountActionCardProps) {
     },
   }
   const action = actions[props.action]
+  const isDelete = props.action === 'delete'
   return (
     <>
       <Card
         data-card-hover='false'
-        className={`gap-0 py-0 ${props.action === 'delete' ? 'ring-destructive/30' : ''}`}
+        className={cn(
+          '@container/account-action gap-0 py-0',
+          isDelete && 'border-destructive/30'
+        )}
       >
-        <div className='flex items-center gap-3 px-3 py-2.5 sm:px-4'>
-          <IconBadge tone='neutral' size='sm'>
+        <div className='grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 px-3 py-3 sm:px-4 @lg/account-action:grid-cols-[auto_minmax(0,1fr)_fit-content(40%)] @lg/account-action:items-center'>
+          <IconBadge tone={isDelete ? 'destructive' : 'neutral'} size='sm'>
             <action.icon />
           </IconBadge>
-          <div className='min-w-0 flex-1 space-y-0.5'>
+          <div className='min-w-0 space-y-0.5 wrap-anywhere'>
             <p className='text-sm font-medium'>{action.title}</p>
             <p className='text-muted-foreground text-xs'>
               {action.description}
@@ -75,7 +80,8 @@ export function AccountActionCard(props: AccountActionCardProps) {
           <Button
             type='button'
             size='sm'
-            variant={props.action === 'delete' ? 'destructive' : 'outline'}
+            variant={isDelete ? 'destructive' : 'outline'}
+            className='col-start-2 h-auto min-h-11 max-w-full min-w-0 justify-self-start px-3 py-2 wrap-anywhere whitespace-normal @lg/account-action:col-start-3 @lg/account-action:min-h-9'
             onClick={() => setOpen(true)}
           >
             {action.title}

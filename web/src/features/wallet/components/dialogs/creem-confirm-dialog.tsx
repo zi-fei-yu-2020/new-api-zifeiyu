@@ -52,40 +52,56 @@ export function CreemConfirmDialog({
       title={t('Confirm Creem Purchase')}
       description={t('Review your purchase details before proceeding.')}
       contentClassName='max-sm:w-[calc(100vw-1.5rem)] sm:max-w-[425px]'
-      footerClassName='grid grid-cols-2 gap-2 sm:flex'
+      footerClassName='grid gap-2 min-[400px]:grid-cols-2 sm:flex'
       contentHeight='auto'
-      bodyClassName='space-y-4'
       footer={
         <>
           <Button
             variant='outline'
+            className='h-auto min-h-9 max-w-full py-1 whitespace-normal'
             onClick={() => onOpenChange(false)}
             disabled={processing}
           >
             {t('Cancel')}
           </Button>
-          <Button onClick={onConfirm} disabled={processing}>
-            {processing && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
+          <Button
+            className='h-auto min-h-9 max-w-full py-1 whitespace-normal'
+            onClick={onConfirm}
+            disabled={processing}
+          >
+            {processing && (
+              <Loader2 aria-hidden='true' className='size-4 animate-spin' />
+            )}
             {t('Confirm Payment')}
           </Button>
         </>
       }
     >
-      <div className='space-y-3 py-3 sm:space-y-4 sm:py-4'>
-        <div className='flex items-center justify-between'>
-          <span className='text-muted-foreground'>{t('Product')}</span>
-          <span className='font-medium'>{product.name}</span>
-        </div>
-        <div className='flex items-center justify-between'>
-          <span className='text-muted-foreground'>{t('Price')}</span>
-          <span className='text-primary font-medium'>
-            {formatCreemPrice(product.price, product.currency)}
-          </span>
-        </div>
-        <div className='flex items-center justify-between'>
-          <span className='text-muted-foreground'>{t('Quota')}</span>
-          <span className='font-medium'>{formatNumber(product.quota)}</span>
-        </div>
+      <div className='flex min-w-0 flex-col gap-2'>
+        <dl className='bg-primary/8 grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-baseline gap-3 rounded-lg p-3'>
+          <div className='min-w-0'>
+            <dt className='text-muted-foreground text-xs wrap-anywhere'>
+              {t('Product')}
+            </dt>
+            <dd className='mt-1 font-semibold wrap-anywhere'>{product.name}</dd>
+          </div>
+          <div className='min-w-0 text-end'>
+            <dt className='text-muted-foreground text-xs wrap-anywhere'>
+              {t('Price')}
+            </dt>
+            <dd className='mt-1 text-xl font-semibold wrap-anywhere tabular-nums'>
+              {formatCreemPrice(product.price, product.currency)}
+            </dd>
+          </div>
+        </dl>
+        <dl className='flex min-w-0 flex-wrap items-baseline justify-between gap-2 px-3 py-2'>
+          <dt className='text-muted-foreground min-w-0 wrap-anywhere'>
+            {t('Quota')}
+          </dt>
+          <dd className='ms-auto min-w-0 text-end font-medium wrap-anywhere tabular-nums'>
+            {formatNumber(product.quota)}
+          </dd>
+        </dl>
       </div>
     </Dialog>
   )

@@ -24,7 +24,13 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -178,11 +184,36 @@ test('without task plugins the page opens on the first kind that has plugins', a
   expect(screen.getByText('Relay')).toBeInTheDocument()
 })
 
-test('marketplace items are split by the same kinds', async () => {
+test('on a narrow short screen the installed list and pagination scroll together', async () => {
+  const matchMedia = window.matchMedia
+  vi.stubGlobal('matchMedia', (query: string) => {
+    const media = matchMedia(query)
+    return {
+      ...media,
+      matches:
+        media.matches ||
+        query === '(max-height: 560px)' ||
+        query === '(max-width: 640px)',
+    }
+  })
+  await renderPluginsPage('/task-plugins')
+  const panel = screen.getByRole('tabpanel', { name: 'Installed' })
+  expect(await within(panel).findByText('Kling')).toBeVisible()
+  expect(within(panel).getByRole('navigation', { name: 'Page' })).toBeVisible()
+  expect(panel.closest('.overflow-auto')).not.toBeNull()
+})
+
+test('marketplace items are split by the same kinds after keyboard navigation', async () => {
   const { router, user } = await renderPluginsPage('/task-plugins')
 
-  await user.click(await screen.findByRole('tab', { name: 'Marketplace' }))
+  expect(screen.getByRole('switch', { name: 'Enable plugins' })).toBeChecked()
+  screen.getByRole('tab', { name: 'Installed' }).focus()
+  await user.keyboard('{ArrowRight}{Enter}')
 
+  expect(screen.getByRole('tab', { name: 'Marketplace' })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
   expect(await screen.findByText('Vidu')).toBeInTheDocument()
   expect(screen.queryByText('Filter')).toBeNull()
   await user.click(screen.getByRole('button', { name: 'Request processing 1' }))

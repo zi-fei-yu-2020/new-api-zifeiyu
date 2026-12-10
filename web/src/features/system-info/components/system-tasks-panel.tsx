@@ -18,10 +18,10 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
 import { ListChecks, RefreshCw } from 'lucide-react'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ErrorState } from '@/components/error-state'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { listSystemTasks } from '@/features/system-settings/api'
@@ -29,12 +29,14 @@ import { createServerError } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
 
 import { SystemTaskHistory } from './system-task-history'
-import { SystemTasksTable } from './system-tasks-table'
+import { SystemTasksList } from './system-tasks-list'
 
 const ACTIVE_POLL_INTERVAL_MS = 8000
 
 export function SystemTasksPanel() {
   const { t } = useTranslation()
+  const titleId = useId()
+  const activeTasksTitleId = useId()
   const tasksQuery = useQuery({
     queryKey: ['system-info', 'system-tasks', 'active'],
     queryFn: async () => {
@@ -56,24 +58,22 @@ export function SystemTasksPanel() {
   const hasActiveTasks = activeTasks.length > 0
 
   return (
-    <section className='bg-card overflow-hidden rounded-lg border shadow-xs'>
-      <div className='flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5'>
-        <div className='min-w-0'>
-          <div className='flex items-center gap-2'>
-            <span className='bg-muted text-muted-foreground inline-flex size-7 items-center justify-center rounded-md'>
-              <ListChecks className='size-4' aria-hidden='true' />
-            </span>
-            <div className='min-w-0'>
-              <h3 className='text-sm font-semibold'>{t('System Tasks')}</h3>
-              <p className='text-muted-foreground mt-0.5 text-xs'>
-                {t(
-                  'Recent maintenance tasks running across instances and their execution status.'
-                )}
-              </p>
-            </div>
+    <section
+      aria-labelledby={titleId}
+      className='border-border min-w-0 space-y-4 border-t pt-5 sm:pt-6'
+    >
+      <header className='flex flex-wrap items-center justify-between gap-x-4 gap-y-3'>
+        <div className='flex min-w-0 items-start gap-3'>
+          <span className='bg-muted text-muted-foreground inline-flex size-9 shrink-0 items-center justify-center rounded-lg'>
+            <ListChecks className='size-4' aria-hidden='true' />
+          </span>
+          <div className='min-w-0'>
+            <h3 id={titleId} className='text-lg font-semibold tracking-tight'>
+              {t('System Tasks')}
+            </h3>
           </div>
         </div>
-        <div className='flex shrink-0 items-center gap-3'>
+        <div className='flex max-w-full flex-wrap items-center gap-2'>
           <span
             className='text-muted-foreground inline-flex items-center gap-1.5 text-xs'
             aria-live='polite'
@@ -81,7 +81,7 @@ export function SystemTasksPanel() {
             <span
               className={cn(
                 'size-1.5 rounded-full',
-                hasActiveTasks ? 'bg-emerald-500' : 'bg-muted-foreground/40'
+                hasActiveTasks ? 'bg-success' : 'bg-muted-foreground/40'
               )}
               aria-hidden='true'
             />
@@ -107,56 +107,56 @@ export function SystemTasksPanel() {
             {refreshing ? t('Refreshing...') : t('Refresh')}
           </Button>
         </div>
-      </div>
+      </header>
 
-      <div aria-busy={tasksQuery.isFetching}>
-        {loading && (
-          <div className='space-y-2 p-4 sm:p-5'>
-            <Skeleton className='h-9 w-full rounded-md' />
-            <Skeleton className='h-9 w-full rounded-md' />
-            <Skeleton className='h-9 w-full rounded-md' />
-            <Skeleton className='h-9 w-full rounded-md' />
-          </div>
-        )}
-        {!loading && tasksQuery.isError && (
-          <ErrorState
-            title={t('We could not load system tasks.')}
-            description={
-              tasksQuery.error instanceof Error
-                ? tasksQuery.error.message
-                : undefined
-            }
-            onRetry={() => {
-              void tasksQuery.refetch()
-            }}
-            className='min-h-[260px]'
-          />
-        )}
-        {!loading && !tasksQuery.isError && (
-          <div className='space-y-4 p-4 sm:p-5'>
-            <div>
-              <div className='mb-2 flex items-center justify-between gap-3'>
-                <div>
-                  <h4 className='text-sm font-medium'>{t('Active Tasks')}</h4>
-                  <p className='text-muted-foreground mt-0.5 text-xs'>
-                    {t('Tasks currently pending or running.')}
-                  </p>
-                </div>
-                <Badge variant='outline'>{activeTasks.length}</Badge>
-              </div>
+      <div className='min-w-0 space-y-5'>
+        <div aria-busy={tasksQuery.isFetching}>
+          {loading && (
+            <div className='space-y-2'>
+              <Skeleton className='h-9 w-full rounded-md' />
+              <Skeleton className='h-9 w-full rounded-md' />
+              <Skeleton className='h-9 w-full rounded-md' />
+              <Skeleton className='h-9 w-full rounded-md' />
+            </div>
+          )}
+          {!loading && tasksQuery.isError && (
+            <ErrorState
+              title={t('We could not load system tasks.')}
+              description={
+                tasksQuery.error instanceof Error
+                  ? tasksQuery.error.message
+                  : undefined
+              }
+              onRetry={() => {
+                void tasksQuery.refetch()
+              }}
+              className='min-h-[260px]'
+            />
+          )}
+          {!loading && !tasksQuery.isError && (
+            <div className='min-w-0 space-y-3'>
+              <h4
+                id={activeTasksTitleId}
+                className='text-sm font-semibold tracking-tight wrap-anywhere'
+              >
+                {t('Active Tasks')}
+              </h4>
               {activeTasks.length > 0 ? (
-                <SystemTasksTable tasks={activeTasks} />
+                <SystemTasksList
+                  tasks={activeTasks}
+                  labelledBy={activeTasksTitleId}
+                />
               ) : (
-                <div className='text-muted-foreground rounded-md border border-dashed px-4 py-6 text-center text-sm'>
+                <div className='bg-muted/45 text-muted-foreground rounded-lg px-4 py-6 text-center text-sm'>
                   {t('No active system tasks.')}
                 </div>
               )}
             </div>
-          </div>
-        )}
-      </div>
-      <div className='p-4 pt-0 sm:p-5 sm:pt-0'>
-        <SystemTaskHistory activeRefreshAt={tasksQuery.dataUpdatedAt} />
+          )}
+        </div>
+        <div className='border-border border-t pt-4 sm:pt-5'>
+          <SystemTaskHistory activeRefreshAt={tasksQuery.dataUpdatedAt} />
+        </div>
       </div>
     </section>
   )

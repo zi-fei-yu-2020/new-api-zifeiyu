@@ -109,6 +109,12 @@ For commercial licensing, please contact support@quantumnous.com
      * (defined in theme.css, swapped by `[data-theme-font='...']` blocks
      * in theme-presets.css). Defaults to the browser's sans-serif. */
     font-family: var(--font-body);
+    accent-color: var(--primary);
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary) 22%, var(--card));
+    color: var(--foreground);
   }
 
   /* Keep sticky headers stable while primitives lock body scrolling. */

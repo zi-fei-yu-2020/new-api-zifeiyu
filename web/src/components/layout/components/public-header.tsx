@@ -17,16 +17,26 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
+import { Menu, X } from 'lucide-react'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
+import { sideDrawerContentClassName } from '@/components/drawer-layout'
 import { LanguageSwitcher } from '@/components/language-switcher'
-import { NotificationPopover } from '@/components/notification-popover'
+import { NotificationCenter } from '@/components/notification-center'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Button } from '@/components/ui/button'
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useNotifications } from '@/hooks/use-notifications'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
 import { cn } from '@/lib/utils'
@@ -86,14 +96,17 @@ export function PublicHeader(props: PublicHeaderProps) {
     logoLoaded,
   } = useSystemConfig()
   const dynamicLinks = useTopNavLinks()
-  const notifications = useNotifications()
-  const routerState = useRouterState()
-  const pathname = routerState.location.pathname
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
 
   const user = auth.user
   const isAuthenticated = !!user
   const displaySiteName = customSiteName || systemName
-  const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
+  const links =
+    dynamicLinks.length > 0
+      ? dynamicLinks
+      : navLinks.map((link) => ({ ...link, title: t(link.title) }))
 
   let logoContent: ReactNode = (
     <HeaderLogo
@@ -108,8 +121,8 @@ export function PublicHeader(props: PublicHeaderProps) {
 
   let authContent = (
     <Button
-      size='sm'
-      className='bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-5 text-xs font-semibold tracking-[0.1em] uppercase'
+      size='lg'
+      className='px-4 font-semibold'
       render={<Link to='/sign-in' />}
     >
       {t('Sign in')}
@@ -126,13 +139,11 @@ export function PublicHeader(props: PublicHeaderProps) {
       if (mediaQuery.matches) setMobileOpen(false)
     }
 
-    document.body.style.overflow = 'hidden'
     closeForLargeScreen()
     mediaQuery.addEventListener('change', closeForLargeScreen)
 
     return () => {
       mediaQuery.removeEventListener('change', closeForLargeScreen)
-      document.body.style.overflow = ''
     }
   }, [mobileOpen])
 
@@ -188,7 +199,7 @@ export function PublicHeader(props: PublicHeaderProps) {
         }
         setAuthPromptSecondsLeft(AUTH_PROMPT_SECONDS)
         setAuthPromptTarget({
-          title: t(link.title),
+          title: link.title,
           href: link.href,
         })
         return
@@ -198,25 +209,25 @@ export function PublicHeader(props: PublicHeaderProps) {
         setMobileOpen(false)
       }
     },
-    [t]
+    []
   )
 
   return (
     <>
-      <header className='border-border bg-background/95 text-foreground supports-[backdrop-filter]:bg-background/85 fixed inset-x-0 top-0 z-50 h-16 border-b backdrop-blur'>
-        <div className='mx-auto flex h-full max-w-7xl items-center px-6 md:px-10'>
-          <nav className='grid h-14 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 xl:grid-cols-[auto_minmax(0,1fr)_auto]'>
+      <header className='border-border bg-card text-card-foreground fixed inset-x-0 top-0 z-50 h-(--app-header-height) border-b'>
+        <div className='mx-auto flex h-full max-w-7xl items-center px-3 sm:px-6 lg:px-8'>
+          <div className='grid h-full w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:gap-3 xl:grid-cols-[auto_minmax(0,1fr)_auto]'>
             {/* Logo */}
             <div className='@container/system-brand flex min-w-0 shrink-0 items-center gap-1 xl:min-w-36'>
               <Link
                 to={homeUrl}
-                className='group flex min-w-0 items-center gap-2.5'
+                className='focus-visible:outline-ring flex min-h-10 min-w-0 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2'
               >
-                <div className='flex size-7 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105'>
+                <div className='flex size-7 shrink-0 items-center justify-center'>
                   {logoContent}
                 </div>
                 <span
-                  className='text-foreground max-w-48 truncate text-sm font-semibold tracking-tight'
+                  className='max-w-48 truncate text-sm font-semibold tracking-tight'
                   title={displaySiteName}
                 >
                   {loading ? (
@@ -232,162 +243,102 @@ export function PublicHeader(props: PublicHeaderProps) {
             <PublicNavigation
               links={links}
               pathname={pathname}
-              className='col-start-2 row-start-1 px-4 lg:hidden xl:flex'
+              className='col-start-2 row-start-1 lg:hidden xl:flex'
               onNavigate={(link, event) => handleNavLinkClick(event, link)}
             />
 
-            {/* Desktop actions */}
-            <div className='col-start-3 row-start-1 hidden min-w-0 items-center justify-end gap-2 xl:flex'>
-              {(showLanguageSwitcher || showNotifications) && (
-                <div className='bg-border hidden h-4 w-px xl:block' />
-              )}
-
-              {showLanguageSwitcher && <LanguageSwitcher />}
-              {showNotifications && (
-                <NotificationPopover
-                  open={notifications.popoverOpen}
-                  onOpenChange={notifications.setPopoverOpen}
-                  unreadCount={notifications.unreadCount}
-                  activeTab={notifications.activeTab}
-                  onTabChange={notifications.setActiveTab}
-                  notice={notifications.notice}
-                  announcements={notifications.announcements}
-                  loading={notifications.loading}
-                />
-              )}
-
-              {showAuthButtons && (
-                <>
-                  <div className='bg-border hidden h-4 w-px xl:block' />
-                  {authContent}
-                </>
-              )}
-            </div>
-
-            {/* Mobile: compact actions + hamburger */}
-            <div className='col-start-2 row-start-1 flex shrink-0 items-center justify-end gap-2 xl:hidden'>
-              {showAuthButtons && !loading && isAuthenticated && (
-                <ProfileDropdown />
-              )}
-              <Button
-                type='button'
-                variant='ghost'
-                size='icon'
-                className='size-9'
-                onClick={() => setMobileOpen((v) => !v)}
-                aria-label={t('Toggle navigation menu')}
-                aria-expanded={mobileOpen}
-                aria-controls='public-mobile-navigation'
-              >
-                <div className='relative size-4'>
-                  <span
+            <div className='col-start-2 row-start-1 flex min-w-0 items-center justify-end gap-1 sm:gap-2 xl:col-start-3'>
+              <div className='flex min-w-0 items-center gap-1 sm:gap-2'>
+                {showLanguageSwitcher && (
+                  <div className='hidden xl:block'>
+                    <LanguageSwitcher />
+                  </div>
+                )}
+                {showNotifications && <NotificationCenter />}
+                {showAuthButtons && (
+                  <div
                     className={cn(
-                      'absolute inset-x-0 block h-[1.5px] origin-center bg-current transition-all duration-100',
-                      mobileOpen ? 'top-[7px] rotate-45' : 'top-[3px]'
+                      'min-w-0',
+                      (!isAuthenticated || loading) && 'hidden xl:block',
+                      (showLanguageSwitcher || showNotifications) &&
+                        'border-border xl:border-s xl:ps-2'
                     )}
-                  />
-                  <span
-                    className={cn(
-                      'absolute inset-x-0 top-[7px] block h-[1.5px] bg-current transition-all duration-100',
-                      mobileOpen ? 'scale-x-0 opacity-0' : 'opacity-100'
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      'absolute inset-x-0 block h-[1.5px] origin-center bg-current transition-all duration-100',
-                      mobileOpen ? 'top-[7px] -rotate-45' : 'top-[11px]'
-                    )}
-                  />
-                </div>
-              </Button>
-            </div>
-          </nav>
-        </div>
-      </header>
-
-      {/* Mobile full-screen overlay */}
-      <div
-        id='public-mobile-navigation'
-        role='dialog'
-        aria-modal={mobileOpen || undefined}
-        aria-label={t('Primary navigation')}
-        className={cn(
-          'fixed inset-0 z-40 bg-background text-foreground transition-opacity duration-100 xl:pointer-events-none xl:hidden',
-          mobileOpen
-            ? 'pointer-events-auto opacity-100'
-            : 'pointer-events-none opacity-0'
-        )}
-      >
-        <div className='flex h-full flex-col justify-between px-8 pt-20 pb-10'>
-          <nav className='flex flex-col gap-1'>
-            {links.map((link, i) => {
-              const isActive = pathname === link.href
-              const linkClassName = cn(
-                'flex items-center gap-3 border-b border-border py-4 font-mono text-sm tracking-[0.16em] uppercase transition-opacity duration-100',
-                mobileOpen
-                  ? 'translate-y-0 opacity-100'
-                  : 'translate-y-4 opacity-0',
-                isActive ? 'text-foreground' : 'text-muted-foreground',
-                link.disabled && 'pointer-events-none opacity-50'
-              )
-              const transitionStyle = {
-                transitionDelay: mobileOpen ? `${100 + i * 50}ms` : '0ms',
-              }
-              if (link.external) {
-                return (
-                  <a
-                    key={`${link.title}:${link.href}`}
-                    href={link.href}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    aria-disabled={link.disabled}
-                    tabIndex={link.disabled ? -1 : undefined}
-                    aria-current={isActive ? 'page' : undefined}
-                    onClick={(event) => handleNavLinkClick(event, link, true)}
-                    className={linkClassName}
-                    style={transitionStyle}
                   >
-                    {t(link.title)}
-                  </a>
-                )
-              }
-              return (
-                <Link
-                  key={`${link.title}:${link.href}`}
-                  to={link.href}
-                  disabled={link.disabled}
-                  aria-current={isActive ? 'page' : undefined}
-                  onClick={(event) => handleNavLinkClick(event, link, true)}
-                  className={linkClassName}
-                  style={transitionStyle}
+                    {authContent}
+                  </div>
+                )}
+              </div>
+              <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+                <SheetTrigger
+                  render={
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='icon-lg'
+                      className='size-11 sm:size-9 xl:hidden'
+                      aria-label={t('Toggle navigation menu')}
+                    />
+                  }
                 >
-                  {t(link.title)}
-                </Link>
-              )
-            })}
-          </nav>
-
-          <div
-            className={cn(
-              'flex flex-col gap-3 transition-all duration-500',
-              mobileOpen
-                ? 'translate-y-0 opacity-100'
-                : 'translate-y-4 opacity-0'
-            )}
-            style={{ transitionDelay: mobileOpen ? '250ms' : '0ms' }}
-          >
-            {showAuthButtons && (
-              <Link
-                to={isAuthenticated ? '/dashboard' : '/sign-in'}
-                onClick={() => setMobileOpen(false)}
-                className='bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-12 items-center justify-center border border-transparent px-6 font-mono text-xs tracking-[0.2em] uppercase'
-              >
-                {isAuthenticated ? t('Go to Dashboard') : t('Sign in')}
-              </Link>
-            )}
+                  <Menu aria-hidden='true' className='size-5' />
+                </SheetTrigger>
+                <SheetContent
+                  side='right'
+                  showCloseButton={false}
+                  className={sideDrawerContentClassName(
+                    'w-[min(22rem,calc(100%-1rem))] bg-card motion-reduce:transition-none'
+                  )}
+                >
+                  <SheetHeader className='shrink-0 flex-row items-center gap-1.5 px-3 py-2.5'>
+                    <SheetTitle className='min-w-0 flex-1 text-base leading-tight wrap-anywhere'>
+                      {t('Primary navigation')}
+                    </SheetTitle>
+                    {showLanguageSwitcher && <LanguageSwitcher />}
+                    <SheetClose
+                      render={
+                        <Button
+                          variant='ghost'
+                          size='icon-lg'
+                          className='size-11 sm:size-9'
+                          aria-label={t('Close')}
+                        />
+                      }
+                    >
+                      <X aria-hidden='true' className='size-4' />
+                    </SheetClose>
+                  </SheetHeader>
+                  <div className='min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2.5'>
+                    <PublicNavigation
+                      orientation='vertical'
+                      links={links}
+                      pathname={pathname}
+                      onNavigate={(link, event) =>
+                        handleNavLinkClick(event, link, true)
+                      }
+                    />
+                  </div>
+                  {showAuthButtons && (
+                    <SheetFooter className='shrink-0 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]'>
+                      <Button
+                        size='lg'
+                        className='h-auto min-h-11 w-full py-2 text-center font-semibold wrap-anywhere whitespace-normal'
+                        render={
+                          <Link
+                            to={isAuthenticated ? '/dashboard' : '/sign-in'}
+                          />
+                        }
+                        onClick={() => setMobileOpen(false)}
+                      >
+                        {isAuthenticated ? t('Go to Dashboard') : t('Sign in')}
+                      </Button>
+                    </SheetFooter>
+                  )}
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
         </div>
-      </div>
+      </header>
 
       <Dialog
         open={!!authPromptTarget}

@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { LayoutDashboard } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -30,7 +30,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { IconBadge } from '@/components/ui/icon-badge'
-import { Switch } from '@/components/ui/switch'
+import { SettingsSwitchField } from '@/features/system-settings/components/settings-form-layout'
 import { parseSidebarModulesAdmin } from '@/features/system-settings/maintenance/config'
 import { useStatus } from '@/hooks/use-status'
 import { api } from '@/lib/api'
@@ -53,6 +53,7 @@ type SectionDef = {
 
 export function SidebarModulesCard() {
   const { t } = useTranslation()
+  const controlsId = useId()
   const { status } = useStatus()
   const [loading, setLoading] = useState(false)
   const [config, setConfig] = useState<SidebarModulesConfig>({})
@@ -248,7 +249,10 @@ export function SidebarModulesCard() {
   if (!status) return null
 
   return (
-    <Card data-card-hover='false' className='gap-0 overflow-hidden py-0'>
+    <Card
+      data-card-hover='false'
+      className='@container/sidebar-preferences gap-0 py-0'
+    >
       <CardHeader className='border-b p-3 !pb-3 sm:p-5 sm:!pb-5'>
         <div className='flex items-center gap-3'>
           <IconBadge tone='info' size='title'>
@@ -256,7 +260,7 @@ export function SidebarModulesCard() {
           </IconBadge>
           <div className='min-w-0'>
             <CardTitle className='text-lg tracking-tight sm:text-xl'>
-              {t('Sidebar Personal Settings')}
+              <h2>{t('Sidebar Personal Settings')}</h2>
             </CardTitle>
             <CardDescription className='text-xs sm:text-sm'>
               {t('Customize sidebar display content')}
@@ -264,61 +268,52 @@ export function SidebarModulesCard() {
           </div>
         </div>
       </CardHeader>
-      <CardContent className='space-y-4 p-3 sm:space-y-5 sm:p-5'>
+      <CardContent className='grid gap-4 p-3 sm:gap-5 sm:p-5'>
         {visibleSectionDefs.map((section) => {
           const sectionEnabled = config[section.key]?.enabled !== false
           return (
-            <div
-              key={section.key}
-              className='bg-background/60 rounded-xl border p-3'
-            >
-              <div className='flex items-start justify-between gap-3'>
-                <div className='min-w-0'>
-                  <p className='text-sm font-medium'>{section.title}</p>
-                  <p className='text-muted-foreground text-xs'>
-                    {section.description}
-                  </p>
-                </div>
-                <Switch
-                  checked={sectionEnabled}
-                  onCheckedChange={(v) => toggleSection(section.key, v)}
-                />
-              </div>
-              <div className='mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1'>
+            <div key={section.key} className='grid min-w-0 gap-1'>
+              <SettingsSwitchField
+                controlId={`${controlsId}-${section.key}`}
+                label={section.title}
+                description={section.description}
+                className='border-border border-b px-2'
+                checked={sectionEnabled}
+                onCheckedChange={(v) => toggleSection(section.key, v)}
+              />
+              <div className='grid min-w-0 gap-x-5 px-2 @xl/sidebar-preferences:grid-cols-2'>
                 {section.modules.map((mod) => (
-                  <div
+                  <SettingsSwitchField
                     key={mod.key}
-                    className={`flex min-h-16 items-center justify-between rounded-lg border p-3 ${
-                      sectionEnabled ? '' : 'opacity-50'
-                    }`}
-                  >
-                    <div className='mr-2 min-w-0'>
-                      <p className='truncate text-sm font-medium'>
-                        {mod.title}
-                      </p>
-                      <p className='text-muted-foreground truncate text-xs'>
-                        {mod.description}
-                      </p>
-                    </div>
-                    <Switch
-                      checked={config[section.key]?.[mod.key] !== false}
-                      onCheckedChange={(v) =>
-                        toggleModule(section.key, mod.key, v)
-                      }
-                      disabled={!sectionEnabled}
-                    />
-                  </div>
+                    controlId={`${controlsId}-${section.key}-${mod.key}`}
+                    label={mod.title}
+                    description={mod.description}
+                    className='border-border border-b'
+                    checked={config[section.key]?.[mod.key] !== false}
+                    onCheckedChange={(v) =>
+                      toggleModule(section.key, mod.key, v)
+                    }
+                    disabled={!sectionEnabled}
+                  />
                 ))}
               </div>
             </div>
           )
         })}
 
-        <div className='flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end'>
-          <Button variant='outline' onClick={handleReset}>
+        <div className='border-border flex flex-col gap-2 border-t pt-4 sm:flex-row sm:flex-wrap sm:justify-end'>
+          <Button
+            variant='outline'
+            onClick={handleReset}
+            className='h-auto min-h-11 max-w-full px-3 py-2 wrap-anywhere whitespace-normal'
+          >
             {t('Reset to Default')}
           </Button>
-          <Button onClick={handleSave} disabled={loading}>
+          <Button
+            onClick={handleSave}
+            disabled={loading}
+            className='h-auto min-h-11 max-w-full px-3 py-2 wrap-anywhere whitespace-normal'
+          >
             {loading ? t('Saving...') : t('Save Changes')}
           </Button>
         </div>

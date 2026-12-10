@@ -22,6 +22,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { StatusBadge } from '@/components/status-badge'
+import { TruncatedText } from '@/components/truncated-text'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useMediaQuery } from '@/hooks'
 import { toIntlLocale } from '@/i18n/languages'
@@ -101,15 +102,19 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         ),
         enableSorting: false,
         enableHiding: false,
-        size: 40,
+        size: 32,
       },
       {
         accessorKey: 'name',
         header: t('Name'),
         cell: ({ row }) => (
-          <span className='font-medium'>{row.getValue('name')}</span>
+          <TruncatedText
+            text={row.getValue<string>('name')}
+            maxWidth='max-w-full'
+            className='font-semibold tracking-tight [contain:inline-size]'
+          />
         ),
-        size: 180,
+        size: 152,
         meta: { mobileTitle: true },
       },
       {
@@ -123,8 +128,10 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
             <StatusBadge
               label={t(statusConfig.label)}
               variant={statusConfig.variant}
+              type='text'
+              showDot
               copyable={false}
-              className='-ml-1.5'
+              className='text-foreground'
             />
           )
         },
@@ -132,7 +139,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
           if (!Array.isArray(value) || value.length === 0) return true
           return value.includes(String(row.getValue(id)))
         },
-        size: 120,
+        size: 88,
         meta: { mobileBadge: true },
       },
       {
@@ -141,15 +148,15 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         header: t('API Key'),
         cell: ({ row }) => <ApiKeyCell apiKey={row.original} />,
         enableSorting: false,
-        size: 260,
+        size: 204,
       },
       {
         id: 'quota',
         accessorKey: 'remain_quota',
         header: `${t('Quota')} (${quotaUnit})`,
         cell: ({ row }) => <ApiKeyQuotaCell apiKey={row.original} now={now} />,
-        size: 260,
-        minSize: 260,
+        size: 198,
+        minSize: 180,
       },
       {
         accessorKey: 'group',
@@ -166,7 +173,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
             />
           )
         },
-        size: 220,
+        size: 112,
         meta: { mobileHidden: true },
       },
       {
@@ -175,7 +182,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         header: t('Models'),
         cell: ({ row }) => <ModelLimitsCell apiKey={row.original} />,
         enableSorting: false,
-        size: 160,
+        size: 78,
         meta: { mobileHidden: true },
       },
       {
@@ -184,7 +191,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         header: t('IP Restriction'),
         cell: ({ row }) => <IpRestrictionsCell apiKey={row.original} />,
         enableSorting: false,
-        size: 160,
+        size: 105,
         meta: { mobileHidden: true },
       },
       {
@@ -192,9 +199,13 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         accessorKey: 'created_time',
         header: t('Time'),
         cell: ({ row }) => (
-          <ApiKeyActivityCell apiKey={row.original} now={now} />
+          <ApiKeyActivityCell
+            apiKey={row.original}
+            now={now}
+            layout='columns'
+          />
         ),
-        size: 220,
+        size: 146,
         meta: { mobileHidden: true },
       },
       {
@@ -208,7 +219,8 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
                 label={t('Never')}
                 variant='neutral'
                 copyable={false}
-                className='-ml-1.5'
+                type='text'
+                className='font-normal'
               />
             )
           }
@@ -220,13 +232,13 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
               justNowLabel={justNowLabel}
               className={
                 expiredTime * 1000 <= now
-                  ? 'text-destructive'
+                  ? 'text-destructive-emphasis font-medium'
                   : 'text-muted-foreground'
               }
             />
           )
         },
-        size: 180,
+        size: 90,
         meta: { mobileHidden: true },
       },
       {

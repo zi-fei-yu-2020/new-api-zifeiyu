@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -77,9 +77,8 @@ function isActiveLogCleanupTask(task: LogCleanupTask | null) {
  * The history log module of the log maintenance page. It deletes the logs
  * created before a chosen time as a background task and shows its progress.
  */
-export function HistoryLogCleanup() {
+export function HistoryLogCleanup(props: { headingId: string }) {
   const { t } = useTranslation()
-  const titleId = useId()
   const [purgeDate, setPurgeDate] = useState<Date | undefined>(() =>
     getDateDaysAgo(30)
   )
@@ -203,13 +202,17 @@ export function HistoryLogCleanup() {
   return (
     <div
       role='group'
-      aria-labelledby={titleId}
+      aria-labelledby={props.headingId}
       className='flex min-w-0 flex-col gap-4'
     >
       <div>
-        <h4 id={titleId} className='font-medium'>
+        <h3
+          id={props.headingId}
+          tabIndex={-1}
+          className='scroll-mt-4 text-base font-semibold wrap-anywhere'
+        >
           {t('Clean history logs')}
-        </h4>
+        </h3>
         <p className='text-muted-foreground mt-1 text-xs'>
           {t('Remove all log entries created before the selected timestamp.')}
         </p>

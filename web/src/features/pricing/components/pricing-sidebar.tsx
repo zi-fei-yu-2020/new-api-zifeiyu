@@ -53,6 +53,7 @@ type FilterSectionProps = {
   value: string
   options: FilterOption[]
   onChange: (value: string) => void
+  rows?: boolean
 }
 
 export interface PricingSidebarProps {
@@ -73,6 +74,7 @@ export interface PricingSidebarProps {
   models: PricingModel[]
   hasActiveFilters: boolean
   onClearFilters: () => void
+  embedded?: boolean
   className?: string
 }
 
@@ -84,35 +86,48 @@ function formatGroupRatio(ratio: number | undefined): string | undefined {
   return `x${formatted}`
 }
 
-function FilterChip(props: {
+function FilterButton(props: {
   option: FilterOption
   active: boolean
   onClick: () => void
+  row?: boolean
 }) {
+  const detail = props.option.suffix ?? props.option.count
+
   return (
     <Button
       type='button'
-      variant={props.active ? 'secondary' : 'outline'}
+      variant={props.row ? 'ghost' : 'outline'}
       size='sm'
       onClick={props.onClick}
       aria-pressed={props.active}
-      className='h-auto max-w-full gap-1.5 px-2 py-1 text-xs'
+      aria-label={
+        detail == null ? undefined : `${props.option.label} ${detail}`
+      }
+      className={cn(
+        'min-h-7 max-w-full min-w-0 gap-1.5 px-2 text-xs aria-pressed:border-primary/25 aria-pressed:bg-secondary aria-pressed:font-semibold aria-pressed:text-secondary-foreground aria-pressed:hover:bg-secondary',
+        props.row && 'w-full justify-start'
+      )}
       title={props.option.label}
     >
       {props.option.icon && (
-        <span className='shrink-0'>{props.option.icon}</span>
+        <span aria-hidden='true' className='shrink-0'>
+          {props.option.icon}
+        </span>
       )}
-      <span className='truncate'>{props.option.label}</span>
-      {(props.option.suffix || props.option.count != null) && (
+      <span
+        className={cn('min-w-0 truncate', props.row && 'flex-1 text-start')}
+      >
+        {props.option.label}
+      </span>
+      {detail != null && (
         <span
           className={cn(
-            'rounded-md px-1.5 py-0.5 text-[12px]',
-            props.active
-              ? 'bg-background text-foreground'
-              : 'bg-muted text-muted-foreground'
+            'shrink-0 text-[11px] tabular-nums',
+            !props.row && 'border-border border-s ps-1.5'
           )}
         >
-          {props.option.suffix ?? props.option.count}
+          {detail}
         </span>
       )}
     </Button>
@@ -123,22 +138,26 @@ function FilterSection(props: FilterSectionProps) {
   return (
     <Collapsible
       defaultOpen
-      className='border-border/70 border-b pb-3 last:border-b-0'
+      className='border-border/70 border-b pb-2.5 last:border-b-0 last:pb-0'
     >
-      <CollapsibleTrigger className='group flex w-full items-center justify-between py-2.5 text-left'>
-        <span className='text-foreground text-sm font-semibold'>
+      <CollapsibleTrigger className='group focus-visible:outline-ring flex w-full min-w-0 items-center justify-between gap-2 rounded-md py-2 text-start focus-visible:outline-2'>
+        <span className='text-foreground min-w-0 text-sm font-semibold wrap-anywhere'>
           {props.title}
         </span>
-        <ChevronDown className='text-muted-foreground size-4 transition-transform group-data-[panel-open]:rotate-180' />
+        <ChevronDown
+          aria-hidden='true'
+          className='text-muted-foreground size-4 shrink-0 group-data-[panel-open]:rotate-180 motion-safe:transition-transform'
+        />
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div className='flex flex-wrap gap-1.5'>
+        <div className={props.rows ? 'grid gap-0.5' : 'flex flex-wrap gap-1.5'}>
           {props.options.map((option) => (
-            <FilterChip
+            <FilterButton
               key={option.value}
               option={option}
               active={props.value === option.value}
               onClick={() => props.onChange(option.value)}
+              row={props.rows}
             />
           ))}
         </div>
@@ -259,13 +278,28 @@ export const PricingSidebar = memo(function PricingSidebar(
   ]
 
   return (
-    <aside className={cn('bg-card rounded-xl border p-3', props.className)}>
-      <div className='mb-2.5 flex items-center justify-between gap-2'>
-        <div>
-          <h2 className='text-foreground text-sm font-bold'>{t('Filter')}</h2>
-          <p className='text-muted-foreground mt-1 text-xs'>
-            {t('Refine models by provider, group, type, and tags.')}
-          </p>
+    <aside
+      aria-label={t('Filter')}
+      className={cn('bg-card min-w-0 rounded-xl border p-3.5', props.className)}
+    >
+      <div className='border-border/70 mb-1 flex items-start justify-between gap-2 border-b pb-3'>
+        <div className='min-w-0 flex-1'>
+          {!props.embedded && (
+            <>
+              <h2 className='text-foreground font-semibold'>{t('Filter')}</h2>
+              <p className='text-muted-foreground mt-1 text-xs leading-relaxed'>
+                {t('Refine models by provider, group, type, and tags.')}
+              </p>
+            </>
+          )}
+          {props.hasActiveFilters && (
+            <Badge
+              variant='secondary'
+              className='mt-1.5 h-auto max-w-full wrap-anywhere whitespace-normal'
+            >
+              {t('Filters active')}
+            </Badge>
+          )}
         </div>
         <Button
           type='button'
@@ -280,24 +314,20 @@ export const PricingSidebar = memo(function PricingSidebar(
         </Button>
       </div>
 
-      {props.hasActiveFilters && (
-        <Badge variant='secondary' className='mb-3'>
-          {t('Filters active')}
-        </Badge>
-      )}
-
-      <div className='space-y-1'>
+      <div className='flex flex-col gap-1'>
         <FilterSection
           title={t('Groups')}
           value={props.groupFilter}
           options={groupOptions}
           onChange={props.onGroupChange}
+          rows
         />
         <FilterSection
           title={t('All Vendors')}
           value={props.vendorFilter}
           options={vendorOptions}
           onChange={props.onVendorChange}
+          rows
         />
         <FilterSection
           title={t('Model Tags')}

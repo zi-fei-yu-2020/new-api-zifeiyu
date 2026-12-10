@@ -72,12 +72,13 @@ export function BepusdtCheckoutDialog(props: BepusdtCheckoutDialogProps) {
         'Choose a currency and network to pay. Your balance updates after payment is confirmed.'
       )}
       contentClassName='max-sm:w-[calc(100vw-1rem)] sm:max-w-3xl'
-      footerClassName='flex flex-wrap items-center sm:justify-between'
+      footerClassName='flex flex-wrap items-stretch sm:items-center sm:justify-between'
       footer={
         <>
           {!finished && (
             <Button
               variant='outline'
+              className='h-auto min-h-9 max-w-full py-1 whitespace-normal'
               role='link'
               render={
                 <a
@@ -88,21 +89,25 @@ export function BepusdtCheckoutDialog(props: BepusdtCheckoutDialogProps) {
               }
               nativeButton={false}
             >
-              <ExternalLink className='size-4' />
+              <ExternalLink aria-hidden='true' className='size-4' />
               {t('Open in new tab')}
             </Button>
           )}
-          <div className='flex gap-2'>
+          <div className='flex max-w-full min-w-0 flex-wrap gap-2'>
             {!finished && (
               <Button
                 variant='outline'
+                className='h-auto min-h-9 max-w-full flex-1 py-1 whitespace-normal sm:flex-none'
                 disabled={props.refreshing}
                 onClick={props.onRefresh}
               >
                 {t('Refresh')}
               </Button>
             )}
-            <Button onClick={() => props.onOpenChange(false)}>
+            <Button
+              className='h-auto min-h-9 max-w-full flex-1 py-1 whitespace-normal sm:flex-none'
+              onClick={() => props.onOpenChange(false)}
+            >
               {t('Close')}
             </Button>
           </div>
@@ -111,15 +116,21 @@ export function BepusdtCheckoutDialog(props: BepusdtCheckoutDialogProps) {
     >
       <div className='flex min-w-0 flex-col gap-3'>
         {finished || returned || !canEmbed ? (
-          <div className='flex min-h-48 flex-col items-center justify-center gap-3 px-4 text-center'>
+          <div className='flex min-h-32 min-w-0 flex-col items-center justify-center gap-3 px-3 text-center wrap-anywhere'>
             {props.status === 'success' && (
-              <CheckCircle2 className='text-success size-10' />
+              <CheckCircle2
+                aria-hidden='true'
+                className='text-success size-7'
+              />
             )}
             <p role='status'>{props.message}</p>
           </div>
         ) : (
           <>
-            <p className='text-muted-foreground text-sm' role='status'>
+            <p
+              className='text-muted-foreground text-sm wrap-anywhere'
+              role='status'
+            >
               {props.message}
             </p>
             <iframe

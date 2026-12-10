@@ -50,7 +50,7 @@ export function ApiInfoPanel() {
     <PanelWrapper
       title={
         <span className='flex items-center gap-2'>
-          <span className='flex size-7 shrink-0 items-center justify-center border border-black/15 bg-white text-black'>
+          <span className='border-border bg-secondary text-secondary-foreground flex size-7 shrink-0 items-center justify-center rounded-md border'>
             <Route className='size-3.5' />
           </span>
           {t('API Info')}
@@ -68,9 +68,7 @@ export function ApiInfoPanel() {
           {list.map((item: ApiInfoItem, idx: number) => (
             <div
               key={item.url}
-              className={
-                idx < list.length - 1 ? 'border-b border-black/10' : ''
-              }
+              className={idx < list.length - 1 ? 'border-border border-b' : ''}
             >
               <ApiInfoItemComponent
                 item={item}

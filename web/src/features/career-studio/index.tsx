@@ -16,10 +16,21 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { BriefcaseBusiness } from 'lucide-react'
+import {
+  BriefcaseBusiness,
+  CircleUserRound,
+  ClipboardList,
+  FileText,
+  ListChecks,
+  MessageCircle,
+  Mic,
+  Phone,
+  Wrench,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -36,17 +47,22 @@ import { CareerVoiceField } from './components/voice-field'
 import { useCareerModel } from './hooks/use-career'
 import { useCareerTts } from './hooks/use-career-tts'
 
+import './studio.css'
+
 const TABS = [
-  { value: 'today', label: 'Today' },
-  { value: 'board', label: 'Applications' },
-  { value: 'jd', label: 'Resume match' },
-  { value: 'interview', label: 'Mock interview' },
-  { value: 'review', label: 'Debrief' },
-  { value: 'chat', label: 'Ask the coach' },
-  { value: 'tools', label: 'Free tools' },
-  { value: 'profile', label: 'Profile' },
+  { value: 'today', label: 'Today', icon: ListChecks },
+  { value: 'board', label: 'Applications', icon: BriefcaseBusiness },
+  { value: 'jd', label: 'Resume match', icon: FileText },
+  { value: 'interview', label: 'Mock interview', icon: Mic },
+  { value: 'review', label: 'Debrief', icon: ClipboardList },
+  { value: 'chat', label: 'Ask the coach', icon: MessageCircle },
+  { value: 'tools', label: 'Free tools', icon: Wrench },
+  { value: 'profile', label: 'Profile', icon: CircleUserRound },
 ] as const
 type CareerTab = (typeof TABS)[number]['value']
+
+const tabPanelClassName =
+  'career-tool-panel @container/career-panel min-w-0 rounded-lg focus-visible:ring-2 focus-visible:ring-ring'
 
 export function CareerStudio() {
   const user = useAuthStore((state) => state.auth.user)
@@ -63,51 +79,48 @@ function CareerWorkspaceView() {
   const [reviewCompany, setReviewCompany] = useState('')
 
   return (
-    <div className='mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8'>
-      <header className='flex flex-wrap items-end justify-between gap-4 border-b-2 border-black pb-5'>
-        <div>
-          <p className='text-muted-foreground mb-2 text-xs font-medium'>
-            {t('Job-search workspace')}
-          </p>
-          <h1 className='font-serif text-4xl font-medium tracking-tight sm:text-5xl'>
-            {t('Career Studio')}
-          </h1>
-          <p className='text-muted-foreground mt-3 max-w-2xl text-sm'>
-            {t(
-              'A job-search companion for new graduates: tailor your resume, rehearse interviews, track applications and get through the pressure.'
-            )}
-          </p>
-        </div>
-        <div className='flex items-center gap-2 text-xs'>
-          <BriefcaseBusiness className='size-4' aria-hidden='true' />
+    <div className='@container/career mx-auto grid w-full max-w-7xl gap-4 px-4 pt-5 pb-8 sm:gap-5 sm:px-8 sm:pt-7'>
+      <header className='career-heading'>
+        <h1
+          id='career-studio-title'
+          className='text-2xl leading-tight font-semibold tracking-tight sm:text-3xl'
+        >
+          {t('Career Studio')}
+        </h1>
+        <div className='text-muted-foreground flex w-fit max-w-full items-center gap-2 text-xs leading-relaxed'>
+          <Phone className='size-3.5 shrink-0' aria-hidden='true' />
           <span>{t('Need to talk? Call 12356')}</span>
         </div>
       </header>
 
-      <div className='grid gap-4 sm:grid-cols-2'>
-        <CareerModelField state={modelState} />
-        <CareerVoiceField tts={ttsState} />
-      </div>
-
       <Tabs
         value={tab}
+        className='career-workbench min-w-0 wrap-anywhere'
         onValueChange={(value) => {
           // Reading aloud belongs to the visible tab.
           ttsState.stop()
           setTab(value as CareerTab)
         }}
       >
-        <TabsList className='h-auto flex-wrap'>
+        <TabsList
+          aria-labelledby='career-studio-title'
+          className='career-tool-list'
+        >
           {TABS.map((item) => (
-            <TabsTrigger key={item.value} value={item.value}>
-              {t(item.label)}
+            <TabsTrigger
+              key={item.value}
+              value={item.value}
+              className='min-h-11 min-w-0 px-1.5 text-[0.8125rem] text-balance whitespace-normal'
+            >
+              <item.icon aria-hidden='true' />
+              <span>{t(item.label)}</span>
             </TabsTrigger>
           ))}
         </TabsList>
-        <TabsContent value='today' className='pt-4'>
+        <TabsContent value='today' className={tabPanelClassName}>
           <TodayPanel modelState={modelState} />
         </TabsContent>
-        <TabsContent value='board' className='pt-4'>
+        <TabsContent value='board' className={tabPanelClassName}>
           <BoardPanel
             onAnalyse={(value) => {
               setJd(value)
@@ -119,13 +132,13 @@ function CareerWorkspaceView() {
             }}
           />
         </TabsContent>
-        <TabsContent value='jd' className='pt-4'>
+        <TabsContent value='jd' className={tabPanelClassName}>
           <JdPanel modelState={modelState} jd={jd} onJdChange={setJd} />
         </TabsContent>
-        <TabsContent value='interview' className='pt-4'>
+        <TabsContent value='interview' className={tabPanelClassName}>
           <InterviewPanel modelState={modelState} ttsState={ttsState} />
         </TabsContent>
-        <TabsContent value='review' className='pt-4'>
+        <TabsContent value='review' className={tabPanelClassName}>
           <ReviewPanel
             modelState={modelState}
             ttsState={ttsState}
@@ -133,15 +146,27 @@ function CareerWorkspaceView() {
             onCompanyChange={setReviewCompany}
           />
         </TabsContent>
-        <TabsContent value='chat' className='pt-4'>
+        <TabsContent value='chat' className={tabPanelClassName}>
           <ChatPanel modelState={modelState} ttsState={ttsState} />
         </TabsContent>
-        <TabsContent value='tools' className='pt-4'>
+        <TabsContent value='tools' className={tabPanelClassName}>
           <ToolsPanel modelState={modelState} />
         </TabsContent>
-        <TabsContent value='profile' className='pt-4'>
+        <TabsContent value='profile' className={tabPanelClassName}>
           <ProfilePanel />
         </TabsContent>
+        <Card
+          role='complementary'
+          aria-labelledby='career-model-label career-voice-title'
+          className='career-settings min-w-0 gap-4 self-start overflow-visible'
+        >
+          <CardContent className='min-w-0'>
+            <CareerModelField state={modelState} />
+          </CardContent>
+          <CardContent className='border-border @container/voice min-w-0 border-t pt-4'>
+            <CareerVoiceField tts={ttsState} />
+          </CardContent>
+        </Card>
       </Tabs>
     </div>
   )

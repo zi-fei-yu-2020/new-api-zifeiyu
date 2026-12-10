@@ -175,7 +175,15 @@ describe('administrator update entry', () => {
     buttons[0].focus()
     await user.keyboard('{Enter}')
     const dialog = await screen.findByRole('dialog', { name: 'System updates' })
-    expect(await within(dialog).findByText(release.body)).toBeInTheDocument()
+    const releaseNotes = await within(dialog).findByText(release.body)
+    const checkAgain = within(dialog).getByRole('button', {
+      name: 'Check again',
+    })
+    const footer = checkAgain.closest('[data-slot="dialog-footer"]')
+    expect(footer).toContainElement(
+      within(dialog).getByRole('link', { name: 'Go to GitHub' })
+    )
+    expect(footer).not.toContainElement(releaseNotes)
     expect(within(dialog).getByText('Pre-release')).toBeInTheDocument()
     expect(within(dialog).getByText('Published at')).toBeInTheDocument()
     expect(

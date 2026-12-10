@@ -38,7 +38,7 @@ export function ReferenceUpload(props: ReferenceUploadProps) {
 
   return (
     <div className='space-y-3'>
-      <div className='flex items-center justify-between gap-3'>
+      <div className='flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1'>
         <label htmlFor='studio-reference' className='text-sm font-semibold'>
           {t('Reference image')}
         </label>
@@ -63,19 +63,17 @@ export function ReferenceUpload(props: ReferenceUploadProps) {
         }}
       />
       {props.image ? (
-        <div className='flex items-center gap-3 border border-neutral-200 p-3'>
+        <div className='border-border bg-card flex items-center gap-2 rounded-lg border p-2'>
           <img
             src={props.image.url}
             alt={t('Reference image')}
-            className='size-16 shrink-0 object-cover'
+            className='size-12 shrink-0 rounded-sm object-cover'
           />
           <div className='min-w-0 flex-1'>
-            <p className='truncate text-xs' title={props.image.file.name}>
-              {props.image.file.name}
-            </p>
+            <p className='text-xs wrap-anywhere'>{props.image.file.name}</p>
             <Button
               variant='ghost'
-              className='mt-1 h-11 px-0 text-xs'
+              className='mt-1 h-auto min-h-11 max-w-full px-1 text-xs whitespace-normal'
               onClick={() => input.current?.click()}
             >
               <Replace size={14} aria-hidden='true' />
@@ -95,7 +93,7 @@ export function ReferenceUpload(props: ReferenceUploadProps) {
       ) : (
         <Button
           variant='outline'
-          className='h-auto min-h-32 w-full flex-col gap-3 border-dashed border-neutral-300 py-6 text-sm hover:bg-neutral-50'
+          className='border-input h-auto min-h-20 w-full gap-2 border-dashed px-3 py-3 text-start text-sm whitespace-normal'
           onClick={() => input.current?.click()}
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => {
@@ -112,7 +110,7 @@ export function ReferenceUpload(props: ReferenceUploadProps) {
         {t('PNG, JPG or WebP, up to 10 MB.')}
       </p>
       {props.error && (
-        <p role='alert' className='text-xs leading-relaxed'>
+        <p role='alert' className='text-destructive text-xs leading-relaxed'>
           {t(props.error)}
         </p>
       )}

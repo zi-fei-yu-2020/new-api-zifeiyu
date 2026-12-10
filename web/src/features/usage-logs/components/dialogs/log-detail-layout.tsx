@@ -19,7 +19,6 @@ For commercial licensing, please contact support@quantumnous.com
 import type { ReactNode } from 'react'
 
 import { IconBadge, type IconBadgeTone } from '@/components/ui/icon-badge'
-import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 
 export function DetailRow(props: {
@@ -56,11 +55,11 @@ export function DetailSection(props: {
   const isDanger = props.variant === 'danger'
   const iconTone = isDanger ? 'destructive' : props.iconTone
   return (
-    <div className='min-w-0 space-y-1.5'>
-      <Label
+    <section className='grid min-w-0 gap-2'>
+      <h3
         className={cn(
-          'flex items-center gap-1.5 text-xs font-semibold',
-          isDanger && 'text-red-500'
+          'flex items-center gap-1.5 text-sm font-semibold wrap-anywhere',
+          isDanger && 'text-destructive'
         )}
       >
         {props.icon && (
@@ -69,15 +68,15 @@ export function DetailSection(props: {
           </IconBadge>
         )}
         {props.label}
-      </Label>
+      </h3>
       <div
         className={cn(
-          'min-w-0 space-y-1 overflow-hidden rounded-md border p-2.5 max-sm:p-2',
-          isDanger ? 'border-red-200 bg-red-50' : 'bg-muted/30'
+          'border-border grid min-w-0 gap-1.5 rounded-lg border p-2.5 sm:p-3',
+          isDanger ? 'border-destructive/30 bg-destructive/5' : 'bg-muted/25'
         )}
       >
         {props.children}
       </div>
-    </div>
+    </section>
   )
 }

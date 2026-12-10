@@ -29,7 +29,7 @@ import type { RequestPluginScope } from '../types'
 /** One labeled line of the scope: icons and names, wrapping. */
 function ScopeLine(props: { label: string; children: React.ReactNode }) {
   return (
-    <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
+    <div className='flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1'>
       <span className='text-muted-foreground shrink-0'>{props.label}</span>
       {props.children}
     </div>
@@ -52,9 +52,16 @@ export function PluginScopeSummary(props: {
           <span>{t('All channels')}</span>
         ) : (
           props.scope.channel_types.map((type) => (
-            <span key={type} className='inline-flex items-center gap-1.5'>
-              <ChannelTypeLogo type={type} size={16} />
-              {t(getChannelTypeLabel(type))}
+            <span
+              key={type}
+              className='inline-flex max-w-full min-w-0 items-center gap-1.5'
+            >
+              <span aria-hidden='true' className='inline-flex shrink-0'>
+                <ChannelTypeLogo type={type} size={16} />
+              </span>
+              <span className='min-w-0 wrap-anywhere'>
+                {t(getChannelTypeLabel(type))}
+              </span>
             </span>
           ))
         )}
@@ -66,13 +73,16 @@ export function PluginScopeSummary(props: {
           props.scope.models.map((model) => {
             const provider = resolveModelProvider(model)
             return (
-              <span key={model} className='inline-flex items-center gap-1.5'>
+              <span
+                key={model}
+                className='inline-flex max-w-full min-w-0 items-center gap-1.5'
+              >
                 {provider && (
-                  <span aria-hidden='true' className='inline-flex'>
+                  <span aria-hidden='true' className='inline-flex shrink-0'>
                     {getLobeIcon(provider.icon, 16)}
                   </span>
                 )}
-                {model}
+                <span className='min-w-0 wrap-anywhere'>{model}</span>
               </span>
             )
           })

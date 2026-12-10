@@ -32,12 +32,10 @@ export function getMessageContentStyles() {
     'group-[.is-user]:rounded-br-md',
     'group-[.is-user]:border',
     'group-[.is-user]:border-border/70',
-    'group-[.is-user]:bg-muted/70',
+    'group-[.is-user]:bg-secondary/55',
+    'group-[.is-user]:text-card-foreground',
     'group-[.is-user]:px-4',
     'group-[.is-user]:py-2.5',
-    'group-[.is-user]:text-foreground',
-    'group-[.is-user]:shadow-sm',
-    'group-[.is-user]:shadow-black/5',
 
     // Assistant response: flat reading surface using the active UI font axis.
     'group-[.is-assistant]:bg-transparent',
@@ -45,12 +43,13 @@ export function getMessageContentStyles() {
     'group-[.is-assistant]:rounded-none',
     'group-[.is-assistant]:overflow-visible',
     'group-[.is-assistant]:[font-family:var(--font-body)]',
-    'group-[.is-assistant]:text-foreground/90',
+    'group-[.is-assistant]:text-card-foreground',
 
     // Preferred readable widths and wrapping
     'text-[0.95rem]',
     'leading-6',
-    'break-words',
+    'min-w-0',
+    'wrap-anywhere',
     'whitespace-pre-wrap',
     'sm:text-[0.975rem]',
     'sm:leading-7',

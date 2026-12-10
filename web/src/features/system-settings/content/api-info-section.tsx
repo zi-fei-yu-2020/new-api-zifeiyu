@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, Trash2, Save } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -62,9 +62,9 @@ import {
 import { getBgColorClass } from '@/lib/colors'
 import { handleServerError } from '@/lib/handle-server-error'
 
-import { SettingsSwitchField } from '../components/settings-form-layout'
 import { SettingsSection } from '../components/settings-section'
 import { useUpdateOption } from '../hooks/use-update-option'
+import { SettingsCollectionToolbar } from './settings-collection-toolbar'
 
 type ApiInfo = {
   id: number
@@ -265,42 +265,38 @@ export function ApiInfoSection({ enabled, data }: ApiInfoSectionProps) {
 
   return (
     <SettingsSection title={t('API Addresses')}>
-      <div className='space-y-4'>
-        <div className='flex flex-wrap items-center justify-between gap-2'>
-          <div className='flex flex-wrap items-center gap-2'>
-            <Button onClick={handleAdd} size='sm'>
-              <Plus className='mr-2 h-4 w-4' />
-              {t('Add API')}
-            </Button>
-            <Button
-              onClick={handleBatchDelete}
-              size='sm'
-              variant='destructive'
-              disabled={selectedIds.length === 0}
-            >
-              <Trash2 className='mr-2 h-4 w-4' />
-              {t('Delete (')}
-              {selectedIds.length})
-            </Button>
-            <Button
-              onClick={handleSaveAll}
-              size='sm'
-              variant='secondary'
-              disabled={!hasChanges || updateOption.isPending}
-            >
-              <Save className='mr-2 h-4 w-4' />
-              {updateOption.isPending ? t('Saving...') : t('Save Settings')}
-            </Button>
-          </div>
-          <SettingsSwitchField
-            checked={isEnabled}
-            onCheckedChange={handleToggleEnabled}
-            label={t('Enabled')}
-            className='py-0'
-          />
-        </div>
+      <div className='border-border min-w-0 rounded-lg border'>
+        <SettingsCollectionToolbar
+          enabled={isEnabled}
+          hasChanges={hasChanges}
+          isSaving={updateOption.isPending}
+          onEnabledChange={handleToggleEnabled}
+          onSave={handleSaveAll}
+        >
+          <Button onClick={handleAdd} size='sm'>
+            <Plus data-icon='inline-start' aria-hidden='true' />
+            {t('Add API')}
+          </Button>
+          <Button
+            onClick={handleBatchDelete}
+            size='sm'
+            variant='destructive'
+            disabled={selectedIds.length === 0}
+          >
+            <Trash2 data-icon='inline-start' aria-hidden='true' />
+            {t('Delete (')}
+            {selectedIds.length})
+          </Button>
+        </SettingsCollectionToolbar>
 
         <StaticDataTable
+          containerProps={{
+            role: 'region',
+            'aria-label': t('API Addresses'),
+            tabIndex: 0,
+          }}
+          tableProps={{ withContainer: false }}
+          className='focus-visible:outline-ring overflow-x-auto rounded-none rounded-b-lg border-0 focus-visible:outline-2 focus-visible:-outline-offset-2'
           data={apiInfoList}
           getRowKey={(apiInfo) => apiInfo.id}
           emptyContent={t('No API Domains yet. Click "Add API" to create one.')}
@@ -329,7 +325,8 @@ export function ApiInfoSection({ enabled, data }: ApiInfoSectionProps) {
             {
               id: 'url',
               header: t('URL'),
-              cellClassName: 'max-w-xs truncate font-mono text-sm',
+              cellClassName:
+                'max-w-xs wrap-anywhere whitespace-normal font-mono text-sm',
               cell: (apiInfo) => (
                 <BadgeCell>
                   <StatusBadge
@@ -356,7 +353,7 @@ export function ApiInfoSection({ enabled, data }: ApiInfoSectionProps) {
             {
               id: 'description',
               header: t('Description'),
-              cellClassName: 'max-w-xs truncate',
+              cellClassName: 'max-w-xs wrap-anywhere whitespace-normal',
               cell: (apiInfo) => apiInfo.description,
             },
             {

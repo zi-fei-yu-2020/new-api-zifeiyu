@@ -20,7 +20,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowRight,
   ArrowRightLeft,
+  ChevronDown,
+  Columns2,
   Download,
+  FileText,
   Languages,
   Loader2,
   Square,
@@ -43,6 +46,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { getUserModels } from '@/features/playground/api'
 import { getSelf } from '@/lib/api'
 import {
@@ -69,6 +73,8 @@ import './studio.css'
 
 const EMPTY_PROGRESS: TranslationProgress = { completed: 0, total: 0, text: '' }
 
+type TranslationReaderView = 'compare' | 'source' | 'result'
+
 export function TranslationStudio() {
   const user = useAuthStore((state) => state.auth.user)
   return <TranslationWorkspace key={`${user?.id}:${user?.group}`} />
@@ -80,6 +86,7 @@ function TranslationWorkspace() {
   const group = user?.group ?? ''
   const queryClient = useQueryClient()
   const [mode, setMode] = useState<TranslationMode>('document')
+  const [readerView, setReaderView] = useState<TranslationReaderView>('compare')
   const [text, setText] = useState('')
   const [selectedModel, setSelectedModel] = useState('')
   const [sourceLanguage, setSourceLanguage] = useState<
@@ -179,6 +186,7 @@ function TranslationWorkspace() {
 
   async function translate() {
     if (!canTranslate || translating.current) return
+    if (readerView === 'source') setReaderView('result')
     const controller = new AbortController()
     translating.current = controller
     setBusy(true)
@@ -330,7 +338,9 @@ function TranslationWorkspace() {
   if (progress.text) {
     resultContent = (
       <pre
-        className='translation-result-text'
+        className='translation-result-text wrap-anywhere whitespace-pre-wrap'
+        role='region'
+        tabIndex={0}
         aria-label={t('Translated text')}
         lang={targetLanguage}
         dir={targetLanguage === 'ar' ? 'rtl' : 'auto'}
@@ -341,7 +351,10 @@ function TranslationWorkspace() {
   } else if (busy) {
     resultContent = (
       <div className='translation-reading'>
-        <Loader2 className='animate-spin' aria-hidden='true' />
+        <Loader2
+          className='shrink-0 animate-spin motion-reduce:animate-none'
+          aria-hidden='true'
+        />
         <p>{t('Your model is translating the first section...')}</p>
       </div>
     )
@@ -350,22 +363,15 @@ function TranslationWorkspace() {
   return (
     <div className='translation-studio'>
       <header className='translation-heading'>
-        <div>
-          <p className='translation-eyebrow'>{t('Translation workspace')}</p>
-          <h1 className='font-serif text-4xl font-medium tracking-tight sm:text-5xl'>
-            {t('Translation Studio')}
-          </h1>
-          <p className='translation-subtitle'>
-            {t(
-              'Translate text, images and documents with the models available to your account.'
-            )}
-          </p>
-        </div>
-        <div className='translation-group'>
-          <Languages size={16} aria-hidden='true' />
-          <span>{group || '—'}</span>
-          <span>{t('Your models, your workspace')}</span>
-        </div>
+        <h1 className='leading-tight font-semibold tracking-tight'>
+          {t('Translation Studio')}
+        </h1>
+        {group && (
+          <div className='translation-group'>
+            <Languages size={16} className='shrink-0' aria-hidden='true' />
+            <span>{group}</span>
+          </div>
+        )}
       </header>
 
       <section
@@ -403,7 +409,7 @@ function TranslationWorkspace() {
           </p>
         </div>
         <div className='translation-language-pair'>
-          <div className='space-y-2'>
+          <div className='grid min-w-0 gap-2'>
             <Label htmlFor='translation-source-language'>
               {t('Source language')}
             </Label>
@@ -422,11 +428,11 @@ function TranslationWorkspace() {
                 id='translation-source-language'
                 className='w-full'
               >
-                <SelectValue />
+                <SelectValue className='wrap-anywhere' />
               </SelectTrigger>
               <SelectContent
                 alignItemWithTrigger={false}
-                className='max-w-[calc(100vw-1.5rem)] min-w-56'
+                className='translation-option-menu'
               >
                 <SelectItem value='auto'>{t('Detect language')}</SelectItem>
                 {TRANSLATION_LANGUAGES.map((language) => (
@@ -452,7 +458,7 @@ function TranslationWorkspace() {
           >
             <ArrowRightLeft size={16} aria-hidden='true' />
           </Button>
-          <div className='space-y-2'>
+          <div className='grid min-w-0 gap-2'>
             <Label htmlFor='translation-target-language'>
               {t('Target language')}
             </Label>
@@ -471,11 +477,11 @@ function TranslationWorkspace() {
                 id='translation-target-language'
                 className='w-full'
               >
-                <SelectValue />
+                <SelectValue className='wrap-anywhere' />
               </SelectTrigger>
               <SelectContent
                 alignItemWithTrigger={false}
-                className='max-w-[calc(100vw-1.5rem)] min-w-56'
+                className='translation-option-menu'
               >
                 {TRANSLATION_LANGUAGES.map((language) => (
                   <SelectItem key={language.value} value={language.value}>
@@ -486,7 +492,7 @@ function TranslationWorkspace() {
             </Select>
           </div>
         </div>
-        <div className='space-y-2'>
+        <div className='grid min-w-0 gap-2'>
           <Label htmlFor='translation-style'>{t('Translation style')}</Label>
           <Select
             items={{
@@ -504,11 +510,11 @@ function TranslationWorkspace() {
             }}
           >
             <SelectTrigger id='translation-style' className='w-full'>
-              <SelectValue />
+              <SelectValue className='wrap-anywhere' />
             </SelectTrigger>
             <SelectContent
               alignItemWithTrigger={false}
-              className='max-w-[calc(100vw-1.5rem)] min-w-56'
+              className='translation-option-menu'
             >
               <SelectItem value='natural'>{t('Natural')}</SelectItem>
               <SelectItem value='faithful'>{t('Faithful')}</SelectItem>
@@ -518,101 +524,37 @@ function TranslationWorkspace() {
         </div>
       </section>
 
-      <div className='translation-workspace'>
-        <TranslationSourcePanel
-          mode={mode}
-          onModeChange={(next) => {
-            removeFile()
-            setMode(next)
+      <div className='translation-toolbar'>
+        <ToggleGroup
+          aria-label={t('Translation input type')}
+          value={[mode]}
+          disabled={disabled}
+          spacing={1}
+          onValueChange={(values) => {
+            const next = values[0]
+            if (next === 'text' || next === 'image' || next === 'document') {
+              removeFile()
+              setMode(next)
+              if (readerView === 'result') setReaderView('source')
+            }
           }}
-          text={text}
-          onTextChange={(value) => {
-            setText(value)
-            clearResult()
-          }}
-          source={source}
-          fileName={fileName}
-          preparing={preparing}
-          busy={busy || exporting}
-          onFile={(file) => void selectFile(file)}
-          onRemove={removeFile}
-        />
-        <section
-          className='translation-panel translation-result'
-          aria-labelledby='translation-result-title'
-          aria-busy={busy}
+          className='translation-modes flex-wrap'
         >
-          <div className='translation-panel-heading'>
-            <h2 id='translation-result-title'>{t('Translation result')}</h2>
-            <span>{languageItems[targetLanguage]}</span>
-          </div>
-          {resultContent}
-          <div className='translation-result-footer'>
-            <p role='status' aria-live='polite'>
-              {statusText}
-            </p>
-            {progress.completed > 0 && (
-              <div className='flex shrink-0 gap-1'>
-                <CopyButton
-                  value={progress.text}
-                  aria-label={t('Copy translation')}
-                />
-                <Button
-                  variant='ghost'
-                  size='sm'
-                  onClick={() => void download()}
-                  disabled={busy || exporting}
-                  aria-label={downloadLabel}
-                >
-                  {exporting ? (
-                    <Loader2
-                      size={16}
-                      className='animate-spin'
-                      aria-hidden='true'
-                    />
-                  ) : (
-                    <Download size={16} aria-hidden='true' />
-                  )}
-                  {downloadLabel}
-                </Button>
-              </div>
-            )}
-          </div>
-          {progress.completed > 0 &&
-            runState !== 'complete' &&
-            !busy &&
-            mode !== 'text' &&
-            (source?.docx || source?.renderedPages) && (
-              <p className='translation-caption px-5 pb-3'>
-                {t(
-                  source?.docx
-                    ? 'Partial file: untranslated sections remain in the original language.'
-                    : 'Partial file: only completed translations are included.'
-                )}
-              </p>
-            )}
-          {busy && progress.total > 0 && (
-            <progress
-              className='translation-progress'
-              aria-label={t('Translation progress')}
-              value={progress.completed}
-              max={progress.total}
-            />
-          )}
-        </section>
-      </div>
-
-      {error && (
-        <Alert variant='destructive' className='mt-4' role='alert'>
-          <AlertTitle>{t('Translation needs your attention')}</AlertTitle>
-          <AlertDescription>{translateServerText(t, error)}</AlertDescription>
-        </Alert>
-      )}
-      <div className='translation-bottom'>
-        <details className='translation-preferences'>
+          <ToggleGroupItem value='text'>{t('Text')}</ToggleGroupItem>
+          <ToggleGroupItem value='image'>{t('Image')}</ToggleGroupItem>
+          <ToggleGroupItem value='document'>
+            {t('Documents / PDF')}
+          </ToggleGroupItem>
+        </ToggleGroup>
+        <details className='translation-preferences group/preferences'>
           <summary>
-            <Sparkles size={14} aria-hidden='true' />
-            {t('Terminology and preferences')}
+            <Sparkles size={14} className='shrink-0' aria-hidden='true' />
+            <span>{t('Terminology and preferences')}</span>
+            <ChevronDown
+              size={14}
+              className='shrink-0 group-open/preferences:rotate-180'
+              aria-hidden='true'
+            />
           </summary>
           <Label htmlFor='translation-instructions' className='sr-only'>
             {t('Translation preferences')}
@@ -658,6 +600,128 @@ function TranslationWorkspace() {
           )}
         </div>
       </div>
+      <div className='translation-reader-tools'>
+        <ToggleGroup
+          aria-label={t('View mode')}
+          aria-controls='translation-spread'
+          value={[readerView]}
+          spacing={1}
+          onValueChange={(values) => {
+            const next = values[0]
+            if (next === 'compare' || next === 'source' || next === 'result') {
+              setReaderView(next)
+            }
+          }}
+          className='translation-reader-switcher'
+        >
+          <ToggleGroupItem value='compare'>
+            <Columns2 aria-hidden='true' />
+            <span>{t('Compare')}</span>
+          </ToggleGroupItem>
+          <ToggleGroupItem value='source'>
+            <FileText aria-hidden='true' />
+            <span>{t('Source content')}</span>
+          </ToggleGroupItem>
+          <ToggleGroupItem value='result'>
+            <Languages aria-hidden='true' />
+            <span>{t('Translation result')}</span>
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+      <div
+        id='translation-spread'
+        className='translation-workspace'
+        data-reader-view={readerView}
+      >
+        <TranslationSourcePanel
+          hidden={readerView === 'result'}
+          mode={mode}
+          text={text}
+          onTextChange={(value) => {
+            setText(value)
+            clearResult()
+          }}
+          source={source}
+          fileName={fileName}
+          preparing={preparing}
+          busy={busy || exporting}
+          onFile={(file) => void selectFile(file)}
+          onRemove={removeFile}
+        />
+        <section
+          className='translation-panel translation-result'
+          aria-labelledby='translation-result-title'
+          aria-busy={busy}
+          hidden={readerView === 'source'}
+        >
+          <div className='translation-panel-heading'>
+            <h2 id='translation-result-title'>{t('Translation result')}</h2>
+            <span>{languageItems[targetLanguage]}</span>
+          </div>
+          {resultContent}
+          <div className='translation-result-footer'>
+            <p role='status' aria-live='polite'>
+              {statusText}
+            </p>
+            {progress.completed > 0 && (
+              <div className='flex max-w-full flex-wrap items-center gap-1'>
+                <CopyButton
+                  value={progress.text}
+                  aria-label={t('Copy translation')}
+                  className='size-11'
+                />
+                <Button
+                  variant='ghost'
+                  size='sm'
+                  className='h-auto min-h-11 max-w-full wrap-anywhere whitespace-normal'
+                  onClick={() => void download()}
+                  disabled={busy || exporting}
+                  aria-label={downloadLabel}
+                >
+                  {exporting ? (
+                    <Loader2
+                      size={16}
+                      className='animate-spin motion-reduce:animate-none'
+                      aria-hidden='true'
+                    />
+                  ) : (
+                    <Download size={16} aria-hidden='true' />
+                  )}
+                  {downloadLabel}
+                </Button>
+              </div>
+            )}
+          </div>
+          {progress.completed > 0 &&
+            runState !== 'complete' &&
+            !busy &&
+            mode !== 'text' &&
+            (source?.docx || source?.renderedPages) && (
+              <p className='translation-caption px-5 pb-3'>
+                {t(
+                  source?.docx
+                    ? 'Partial file: untranslated sections remain in the original language.'
+                    : 'Partial file: only completed translations are included.'
+                )}
+              </p>
+            )}
+          {busy && progress.total > 0 && (
+            <progress
+              className='translation-progress'
+              aria-label={t('Translation progress')}
+              value={progress.completed}
+              max={progress.total}
+            />
+          )}
+        </section>
+      </div>
+
+      {error && (
+        <Alert variant='destructive' className='mt-4' role='alert'>
+          <AlertTitle>{t('Translation needs your attention')}</AlertTitle>
+          <AlertDescription>{translateServerText(t, error)}</AlertDescription>
+        </Alert>
+      )}
       <p className='translation-disclaimer'>
         {t(
           'Downloads keep the uploaded file format. PDF and images are rebuilt with a clean translation layout, without the original background or illustrations. PDF text can be selected and copied; long translations continue on new pages. DOCX retains its document structure. PDF input: up to 20 pages. Translation uses your account quota at the selected model rates.'

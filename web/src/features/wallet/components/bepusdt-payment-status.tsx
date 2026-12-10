@@ -78,9 +78,9 @@ export function BepusdtPaymentStatus({
     <>
       <Alert>
         <AlertDescription className='flex flex-wrap items-center justify-between gap-2'>
-          <span>{message}</span>
+          <span className='min-w-0 wrap-anywhere'>{message}</span>
           {query.data?.status !== 'success' && (
-            <div className='flex flex-wrap gap-2'>
+            <div className='flex max-w-full min-w-0 flex-wrap gap-2'>
               {checkoutURL &&
                 onCheckoutOpenChange &&
                 query.data?.status !== 'expired' &&
@@ -88,6 +88,7 @@ export function BepusdtPaymentStatus({
                   <Button
                     size='sm'
                     variant='outline'
+                    className='h-auto min-h-8 max-w-full py-1 whitespace-normal'
                     onClick={() => onCheckoutOpenChange(true)}
                   >
                     {t('Continue payment')}
@@ -96,6 +97,7 @@ export function BepusdtPaymentStatus({
               <Button
                 size='sm'
                 variant='outline'
+                className='h-auto min-h-8 max-w-full py-1 whitespace-normal'
                 disabled={query.isFetching}
                 onClick={() => void query.refetch()}
               >

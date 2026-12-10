@@ -40,8 +40,8 @@ import {
 import { isRedemptionExpired } from '../lib'
 import type { Redemption } from '../types'
 import { DataTableBulkActions } from './data-table-bulk-actions'
+import { RedemptionTicket } from './redemption-ticket'
 import { useRedemptionsColumns } from './redemptions-columns'
-import { RedemptionsMobileList } from './redemptions-mobile-list'
 import { useRedemptions } from './redemptions-provider'
 
 const route = getRouteApi('/_authenticated/redemption-codes/')
@@ -159,6 +159,7 @@ export function RedemptionsTable() {
 
   return (
     <DataTablePage
+      integrated
       table={table}
       columns={columns}
       isLoading={isLoading}
@@ -181,7 +182,11 @@ export function RedemptionsTable() {
           },
         ],
       }}
-      mobile={<RedemptionsMobileList table={table} isLoading={isLoading} />}
+      enableCardView
+      viewModeStorageKey='redemption-codes-view-mode'
+      cardGridClassName='grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3 p-2 sm:p-3 [&>[data-slot=data-table-card]]:min-w-0 [&>[data-slot=data-table-card]]:p-0'
+      renderCard={(row) => <RedemptionTicket row={row} />}
+      showMobileBulkActions
       getRowClassName={(row, { isMobile }) => {
         if (!isDisabledRedemptionRow(row.original)) return undefined
         return isMobile ? DISABLED_ROW_MOBILE : DISABLED_ROW_DESKTOP

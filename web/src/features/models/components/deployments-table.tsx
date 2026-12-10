@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
+import { Server } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -234,11 +235,14 @@ export function DeploymentsTable() {
   return (
     <>
       <DataTablePage
+        integrated
+        paginationInFooter
         table={table}
         columns={columns}
         isLoading={isLoading}
         isFetching={isFetching}
         emptyTitle={t('No Deployments Found')}
+        emptyIcon={<Server aria-hidden='true' />}
         emptyDescription={t(
           'No deployments available. Create one to get started.'
         )}

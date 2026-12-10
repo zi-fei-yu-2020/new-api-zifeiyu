@@ -17,13 +17,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { SearchIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useSearch } from '@/context/search-provider'
 import { cn } from '@/lib/utils'
 
 import { Button } from './ui/button'
+import { Kbd } from './ui/kbd'
 
 type SearchProps = {
   className?: string
@@ -39,42 +39,37 @@ function getPreferredSearchModifier() {
 
 export function Search({ className = '', placeholder }: SearchProps) {
   const { t } = useTranslation()
-  const { setOpen } = useSearch()
+  const { open, setOpen } = useSearch()
   const resolvedPlaceholder = placeholder ?? t('Search')
-  const [modifier, setModifier] = useState(getPreferredSearchModifier)
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(pointer: coarse)')
-    const updateModifier = () => {
-      setModifier(mediaQuery.matches ? '⌘' : getPreferredSearchModifier())
-    }
-
-    updateModifier()
-    mediaQuery.addEventListener('change', updateModifier)
-    return () => mediaQuery.removeEventListener('change', updateModifier)
-  }, [])
 
   return (
     <Button
+      type='button'
       variant='outline'
       className={cn(
-        'group relative h-9 w-9 flex-none justify-center rounded-md border-border bg-background text-foreground shadow-none hover:bg-accent hover:text-accent-foreground sm:w-36 sm:justify-start sm:px-9 lg:w-44',
+        'bg-card text-muted-foreground focus-visible:ring-ring @container/search flex h-9 w-9 flex-none justify-center gap-2 rounded-md px-1 focus-visible:ring-2 focus-visible:ring-inset sm:w-36 lg:w-44',
         className
       )}
-      onClick={() => setOpen(true)}
+      onClick={(event) => {
+        // The launcher is mounted outside this trigger's subtree.
+        event.currentTarget.focus({ preventScroll: true })
+        setOpen(true)
+      }}
       aria-label={resolvedPlaceholder}
+      aria-expanded={open}
+      aria-haspopup='dialog'
+      aria-keyshortcuts='Control+K Meta+K'
     >
-      <SearchIcon
+      <SearchIcon aria-hidden='true' className='size-4' />
+      <span className='hidden min-w-0 flex-1 truncate ps-0.5 text-start @min-[6rem]/search:block'>
+        {resolvedPlaceholder}
+      </span>
+      <Kbd
+        className='border-border bg-background me-0.5 hidden shrink-0 border px-1.5 text-[10px] @min-[6rem]/search:inline-flex pointer-coarse:hidden'
         aria-hidden='true'
-        className='absolute start-2.5 top-1/2 size-4 -translate-y-1/2'
-      />
-      <span className='hidden truncate sm:inline'>{resolvedPlaceholder}</span>
-      <kbd className='border-border bg-muted/60 text-muted-foreground pointer-events-none absolute end-1.5 top-1/2 hidden h-6 -translate-y-1/2 items-center gap-1 rounded-sm border px-1.5 font-mono text-[10px] font-medium select-none sm:flex'>
-        {modifier}
-        <span aria-hidden='true' className='text-[11px] leading-none'>
-          K
-        </span>
-      </kbd>
+      >
+        {getPreferredSearchModifier()} K
+      </Kbd>
     </Button>
   )
 }

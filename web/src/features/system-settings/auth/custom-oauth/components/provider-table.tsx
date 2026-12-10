@@ -51,11 +51,15 @@ export function ProviderTable(props: ProviderTableProps) {
 
   return (
     <>
-      <div className='flex items-center justify-between'>
-        <p className='text-muted-foreground text-sm'>
+      <div className='flex min-w-0 flex-wrap items-center justify-between gap-2'>
+        <p className='text-muted-foreground min-w-0 flex-[1_1_15rem] text-sm wrap-anywhere'>
           {t('Manage custom OAuth providers for user authentication')}
         </p>
-        <Button size='sm' onClick={props.onCreate}>
+        <Button
+          size='sm'
+          className='h-auto min-h-8 max-w-full py-1.5 whitespace-normal'
+          onClick={props.onCreate}
+        >
           <Plus className='mr-1.5 h-4 w-4' />
           {t('Add Provider')}
         </Button>

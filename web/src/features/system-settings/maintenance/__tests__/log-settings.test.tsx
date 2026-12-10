@@ -83,7 +83,7 @@ test('the page shows the log modules in order, each with its own controls', asyn
   await renderSettings()
 
   expect(
-    screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)
+    screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
   ).toEqual([
     'Log recording',
     'Log search and export',
@@ -119,6 +119,13 @@ test('the page shows the log modules in order, each with its own controls', asyn
   expect(
     await within(server).findByRole('button', { name: 'Clean Up Log Files' })
   ).toBeVisible()
+  const outline = screen.getByRole('navigation', { name: 'Log Maintenance' })
+  await userEvent.click(
+    within(outline).getByRole('button', { name: 'Server Log Management' })
+  )
+  expect(
+    within(server).getByRole('heading', { name: 'Server Log Management' })
+  ).toHaveFocus()
 })
 
 test('confirming a history cleanup starts the task and shows its progress in that module', async () => {

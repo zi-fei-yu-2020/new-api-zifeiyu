@@ -24,7 +24,6 @@ import {
   Upload,
   Gauge,
   Zap,
-  Flame,
   TrendingUp,
   Activity,
   type LucideIcon,
@@ -109,7 +108,6 @@ export function useModelStatCardsConfig(): StatCardConfig[] {
 }
 
 export function useSummaryCardsConfig(totals: {
-  todayUsageDisplay: string
   usedDisplay: string
   requestCountDisplay: string
   currencyLabel: string
@@ -118,15 +116,6 @@ export function useSummaryCardsConfig(totals: {
   const { t } = useTranslation()
 
   return [
-    {
-      key: 'todayUsage',
-      title: t('Last 24h usage'),
-      value: totals.todayUsageDisplay,
-      description: totals.currencyEnabled
-        ? `${t('Consumed in the last 24 hours')} (${totals.currencyLabel})`
-        : t('Consumed in the last 24 hours'),
-      icon: Flame,
-    },
     {
       key: 'usage',
       title: t('Historical Usage'),

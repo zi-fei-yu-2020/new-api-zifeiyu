@@ -24,6 +24,8 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTableColumnHeader } from '@/components/data-table'
 import { StatusBadge } from '@/components/status-badge'
+import { Button } from '@/components/ui/button'
+import { Progress } from '@/components/ui/progress'
 import {
   Tooltip,
   TooltipContent,
@@ -32,7 +34,6 @@ import {
 } from '@/components/ui/tooltip'
 import { formatTimestampToDate, formatTokens } from '@/lib/format'
 import { translateServerText } from '@/lib/server-error-message'
-import { cn } from '@/lib/utils'
 
 import { formatDuration } from '../../lib/format'
 import { FailReasonDialog } from '../dialogs/fail-reason-dialog'
@@ -56,7 +57,7 @@ export function CacheTooltip({
       <Tooltip>
         <TooltipTrigger
           render={<Zap className={`size-3 flex-shrink-0 ${color}`} />}
-        ></TooltipTrigger>
+        />
         <TooltipContent side='top'>
           <p className='text-xs'>
             {label}: {formatTokens(tokens)}
@@ -139,20 +140,14 @@ export function createDurationColumn<T>(config: {
       const variant =
         duration.durationSec > warningThresholdSec ? 'danger' : 'success'
 
-      const durationBgMap: Record<string, string> = {
-        success:
-          'border border-emerald-200/40 bg-emerald-50/35 !text-emerald-600',
-        warning: 'border border-amber-200/45 bg-amber-50/35 !text-amber-600',
-        danger: 'border border-rose-200/50 bg-rose-50/35 !text-red-600',
-      }
-
       return (
         <StatusBadge
           label={`${duration.durationSec.toFixed(1)}s`}
           variant={variant}
           size='sm'
           copyable={false}
-          className={cn('rounded-md font-mono', durationBgMap[variant])}
+          showDot
+          className='bg-muted/50 rounded-md px-1.5 font-mono tabular-nums'
         />
       )
     },
@@ -223,16 +218,18 @@ export function createFailReasonColumn<T>(config: {
 
       return (
         <>
-          <button
+          <Button
+            variant='ghost'
             type='button'
-            className='group flex max-w-[200px] items-center gap-1 text-left text-xs'
+            className='group h-auto max-w-[200px] justify-start px-1.5 py-1 text-start text-xs'
             onClick={() => setDialogOpen(true)}
             title={cellTitle}
+            aria-haspopup='dialog'
           >
-            <span className='truncate leading-snug text-red-600 group-hover:underline'>
+            <span className='text-destructive min-w-0 truncate leading-snug group-hover:underline'>
               {failReason}
             </span>
-          </button>
+          </Button>
           <FailReasonDialog
             failReason={failReason}
             open={dialogOpen}
@@ -260,12 +257,31 @@ export function createProgressColumn<T>(config: {
       <DataTableColumnHeader column={column} title={headerLabel} />
     ),
     cell: ({ row }) => {
-      const progress = row.getValue(accessorKey) as string
+      const progress = row.getValue<string | undefined>(accessorKey)
       if (!progress) {
         return <span className='text-muted-foreground/60 text-xs'>-</span>
       }
+      // Some providers supply a status message in this field.
+      const percentage = /^\d{1,3}(?:\.\d+)?%$/.test(progress)
+        ? Number(progress.slice(0, -1))
+        : Number.NaN
+      if (Number.isFinite(percentage) && percentage <= 100) {
+        return (
+          <div className='flex w-full min-w-20 items-center gap-2'>
+            <Progress
+              className='min-w-0 flex-1'
+              value={percentage}
+              aria-label={headerLabel}
+              aria-valuetext={progress}
+            />
+            <span className='font-mono text-xs tabular-nums' aria-hidden>
+              {progress}
+            </span>
+          </div>
+        )
+      }
       return (
-        <span className='border-border/60 bg-muted/30 inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-xs'>
+        <span className='text-muted-foreground text-xs wrap-anywhere'>
           {progress}
         </span>
       )

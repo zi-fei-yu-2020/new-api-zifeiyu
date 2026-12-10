@@ -17,13 +17,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { ColumnDef } from '@tanstack/react-table'
-import { GitBranch, Sparkles, KeyRound } from 'lucide-react'
+import { ChevronRight, GitBranch, Sparkles, KeyRound } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { GroupBadge } from '@/components/group-badge'
 import { StatusBadge, type StatusBadgeProps } from '@/components/status-badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
 import {
   Popover,
   PopoverContent,
@@ -368,7 +369,7 @@ export function useCommonLogsColumns(
 
           return (
             <div className='flex min-w-0 flex-col gap-0.5'>
-              <span className='truncate font-mono text-xs tabular-nums'>
+              <span className='truncate text-xs font-medium tabular-nums'>
                 {formatTimestampToDate(timestamp)}
               </span>
               <StatusBadge
@@ -376,7 +377,8 @@ export function useCommonLogsColumns(
                 variant={config.color as StatusBadgeProps['variant']}
                 size='sm'
                 copyable={false}
-                className='-ml-1.5 !text-xs [&_span]:!text-xs'
+                showDot
+                className='px-0 text-xs'
               />
             </div>
           )
@@ -469,7 +471,7 @@ export function useCommonLogsColumns(
                             }
                           >
                             <GitBranch
-                              className='size-3.5 text-amber-500'
+                              className='text-warning-emphasis size-3.5'
                               aria-hidden='true'
                             />
                           </PopoverTrigger>
@@ -490,7 +492,7 @@ export function useCommonLogsColumns(
                       {affinity && (
                         <button
                           type='button'
-                          className='absolute -top-1 -right-1 leading-none text-amber-500'
+                          className='text-warning-emphasis absolute -top-1 -right-1 leading-none'
                           onClick={(e) => {
                             e.stopPropagation()
                             setAffinityTarget({
@@ -510,7 +512,7 @@ export function useCommonLogsColumns(
                       )}
                     </div>
                     {log.channel_name && (
-                      <span className='text-muted-foreground/70 truncate [font-family:var(--font-body)] !text-xs'>
+                      <span className='text-muted-foreground truncate [font-family:var(--font-body)] !text-xs'>
                         {channelName}
                       </span>
                     )}
@@ -666,7 +668,7 @@ export function useCommonLogsColumns(
                 ) : null}
                 {group && groupRatio != null ? ' ' : null}
                 {groupRatio != null ? (
-                  <span className='text-muted-foreground/60 relative top-px align-baseline tabular-nums'>
+                  <span className='text-muted-foreground relative top-px align-baseline tabular-nums'>
                     {formatRatioCompact(groupRatio)}x
                   </span>
                 ) : null}
@@ -753,22 +755,20 @@ export function useCommonLogsColumns(
             : other?.cache_creation_tokens || 0
 
           return (
-            <div className='flex flex-col gap-0.5'>
-              <span className='font-mono text-xs font-medium tabular-nums'>
+            <div className='flex flex-col items-end gap-0.5'>
+              <span className='text-foreground text-xs font-medium tabular-nums'>
                 {promptTokens.toLocaleString()} /{' '}
                 {completionTokens.toLocaleString()}
               </span>
               {(cacheReadTokens > 0 || cacheWriteTokens > 0) && (
-                <div className='flex items-center gap-1 text-[11px]'>
+                <div className='text-muted-foreground flex items-center gap-1.5 text-xs tabular-nums'>
                   {cacheReadTokens > 0 && (
-                    <span className='text-muted-foreground/60'>
+                    <span>
                       {t('Cache')}↓ {cacheReadTokens.toLocaleString()}
                     </span>
                   )}
                   {cacheWriteTokens > 0 && (
-                    <span className='text-muted-foreground/60'>
-                      ↑ {cacheWriteTokens.toLocaleString()}
-                    </span>
+                    <span>↑ {cacheWriteTokens.toLocaleString()}</span>
                   )}
                 </div>
               )}
@@ -848,24 +848,26 @@ export function useCommonLogsColumns(
           const hasMore = segments.length > 1
           let primaryTextClass = 'text-foreground'
           if (primary?.muted) {
-            primaryTextClass = 'text-muted-foreground/60'
+            primaryTextClass = 'text-muted-foreground'
           } else if (primary?.danger) {
-            primaryTextClass = 'text-red-600'
+            primaryTextClass = 'text-destructive'
           }
           let detailPreview = (
-            <span className='text-muted-foreground/40'>—</span>
+            <span aria-hidden className='text-muted-foreground'>
+              —
+            </span>
           )
           if (primary) {
             detailPreview = (
               <span
                 className={cn(
-                  'truncate leading-snug group-hover:underline',
+                  'min-w-0 truncate leading-snug',
                   primaryTextClass
                 )}
               >
                 {primary.text}
                 {hasMore && (
-                  <span className='text-muted-foreground/40 ml-0.5'>
+                  <span className='text-muted-foreground ml-0.5'>
                     +{segments.length - 1}
                   </span>
                 )}
@@ -873,34 +875,43 @@ export function useCommonLogsColumns(
             )
           } else if (log.content) {
             detailPreview = (
-              <span className='text-muted-foreground truncate group-hover:underline'>
+              <span className='text-muted-foreground min-w-0 truncate'>
                 {renderLogContent(other, t) ?? log.content}
               </span>
             )
           }
 
           return (
-            <>
-              <button
-                type='button'
-                className='group flex max-w-[200px] items-center gap-1 text-left text-xs'
-                onClick={() => setDialogOpen(true)}
-                title={t('Click to view full details')}
-              >
-                {detailPreview}
-              </button>
-              <DetailsDialog
-                log={log}
-                isAdmin={isAdmin}
-                isRoot={isRoot}
-                open={dialogOpen}
-                onOpenChange={setDialogOpen}
-              />
-            </>
+            <DetailsDialog
+              log={log}
+              isAdmin={isAdmin}
+              isRoot={isRoot}
+              open={dialogOpen}
+              onOpenChange={setDialogOpen}
+              trigger={
+                <Button
+                  variant='ghost'
+                  type='button'
+                  className='h-auto min-h-7 max-w-[15rem] justify-between gap-1.5 px-1.5 py-1 text-start text-xs font-normal'
+                  title={t('Click to view full details')}
+                  aria-label={
+                    primary || log.content
+                      ? undefined
+                      : t('Click to view full details')
+                  }
+                >
+                  {detailPreview}
+                  <ChevronRight
+                    aria-hidden
+                    className='text-muted-foreground size-3.5'
+                  />
+                </Button>
+              }
+            />
           )
         },
-        size: 180,
-        maxSize: 200,
+        size: 216,
+        maxSize: 240,
       }
     )
 

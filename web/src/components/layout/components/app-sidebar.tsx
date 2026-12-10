@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 
 import {
   Sidebar,
@@ -26,6 +27,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { useDirection } from '@/context/direction-provider'
 import { useLayout } from '@/context/layout-provider'
 import { useSidebarView } from '@/hooks/use-sidebar-view'
 import { MOTION_TRANSITION, MOTION_VARIANTS } from '@/lib/motion'
@@ -52,36 +54,34 @@ import { SystemBrand } from './system-brand'
  * in the registry; this component requires no changes.
  */
 export function AppSidebar() {
+  const { t } = useTranslation()
   const { collapsible, variant } = useLayout()
   const { key, view, navGroups } = useSidebarView()
   const shouldReduce = useReducedMotion()
   const { isMobile } = useSidebar()
+  const { dir } = useDirection()
 
   return (
-    <Sidebar collapsible={collapsible} variant={variant}>
-      <SidebarHeader className='border-sidebar-border border-b p-2'>
-        {isMobile ? (
-          <div className='flex min-h-10 items-center justify-between gap-2'>
-            <div className='min-w-0'>
-              <SystemBrand variant='sidebar' />
-            </div>
-            <SidebarTrigger variant='ghost' className='shrink-0' />
-          </div>
-        ) : (
-          <div className='grid min-h-10 grid-cols-[minmax(0,1fr)_auto] items-center gap-1 group-data-[collapsible=icon]:grid-cols-1 group-data-[collapsible=icon]:justify-items-center'>
-            <div className='min-w-0'>
-              <SystemBrand variant='sidebar' />
-            </div>
-            <SidebarTrigger
-              variant='ghost'
-              className='shrink-0 group-data-[collapsible=icon]:col-start-1 group-data-[collapsible=icon]:row-start-2'
-            />
-          </div>
+    <Sidebar
+      collapsible={collapsible}
+      variant={variant}
+      dir={dir}
+      side={dir === 'rtl' ? 'right' : 'left'}
+      rail={collapsible !== 'none' && <SidebarRail />}
+    >
+      <SidebarHeader className='border-sidebar-border h-(--app-header-height) shrink-0 flex-row items-center justify-between border-b px-3.5 py-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0'>
+        <SystemBrand variant='sidebar' />
+        {isMobile && (
+          <SidebarTrigger size='icon-lg' className='text-muted-foreground' />
         )}
       </SidebarHeader>
       {view && <SidebarViewHeader view={view} />}
 
-      <SidebarContent className='gap-1 py-2'>
+      <SidebarContent
+        role='navigation'
+        aria-label={t('Sidebar')}
+        className='group-data-[collapsible=icon]:no-scrollbar pt-2.5 pb-3 in-data-[mobile=true]:pb-[max(0.75rem,env(safe-area-inset-bottom))] in-data-[mobile=true]:[&_[data-sidebar=menu-button]]:min-h-10 in-data-[mobile=true]:[&_[data-sidebar=menu-sub-button]]:min-h-9'
+      >
         <AnimatePresence mode='wait' initial={false}>
           <motion.div
             key={key}
@@ -91,16 +91,18 @@ export function AppSidebar() {
             animate={MOTION_VARIANTS.sidebarSlide.animate}
             exit={shouldReduce ? undefined : MOTION_VARIANTS.sidebarSlide.exit}
             transition={MOTION_TRANSITION.fast}
-            className='flex flex-col'
+            className='divide-sidebar-border flex flex-col gap-2.5 group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:divide-y'
           >
             {navGroups.map((props) => (
-              <NavGroup key={props.id || props.title} {...props} />
+              <NavGroup
+                key={props.id || props.title}
+                {...props}
+                collapsible={collapsible}
+              />
             ))}
           </motion.div>
         </AnimatePresence>
       </SidebarContent>
-
-      <SidebarRail />
     </Sidebar>
   )
 }

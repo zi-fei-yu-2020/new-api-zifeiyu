@@ -249,8 +249,17 @@ export interface ProcessedChartData {
 }
 
 export interface ProcessedUserChartData {
-  spec_user_rank: VChartSpec
   spec_user_trend: VChartSpec
+  ranking: {
+    rows: {
+      id: string
+      label: string
+      amount: string
+      fraction: number | null
+      color: string
+    }[]
+    totalDisplay: string
+  }
 }
 
 // ============================================================================

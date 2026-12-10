@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
+import { Boxes } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -26,6 +27,7 @@ import { ErrorState } from '@/components/error-state'
 import { useModelPricing } from '@/features/model-pricing/api'
 import { useMediaQuery } from '@/hooks'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
+import { getLobeIcon } from '@/lib/lobe-icon'
 import {
   getServerMessage,
   requireServerSuccess,
@@ -129,6 +131,7 @@ export function ModelsTable() {
     return vendors.map((v) => ({
       label: v.name,
       value: String(v.id),
+      iconNode: v.icon ? getLobeIcon(v.icon, 14) : undefined,
     }))
   }, [vendors])
 
@@ -243,12 +246,14 @@ export function ModelsTable() {
   // Prepare filter options
   const vendorFilterOptions = [
     {
-      label: `${t('All Vendors')}${vendorCounts?.all ? ` (${vendorCounts.all})` : ''}`,
+      label: t('All Vendors'),
+      count: vendorCounts?.all || undefined,
       value: 'all',
     },
     ...vendorOptions.map((option) => ({
-      label: `${option.label}${vendorCounts?.[option.value] ? ` (${vendorCounts[option.value]})` : ''}`,
+      label: option.label,
       value: option.value,
+      count: vendorCounts?.[option.value] || undefined,
     })),
   ]
 
@@ -263,6 +268,8 @@ export function ModelsTable() {
 
   return (
     <DataTablePage
+      integrated
+      paginationInFooter
       showMobileBulkActions
       mobileProps={{ enableRowSelection: true }}
       table={table}
@@ -270,6 +277,7 @@ export function ModelsTable() {
       isLoading={isLoading}
       isFetching={isFetching}
       emptyTitle={t('No Models Found')}
+      emptyIcon={<Boxes aria-hidden='true' />}
       emptyDescription={
         shouldSearch
           ? t('Try adjusting your search')
@@ -284,7 +292,14 @@ export function ModelsTable() {
       toolbarProps={{
         searchPlaceholder: t('Filter by model name...'),
         searchDebounceMs: 500,
+        collapsibleOnMobile: true,
         filters: [
+          {
+            columnId: 'vendor_id',
+            title: t('Vendor'),
+            options: vendorFilterOptions,
+            singleSelect: true,
+          },
           {
             columnId: 'status',
             title: t('Display policy'),
@@ -303,12 +318,6 @@ export function ModelsTable() {
               { label: t('Listing hidden'), value: 'hidden' },
               { label: t('Partly shown'), value: 'partial' },
             ],
-            singleSelect: true,
-          },
-          {
-            columnId: 'vendor_id',
-            title: t('Vendor'),
-            options: vendorFilterOptions,
             singleSelect: true,
           },
           {

@@ -25,6 +25,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatTimestampToDate } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 import { getSystemReleaseUrl, parseSystemVersion } from './releases'
 import {
@@ -81,8 +82,8 @@ export function SystemUpdateDialog(props: SystemUpdateDialogProps) {
       onOpenChange={props.onOpenChange}
       trigger={props.trigger}
       title={t('System updates')}
-      bodyClassName='space-y-4'
-      footerClassName='sm:flex-wrap'
+      bodyClassName='flex min-w-0 flex-col gap-4'
+      footerClassName='flex-row flex-wrap justify-end gap-2 py-2.5 sm:py-3 [@media(max-height:360px)]:max-h-[35dvh] [@media(max-height:360px)]:overflow-y-auto [&>[data-slot=button]]:h-auto [&>[data-slot=button]]:min-h-8 [&>[data-slot=button]]:max-w-full [&>[data-slot=button]]:py-1.5 [&>[data-slot=button]]:whitespace-normal [&>[data-slot=button]]:wrap-anywhere'
       footer={
         <>
           {(canIgnore || update.isIgnored) && (
@@ -123,26 +124,39 @@ export function SystemUpdateDialog(props: SystemUpdateDialogProps) {
         </>
       }
     >
-      <dl className='grid min-w-0 gap-3 text-sm sm:grid-cols-2'>
-        <div className='min-w-0'>
-          <dt className='text-muted-foreground'>{t('Current version')}</dt>
-          <dd className='font-medium break-all'>
+      <dl className='bg-card border-border grid min-w-0 overflow-hidden rounded-xl border text-sm sm:grid-cols-2'>
+        <div className='min-w-0 p-3.5 sm:p-4'>
+          <dt className='text-muted-foreground text-xs'>
+            {t('Current version')}
+          </dt>
+          <dd className='mt-1.5 font-mono text-base font-semibold wrap-anywhere'>
             {update.currentVersion || t('Unknown version')}
           </dd>
         </div>
-        <div className='min-w-0'>
-          <dt className='text-muted-foreground'>{t('Latest version')}</dt>
-          <dd className='flex flex-wrap items-center gap-2 font-medium break-all'>
-            {release?.tag_name || t('Unknown')}
+        <div
+          className={cn(
+            'border-border min-w-0 border-t p-3.5 sm:border-s sm:border-t-0 sm:p-4',
+            update.hasUpdate && 'bg-secondary/35 text-secondary-foreground'
+          )}
+        >
+          <dt className='text-muted-foreground text-xs'>
+            {t('Latest version')}
+          </dt>
+          <dd className='mt-1.5 flex flex-wrap items-center gap-2 text-base font-semibold'>
+            <span className='min-w-0 font-mono wrap-anywhere'>
+              {release?.tag_name || t('Unknown')}
+            </span>
             {isPrerelease && (
               <Badge variant='warning'>{t('Pre-release')}</Badge>
             )}
           </dd>
         </div>
         {release?.published_at && (
-          <div>
-            <dt className='text-muted-foreground'>{t('Published at')}</dt>
-            <dd>
+          <div className='border-border flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t px-3.5 py-2.5 sm:col-span-2 sm:px-4'>
+            <dt className='text-muted-foreground text-xs'>
+              {t('Published at')}
+            </dt>
+            <dd className='text-xs tabular-nums'>
               {formatTimestampToDate(
                 Date.parse(release.published_at),
                 'milliseconds'
@@ -152,7 +166,11 @@ export function SystemUpdateDialog(props: SystemUpdateDialogProps) {
         )}
       </dl>
       {statusText && (
-        <p role='status' aria-live='polite' className='text-sm'>
+        <p
+          role='status'
+          aria-live='polite'
+          className='text-muted-foreground border-border border-s-2 ps-3 text-sm wrap-anywhere'
+        >
           {statusText}
         </p>
       )}
@@ -176,7 +194,10 @@ export function SystemUpdateDialog(props: SystemUpdateDialogProps) {
       {props.open && release && (
         <Suspense fallback={<Skeleton className='h-24 w-full' />}>
           {release.body ? (
-            <ReleaseMarkdown baseUrl={releaseUrl ?? undefined}>
+            <ReleaseMarkdown
+              baseUrl={releaseUrl ?? undefined}
+              className='border-border text-foreground min-w-0 border-t pt-4'
+            >
               {release.body}
             </ReleaseMarkdown>
           ) : (

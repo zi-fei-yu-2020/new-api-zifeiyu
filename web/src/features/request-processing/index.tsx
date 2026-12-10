@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, Pencil, Play, Plus, Trash2 } from 'lucide-react'
+import { Play, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -26,17 +26,7 @@ import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
 import { SectionPageLayout } from '@/components/layout'
 import { LoadingState } from '@/components/loading-state'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Switch } from '@/components/ui/switch'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
 import { getEnabledModels, getGroups } from '@/features/channels/api'
 import { NodeSyncIndicator } from '@/features/system-info/components/node-sync-indicator'
 import {
@@ -44,12 +34,8 @@ import {
   listRequestPluginOptions,
   saveRequestPluginInstances,
 } from '@/features/task-plugins/api'
-import { PluginIcon } from '@/features/task-plugins/components/plugin-icon'
-import { PluginScopeSummary } from '@/features/task-plugins/components/plugin-scope-summary'
 import { RequestPluginDryRunDialog } from '@/features/task-plugins/components/request-plugin-dry-run-dialog'
 import { RequestPluginInstanceEditor } from '@/features/task-plugins/components/request-plugin-instance-editor'
-import { localizedPluginName } from '@/features/task-plugins/lib/plugin-name'
-import { pluginScopeNeedsReview } from '@/features/task-plugins/lib/plugin-scope'
 import {
   REQUEST_PLUGIN_INSTANCES_QUERY_KEY,
   REQUEST_PLUGIN_OPTIONS_QUERY_KEY,
@@ -60,12 +46,11 @@ import {
   requireServerSuccess,
 } from '@/lib/server-error-message'
 
-/**
- * The request processing page: the instances in the order they run. Every
- * change saves the whole list at once.
- */
+import { RequestRuleList } from './components/request-rule-list'
+
+/** Every change saves the whole instance list at once. */
 export function RequestProcessing() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [editing, setEditing] = useState<RequestPluginInstance | 'new' | null>(
     null
@@ -147,169 +132,28 @@ export function RequestProcessing() {
     )
   } else {
     content = (
-      <div className='overflow-x-auto rounded-md border'>
-        <Table aria-label={t('Request processing')}>
-          <TableHeader>
-            <TableRow>
-              <TableHead className='w-24'>{t('Order')}</TableHead>
-              <TableHead>{t('Name')}</TableHead>
-              <TableHead>{t('Plugin')}</TableHead>
-              <TableHead>{t('Applies to')}</TableHead>
-              <TableHead>{t('Enabled')}</TableHead>
-              <TableHead className='text-right'>{t('Actions')}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {instances.map((instance, index) => {
-              const plugin = plugins.find(
-                (item) => item.key === instance.plugin
-              )
-              let scope = t('Channels only')
-              if (instance.global) scope = t('All requests')
-              else if (instance.groups.length) {
-                scope = instance.groups.join(', ')
-              }
-              const needsReview = pluginScopeNeedsReview(instance, plugin)
-              return (
-                <TableRow key={instance.id || index}>
-                  <TableCell>
-                    <div className='flex items-center gap-1'>
-                      <span className='text-muted-foreground w-5 text-xs tabular-nums'>
-                        {index + 1}
-                      </span>
-                      <Button
-                        variant='ghost'
-                        size='icon-sm'
-                        disabled={busy || index === 0}
-                        aria-label={t('Move {{name}} up', {
-                          name: instance.name,
-                        })}
-                        onClick={() => move(index, -1)}
-                      >
-                        <ArrowUp aria-hidden='true' />
-                      </Button>
-                      <Button
-                        variant='ghost'
-                        size='icon-sm'
-                        disabled={busy || index === instances.length - 1}
-                        aria-label={t('Move {{name}} down', {
-                          name: instance.name,
-                        })}
-                        onClick={() => move(index, 1)}
-                      >
-                        <ArrowDown aria-hidden='true' />
-                      </Button>
-                    </div>
-                  </TableCell>
-                  <TableCell className='max-w-48 font-medium break-words whitespace-normal'>
-                    {instance.name}
-                  </TableCell>
-                  <TableCell>
-                    <div className='flex min-w-0 items-center gap-2'>
-                      <PluginIcon
-                        plugin={plugin ?? { key: instance.plugin }}
-                        size={18}
-                      />
-                      <span className='min-w-0 truncate'>
-                        {plugin
-                          ? localizedPluginName(plugin, i18n.language)
-                          : instance.plugin}
-                      </span>
-                      {!plugin && pluginsQuery.isSuccess && (
-                        <Badge variant='secondary'>
-                          {t('Plugin disabled')}
-                        </Badge>
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell className='max-w-72 break-words whitespace-normal'>
-                    {instance.plugin_scope ? (
-                      <div className='space-y-1.5'>
-                        <span>{t('Where the plugin suggests')}</span>
-                        <PluginScopeSummary
-                          scope={instance.plugin_scope}
-                          className='text-xs'
-                        />
-                        {needsReview && (
-                          <Button
-                            variant='link'
-                            size='sm'
-                            className='h-auto p-0'
-                            disabled={busy}
-                            onClick={() => openEditor(instance)}
-                          >
-                            <Badge variant='warning'>
-                              {t('Plugin changed where it runs')}
-                            </Badge>
-                            {t('Review')}
-                          </Button>
-                        )}
-                      </div>
-                    ) : (
-                      scope
-                    )}
-                    {/* Servers before the model filter send no list. */}
-                    {!instance.plugin_scope &&
-                      (instance.models ?? []).length > 0 && (
-                        <span className='text-muted-foreground block text-xs'>
-                          {t('Models: {{models}}', {
-                            models: instance.models.join(', '),
-                          })}
-                        </span>
-                      )}
-                  </TableCell>
-                  <TableCell>
-                    <Switch
-                      checked={instance.enabled}
-                      disabled={busy}
-                      aria-label={t('Enable {{name}}', { name: instance.name })}
-                      onCheckedChange={(checked) =>
-                        listMutation.mutate(
-                          instances.map((item, itemIndex) =>
-                            itemIndex === index
-                              ? { ...item, enabled: checked }
-                              : item
-                          )
-                        )
-                      }
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <div className='flex justify-end gap-1'>
-                      <Button
-                        variant='ghost'
-                        size='icon-sm'
-                        disabled={busy}
-                        aria-label={t('Edit {{name}}', { name: instance.name })}
-                        onClick={() => openEditor(instance)}
-                      >
-                        <Pencil aria-hidden='true' />
-                      </Button>
-                      <Button
-                        variant='ghost'
-                        size='icon-sm'
-                        disabled={busy}
-                        aria-label={t('Delete {{name}}', {
-                          name: instance.name,
-                        })}
-                        onClick={() => setDeleteTarget(instance)}
-                      >
-                        <Trash2 aria-hidden='true' />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              )
-            })}
-          </TableBody>
-        </Table>
-      </div>
+      <RequestRuleList
+        instances={instances}
+        plugins={plugins}
+        pluginsLoaded={pluginsQuery.isSuccess}
+        busy={busy}
+        onMove={move}
+        onEnable={(index, enabled) =>
+          listMutation.mutate(
+            instances.map((item, itemIndex) =>
+              itemIndex === index ? { ...item, enabled } : item
+            )
+          )
+        }
+        onEdit={openEditor}
+        onDelete={setDeleteTarget}
+      />
     )
   }
 
   return (
     <>
-      <SectionPageLayout>
+      <SectionPageLayout stackActionsOnMobile>
         <SectionPageLayout.Title>
           {t('Request processing')}
         </SectionPageLayout.Title>
@@ -317,6 +161,7 @@ export function RequestProcessing() {
           <NodeSyncIndicator topics={['options']} />
           <Button
             variant='outline'
+            className='h-auto min-h-8 max-w-full py-1.5 wrap-anywhere whitespace-normal'
             disabled={!instancesQuery.isSuccess}
             onClick={() => setDryRunOpen(true)}
           >
@@ -324,6 +169,7 @@ export function RequestProcessing() {
             {t('Dry run')}
           </Button>
           <Button
+            className='h-auto min-h-8 max-w-full py-1.5 wrap-anywhere whitespace-normal'
             disabled={!instancesQuery.isSuccess || busy}
             onClick={() => openEditor('new')}
           >
@@ -332,14 +178,7 @@ export function RequestProcessing() {
           </Button>
         </SectionPageLayout.Actions>
         <SectionPageLayout.Content>
-          <div className='space-y-4'>
-            <p className='text-muted-foreground text-sm'>
-              {t(
-                "Instances run from top to bottom. Those for all requests run first, then those for the request's group, then those a channel adds."
-              )}
-            </p>
-            {content}
-          </div>
+          <div className='mx-auto w-full max-w-6xl min-w-0'>{content}</div>
         </SectionPageLayout.Content>
       </SectionPageLayout>
       <RequestPluginInstanceEditor

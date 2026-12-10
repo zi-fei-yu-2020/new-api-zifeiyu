@@ -26,12 +26,14 @@ import { GroupBadge } from '@/components/group-badge'
 import { LongText } from '@/components/long-text'
 import { StatusBadge } from '@/components/status-badge'
 import { TableId } from '@/components/table-id'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { getUserAvatarFallback } from '@/lib/avatar'
 import { getCurrencyDisplay } from '@/lib/currency'
 import { formatQuota } from '@/lib/format'
 import { useSystemConfigStore } from '@/stores/system-config-store'
@@ -99,45 +101,45 @@ export function useUsersColumns(): ColumnDef<User>[] {
           const username = row.getValue('username') as string
           const displayName = row.original.display_name
           const remark = row.original.remark
+          const avatarName = displayName || username
 
           return (
-            <div className='flex min-w-[160px] flex-col gap-1'>
-              <div className='flex items-center gap-2'>
-                <LongText className='max-w-[140px] text-sm font-normal'>
+            <div className='flex min-w-0 items-center gap-2.5'>
+              <Avatar aria-hidden='true'>
+                <AvatarFallback className='bg-secondary text-secondary-foreground font-medium'>
+                  {getUserAvatarFallback(avatarName)}
+                </AvatarFallback>
+              </Avatar>
+              <div className='min-w-0 space-y-0.5'>
+                <LongText className='text-sm font-semibold in-data-[slot=data-table-card]:wrap-anywhere in-data-[slot=data-table-card]:whitespace-normal'>
                   {username}
                 </LongText>
+                {displayName && displayName !== username && (
+                  <LongText
+                    data-table-text='secondary'
+                    className='text-muted-foreground text-xs'
+                  >
+                    {displayName}
+                  </LongText>
+                )}
                 {remark && (
                   <Tooltip>
                     <TooltipTrigger
                       render={
-                        <StatusBadge
-                          variant='success'
-                          copyable={false}
-                          className='font-normal'
-                        />
+                        <span className='text-muted-foreground block max-w-full truncate text-xs' />
                       }
                     >
-                      <LongText className='max-w-[80px]'>{remark}</LongText>
+                      {remark}
                     </TooltipTrigger>
-                    <TooltipContent>
-                      <p className='text-xs'>{remark}</p>
-                    </TooltipContent>
+                    <TooltipContent>{remark}</TooltipContent>
                   </Tooltip>
                 )}
               </div>
-              {displayName && displayName !== username && (
-                <div
-                  data-table-text='secondary'
-                  className='text-muted-foreground max-w-[180px] text-xs font-normal'
-                >
-                  <LongText>{displayName}</LongText>
-                </div>
-              )}
             </div>
           )
         },
         enableHiding: false,
-        size: 220,
+        size: 196,
         meta: { mobileTitle: true },
       },
       {
@@ -157,14 +159,16 @@ export function useUsersColumns(): ColumnDef<User>[] {
 
           return (
             <Tooltip>
-              <TooltipTrigger render={<div className='-ml-1.5 cursor-help' />}>
+              <TooltipTrigger render={<div className='cursor-help' />}>
                 <StatusBadge
                   label={t(statusConfig.labelKey)}
                   variant={
                     isUserDeleted(user) ? 'neutral' : statusConfig.variant
                   }
+                  type='text'
+                  showDot
                   copyable={false}
-                  className='font-normal'
+                  className='text-muted-foreground'
                 />
               </TooltipTrigger>
               <TooltipContent>
@@ -179,7 +183,7 @@ export function useUsersColumns(): ColumnDef<User>[] {
           return value.includes(String(row.getValue(id)))
         },
         enableSorting: false,
-        size: 120,
+        size: 104,
         meta: { mobileBadge: true },
       },
       {
@@ -200,7 +204,7 @@ export function useUsersColumns(): ColumnDef<User>[] {
         cell: ({ row }) => {
           const group = row.getValue('group') as string
           return (
-            <BadgeCell>
+            <BadgeCell className='in-data-[slot=data-table-card]:ml-0'>
               <GroupBadge group={group} className='font-normal' />
             </BadgeCell>
           )
@@ -212,7 +216,7 @@ export function useUsersColumns(): ColumnDef<User>[] {
           const searchValue = String(value).toLowerCase()
           return group.includes(searchValue)
         },
-        size: 140,
+        size: 122,
         meta: { mobileOrder: 30 },
       },
       {
@@ -226,13 +230,17 @@ export function useUsersColumns(): ColumnDef<User>[] {
             return null
           }
 
-          return <span className='text-sm'>{t(roleConfig.labelKey)}</span>
+          return (
+            <span className='text-sm in-data-[slot=data-table-card]:text-xs'>
+              {t(roleConfig.labelKey)}
+            </span>
+          )
         },
         filterFn: (row, id, value) => {
           return value.includes(String(row.getValue(id)))
         },
         enableSorting: false,
-        size: 120,
+        size: 108,
         meta: { mobileOrder: 20 },
       },
       {
@@ -270,7 +278,7 @@ export function useUsersColumns(): ColumnDef<User>[] {
             </div>
           )
         },
-        size: 240,
+        size: 206,
         enableSorting: false,
         meta: { mobileHidden: true },
       },
@@ -285,8 +293,8 @@ export function useUsersColumns(): ColumnDef<User>[] {
             format='absolute'
           />
         ),
-        size: 260,
-        minSize: 240,
+        size: 214,
+        minSize: 190,
         meta: { mobileHidden: true },
       },
       {

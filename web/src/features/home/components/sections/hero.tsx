@@ -17,89 +17,84 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
+import { ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { Button } from '@/components/ui/button'
+import gatewayStillSmall from '@/assets/gateway-still-small.webp'
+import gatewayStill from '@/assets/gateway-still.webp'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 import { HeroTerminalDemo } from '../hero-terminal-demo'
 
-interface HeroProps {
-  className?: string
-  isAuthenticated?: boolean
-}
-
-export function Hero(props: HeroProps) {
+export function Hero(props: { isAuthenticated?: boolean; className?: string }) {
   const { t } = useTranslation()
   return (
-    <section className='relative z-10 border-b-4 border-black px-5 py-16 sm:px-8 md:py-24 lg:py-32'>
-      <div className='mx-auto max-w-6xl'>
-        <div className='grid gap-10 sm:gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,44rem)] lg:gap-16'>
-          <div className='min-w-0'>
-            <div className='mb-8 flex items-center gap-3 sm:mb-10 sm:gap-4'>
-              <span className='size-3 border-2 border-black' aria-hidden />
-              <span className='mm-label'>{t('AI Gateway')}</span>
-              <span className='h-px flex-1 bg-black' aria-hidden />
-              <span className='mm-label'>{t('Docs')}</span>
-            </div>
-
-            <h1 className='mm-display text-[clamp(3.2rem,13vw,10rem)] uppercase'>
-              {t('API')}
-              <br />
-              {t('Gateway')}
+    <section
+      aria-labelledby='gateway-title'
+      className={cn(
+        'px-4 pt-4 pb-10 sm:px-6 sm:pt-6 lg:px-8 lg:pb-16',
+        props.className
+      )}
+    >
+      <div className='mx-auto grid max-w-7xl gap-7 sm:gap-10'>
+        <div className='gateway-cover grid min-w-0 overflow-hidden rounded-2xl md:grid-cols-2'>
+          <div className='flex min-w-0 flex-col items-start justify-center px-5 pt-8 pb-5 sm:px-8 sm:py-8 lg:px-12 lg:py-12'>
+            <h1
+              id='gateway-title'
+              className='max-w-[15ch] text-[clamp(2.4rem,5vw,4.65rem)] leading-[1.04] font-semibold tracking-[-0.05em] text-balance wrap-anywhere whitespace-pre-line'
+            >
+              {t('One gateway for your AI models')}
             </h1>
-
-            <p className='mt-7 max-w-xl text-base leading-relaxed text-neutral-600 sm:mt-10 sm:text-lg sm:text-xl'>
-              {t('One standard API for models, routing, and usage analytics.')}
-            </p>
-
-            <div className='mt-8 flex flex-col items-stretch gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4'>
-              {props.isAuthenticated ? (
-                <Button
-                  className='h-12 rounded-none border-2 border-black bg-black px-6 font-mono text-xs tracking-[0.2em] text-white uppercase hover:bg-white hover:text-black sm:px-8'
-                  render={<Link to='/dashboard' />}
-                >
-                  {t('Go to Dashboard')}
-                </Button>
-              ) : (
-                <Button
-                  className='h-12 rounded-none border-2 border-black bg-black px-6 font-mono text-xs tracking-[0.2em] text-white uppercase hover:bg-white hover:text-black sm:px-8'
-                  render={<Link to='/sign-up' />}
-                >
-                  {t('Get Started')}
-                </Button>
+            <p className='text-muted-foreground mt-4 max-w-[38ch] text-base leading-relaxed text-pretty sm:mt-5 sm:text-lg'>
+              {t(
+                'Connect providers, manage API keys, and track usage in one place.'
               )}
-              <Button
-                variant='outline'
-                className='h-12 rounded-none border-2 border-black bg-transparent px-8 font-mono text-xs tracking-[0.2em] text-black uppercase hover:bg-black hover:text-white'
-                render={<Link to='/pricing' />}
+            </p>
+            <div className='mt-6 flex max-w-full flex-wrap items-center gap-2 sm:mt-8 sm:gap-3'>
+              <Link
+                to={props.isAuthenticated ? '/dashboard' : '/sign-up'}
+                className={cn(
+                  buttonVariants({ size: 'lg' }),
+                  'h-auto min-h-11 max-w-full px-5 py-2 whitespace-normal'
+                )}
+              >
+                {props.isAuthenticated
+                  ? t('Go to Dashboard')
+                  : t('Get Started')}
+                <ArrowRight
+                  data-icon='inline-end'
+                  aria-hidden='true'
+                  className='size-4 rtl:rotate-180'
+                />
+              </Link>
+              <Link
+                to='/pricing'
+                className={cn(
+                  buttonVariants({ size: 'lg', variant: 'outline' }),
+                  'h-auto min-h-11 max-w-full px-4 py-2 whitespace-normal'
+                )}
               >
                 {t('View Pricing')}
-              </Button>
-            </div>
-
-            <div className='mt-10 grid max-w-2xl grid-cols-1 gap-px border border-black bg-black sm:mt-14 sm:grid-cols-3'>
-              {[
-                t('Unified Routing'),
-                t('Transparent Billing'),
-                t('Team Collaboration'),
-              ].map((tag) => (
-                <div key={tag} className='bg-white px-5 py-5'>
-                  <span className='mm-label'>{tag}</span>
-                </div>
-              ))}
+              </Link>
             </div>
           </div>
-
-          <div className='flex w-full min-w-0 flex-col overflow-hidden border-4 border-black bg-white lg:h-full'>
-            <div className='flex shrink-0 items-center justify-between border-b border-black px-5 py-4'>
-              <span className='mm-label'>Request</span>
-              <span className='size-3 border-2 border-black' aria-hidden />
-            </div>
-            <div className='flex min-h-0 flex-1 flex-col'>
-              <HeroTerminalDemo className='min-h-0 flex-1 border-0' />
-            </div>
+          <div className='gateway-cover-art relative aspect-3/2 w-full min-w-0 self-center overflow-hidden'>
+            <img
+              src={gatewayStill}
+              srcSet={`${gatewayStillSmall} 768w, ${gatewayStill} 1536w`}
+              sizes='(min-width: 84rem) 40rem, (min-width: 64rem) calc(50vw - 2rem), (min-width: 48rem) calc(50vw - 1.5rem), (min-width: 40rem) calc(100vw - 3rem), calc(100vw - 2rem)'
+              alt=''
+              width={1536}
+              height={1024}
+              fetchPriority='high'
+              decoding='async'
+              className='absolute inset-0 size-full object-contain object-center'
+            />
           </div>
         </div>
+
+        <HeroTerminalDemo heading={t('API examples')} />
       </div>
     </section>
   )

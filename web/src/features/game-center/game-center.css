@@ -1,13 +1,7 @@
-.game-center {
-  --game-floor: #f6f7f4;
-}
 .game-center .game-arena {
-  background: var(--game-floor);
+  background: var(--muted);
 }
 @media (max-width: 639px) {
-  .game-center {
-    padding-top: 88px;
-  }
   .game-center .game-arena {
     touch-action: pan-y;
   }
@@ -26,5 +20,47 @@
 @media (pointer: coarse), (max-width: 639px) {
   .game-touch-controls {
     display: flex;
+    position: sticky;
+    inset-block-end: max(0.375rem, env(safe-area-inset-bottom));
+    z-index: 1;
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 36rem) and (max-height: 32rem) {
+  .game-playfield:has(> .game-touch-controls) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.5rem;
+  }
+
+  .game-playfield:has(> .game-touch-controls) .game-screen {
+    max-inline-size: max(14rem, calc((100svh - 6rem) / 0.7));
+  }
+
+  .game-touch-controls {
+    flex-direction: column;
+    row-gap: 0.25rem;
+    margin-block-start: 0;
+    padding-block: 0.25rem;
+  }
+
+  .game-touch-controls button {
+    min-block-size: 2.75rem;
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 36rem) and (max-height: 22rem) {
+  .game-stage:has(.game-touch-controls) {
+    gap: 0.375rem;
+    padding: 0.5rem;
+  }
+
+  .game-stage:has(.game-touch-controls) .game-readout {
+    padding-block: 0.25rem;
+  }
+
+  .game-touch-controls {
+    flex-direction: row;
   }
 }

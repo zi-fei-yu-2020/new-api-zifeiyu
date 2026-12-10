@@ -101,7 +101,7 @@ export function ForgotPasswordForm({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className={cn('grid gap-2', className)}
+        className={cn('grid min-w-0 gap-3', className)}
         {...props}
       >
         <FormField
@@ -109,9 +109,13 @@ export function ForgotPasswordForm({
           name='email'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>{t('Email')}</FormLabel>
               <FormControl>
-                <Input placeholder='name@example.com' {...field} />
+                <Input
+                  className='h-11 rounded-lg text-base'
+                  placeholder='name@example.com'
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -120,7 +124,7 @@ export function ForgotPasswordForm({
 
         <Button
           type='submit'
-          className='mt-2'
+          className='h-auto min-h-11 min-w-0 rounded-lg py-2.5 text-center wrap-anywhere whitespace-normal'
           disabled={isLoading || isActive || !turnstileReady}
         >
           {isActive
@@ -130,7 +134,7 @@ export function ForgotPasswordForm({
         </Button>
 
         {isTurnstileEnabled && (
-          <div className='mt-2'>
+          <div className='-mx-3 min-w-0 overflow-x-auto px-px sm:mx-0'>
             <Turnstile
               siteKey={turnstileSiteKey}
               onVerify={setTurnstileToken}

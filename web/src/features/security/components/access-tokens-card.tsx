@@ -121,7 +121,7 @@ export function AccessTokensCard() {
     content = (
       <div className='space-y-3'>
         {legacy && (
-          <div className='space-y-2 rounded-md border p-3'>
+          <div className='border-warning/30 grid min-w-0 gap-2 rounded-lg border p-3 wrap-anywhere'>
             <div className='flex flex-wrap items-center gap-2'>
               <Badge variant='outline'>{t('Legacy token')}</Badge>
               <code className='text-muted-foreground text-xs'>
@@ -155,6 +155,7 @@ export function AccessTokensCard() {
                 <Button
                   size='sm'
                   variant='outline'
+                  className='h-auto min-h-11 max-w-full py-2 wrap-anywhere whitespace-normal sm:min-h-9'
                   onClick={() => setRecords({ tokenRef: legacy.token_ref })}
                 >
                   {t('Access records')}
@@ -162,6 +163,7 @@ export function AccessTokensCard() {
                 <Button
                   size='sm'
                   variant='destructive'
+                  className='h-auto min-h-11 max-w-full py-2 wrap-anywhere whitespace-normal sm:min-h-9'
                   disabled={access.pending}
                   onClick={() => setRevokeTarget('legacy')}
                 >
@@ -205,20 +207,28 @@ export function AccessTokensCard() {
 
   return (
     <>
-      <Card data-card-hover='false'>
-        <CardHeader>
-          <CardTitle>{t('Access tokens')}</CardTitle>
-          <CardDescription>
-            {t(
-              'Use access tokens to call the dashboard API from scripts. Each token only has the permissions you select.'
-            )}
-          </CardDescription>
-          <CardAction className='flex flex-wrap justify-end gap-2'>
-            <Button size='sm' variant='outline' onClick={() => setRecords({})}>
+      <Card data-card-hover='false' className='@container/security-card'>
+        <CardHeader className='flex flex-col gap-3 @xl/security-card:flex-row @xl/security-card:justify-between'>
+          <div className='min-w-0 space-y-1 wrap-anywhere'>
+            <CardTitle>{t('Access tokens')}</CardTitle>
+            <CardDescription>
+              {t(
+                'Use access tokens to call the dashboard API from scripts. Each token only has the permissions you select.'
+              )}
+            </CardDescription>
+          </div>
+          <CardAction className='flex max-w-full flex-wrap gap-2 @xl/security-card:max-w-[50%] @xl/security-card:shrink-0 @xl/security-card:justify-end'>
+            <Button
+              size='sm'
+              variant='outline'
+              className='h-auto min-h-11 max-w-full px-3 py-2 wrap-anywhere whitespace-normal sm:min-h-9'
+              onClick={() => setRecords({})}
+            >
               {t('Access records')}
             </Button>
             <Button
               size='sm'
+              className='h-auto min-h-11 max-w-full px-3 py-2 wrap-anywhere whitespace-normal sm:min-h-9'
               disabled={!catalog || atLimit || access.pending}
               onClick={() => setCreateOpen(true)}
             >

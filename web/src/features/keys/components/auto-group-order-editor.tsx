@@ -120,7 +120,6 @@ export function AutoGroupOrderEditor(props: AutoGroupOrderEditorProps) {
           onClick={() => {
             props.onChange({ groups: [], mode: 'inherit' })
           }}
-          className='border-border rounded-none border'
         >
           {t('Restore global Auto')}
         </Button>
@@ -139,7 +138,7 @@ export function AutoGroupOrderEditor(props: AutoGroupOrderEditorProps) {
       />
 
       {isInheriting && props.globalOptions.length === 0 && (
-        <Empty className='border-border bg-popover min-h-28 rounded-none border'>
+        <Empty className='border-border bg-popover min-h-28 rounded-md border'>
           <EmptyHeader>
             <EmptyTitle>{t('Inherit global Auto order')}</EmptyTitle>
             <EmptyDescription>
@@ -168,12 +167,12 @@ export function AutoGroupOrderEditor(props: AutoGroupOrderEditorProps) {
               <span
                 data-slot='global-auto-order-chip'
                 title={option.desc}
-                className='border-border bg-muted flex min-w-0 items-center gap-1.5 rounded-none border px-2 py-1'
+                className='border-border bg-muted flex min-w-0 items-center gap-1.5 rounded-md border px-2 py-1'
               >
                 <span
                   data-slot='global-auto-order-index'
                   aria-hidden='true'
-                  className='bg-primary text-primary-foreground flex size-4 shrink-0 items-center justify-center rounded-none font-mono text-[10px] font-semibold tabular-nums'
+                  className='bg-primary text-primary-foreground flex size-4 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-semibold tabular-nums'
                 >
                   {index + 1}
                 </span>
@@ -199,7 +198,7 @@ export function AutoGroupOrderEditor(props: AutoGroupOrderEditorProps) {
       )}
 
       {!isInheriting && props.value.length === 0 && (
-        <Empty className='border-border bg-popover min-h-24 rounded-none border'>
+        <Empty className='border-border bg-popover min-h-24 rounded-md border'>
           <EmptyHeader>
             <EmptyTitle>{t('Auto group order')}</EmptyTitle>
             <EmptyDescription>

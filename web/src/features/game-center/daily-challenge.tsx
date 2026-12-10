@@ -17,20 +17,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  ArrowUpRight,
-  Crosshair,
-  Gamepad2,
-  Move,
-  Timer,
-  Trophy,
-  Zap,
-} from 'lucide-react'
+import { ArrowUpRight, Crosshair, Move, Timer, Trophy, Zap } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { getSelf } from '@/lib/api'
 import { formatNumber, formatQuota } from '@/lib/format'
@@ -38,10 +31,12 @@ import {
   getServerErrorSources,
   requireServerSuccess,
 } from '@/lib/server-error-message'
+import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { getGameRewards, startGame, type GameStatus } from './api'
 import { Arena } from './arena'
+import { ArenaFrame, ArenaHealthBar, ArenaStat } from './arena-panel'
 import { gameDuration, upgradePending } from './engine'
 import { Leaderboard } from './leaderboard'
 import { gameStatusQueryOptions } from './query-options'
@@ -224,8 +219,7 @@ export function DailyChallenge(props: { visible?: boolean }) {
       'Upgrade at 20, 40 and 60 seconds: damage +2, move and fire rate +25% of base, or one extra target. Combat pauses for up to 10 seconds; Multishot is selected automatically.'
     )
   }
-  let runTitle = t('One chance. Your best run.')
-  if (finished) runTitle = t('Well played')
+  let runTitle = t('Well played')
   if (run?.status === 'survived') runTitle = t('Challenge complete')
   if (run?.status === 'abandoned') runTitle = t('Run ended')
   let startLabel = t('Start today’s challenge')
@@ -248,16 +242,13 @@ export function DailyChallenge(props: { visible?: boolean }) {
     pickupCount > 0
       ? runFirstReward + (pickupCount - 1) * runAdditionalReward
       : 0
-  let connectionLabel = t('Same arena. Same rules. Everyone starts equal.')
-  if (active) {
-    connectionLabel = t('{{count}} tokens · Reward {{reward}}', {
-      count: formatNumber(pickupCount),
-      reward: formatQuota(estimatedReward),
-    })
-  }
-  if (session.connection === 'reconnecting') {
-    connectionLabel = t('Reconnecting. The challenge clock keeps running.')
-  }
+  const connectionLabel =
+    session.connection === 'reconnecting'
+      ? t('Reconnecting. The challenge clock keeps running.')
+      : t('{{count}} tokens · Reward {{reward}}', {
+          count: formatNumber(pickupCount),
+          reward: formatQuota(estimatedReward),
+        })
   function moveStick(e: React.PointerEvent<HTMLDivElement>) {
     if (
       !active ||
@@ -279,18 +270,22 @@ export function DailyChallenge(props: { visible?: boolean }) {
   }
   return (
     <>
-      <header className='mb-7 flex flex-wrap items-end justify-between gap-5'>
-        <div>
-          <div className='text-muted-foreground mb-3 flex items-center gap-2 text-xs font-medium tracking-widest'>
-            <Gamepad2 className='size-4' />
-            {t('Game Center')}
-            <span className='text-border mx-1'>/</span>
-            <span className='font-mono'>{status.data?.day ?? '—'}</span>
+      <header className='mb-3 flex flex-wrap items-end justify-between gap-2.5 sm:mb-4 sm:gap-4'>
+        <div className='min-w-0'>
+          <div className='flex flex-wrap items-center gap-x-3 gap-y-1.5'>
+            <h2 className='text-2xl font-semibold tracking-tight sm:text-3xl'>
+              {t('Token Survivor')}
+            </h2>
+            {statusData?.day && (
+              <time
+                dateTime={statusData.day}
+                className='text-muted-foreground text-xs tabular-nums'
+              >
+                {statusData.day}
+              </time>
+            )}
           </div>
-          <h1 className='text-3xl font-semibold tracking-tight sm:text-[38px]'>
-            {t('Token Survivor')}
-          </h1>
-          <p className='text-muted-foreground mt-2 text-sm sm:text-base'>
+          <p className='text-muted-foreground mt-1 text-sm'>
             {t(
               display.version < 2
                 ? 'Survive 180 seconds. Make your mark on the global leaderboard.'
@@ -298,28 +293,24 @@ export function DailyChallenge(props: { visible?: boolean }) {
             )}
           </p>
         </div>
-        <div className='flex items-center gap-5 border-l pl-5 text-sm'>
-          <div>
-            <p className='text-muted-foreground text-xs'>
-              {t('Next daily challenge')}
-            </p>
-            <p className='mt-1 font-mono text-xl tabular-nums'>
-              <ResetCountdown
-                serverTime={statusData?.server_time}
-                updatedAt={status.dataUpdatedAt}
-                resetsAt={statusData?.resets_at}
-                paused={active}
-                onReset={() => void refetchStatus()}
-              />
-            </p>
-          </div>
-          <span className='text-muted-foreground self-end pb-1 text-xs'>
-            UTC+8
-          </span>
-        </div>
+        <dl className='border-border flex max-w-full flex-wrap items-baseline gap-x-2.5 gap-y-1 border-s-2 ps-2.5'>
+          <dt className='text-muted-foreground text-xs'>
+            {t('Next daily challenge')}
+          </dt>
+          <dd className='text-foreground text-sm font-semibold tabular-nums'>
+            <ResetCountdown
+              serverTime={statusData?.server_time}
+              updatedAt={status.dataUpdatedAt}
+              resetsAt={statusData?.resets_at}
+              paused={active}
+              onReset={() => void refetchStatus()}
+            />
+          </dd>
+          <dd className='text-muted-foreground text-xs'>UTC+8</dd>
+        </dl>
       </header>
       {status.isError ? (
-        <div role='alert' className='mb-5 border p-5'>
+        <div role='alert' className='bg-card mb-5 rounded-xl border p-5'>
           <p>{t('Unable to load the daily challenge')}</p>
           <Button
             variant='outline'
@@ -330,63 +321,54 @@ export function DailyChallenge(props: { visible?: boolean }) {
           </Button>
         </div>
       ) : null}
-      <div className='grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]'>
+      <div className='grid items-start gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,19.5rem)] lg:gap-5'>
         <section
           ref={arenaPanel}
-          className='bg-card min-w-0 scroll-mt-20 border'
+          className='game-stage bg-card @container/arena isolate flex min-w-0 scroll-mt-[calc(var(--app-header-height)+0.5rem)] flex-col gap-3 rounded-2xl border p-2.5 sm:gap-4 sm:p-4'
           aria-label={t('Daily challenge')}
         >
-          <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-5'>
-            <div className='flex items-center gap-2 text-xs font-medium'>
-              <span
-                className={`size-1.5 ${active ? 'bg-emerald-600' : 'bg-foreground'}`}
-              />
-              {active ? t('Challenge in progress') : t('Daily challenge')}
-              <span className='text-muted-foreground ml-2'>
-                {t('One run per day')}
-              </span>
-            </div>
-            <span className='text-muted-foreground font-mono text-xs'>
-              01 / 01
-            </span>
-          </div>
-          <div className='grid grid-cols-3 divide-x border-b'>
-            <div className='p-3 sm:px-5'>
-              <p className='text-muted-foreground text-[11px]'>{t('Score')}</p>
-              <p className='mt-1 font-mono text-xl font-medium sm:text-2xl'>
-                {formatNumber(display.score)}
-              </p>
-            </div>
-            <div className='p-3 sm:px-5'>
-              <p className='text-muted-foreground text-[11px]'>
-                {t('Time remaining')}
-              </p>
-              <p className='mt-1 font-mono text-xl font-medium tabular-nums sm:text-2xl'>
-                {Math.floor(seconds / 60)}:
-                {String(seconds % 60).padStart(2, '0')}
-              </p>
-            </div>
-            <div className='p-3 sm:px-5'>
-              <p className='text-muted-foreground text-[11px]'>
-                {t('Integrity')}
-              </p>
-              <div className='mt-2 flex items-center gap-2'>
-                <span className='font-mono text-lg'>{display.hp}</span>
-                <div className='bg-muted h-1.5 flex-1'>
-                  <div
-                    className='bg-foreground h-full'
-                    style={{
-                      width: `${(100 * display.hp) / display.max_hp}%`,
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-          {display.version >= 3 && (
+          {active && (
+            <>
+              <Badge
+                variant='secondary'
+                className='h-auto max-w-full self-start whitespace-normal'
+              >
+                <span
+                  aria-hidden='true'
+                  className='bg-success size-1.5 rounded-full'
+                />
+                {t('Challenge in progress')}
+              </Badge>
+              <dl className='divide-border grid grid-cols-3 divide-x overflow-hidden rounded-lg border'>
+                <ArenaStat label={t('Score')}>
+                  {formatNumber(display.score)}
+                </ArenaStat>
+                <ArenaStat
+                  label={t('Time remaining')}
+                  className='[&>dd]:text-primary'
+                >
+                  {Math.floor(seconds / 60)}:
+                  {String(seconds % 60).padStart(2, '0')}
+                </ArenaStat>
+                <ArenaStat
+                  label={t('Integrity')}
+                  detail={
+                    <ArenaHealthBar
+                      label={t('Integrity')}
+                      value={display.hp}
+                      max={display.max_hp}
+                    />
+                  }
+                >
+                  {display.hp}
+                </ArenaStat>
+              </dl>
+            </>
+          )}
+          {active && display.version >= 3 && (
             <div
               aria-label={t('Combat upgrades')}
-              className='text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 border-b px-4 py-2 text-[11px] sm:px-5'
+              className='text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 px-1 text-xs tabular-nums sm:gap-x-4'
             >
               <span>{t('Damage {{value}}', { value: display.power })}</span>
               <span>
@@ -401,73 +383,140 @@ export function DailyChallenge(props: { visible?: boolean }) {
               </span>
             </div>
           )}
-          <div className='relative overflow-hidden'>
-            <Arena
-              state={session.state}
-              input={input}
-              active={active && visible}
-              controlsDisabled={!!canUpgrade}
-            />
+          <div
+            className={cn(
+              'game-playfield min-w-0',
+              !active &&
+                'grid items-center gap-3 @xl/arena:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] @xl/arena:gap-4'
+            )}
+          >
             {!active && (
-              <div className='absolute inset-0 flex items-center justify-center bg-white/35 p-4'>
-                <div className='bg-background/95 w-full max-w-[340px] border p-5 text-center shadow-sm sm:p-7'>
-                  {finished ? (
-                    <Trophy className='mx-auto mb-3 size-7 stroke-[1.4]' />
-                  ) : (
-                    <Crosshair className='mx-auto mb-3 size-8 stroke-[1.4]' />
-                  )}
-                  <h2 className='text-xl font-semibold'>{runTitle}</h2>
-                  <p className='text-muted-foreground mt-2 text-sm leading-relaxed'>
-                    {finished
-                      ? t(
-                          'Your daily attempt has been used. Come back after the reset.'
-                        )
-                      : t(
-                          'Move, dodge, collect. Your weapon fires automatically.'
-                        )}
-                  </p>
-                  {finished ? (
-                    <>
-                      <p className='mt-4 font-mono text-3xl font-medium'>
-                        {formatNumber(run.score)}
-                        <span className='text-muted-foreground ml-2 font-sans text-xs font-normal'>
-                          {t('points')}
-                        </span>
-                      </p>
-                      <p className='mt-2 text-sm'>
-                        {t('Quota awarded')}: {formatQuota(run.quota_awarded)}
-                      </p>
-                    </>
-                  ) : (
+              <div className='border-border flex min-w-0 flex-col gap-2.5 border-s-2 ps-3 @xl/arena:justify-center @xl/arena:self-stretch @xl/arena:ps-4'>
+                {finished ? (
+                  <>
+                    <Trophy
+                      aria-hidden='true'
+                      className='text-primary size-6'
+                    />
+                    <h3 className='text-lg font-semibold tracking-tight'>
+                      {runTitle}
+                    </h3>
+                    <p className='text-muted-foreground text-sm leading-snug'>
+                      {t(
+                        'Your daily attempt has been used. Come back after the reset.'
+                      )}
+                    </p>
+                    <p className='text-2xl font-semibold tabular-nums'>
+                      {formatNumber(run.score)}{' '}
+                      <span className='text-muted-foreground text-xs font-normal'>
+                        {t('points')}
+                      </span>
+                    </p>
+                    <p className='text-sm'>
+                      {t('Quota awarded')}: {formatQuota(run.quota_awarded)}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className='text-foreground flex items-center gap-2 text-sm font-semibold'>
+                      <Crosshair
+                        aria-hidden='true'
+                        className='text-primary size-4 shrink-0'
+                      />
+                      {t('One run per day')}
+                    </p>
+                    <p className='text-muted-foreground text-sm leading-relaxed'>
+                      {t(
+                        'Move, dodge, collect. Your weapon fires automatically.'
+                      )}
+                    </p>
                     <Button
-                      className='mt-5 h-11 w-full'
+                      className='h-auto min-h-11 w-full justify-between whitespace-normal'
                       disabled={
                         !available || status.isPending || start.isPending
                       }
                       onClick={() => setConfirm('start')}
                     >
                       {startLabel}
-                      <ArrowUpRight className='ml-2 size-4' />
+                      <ArrowUpRight aria-hidden='true' className='size-4' />
                     </Button>
-                  )}
+                  </>
+                )}
+              </div>
+            )}
+            <ArenaFrame>
+              <Arena
+                state={session.state}
+                input={input}
+                active={active && visible}
+                controlsDisabled={!!canUpgrade}
+              />
+              {canUpgrade && (
+                <UpgradePanel
+                  state={display}
+                  onChoose={(choice) => {
+                    input.current.upgrade = choice
+                  }}
+                />
+              )}
+            </ArenaFrame>
+            {active && (
+              <div className='game-touch-controls bg-card mt-2 items-center justify-between gap-2 rounded-xl border px-3 py-1.5 shadow-sm'>
+                <div
+                  ref={joystick}
+                  role='group'
+                  aria-label={t('Touch movement control')}
+                  className='bg-muted after:border-border relative size-24 shrink-0 touch-none rounded-full border select-none after:pointer-events-none after:absolute after:inset-2 after:rounded-full after:border after:border-dashed'
+                  onPointerDown={(e) => {
+                    e.currentTarget.setPointerCapture(e.pointerId)
+                    moveStick(e)
+                  }}
+                  onPointerMove={moveStick}
+                  onPointerUp={(e) => {
+                    e.currentTarget.releasePointerCapture(e.pointerId)
+                    input.current.direction = 0
+                    setStick({ x: 0, y: 0 })
+                  }}
+                  onPointerCancel={() => {
+                    input.current.direction = 0
+                    setStick({ x: 0, y: 0 })
+                  }}
+                >
+                  <span
+                    className='bg-card text-muted-foreground pointer-events-none absolute top-1/2 left-1/2 z-10 grid size-9 place-items-center rounded-full border shadow-sm'
+                    style={{
+                      transform: `translate(calc(-50% + ${stick.x}px),calc(-50% + ${stick.y}px))`,
+                    }}
+                  >
+                    <Move aria-hidden='true' className='size-4' />
+                  </span>
+                </div>
+                <div className='min-w-0 text-center'>
+                  <Button
+                    className='h-auto min-h-14 w-full min-w-24 touch-manipulation py-1.5 whitespace-normal'
+                    disabled={!!canUpgrade || display.tick < display.dash_ready}
+                    onPointerDown={() => {
+                      input.current.dash = true
+                    }}
+                    onClick={() => {
+                      input.current.dash = true
+                    }}
+                  >
+                    <Zap className='size-4' />
+                    {t('Dash')}
+                  </Button>
+                  <p className='text-muted-foreground mt-1 text-xs tabular-nums'>
+                    {display.tick < display.dash_ready
+                      ? `${((display.dash_ready - display.tick) / 10).toFixed(1)}s`
+                      : t('Ready')}
+                  </p>
                 </div>
               </div>
             )}
-            {canUpgrade && (
-              <UpgradePanel
-                state={display}
-                onChoose={(choice) => {
-                  input.current.upgrade = choice
-                }}
-              />
-            )}
           </div>
-          <div
-            aria-live='polite'
-            className='text-muted-foreground flex min-h-11 flex-wrap items-center justify-between gap-2 border-t px-4 py-2 text-xs'
-          >
-            <span>{connectionLabel}</span>
-            {active ? (
+          {active && (
+            <div className='text-muted-foreground flex min-h-8 flex-wrap items-center justify-between gap-2 px-1 text-xs'>
+              <span aria-live='polite'>{connectionLabel}</span>
               <Button
                 variant='ghost'
                 size='sm'
@@ -475,142 +524,91 @@ export function DailyChallenge(props: { visible?: boolean }) {
               >
                 {t('End run')}
               </Button>
-            ) : (
-              <span className='font-mono'>{gameDuration(display) / 10}s</span>
-            )}
-          </div>
-          {active && (
-            <div className='game-touch-controls items-center justify-between gap-4 border-t p-4'>
-              <div
-                ref={joystick}
-                role='group'
-                aria-label={t('Touch movement control')}
-                className='bg-muted/40 relative size-24 touch-none rounded-full border select-none'
-                onPointerDown={(e) => {
-                  e.currentTarget.setPointerCapture(e.pointerId)
-                  moveStick(e)
-                }}
-                onPointerMove={moveStick}
-                onPointerUp={(e) => {
-                  e.currentTarget.releasePointerCapture(e.pointerId)
-                  input.current.direction = 0
-                  setStick({ x: 0, y: 0 })
-                }}
-                onPointerCancel={() => {
-                  input.current.direction = 0
-                  setStick({ x: 0, y: 0 })
-                }}
-              >
-                <Move className='text-muted-foreground/40 absolute top-1/2 left-1/2 size-5 -translate-1/2' />
-                <span
-                  className='bg-background pointer-events-none absolute top-1/2 left-1/2 size-9 rounded-full border shadow-sm'
-                  style={{
-                    transform: `translate(calc(-50% + ${stick.x}px),calc(-50% + ${stick.y}px))`,
-                  }}
-                />
-              </div>
-              <div className='text-center'>
-                <Button
-                  className='h-14 min-w-24 touch-manipulation'
-                  disabled={!!canUpgrade || display.tick < display.dash_ready}
-                  onPointerDown={() => {
-                    input.current.dash = true
-                  }}
-                  onClick={() => {
-                    input.current.dash = true
-                  }}
-                >
-                  <Zap className='mr-2 size-4' />
-                  {t('Dash')}
-                </Button>
-                <p className='text-muted-foreground mt-2 font-mono text-xs'>
-                  {display.tick < display.dash_ready
-                    ? `${((display.dash_ready - display.tick) / 10).toFixed(1)}s`
-                    : t('Ready')}
-                </p>
-              </div>
             </div>
           )}
           <section
-            className='grid border-t px-4 sm:grid-cols-3 sm:px-5'
+            className='border-border grid gap-2 border-t px-1 pt-3 @xl/arena:grid-cols-[minmax(0,8rem)_minmax(0,1fr)] @xl/arena:gap-4'
             aria-label={t('How to play')}
           >
-            <article className='py-6 sm:pr-6'>
-              <Move className='mb-3 size-5 stroke-[1.5]' />
-              <h3 className='text-sm font-semibold'>{t('Move with intent')}</h3>
-              <p className='text-muted-foreground mt-2 text-xs leading-6'>
+            <h3 className='pt-1 text-sm font-semibold'>{t('How to play')}</h3>
+            <ul className='divide-border min-w-0 divide-y'>
+              <li className='text-muted-foreground flex items-start gap-2.5 py-2 text-xs leading-relaxed first:pt-1'>
+                <Move
+                  aria-hidden='true'
+                  className='text-primary mt-0.5 size-4 shrink-0'
+                />
                 {t(
                   'WASD or arrow keys to move. Space to dash. On mobile, use the joystick and dash button.'
                 )}
-              </p>
-            </article>
-            <article className='border-t py-6 sm:border-t-0 sm:border-l sm:px-6'>
-              <Timer className='mb-3 size-5 stroke-[1.5]' />
-              <h3 className='text-sm font-semibold'>
-                {t('Every second counts')}
-              </h3>
-              <p className='text-muted-foreground mt-2 text-xs leading-6'>
+              </li>
+              <li className='text-muted-foreground flex items-start gap-2.5 py-2 text-xs leading-relaxed'>
+                <Timer
+                  aria-hidden='true'
+                  className='text-primary mt-0.5 size-4 shrink-0'
+                />
                 {upgradeRules}
-              </p>
-            </article>
-            <article className='border-t py-6 sm:border-t-0 sm:border-l sm:pl-6'>
-              <Trophy className='mb-3 size-5 stroke-[1.5]' />
-              <h3 className='text-sm font-semibold'>{t('Climb together')}</h3>
-              <p className='text-muted-foreground mt-2 text-xs leading-6'>
+              </li>
+              <li className='text-muted-foreground flex items-start gap-2.5 py-2 text-xs leading-relaxed last:pb-0'>
+                <Trophy
+                  aria-hidden='true'
+                  className='text-warning mt-0.5 size-4 shrink-0'
+                />
                 {t(
                   'Daily reset at 00:00 UTC+8. Weekly prizes settle after Monday 00:05. Only first, second and third place receive weekly rewards. Ties go to the earliest finish.'
                 )}
-              </p>
-            </article>
+              </li>
+            </ul>
           </section>
         </section>
-        <aside className='space-y-5'>
-          <section className='border p-5'>
-            <div className='flex items-center justify-between text-sm font-medium'>
-              <span>{t('Pickup rewards')}</span>
-              <Zap className='text-muted-foreground size-4' />
-            </div>
-            <p className='mt-4 font-mono text-3xl font-medium tracking-tight'>
-              {formatQuota(firstReward)}
-            </p>
-            <p className='text-muted-foreground mt-1 text-xs'>
-              {t('First collected token')}
-            </p>
-            <div className='mt-4 flex items-center justify-between text-sm'>
-              <span>{t('Each additional token')}</span>
-              <strong className='font-mono'>
-                {formatQuota(additionalReward)}
-              </strong>
-            </div>
-            <p className='text-muted-foreground mt-3 text-xs leading-relaxed'>
-              {t(
-                'Rewards are based on tokens collected, not token points. Your reward is credited when the run ends, including early exit.'
-              )}
-            </p>
-            {hasDifferentRunRewards && (
-              <p className='text-muted-foreground mt-3 border-t pt-3 text-xs leading-relaxed'>
+        <aside className='flex min-w-0 flex-col gap-3 sm:gap-4'>
+          <div className='bg-card divide-border divide-y rounded-2xl border'>
+            <section className='p-3.5 sm:p-4'>
+              <div className='flex items-center justify-between text-sm font-medium'>
+                <span>{t('Pickup rewards')}</span>
+                <Zap className='text-muted-foreground size-4' />
+              </div>
+              <p className='mt-3 text-2xl font-semibold tracking-tight tabular-nums'>
+                {formatQuota(firstReward)}
+              </p>
+              <p className='text-muted-foreground mt-1 text-xs'>
+                {t('First collected token')}
+              </p>
+              <div className='mt-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm'>
+                <span>{t('Each additional token')}</span>
+                <strong className='font-mono'>
+                  {formatQuota(additionalReward)}
+                </strong>
+              </div>
+              <p className='text-muted-foreground mt-3 text-xs leading-relaxed'>
                 {t(
-                  'This run keeps its starting rules: {{first}} for the first token, then {{additional}} each. The amounts above apply to new runs.',
-                  {
-                    first: formatQuota(runFirstReward),
-                    additional: formatQuota(runAdditionalReward),
-                  }
+                  'Rewards are based on tokens collected, not token points. Your reward is credited when the run ends, including early exit.'
                 )}
               </p>
-            )}
-            {run && (
-              <div className='mt-4 border-t pt-3 text-sm'>
-                {t('Tokens collected')}: {formatNumber(pickupCount)}
-              </div>
-            )}
-          </section>
-          <WeeklyRewards
-            prizes={weeklyPrizes}
-            total={budgets?.weekly_pool ?? 0}
-            enabled={budgets?.weekly_rewards_enabled}
-            unavailable={rewards.isError}
-            retry={() => void rewards.refetch()}
-          />
+              {hasDifferentRunRewards && (
+                <p className='text-muted-foreground mt-3 border-t pt-3 text-xs leading-relaxed'>
+                  {t(
+                    'This run keeps its starting rules: {{first}} for the first token, then {{additional}} each. The amounts above apply to new runs.',
+                    {
+                      first: formatQuota(runFirstReward),
+                      additional: formatQuota(runAdditionalReward),
+                    }
+                  )}
+                </p>
+              )}
+              {run && (
+                <div className='mt-4 border-t pt-3 text-sm'>
+                  {t('Tokens collected')}: {formatNumber(pickupCount)}
+                </div>
+              )}
+            </section>
+            <WeeklyRewards
+              prizes={weeklyPrizes}
+              total={budgets?.weekly_pool ?? 0}
+              enabled={budgets?.weekly_rewards_enabled}
+              unavailable={rewards.isError}
+              retry={() => void rewards.refetch()}
+            />
+          </div>
           <Leaderboard weeklyPrizes={weeklyPrizes} />
         </aside>
       </div>

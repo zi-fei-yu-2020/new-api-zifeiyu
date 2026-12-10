@@ -21,18 +21,20 @@ import { PieChart as PieChartIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Button } from '@/components/ui/button'
 import { useThemeCustomization } from '@/context/theme-customization-provider'
 import {
   DEFAULT_TIME_GRANULARITY,
   MODEL_ANALYTICS_CHART_OPTIONS,
 } from '@/features/dashboard/constants'
+import { useDashboardChartTheme } from '@/features/dashboard/hooks/use-dashboard-chart-theme'
 import { processChartData } from '@/features/dashboard/lib'
 import type {
   ModelAnalyticsChartTab,
   QuotaDataItem,
 } from '@/features/dashboard/types'
 import type { TimeGranularity } from '@/lib/time'
-import { useChartTheme } from '@/lib/use-chart-theme'
+import { cn } from '@/lib/utils'
 import { VCHART_OPTION } from '@/lib/vchart'
 
 type ChartSpecKey = 'spec_model_line' | 'spec_pie' | 'spec_rank_bar'
@@ -52,7 +54,7 @@ interface ModelChartsProps {
 
 export function ModelCharts(props: ModelChartsProps) {
   const { t } = useTranslation()
-  const { themeReady } = useChartTheme()
+  const { chartTheme, palette, themeReady } = useDashboardChartTheme()
   const { customization } = useThemeCustomization()
   const [activeTab, setActiveTab] = useState<ModelAnalyticsChartTab>(
     props.defaultChartTab ?? 'trend'
@@ -64,8 +66,15 @@ export function ModelCharts(props: ModelChartsProps) {
   }, [props.defaultChartTab])
 
   const chartData = useMemo(
-    () => processChartData(props.loading ? [] : props.data, timeGranularity, t),
-    [props.data, props.loading, timeGranularity, t]
+    () =>
+      processChartData(
+        props.loading ? [] : props.data,
+        timeGranularity,
+        t,
+        undefined,
+        palette
+      ),
+    [props.data, props.loading, timeGranularity, t, palette]
   )
 
   const spec = chartData[CHART_SPEC_KEYS[activeTab]]
@@ -79,35 +88,46 @@ export function ModelCharts(props: ModelChartsProps) {
   ].join('-')
 
   return (
-    <div className='border-border bg-card overflow-hidden rounded-none border'>
-      <div className='border-border bg-card flex w-full flex-col gap-1.5 border-b px-3 py-2 sm:gap-3 sm:px-5 sm:py-3 lg:flex-row lg:items-center lg:justify-between'>
-        <div className='flex items-center gap-2'>
-          <div className='border-border bg-background text-foreground flex size-7 shrink-0 items-center justify-center rounded-none border [&>svg]:size-3.5'>
-            <PieChartIcon />
-          </div>
-          <div className='text-foreground font-mono text-sm font-bold tracking-wider uppercase'>
+    <div className='border-border bg-card min-w-0 overflow-hidden rounded-xl border'>
+      <div className='border-border flex w-full min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-3 py-3 sm:px-5'>
+        <div className='flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1'>
+          <PieChartIcon
+            className='text-primary size-4 shrink-0'
+            aria-hidden='true'
+          />
+          <div className='text-foreground text-sm font-semibold'>
             {t('Model Call Analytics')}
           </div>
-          <span className='border-border bg-muted text-muted-foreground rounded-none border px-2 py-0.5 font-mono text-xs'>
-            {t('Total:')} {chartData.totalCountDisplay}
+          <span className='text-muted-foreground text-xs wrap-anywhere'>
+            {t('Total:')}{' '}
+            <span className='text-foreground font-semibold tabular-nums'>
+              {chartData.totalCountDisplay}
+            </span>
           </span>
         </div>
 
-        <div className='border-border bg-background inline-flex h-7 w-full overflow-x-auto rounded-none border p-0.5 sm:h-8 sm:w-auto'>
-          {MODEL_ANALYTICS_CHART_OPTIONS.map((tab) => (
-            <button
-              key={tab.value}
-              type='button'
-              onClick={() => setActiveTab(tab.value)}
-              className={`shrink-0 rounded-none px-3 font-mono text-xs font-medium transition-none ${
-                activeTab === tab.value
-                  ? 'bg-foreground text-background'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-              }`}
-            >
-              {t(tab.labelKey)}
-            </button>
-          ))}
+        <div className='border-border bg-muted/40 flex w-fit max-w-full flex-wrap gap-0.5 rounded-lg border p-0.5'>
+          {MODEL_ANALYTICS_CHART_OPTIONS.map((tab) => {
+            const isActive = activeTab === tab.value
+            return (
+              <Button
+                key={tab.value}
+                type='button'
+                variant='ghost'
+                size='sm'
+                aria-pressed={isActive}
+                onClick={() => setActiveTab(tab.value)}
+                className={cn(
+                  'h-auto min-h-8 max-w-full min-w-0 shrink-0 px-2.5 py-1 text-xs leading-tight wrap-anywhere whitespace-normal focus-visible:ring-inset',
+                  isActive
+                    ? 'border-primary/35 bg-accent text-accent-foreground font-semibold'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                )}
+              >
+                {t(tab.labelKey)}
+              </Button>
+            )
+          })}
         </div>
       </div>
 
@@ -117,7 +137,7 @@ export function ModelCharts(props: ModelChartsProps) {
             key={chartKey}
             spec={{
               ...spec,
-              theme: 'light',
+              theme: chartTheme,
               background: 'transparent',
             }}
             option={VCHART_OPTION}

@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { flexRender, type Cell } from '@tanstack/react-table'
-import { ChevronRight, KeyRound } from 'lucide-react'
+import { KeyRound } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -142,8 +142,8 @@ export function CommonLogMobileCard<TData>(props: {
       cacheWrite > 0)
 
   return (
-    <div className='min-w-0 space-y-2.5 text-sm leading-5'>
-      <div className='flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2'>
+    <article className='grid min-w-0 gap-2.5 text-sm leading-5'>
+      <header className='flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2'>
         {fields.model.visible && (
           <div className='min-w-0 flex-[1_1_10rem]'>
             <ModelBadge
@@ -160,9 +160,17 @@ export function CommonLogMobileCard<TData>(props: {
             {flexRender(costCell.column.columnDef.cell, costCell.getContext())}
           </div>
         )}
-      </div>
+      </header>
+      {contentCell && (
+        <div className='min-w-0 [&_button]:min-h-9 [&_button]:w-full [&_button]:!max-w-full [&_button>span]:line-clamp-2 [&_button>span]:wrap-anywhere [&_button>span]:whitespace-normal'>
+          {flexRender(
+            contentCell.column.columnDef.cell,
+            contentCell.getContext()
+          )}
+        </div>
+      )}
       <div
-        className='grid min-w-0 grid-cols-2 items-stretch gap-x-3'
+        className='border-border grid min-w-0 grid-cols-2 items-stretch gap-x-3 border-b py-2'
         data-slot='log-time-and-timing'
       >
         {fields.time.visible && (
@@ -218,7 +226,7 @@ export function CommonLogMobileCard<TData>(props: {
           )}
       </div>
       {visibleMetadata.length > 0 && (
-        <div className='grid min-w-0 grid-cols-2 gap-x-4 gap-y-0.5'>
+        <div className='grid min-w-0 grid-cols-2 gap-x-3 gap-y-0.5'>
           {visibleMetadata.map((id) => {
             const field = fields[id]
             let fieldContent = <span className='truncate'>{field.value}</span>
@@ -289,7 +297,7 @@ export function CommonLogMobileCard<TData>(props: {
         </div>
       )}
       {showTokens && (
-        <div className='text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-xs [overflow-wrap:anywhere]'>
+        <div className='border-border text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 border-t pt-2 text-xs [overflow-wrap:anywhere]'>
           <span>
             {t('Input')}{' '}
             <span className='text-foreground tabular-nums'>
@@ -312,18 +320,6 @@ export function CommonLogMobileCard<TData>(props: {
               {t('Cache')} ↑ {cacheWrite.toLocaleString()}
             </span>
           )}
-        </div>
-      )}
-      {contentCell && (
-        <div className='relative min-w-0 border-t pt-2 [&_button]:min-h-8 [&_button]:w-full [&_button]:max-w-full [&_button]:pr-5 [&_button]:text-sm [&_button>span]:line-clamp-2 [&_button>span]:[overflow-wrap:anywhere] [&_button>span]:whitespace-normal'>
-          {flexRender(
-            contentCell.column.columnDef.cell,
-            contentCell.getContext()
-          )}
-          <ChevronRight
-            aria-hidden='true'
-            className='text-primary pointer-events-none absolute top-4 right-0 size-4'
-          />
         </div>
       )}
       <Dialog
@@ -389,6 +385,6 @@ export function CommonLogMobileCard<TData>(props: {
           </div>
         )}
       </Dialog>
-    </div>
+    </article>
   )
 }

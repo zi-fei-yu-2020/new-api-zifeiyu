@@ -66,9 +66,11 @@ export function CareerVoiceField(props: VoiceFieldProps) {
   }
 
   return (
-    <fieldset className='space-y-3'>
-      <legend className='mb-2 text-sm font-medium'>{t('Voice')}</legend>
-      <div className='space-y-2'>
+    <fieldset className='grid min-w-0 grid-cols-1 gap-3'>
+      <legend id='career-voice-title' className='mb-2 text-sm font-semibold'>
+        {t('Voice')}
+      </legend>
+      <div className='grid min-w-0 grid-cols-1 gap-2'>
         <Label id='career-voice-engine-label'>{t('Voice engine')}</Label>
         <ToggleGroup
           aria-labelledby='career-voice-engine-label'
@@ -76,31 +78,41 @@ export function CareerVoiceField(props: VoiceFieldProps) {
             engineHelp.length ? 'career-voice-engine-help' : undefined
           }
           variant='outline'
+          spacing={1}
+          className='career-voice-engine w-full flex-wrap items-stretch gap-1'
           value={[tts.engine]}
           onValueChange={(values) => {
             const next = values[0]
             if (next === 'browser' || next === 'model') tts.setEngine(next)
           }}
         >
-          <ToggleGroupItem value='browser' disabled={!tts.browserAvailable}>
+          <ToggleGroupItem
+            value='browser'
+            disabled={!tts.browserAvailable}
+            className='h-auto min-h-11 max-w-full min-w-0 grow rounded-md px-2 py-1.5 text-xs leading-relaxed whitespace-normal'
+          >
             {t('Browser voice (free)')}
           </ToggleGroupItem>
-          <ToggleGroupItem value='model' disabled={!hasModels}>
+          <ToggleGroupItem
+            value='model'
+            disabled={!hasModels}
+            className='h-auto min-h-11 max-w-full min-w-0 grow rounded-md px-2 py-1.5 text-xs leading-relaxed whitespace-normal'
+          >
             {t('AI voice (billed)')}
           </ToggleGroupItem>
         </ToggleGroup>
         {engineHelp.length > 0 && (
           <p
             id='career-voice-engine-help'
-            className='text-muted-foreground text-xs'
+            className='text-muted-foreground text-[0.8125rem] leading-relaxed'
           >
             {engineHelp.join(' ')}
           </p>
         )}
       </div>
-      <div className='grid gap-3 sm:grid-cols-2'>
+      <div className='grid min-w-0 grid-cols-1 gap-3 @lg/voice:grid-cols-2'>
         {isModel && (
-          <div className='space-y-2 sm:col-span-2'>
+          <div className='grid min-w-0 grid-cols-1 gap-2 @lg/voice:col-span-2'>
             <Label htmlFor='career-voice-model'>{t('Voice model')}</Label>
             <Combobox
               id='career-voice-model'
@@ -114,7 +126,7 @@ export function CareerVoiceField(props: VoiceFieldProps) {
             />
           </div>
         )}
-        <div className='space-y-2'>
+        <div className='grid min-w-0 grid-cols-1 gap-2'>
           <Label htmlFor='career-voice'>{t('Choose a voice')}</Label>
           <Select
             items={voiceItems}
@@ -126,28 +138,38 @@ export function CareerVoiceField(props: VoiceFieldProps) {
           >
             <SelectTrigger
               id='career-voice'
-              className='w-full'
+              className='career-voice-trigger max-w-full min-w-0'
               aria-describedby={
                 noBrowserVoice ? 'career-voice-help' : undefined
               }
             >
               <SelectValue placeholder={t('Choose a voice')} />
             </SelectTrigger>
-            <SelectContent alignItemWithTrigger={false}>
+            <SelectContent
+              alignItemWithTrigger={false}
+              className='career-voice-options max-w-[min(24rem,var(--available-width))] min-w-0'
+            >
               {tts.voices.map((voice) => (
-                <SelectItem key={voice.value} value={voice.value}>
+                <SelectItem
+                  key={voice.value}
+                  value={voice.value}
+                  className='min-h-11 text-[0.8125rem] leading-relaxed'
+                >
                   {voiceItems[voice.value]}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           {noBrowserVoice && (
-            <p id='career-voice-help' className='text-muted-foreground text-xs'>
+            <p
+              id='career-voice-help'
+              className='text-muted-foreground text-[0.8125rem] leading-relaxed'
+            >
               {t('No Chinese voice was found in this browser.')}
             </p>
           )}
         </div>
-        <div className='space-y-2'>
+        <div className='grid min-w-0 content-start gap-2'>
           <div className='flex items-center justify-between gap-2'>
             <Label id='career-voice-speed-label'>{t('Speed')}</Label>
             <span className='text-muted-foreground text-xs tabular-nums'>
@@ -169,7 +191,10 @@ export function CareerVoiceField(props: VoiceFieldProps) {
         </div>
       </div>
       {tts.notice && (
-        <p role='status' className='text-muted-foreground text-xs'>
+        <p
+          role='status'
+          className='text-muted-foreground text-[0.8125rem] leading-relaxed'
+        >
           {t(tts.notice)}
         </p>
       )}

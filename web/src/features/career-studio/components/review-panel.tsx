@@ -16,9 +16,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { History } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -44,9 +51,9 @@ function ReviewView(props: ReviewViewProps) {
     .filter(Boolean)
     .join('\n')
   return (
-    <div className='space-y-3 text-sm'>
+    <div className='grid gap-3 text-sm leading-relaxed wrap-anywhere'>
       <div className='flex items-start justify-between gap-2'>
-        <p>{props.result.empathy}</p>
+        <p className='min-w-0'>{props.result.empathy}</p>
         <SpeakButton tts={props.ttsState} id={props.id} text={spoken} />
       </div>
       <p>
@@ -86,102 +93,161 @@ export function ReviewPanel(props: ReviewPanelProps) {
   const [result, setResult] = useState<ReviewResult | null>(null)
 
   return (
-    <div className='space-y-4'>
-      <p className='text-muted-foreground text-sm'>
-        {t(
-          'Feeling bad is normal. Five minutes of writing turns "I am not good enough" into things you can change.'
-        )}
-      </p>
-      <div className='grid gap-3 sm:grid-cols-2'>
-        <div className='space-y-2'>
-          <Label htmlFor='career-review-company'>{t('Company and role')}</Label>
-          <Input
-            id='career-review-company'
-            value={props.company}
-            onChange={(event) => props.onCompanyChange(event.target.value)}
-          />
-        </div>
-        <div className='space-y-2'>
-          <Label htmlFor='career-review-stage'>{t('Stage')}</Label>
-          <Input
-            id='career-review-stage'
-            placeholder={t('Resume screen, online test, first round...')}
-            value={stage}
-            onChange={(event) => setStage(event.target.value)}
-          />
-        </div>
-      </div>
-      <div className='space-y-2'>
-        <Label htmlFor='career-review-content'>{t('What happened')}</Label>
-        <Textarea
-          id='career-review-content'
-          rows={6}
-          placeholder={t(
-            'What were you asked, where did you get stuck, and how do you feel now?'
-          )}
-          value={content}
-          onChange={(event) => setContent(event.target.value)}
-        />
-      </div>
-      <CoachRun
-        action={action}
-        label={t('Debrief with me')}
-        disabled={content.trim().length < 2 || !props.modelState.target}
-        onRun={() =>
-          void action.run({
-            screen: [props.company, stage, content],
-            request: (target, signal) =>
-              debriefRejection(target, props.company, stage, content, signal),
-            onResult: (next) => {
-              setResult(next)
-              addReview(userId, {
-                id: crypto.randomUUID(),
-                createdAt: new Date().toISOString(),
-                stage,
-                company: props.company,
-                content,
-                result: next,
-              })
-            },
-          })
-        }
-      />
-      {result && (
-        <article
-          className='border border-black p-4'
-          aria-label={t('Debrief result')}
-        >
-          <ReviewView
-            id='career-review-current'
-            result={result}
-            ttsState={props.ttsState}
-          />
-        </article>
-      )}
-      {workspace.reviews.length > 0 && (
-        <section className='space-y-2' aria-labelledby='career-review-history'>
-          <h2 id='career-review-history' className='text-lg font-semibold'>
-            {t('Past debriefs')}
-          </h2>
-          {workspace.reviews.map((review) => (
-            <details key={review.id} className='border border-neutral-300 p-3'>
-              <summary className='cursor-pointer text-sm'>
-                {[review.createdAt.slice(0, 10), review.company, review.stage]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </summary>
-              <p className='text-muted-foreground my-2 text-sm whitespace-pre-wrap'>
-                {review.content}
-              </p>
+    <div className='@container/review'>
+      <div className='career-review-layout'>
+        <div className='grid min-w-0 content-start gap-3'>
+          <section
+            className='career-work-sheet @container/review-editor grid gap-3 p-3 sm:p-4'
+            aria-labelledby='career-review-title'
+          >
+            <h2
+              id='career-review-title'
+              className='text-lg font-semibold tracking-tight'
+            >
+              {t('Debrief')}
+            </h2>
+            <p className='text-muted-foreground text-sm'>
+              {t(
+                'Feeling bad is normal. Five minutes of writing turns "I am not good enough" into things you can change.'
+              )}
+            </p>
+            <div className='grid gap-3 @sm/review-editor:grid-cols-2'>
+              <div className='grid min-w-0 gap-2'>
+                <Label htmlFor='career-review-company'>
+                  {t('Company and role')}
+                </Label>
+                <Input
+                  id='career-review-company'
+                  className='min-h-11 w-full'
+                  value={props.company}
+                  onChange={(event) =>
+                    props.onCompanyChange(event.target.value)
+                  }
+                />
+              </div>
+              <div className='grid min-w-0 gap-2'>
+                <Label htmlFor='career-review-stage'>{t('Stage')}</Label>
+                <Input
+                  id='career-review-stage'
+                  className='min-h-11 w-full'
+                  placeholder={t('Resume screen, online test, first round...')}
+                  value={stage}
+                  onChange={(event) => setStage(event.target.value)}
+                />
+              </div>
+            </div>
+            <div className='grid min-w-0 gap-2'>
+              <Label htmlFor='career-review-content'>
+                {t('What happened')}
+              </Label>
+              <Textarea
+                id='career-review-content'
+                className='min-h-32 resize-y leading-relaxed'
+                rows={6}
+                placeholder={t(
+                  'What were you asked, where did you get stuck, and how do you feel now?'
+                )}
+                value={content}
+                onChange={(event) => setContent(event.target.value)}
+              />
+            </div>
+            <CoachRun
+              action={action}
+              label={t('Debrief with me')}
+              disabled={content.trim().length < 2 || !props.modelState.target}
+              onRun={() =>
+                void action.run({
+                  screen: [props.company, stage, content],
+                  request: (target, signal) =>
+                    debriefRejection(
+                      target,
+                      props.company,
+                      stage,
+                      content,
+                      signal
+                    ),
+                  onResult: (next) => {
+                    setResult(next)
+                    addReview(userId, {
+                      id: crypto.randomUUID(),
+                      createdAt: new Date().toISOString(),
+                      stage,
+                      company: props.company,
+                      content,
+                      result: next,
+                    })
+                  },
+                })
+              }
+            />
+          </section>
+          {result && (
+            <article
+              className='career-work-sheet grid gap-3 p-3 sm:p-4'
+              aria-labelledby='career-review-result-title'
+            >
+              <h2
+                id='career-review-result-title'
+                className='text-base font-semibold'
+              >
+                {t('Debrief result')}
+              </h2>
               <ReviewView
-                id={`career-review-${review.id}`}
-                result={review.result}
+                id='career-review-current'
+                result={result}
                 ttsState={props.ttsState}
               />
-            </details>
-          ))}
-        </section>
-      )}
+            </article>
+          )}
+        </div>
+        {workspace.reviews.length > 0 && (
+          <section
+            className='career-review-history'
+            aria-labelledby='career-review-history'
+          >
+            <h2
+              id='career-review-history'
+              className='flex items-center gap-2 text-base font-semibold'
+            >
+              <History size={16} className='shrink-0' aria-hidden='true' />
+              {t('Past debriefs')}
+            </h2>
+            <Accordion multiple>
+              {workspace.reviews.map((review) => (
+                <AccordionItem key={review.id} value={review.id}>
+                  <AccordionTrigger className='min-h-11 min-w-0 items-center gap-2 px-1 text-start'>
+                    <span className='grid min-w-0 gap-0.5 wrap-anywhere'>
+                      <time
+                        dateTime={review.createdAt.slice(0, 10)}
+                        className='text-muted-foreground text-xs tabular-nums'
+                      >
+                        {review.createdAt.slice(0, 10)}
+                      </time>
+                      {(review.company || review.stage) && (
+                        <span>
+                          {[review.company, review.stage]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
+                      )}
+                    </span>
+                  </AccordionTrigger>
+                  <AccordionContent className='px-1'>
+                    <p className='text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap'>
+                      {review.content}
+                    </p>
+                    <ReviewView
+                      id={`career-review-${review.id}`}
+                      result={review.result}
+                      ttsState={props.ttsState}
+                    />
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </section>
+        )}
+      </div>
     </div>
   )
 }

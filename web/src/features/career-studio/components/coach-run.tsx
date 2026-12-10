@@ -42,16 +42,24 @@ export function CoachRun(props: CoachRunProps) {
     <div className='space-y-3'>
       <div className='flex flex-wrap items-center gap-2'>
         <Button
+          className='h-auto min-h-11 max-w-full whitespace-normal'
           disabled={props.disabled || props.action.busy}
           onClick={props.onRun}
         >
           {props.action.busy && (
-            <Loader2 className='animate-spin' aria-hidden='true' />
+            <Loader2
+              className='animate-spin motion-reduce:animate-none'
+              aria-hidden='true'
+            />
           )}
           {props.label}
         </Button>
         {props.action.busy && (
-          <Button variant='outline' onClick={props.action.stop}>
+          <Button
+            variant='outline'
+            className='min-h-11'
+            onClick={props.action.stop}
+          >
             <Square aria-hidden='true' />
             {t('Stop')}
           </Button>

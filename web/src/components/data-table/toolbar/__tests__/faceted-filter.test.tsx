@@ -39,7 +39,7 @@ const options = [
   { value: '2', label: 'Disabled' },
 ]
 
-function Fixture() {
+function Fixture(props: { title?: string; optionLabel?: string }) {
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const table = useReactTable({
     data: rows,
@@ -56,8 +56,10 @@ function Fixture() {
       filters={[
         {
           columnId: 'status',
-          title: 'Status',
-          options,
+          title: props.title ?? 'Status',
+          options: props.optionLabel
+            ? [{ value: '1', label: props.optionLabel }]
+            : options,
         },
       ]}
     />
@@ -89,4 +91,33 @@ it('reflects API-key-style numeric status selections immediately', async () => {
   // Selection order follows the actual filter array, so Disabled is visible too.
   await user.click(screen.getByRole('option', { name: /Enabled/ }))
   expect(screen.getByRole('button', { name: /^Status Disabled/ })).toBeVisible()
+})
+
+it('bounds the filter popup and lets long labels wrap without hiding the selection', async () => {
+  const user = userEvent.setup()
+  const title = 'Available deployment regions'
+  const option = 'production-environment-with-a-long-group-name'
+  render(<Fixture title={title} optionLabel={option} />)
+
+  await user.click(screen.getByRole('button', { name: title }))
+  const search = screen.getByRole('combobox', { name: title })
+  expect(search.closest('[data-slot=input-group]')).toHaveClass(
+    'border-input',
+    'focus-within:border-ring'
+  )
+  await user.type(search, 'long-group')
+  const entry = screen.getByRole('option', { name: option })
+  expect(entry.closest('[data-slot=popover-content]')).toHaveClass(
+    'max-w-[min(var(--available-width,100dvw),calc(100dvw-1rem))]',
+    'max-h-[min(var(--available-height,100dvh),24rem)]'
+  )
+  expect(screen.getByText(option, { selector: '[title]' })).toHaveClass(
+    'wrap-anywhere'
+  )
+  await user.click(entry)
+
+  expect(
+    screen.getByRole('button', { name: `${title} ${option}` })
+  ).toBeVisible()
+  expect(entry).toHaveAttribute('data-filter-selected', 'true')
 })

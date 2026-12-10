@@ -19,71 +19,82 @@ For commercial licensing, please contact support@quantumnous.com
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSystemConfig } from '@/hooks/use-system-config'
+import { cn } from '@/lib/utils'
 
 type AuthLayoutProps = {
   children: React.ReactNode
+  desktopArtwork?: string
 }
 
-export function AuthLayout({ children }: AuthLayoutProps) {
+export function AuthLayout(props: AuthLayoutProps) {
   const { t } = useTranslation()
   const { systemName, logo, loading } = useSystemConfig()
 
   return (
-    <div className='mm mm-lines mm-noise relative flex min-h-svh flex-col overflow-hidden bg-white text-black'>
+    <div className='bg-background text-foreground flex min-h-svh flex-col px-2 py-4 sm:px-8 sm:py-6 [[data-theme-preset=anthropic]_&]:[--primary-foreground:var(--foreground)] [[data-theme-preset=anthropic]_&]:[--ring:var(--foreground)]'>
       <div
-        aria-hidden
-        className='pointer-events-none absolute inset-y-0 left-8 hidden w-px bg-black/10 lg:block'
+        className={cn(
+          'mx-auto flex w-full max-w-md flex-1 flex-col',
+          props.desktopArtwork && 'lg:max-w-6xl'
+        )}
       >
-        <div className='absolute inset-y-0 right-8 w-px bg-black/10' />
-      </div>
-
-      <div className='relative flex flex-1 items-center justify-center px-5 py-16 sm:px-8'>
-        <div className='w-full max-w-lg'>
-          <Link to='/' className='group mb-10 flex items-center gap-4'>
-            <div className='flex size-12 shrink-0 items-center justify-center overflow-hidden border-2 border-black bg-white p-1.5'>
+        <header className='border-border border-b px-2 pb-3 sm:px-0 sm:pb-4'>
+          <Link
+            to='/'
+            className='focus-visible:outline-ring flex w-fit max-w-full items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4'
+          >
+            <div className='border-border bg-card flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border p-1'>
               {loading ? (
-                <Skeleton className='h-full w-full' />
+                <Skeleton className='size-full' />
               ) : (
                 <img
                   src={logo}
                   alt={t('Logo')}
-                  className='h-full w-full object-contain'
+                  className='size-full object-contain'
                 />
               )}
             </div>
-            <div className='min-w-0'>
-              {loading ? (
-                <Skeleton className='h-7 w-32' />
-              ) : (
-                <div className='text-xl font-semibold tracking-tight text-black'>
-                  {systemName}
-                </div>
-              )}
-              <div className='mm-label mt-1 text-neutral-500'>
-                {t('Powerful API Management Platform')}
-              </div>
-            </div>
+            {loading ? (
+              <Skeleton className='h-5 w-28 max-w-full' />
+            ) : (
+              <span className='min-w-0 text-base leading-tight font-semibold tracking-tight wrap-anywhere'>
+                {systemName}
+              </span>
+            )}
           </Link>
+        </header>
 
-          <div className='border-4 border-black bg-white'>
-            <div className='flex items-center justify-between border-b border-black px-6 py-4'>
-              <span className='mm-label'>Authentication</span>
-              <span className='size-3 border-2 border-black' aria-hidden />
-            </div>
-            <div className='p-6 sm:p-8'>{children}</div>
-          </div>
+        <main
+          className={cn(
+            'grid min-w-0 flex-1 content-start py-4 sm:content-center sm:py-8',
+            props.desktopArtwork &&
+              'lg:grid-cols-[minmax(0,1fr)_minmax(23rem,30rem)] lg:items-center lg:gap-8 xl:gap-12'
+          )}
+        >
+          {props.desktopArtwork && (
+            <picture className='border-border bg-card relative hidden aspect-[5/4] min-w-0 overflow-hidden rounded-2xl border lg:block'>
+              <source
+                media='(min-width: 64rem)'
+                srcSet={props.desktopArtwork}
+              />
+              <img alt='' className='absolute inset-0 size-full object-cover' />
+            </picture>
+          )}
+          <Card
+            data-card-hover='false'
+            className='mx-auto w-full min-w-0 rounded-2xl px-3 py-5 text-base sm:p-7 lg:p-8'
+          >
+            {props.children}
+          </Card>
+        </main>
 
-          <div className='mt-8 flex items-center gap-3'>
-            <span className='h-px flex-1 bg-black' aria-hidden />
-            <span className='mm-label text-neutral-500'>
-              &copy; {new Date().getFullYear()} {systemName}.{' '}
-              {t('All rights reserved')}
-            </span>
-            <span className='h-px flex-1 bg-black' aria-hidden />
-          </div>
-        </div>
+        <footer className='border-border text-muted-foreground border-t px-2 pt-3 text-xs leading-relaxed wrap-anywhere sm:px-0 sm:pt-4'>
+          &copy; {new Date().getFullYear()} {systemName}.{' '}
+          {t('All rights reserved')}
+        </footer>
       </div>
     </div>
   )

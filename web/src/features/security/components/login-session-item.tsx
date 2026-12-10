@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { IconBadge } from '@/components/ui/icon-badge'
 import { toIntlLocale } from '@/i18n/languages'
 import dayjs from '@/lib/dayjs'
 import { formatTimestampRelative } from '@/lib/format'
@@ -43,13 +44,13 @@ export function LoginSessionItem({ session, onRevoke }: LoginSessionItemProps) {
       : 0
 
   return (
-    <div className='flex flex-col gap-3 py-4 sm:flex-row sm:items-center'>
-      <div className='bg-muted flex size-10 shrink-0 items-center justify-center rounded-lg'>
-        <HugeiconsIcon icon={LaptopIcon} className='size-5' strokeWidth={2} />
-      </div>
-      <div className='min-w-0 flex-1'>
+    <div className='grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 py-3 @md/security-card:grid-cols-[auto_minmax(0,1fr)_fit-content(34%)] @md/security-card:items-center'>
+      <IconBadge tone={session.current ? 'info' : 'neutral'} size='lg'>
+        <HugeiconsIcon icon={LaptopIcon} strokeWidth={2} />
+      </IconBadge>
+      <div className='min-w-0'>
         <div className='flex flex-wrap items-center gap-2'>
-          <p className='font-medium'>
+          <p className='min-w-0 font-medium wrap-anywhere'>
             {sessionDevice(
               session.user_agent,
               t('Unknown device'),
@@ -57,15 +58,22 @@ export function LoginSessionItem({ session, onRevoke }: LoginSessionItemProps) {
               maxTouchPoints
             )}
           </p>
-          {session.current && <Badge variant='secondary'>{t('Current')}</Badge>}
+          {session.current && (
+            <Badge
+              variant='secondary'
+              className='h-auto min-h-5 max-w-full min-w-0 wrap-anywhere whitespace-normal'
+            >
+              {t('Current')}
+            </Badge>
+          )}
         </div>
-        <p className='text-muted-foreground mt-1 text-xs'>
+        <p className='text-muted-foreground mt-1 text-xs leading-relaxed wrap-anywhere'>
           {t('IP: {{ip}} · Method: {{method}}', {
             ip: session.ip || t('Unknown'),
             method: loginMethodLabel(session.login_method, t),
           })}
         </p>
-        <p className='text-muted-foreground mt-1 text-xs'>
+        <p className='text-muted-foreground mt-0.5 text-xs leading-relaxed wrap-anywhere'>
           {t('Last active {{time}} · Expires {{expires}}', {
             time: formatTimestampRelative(
               session.last_active_at,
@@ -80,6 +88,7 @@ export function LoginSessionItem({ session, onRevoke }: LoginSessionItemProps) {
         type='button'
         variant={session.current ? 'outline' : 'ghost'}
         size='sm'
+        className='col-start-2 h-auto min-h-11 max-w-full min-w-0 justify-self-start px-3 py-1.5 wrap-anywhere whitespace-normal @md/security-card:col-start-3 @md/security-card:min-h-9'
         onClick={() => onRevoke(session)}
       >
         {session.current ? t('Sign out') : t('Revoke')}

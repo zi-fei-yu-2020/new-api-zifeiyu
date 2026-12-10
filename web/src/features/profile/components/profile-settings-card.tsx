@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Settings } from 'lucide-react'
+import { Bell } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -34,6 +34,7 @@ interface ProfileSettingsCardProps {
   profile: UserProfile | null
   loading: boolean
   onProfileUpdate: () => void
+  preferencesHeadingId: string
   quotaRemindEnabled: boolean
   quotaRemindThreshold: number
 }
@@ -42,6 +43,7 @@ export function ProfileSettingsCard({
   profile,
   loading,
   onProfileUpdate,
+  preferencesHeadingId,
   quotaRemindEnabled,
   quotaRemindThreshold,
 }: ProfileSettingsCardProps) {
@@ -51,8 +53,8 @@ export function ProfileSettingsCard({
     return (
       <Card data-card-hover='false' className='gap-0 overflow-hidden py-0'>
         <CardHeader className='border-b p-3 !pb-3 sm:p-5 sm:!pb-5'>
-          <Skeleton className='h-6 w-32' />
-          <Skeleton className='mt-2 h-4 w-48' />
+          <Skeleton className='h-6 w-32 max-w-full' />
+          <Skeleton className='mt-2 h-4 w-48 max-w-full' />
         </CardHeader>
         <CardContent className='space-y-4 p-3 sm:p-5'>
           {['notifications', 'threshold', 'preferences'].map((key) => (
@@ -65,15 +67,14 @@ export function ProfileSettingsCard({
 
   return (
     <TitledCard
-      title={t('Settings')}
-      description={t('Settings & Preferences')}
-      icon={<Settings className='h-4 w-4' />}
-      iconTone='info'
+      title={<h2>{t('Notifications')}</h2>}
+      icon={<Bell className='size-4' />}
       disableHoverEffect
     >
       <NotificationTab
         profile={profile}
         onUpdate={onProfileUpdate}
+        preferencesHeadingId={preferencesHeadingId}
         quotaRemindEnabled={quotaRemindEnabled}
         quotaRemindThreshold={quotaRemindThreshold}
       />

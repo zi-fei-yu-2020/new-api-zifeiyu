@@ -52,9 +52,12 @@ import { getServerMessage } from '@/lib/server-error-message'
 import { statusQueryOptions } from '@/lib/status-query'
 import { cn } from '@/lib/utils'
 
+import { FormDirtyIndicator } from '../components/form-dirty-indicator'
 import {
   SettingsControlGroup,
   SettingsForm,
+  SettingsFormGroup,
+  SettingsFormGrid,
   SettingsSwitchContent,
   SettingsSwitchItem,
 } from '../components/settings-form-layout'
@@ -172,7 +175,12 @@ interface PasskeySectionProps {
 
 export function PasskeySection(props: PasskeySectionProps) {
   const { t } = useTranslation()
+  const generalId = useId()
   const domainGroupTitleId = useId()
+  const advancedId = useId()
+  const generalTitle = t('General')
+  const domainsTitle = t('Passkey domains')
+  const advancedTitle = t('Advanced Settings')
   const updateOption = useUpdateOption()
   const updateDomains = useUpdatePasskeyDomains()
   const isSaving = updateOption.isPending || updateDomains.isPending
@@ -332,62 +340,74 @@ export function PasskeySection(props: PasskeySectionProps) {
   const removedDomains = pendingDomainChange?.preview.removed_rp_ids ?? []
 
   return (
-    <SettingsSection title={t('Passkey Authentication')}>
+    <SettingsSection
+      title={t('Passkey Authentication')}
+      outline={[
+        { id: generalId, title: generalTitle },
+        { id: domainGroupTitleId, title: domainsTitle },
+        { id: advancedId, title: advancedTitle },
+      ]}
+    >
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)}>
           <SettingsPageFormActions
             onSave={form.handleSubmit(onSubmit)}
             isSaving={isSaving}
+            hasUnsavedChanges={form.formState.isDirty}
+            status={
+              <FormDirtyIndicator inline isDirty={form.formState.isDirty} />
+            }
           />
-          <FormField
-            control={form.control}
-            name='passkey.enabled'
-            render={({ field }) => (
-              <SettingsSwitchItem>
-                <SettingsSwitchContent>
-                  <FormLabel>{t('Enable Passkey')}</FormLabel>
+          <SettingsFormGroup headingId={generalId} title={generalTitle}>
+            <FormField
+              control={form.control}
+              name='passkey.enabled'
+              render={({ field }) => (
+                <SettingsSwitchItem>
+                  <SettingsSwitchContent>
+                    <FormLabel>{t('Enable Passkey')}</FormLabel>
+                    <FormDescription>
+                      {t(
+                        'Allow users to register and sign in with Passkey (WebAuthn)'
+                      )}
+                    </FormDescription>
+                  </SettingsSwitchContent>
+                  <FormControl>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                </SettingsSwitchItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name='passkey.rp_display_name'
+              render={({ field }) => (
+                <FormItem data-settings-form-span='full' className='max-w-xl'>
+                  <FormLabel>{t('Passkey display name')}</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder={t('e.g. New API Console')}
+                      value={field.value ?? ''}
+                      onChange={(event) => field.onChange(event.target.value)}
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      ref={field.ref}
+                    />
+                  </FormControl>
                   <FormDescription>
                     {t(
-                      'Allow users to register and sign in with Passkey (WebAuthn)'
+                      'Human-readable name shown to users during Passkey prompts.'
                     )}
                   </FormDescription>
-                </SettingsSwitchContent>
-                <FormControl>
-                  <Switch
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                </FormControl>
-              </SettingsSwitchItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name='passkey.rp_display_name'
-            render={({ field }) => (
-              <FormItem data-settings-form-span='full' className='max-w-xl'>
-                <FormLabel>{t('Passkey display name')}</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder={t('e.g. New API Console')}
-                    value={field.value ?? ''}
-                    onChange={(event) => field.onChange(event.target.value)}
-                    name={field.name}
-                    onBlur={field.onBlur}
-                    ref={field.ref}
-                  />
-                </FormControl>
-                <FormDescription>
-                  {t(
-                    'Human-readable name shown to users during Passkey prompts.'
-                  )}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </SettingsFormGroup>
           <SettingsControlGroup
             role='group'
             aria-labelledby={domainGroupTitleId}
@@ -395,9 +415,10 @@ export function PasskeySection(props: PasskeySectionProps) {
           >
             <h4
               id={domainGroupTitleId}
-              className='text-sm font-medium lg:col-span-2'
+              tabIndex={-1}
+              className='scroll-mt-4 text-base font-semibold wrap-anywhere lg:col-span-2'
             >
-              {t('Passkey domains')}
+              {domainsTitle}
             </h4>
             <Alert
               role='status'
@@ -621,149 +642,158 @@ export function PasskeySection(props: PasskeySectionProps) {
             />
           </SettingsControlGroup>
 
-          <FormField
-            control={form.control}
-            name='passkey.user_verification'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('User Verification')}</FormLabel>
-                <FormControl>
-                  <Select
-                    items={[
-                      { value: 'required', label: t('Required') },
-                      { value: 'preferred', label: t('Recommended') },
-                      { value: 'discouraged', label: t('Discouraged') },
-                    ]}
-                    value={field.value}
-                    onValueChange={field.onChange}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder={t('Select requirement')} />
-                    </SelectTrigger>
-                    <SelectContent alignItemWithTrigger={false}>
-                      <SelectGroup>
-                        <SelectItem value='required'>
-                          {t('Required')}
-                        </SelectItem>
-                        <SelectItem value='preferred'>
-                          {t('Recommended')}
-                        </SelectItem>
-                        <SelectItem value='discouraged'>
-                          {t('Discouraged')}
-                        </SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-                <FormDescription>
-                  {t(
-                    'Controls whether user verification (biometrics/PIN) is required during Passkey flows.'
-                  )}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name='passkey.attachment_preference'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('Device Type Preference')}</FormLabel>
-                <FormControl>
-                  <Select
-                    items={[
-                      { value: 'none', label: t('Unlimited') },
-                      { value: 'platform', label: t('Built-in Device') },
-                      { value: 'cross-platform', label: t('External Device') },
-                    ]}
-                    value={field.value}
-                    onValueChange={field.onChange}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder={t('No preference')} />
-                    </SelectTrigger>
-                    <SelectContent alignItemWithTrigger={false}>
-                      <SelectGroup>
-                        <SelectItem value='none'>{t('Unlimited')}</SelectItem>
-                        <SelectItem value='platform'>
-                          {t('Built-in Device')}
-                        </SelectItem>
-                        <SelectItem value='cross-platform'>
-                          {t('External Device')}
-                        </SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-                <FormDescription>
-                  {t(
-                    'Built-in: phone fingerprint/face, or Windows Hello; External: USB security key'
-                  )}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name='passkey.allow_insecure_origin'
-            render={({ field }) => (
-              <SettingsSwitchItem>
-                <SettingsSwitchContent>
-                  <FormLabel>{t('Allow Insecure Origins')}</FormLabel>
-                  <FormDescription>
-                    {t(
-                      'Permit Passkey registration on non-HTTPS origins (only recommended for development)'
-                    )}
-                  </FormDescription>
-                </SettingsSwitchContent>
-                <FormControl>
-                  <Switch
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                </FormControl>
-              </SettingsSwitchItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name='passkey.origins'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('Allowed Passkey websites')}</FormLabel>
-                <FormControl>
-                  <Textarea
-                    rows={4}
-                    placeholder={currentOrigin}
-                    value={field.value ?? ''}
-                    onChange={(event) => field.onChange(event.target.value)}
-                    name={field.name}
-                    onBlur={field.onBlur}
-                    ref={field.ref}
-                  />
-                </FormControl>
-                <FormDescription
-                  aria-live='polite'
-                  className={cn(currentOriginMissing && 'text-amber-700')}
-                >
-                  {currentOriginMissing
-                    ? t(
-                        'This list does not include the current website. Add {{origin}} if users sign in here.',
-                        { origin: currentOrigin }
-                      )
-                    : t(
-                        'Enter one website address per line, such as https://example.com. Do not include a page path.'
+          <SettingsFormGroup headingId={advancedId} title={advancedTitle}>
+            <SettingsFormGrid>
+              <FormField
+                control={form.control}
+                name='passkey.user_verification'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('User Verification')}</FormLabel>
+                    <FormControl>
+                      <Select
+                        items={[
+                          { value: 'required', label: t('Required') },
+                          { value: 'preferred', label: t('Recommended') },
+                          { value: 'discouraged', label: t('Discouraged') },
+                        ]}
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder={t('Select requirement')} />
+                        </SelectTrigger>
+                        <SelectContent alignItemWithTrigger={false}>
+                          <SelectGroup>
+                            <SelectItem value='required'>
+                              {t('Required')}
+                            </SelectItem>
+                            <SelectItem value='preferred'>
+                              {t('Recommended')}
+                            </SelectItem>
+                            <SelectItem value='discouraged'>
+                              {t('Discouraged')}
+                            </SelectItem>
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    </FormControl>
+                    <FormDescription>
+                      {t(
+                        'Controls whether user verification (biometrics/PIN) is required during Passkey flows.'
                       )}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name='passkey.attachment_preference'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('Device Type Preference')}</FormLabel>
+                    <FormControl>
+                      <Select
+                        items={[
+                          { value: 'none', label: t('Unlimited') },
+                          { value: 'platform', label: t('Built-in Device') },
+                          {
+                            value: 'cross-platform',
+                            label: t('External Device'),
+                          },
+                        ]}
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder={t('No preference')} />
+                        </SelectTrigger>
+                        <SelectContent alignItemWithTrigger={false}>
+                          <SelectGroup>
+                            <SelectItem value='none'>
+                              {t('Unlimited')}
+                            </SelectItem>
+                            <SelectItem value='platform'>
+                              {t('Built-in Device')}
+                            </SelectItem>
+                            <SelectItem value='cross-platform'>
+                              {t('External Device')}
+                            </SelectItem>
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    </FormControl>
+                    <FormDescription>
+                      {t(
+                        'Built-in: phone fingerprint/face, or Windows Hello; External: USB security key'
+                      )}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name='passkey.allow_insecure_origin'
+                render={({ field }) => (
+                  <SettingsSwitchItem>
+                    <SettingsSwitchContent>
+                      <FormLabel>{t('Allow Insecure Origins')}</FormLabel>
+                      <FormDescription>
+                        {t(
+                          'Permit Passkey registration on non-HTTPS origins (only recommended for development)'
+                        )}
+                      </FormDescription>
+                    </SettingsSwitchContent>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </SettingsSwitchItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name='passkey.origins'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('Allowed Passkey websites')}</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        rows={4}
+                        placeholder={currentOrigin}
+                        value={field.value ?? ''}
+                        onChange={(event) => field.onChange(event.target.value)}
+                        name={field.name}
+                        onBlur={field.onBlur}
+                        ref={field.ref}
+                      />
+                    </FormControl>
+                    <FormDescription
+                      aria-live='polite'
+                      className={cn(currentOriginMissing && 'text-amber-700')}
+                    >
+                      {currentOriginMissing
+                        ? t(
+                            'This list does not include the current website. Add {{origin}} if users sign in here.',
+                            { origin: currentOrigin }
+                          )
+                        : t(
+                            'Enter one website address per line, such as https://example.com. Do not include a page path.'
+                          )}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </SettingsFormGrid>
+          </SettingsFormGroup>
         </SettingsForm>
       </Form>
       <ConfirmDialog

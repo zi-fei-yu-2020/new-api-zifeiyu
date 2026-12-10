@@ -35,6 +35,9 @@ import { EXCLUDED_GROUPS, VIEW_MODES } from './constants'
 import { useFilters } from './hooks/use-filters'
 import { usePricingData } from './hooks/use-pricing-data'
 
+const catalogPageClassName =
+  'mx-auto w-full max-w-[1440px] px-3 pt-[calc(var(--app-header-height)+1rem)] pb-8 sm:px-6 sm:pt-[calc(var(--app-header-height)+1.5rem)] sm:pb-12 lg:px-8'
+
 export function Pricing() {
   const { t } = useTranslation()
   const [selectedModelName, setSelectedModelName] = useState<string | null>(
@@ -151,44 +154,81 @@ export function Pricing() {
   if (isLoading) {
     return (
       <PublicLayout showMainContainer={false}>
-        <div className='mx-auto w-full max-w-[1800px] px-3 pt-24 pb-8 sm:px-6 sm:pt-28 sm:pb-10 xl:px-8'>
+        <main className={catalogPageClassName}>
           <LoadingSkeleton viewMode={viewMode} />
-        </div>
+        </main>
       </PublicLayout>
     )
   }
 
   return (
     <PublicLayout showMainContainer={false}>
-      <div className='relative'>
-        <div className='relative mx-auto w-full max-w-[1800px] px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16 xl:px-8'>
-          <header className='border-border mx-auto mb-8 max-w-3xl border-b pb-8 text-start sm:mb-12 sm:pb-12'>
-            <h1 className='font-serif text-[clamp(2.5rem,7vw,5rem)] leading-[0.95] font-semibold tracking-tighter'>
+      <main className={catalogPageClassName}>
+        <header className='border-border mb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b pb-3 sm:mb-4 sm:pb-4'>
+          <div className='flex min-w-0 flex-col gap-1.5'>
+            <h1 className='text-foreground text-2xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-4xl'>
               {t('Model Square')}
             </h1>
-            <p className='text-muted-foreground mt-4 font-mono text-xs tracking-[0.18em] uppercase sm:text-sm'>
-              {t('This site currently has {{count}} models enabled', {
-                count: models?.length || 0,
-              })}
-            </p>
-            <p className='text-muted-foreground mt-3 max-w-2xl text-sm leading-relaxed'>
+            <p className='text-muted-foreground max-w-xl text-sm leading-relaxed'>
               {t(
                 'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'
               )}
             </p>
-            <SearchBar
-              value={searchInput}
-              onChange={setSearchInput}
-              onClear={clearSearch}
-              placeholder={t(
-                'Search model name, provider, endpoint, or tag...'
-              )}
-              className='mt-6 max-w-2xl'
-            />
-          </header>
+          </div>
+          <p className='text-muted-foreground max-w-full text-xs leading-relaxed wrap-anywhere tabular-nums'>
+            {t('This site currently has {{count}} models enabled', {
+              count: models?.length || 0,
+            })}
+          </p>
+        </header>
 
-          <div className='grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)]'>
-            <PricingSidebar
+        <div className='grid gap-3 sm:gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]'>
+          <PricingSidebar
+            quotaTypeFilter={quotaTypeFilter}
+            endpointTypeFilter={endpointTypeFilter}
+            vendorFilter={vendorFilter}
+            groupFilter={groupFilter}
+            tagFilter={tagFilter}
+            onQuotaTypeChange={setQuotaTypeFilter}
+            onEndpointTypeChange={setEndpointTypeFilter}
+            onVendorChange={setVendorFilter}
+            onGroupChange={setGroupFilter}
+            onTagChange={setTagFilter}
+            vendors={vendors || []}
+            groups={availableGroups}
+            groupRatios={groupRatio}
+            tags={availableTags}
+            models={models || []}
+            hasActiveFilters={hasActiveFilters}
+            onClearFilters={clearFilters}
+            className='hover-scrollbar sticky top-[calc(var(--app-header-height)+0.75rem)] hidden max-h-[calc(100dvh-var(--app-header-height)-1.5rem)] self-start overflow-y-auto lg:block'
+          />
+
+          <section
+            aria-label={t('Models')}
+            className='flex min-w-0 flex-col gap-3 sm:gap-4'
+          >
+            <PricingToolbar
+              search={
+                <SearchBar
+                  value={searchInput}
+                  onChange={setSearchInput}
+                  onClear={clearSearch}
+                  placeholder={t(
+                    'Search model name, provider, endpoint, or tag...'
+                  )}
+                />
+              }
+              filteredCount={filteredModels.length}
+              totalCount={models?.length}
+              sortBy={sortBy}
+              onSortChange={setSortBy}
+              tokenUnit={tokenUnit}
+              onTokenUnitChange={setTokenUnit}
+              showRechargePrice={showRechargePrice}
+              onRechargePriceChange={setShowRechargePrice}
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
               quotaTypeFilter={quotaTypeFilter}
               endpointTypeFilter={endpointTypeFilter}
               vendorFilter={vendorFilter}
@@ -205,70 +245,37 @@ export function Pricing() {
               tags={availableTags}
               models={models || []}
               hasActiveFilters={hasActiveFilters}
+              activeFilterCount={activeFilterCount}
               onClearFilters={clearFilters}
-              className='hover-scrollbar sticky top-20 hidden max-h-[calc(100dvh-6rem)] self-start overflow-y-auto xl:block'
             />
 
-            <main className='min-w-0 space-y-4'>
-              <PricingToolbar
-                filteredCount={filteredModels.length}
-                totalCount={models?.length}
-                sortBy={sortBy}
-                onSortChange={setSortBy}
-                tokenUnit={tokenUnit}
-                onTokenUnitChange={setTokenUnit}
-                showRechargePrice={showRechargePrice}
-                onRechargePriceChange={setShowRechargePrice}
-                viewMode={viewMode}
-                onViewModeChange={setViewMode}
-                quotaTypeFilter={quotaTypeFilter}
-                endpointTypeFilter={endpointTypeFilter}
-                vendorFilter={vendorFilter}
-                groupFilter={groupFilter}
-                tagFilter={tagFilter}
-                onQuotaTypeChange={setQuotaTypeFilter}
-                onEndpointTypeChange={setEndpointTypeFilter}
-                onVendorChange={setVendorFilter}
-                onGroupChange={setGroupFilter}
-                onTagChange={setTagFilter}
-                vendors={vendors || []}
-                groups={availableGroups}
-                groupRatios={groupRatio}
-                tags={availableTags}
-                models={models || []}
-                hasActiveFilters={hasActiveFilters}
-                activeFilterCount={activeFilterCount}
-                onClearFilters={clearFilters}
-              />
-
-              {renderPricingContent()}
-            </main>
-          </div>
-
-          {selectedModel && (
-            <ModelDetailsDrawer
-              open={Boolean(selectedModel)}
-              onOpenChange={(open) => {
-                if (!open) setSelectedModelName(null)
-              }}
-              model={selectedModel}
-              groupRatio={groupRatio || {}}
-              usableGroup={usableGroup || {}}
-              endpointMap={
-                (endpointMap as Record<
-                  string,
-                  { path?: string; method?: string }
-                >) || {}
-              }
-              autoGroups={autoGroups || []}
-              priceRate={priceRate ?? 1}
-              usdExchangeRate={usdExchangeRate ?? 1}
-              tokenUnit={tokenUnit}
-              showRechargePrice={showRechargePrice}
-            />
-          )}
+            {renderPricingContent()}
+          </section>
         </div>
-      </div>
+
+        {selectedModel && (
+          <ModelDetailsDrawer
+            open={Boolean(selectedModel)}
+            onOpenChange={(open) => {
+              if (!open) setSelectedModelName(null)
+            }}
+            model={selectedModel}
+            groupRatio={groupRatio || {}}
+            usableGroup={usableGroup || {}}
+            endpointMap={
+              (endpointMap as Record<
+                string,
+                { path?: string; method?: string }
+              >) || {}
+            }
+            autoGroups={autoGroups || []}
+            priceRate={priceRate ?? 1}
+            usdExchangeRate={usdExchangeRate ?? 1}
+            tokenUnit={tokenUnit}
+            showRechargePrice={showRechargePrice}
+          />
+        )}
+      </main>
     </PublicLayout>
   )
 }

@@ -24,17 +24,24 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createInstance } from 'i18next'
 import { I18nextProvider } from 'react-i18next'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest'
 
 import { api } from '@/lib/api'
 
 import type { Channel } from '../../types'
-import { ChannelsProvider } from '../channels-provider'
+import { ChannelsProvider, useChannels } from '../channels-provider'
 import { ChannelsTable } from '../channels-table'
+import { ChannelTestDialog } from '../dialogs/channel-test-dialog'
 
 const i18n = createInstance()
 await i18n.init({
@@ -85,6 +92,18 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+function ChannelDiagnostics() {
+  const { open, setOpen } = useChannels()
+  return (
+    <ChannelTestDialog
+      open={open === 'test-channel'}
+      onOpenChange={(value) => {
+        if (!value) setOpen(null)
+      }}
+    />
+  )
+}
+
 async function renderChannelsPage(
   searchGate: () => Promise<void>,
   items: Channel[] = [channel('prod')]
@@ -113,6 +132,7 @@ async function renderChannelsPage(
     component: () => (
       <ChannelsProvider>
         <ChannelsTable />
+        <ChannelDiagnostics />
       </ChannelsProvider>
     ),
   })
@@ -172,15 +192,137 @@ it('preserves enabled, manually disabled and automatically disabled card surface
     .closest('[data-slot="data-table-card"]')
   const manual = screen
     .getByText('manual')
-    .closest('[data-slot="data-table-card"]')
+    .closest<HTMLElement>('[data-slot="data-table-card"]')
+  assert(manual)
   const automatic = screen
     .getByText('automatic')
     .closest('[data-slot="data-table-card"]')
   expect(enabled).toHaveClass('channel-row')
   expect(manual).toHaveClass('channel-row', 'channel-manual-disabled')
+  const manualDiagnostics = within(manual).getByRole('group', {
+    name: 'Response',
+  })
+  expect(within(manualDiagnostics).getByText('Disabled')).toBeVisible()
+  expect(within(manualDiagnostics).getByText('Not tested')).toBeVisible()
   expect(automatic).toHaveClass(
     'channel-row',
     'channel-auto-disabled',
     'border-dashed'
   )
+})
+
+it('keeps mobile search and channel actions available when switching views', async () => {
+  const matchMedia = window.matchMedia
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    ...matchMedia(query),
+    matches: query === '(max-width: 640px)',
+  }))
+  const user = userEvent.setup()
+  const name = 'production-channel-with-a-long-name'
+  const get = await renderChannelsPage(
+    () => Promise.resolve(),
+    [channel('prod'), { ...channel(name), id: 4, response_time: 325 }]
+  )
+
+  const card = screen
+    .getByText(name)
+    .closest<HTMLElement>('[data-slot="data-table-card"]')
+  assert(card, 'Expected the channel name to be inside its mobile card')
+  const diagnostics = within(card).getByRole('group', { name: 'Response' })
+  expect(within(diagnostics).getByText('325ms')).toBeVisible()
+  expect(within(diagnostics).getByText('Last Tested')).toBeVisible()
+  expect(within(diagnostics).getByText('Enabled')).toBeVisible()
+  expect(
+    within(diagnostics).getByText('OpenAI', { selector: 'span' })
+  ).toBeVisible()
+  const quickTest = within(diagnostics).getByRole('button', {
+    name: 'Test Connection',
+  })
+  expect(quickTest).toHaveTextContent('Test Connection')
+  expect(
+    within(diagnostics).getByRole('button', { name: 'Test Channel Connection' })
+  ).toBeVisible()
+  expect(within(card).getByRole('button', { name: 'Open menu' })).toBeVisible()
+  const cardView = screen.getByRole('button', { name: 'Card view' })
+  expect(cardView).toHaveAttribute('aria-pressed', 'true')
+
+  await user.click(screen.getByRole('button', { name: 'Collapse' }))
+  expect(screen.getByRole('button', { name: 'Expand' })).toHaveAttribute(
+    'aria-expanded',
+    'false'
+  )
+  await user.click(screen.getByRole('button', { name: 'Expand' }))
+  const modelFilter = screen.getByPlaceholderText('Filter by model...')
+  expect(modelFilter).toHaveValue('gpt-4o')
+  await user.click(screen.getByRole('button', { name: 'Table view' }))
+  const table = screen.getByRole('table')
+  expect(within(table).getByText(name)).toBeVisible()
+  const surface = modelFilter.closest('[data-slot=data-table-surface]')
+  expect(surface).toContainElement(table)
+  expect(surface).toContainElement(
+    screen.getByRole('navigation', { name: 'Page' })
+  )
+
+  await user.click(cardView)
+  expect(cardView).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByPlaceholderText('Filter by model...')).toHaveValue(
+    'gpt-4o'
+  )
+  expect(
+    screen.getByText(name).closest('[data-slot="data-table-card"]')
+  ).toBeVisible()
+
+  await user.click(screen.getByRole('button', { name: 'Hide' }))
+  expect(screen.queryByText(name)).not.toBeInTheDocument()
+  expect(screen.getByText('325ms')).toBeVisible()
+
+  const maskedCard = screen
+    .getByText('325ms')
+    .closest<HTMLElement>('[data-slot="data-table-card"]')
+  assert(maskedCard)
+  await user.click(
+    within(maskedCard).getByRole('button', { name: 'Test Connection' })
+  )
+  expect(
+    get.mock.calls
+      .filter(([url]) => url.startsWith('/api/channel/test/'))
+      .map(([url]) => url)
+  ).toEqual(['/api/channel/test/4'])
+})
+
+it('keeps response and last test beside status, with the detailed diagnostic in the pinned actions', async () => {
+  localStorage.setItem('channels:view-mode', 'table')
+  const get = await renderChannelsPage(
+    () => Promise.resolve(),
+    [{ ...channel('prod'), models: 'gpt-4o', response_time: 0 }]
+  )
+  const table = screen.getByRole('table')
+  const headings = within(table).getAllByRole('columnheader')
+  const statusIndex = headings.indexOf(
+    within(table).getByRole('columnheader', { name: /^Status/ })
+  )
+  expect(headings[statusIndex + 1]).toHaveAttribute(
+    'data-column-id',
+    'response_time'
+  )
+  expect(headings[statusIndex + 2]).toHaveAttribute(
+    'data-column-id',
+    'test_time'
+  )
+  expect(within(table).getByText('Not tested')).toBeVisible()
+
+  const diagnostic = within(table).getByRole('button', {
+    name: 'Test Channel Connection',
+  })
+  expect(diagnostic.closest('td')).toHaveClass('sticky', 'right-0')
+  const user = userEvent.setup()
+  diagnostic.focus()
+  await user.keyboard('{Enter}')
+  const dialog = await screen.findByRole('dialog', {
+    name: /Test Channel Connection.*prod/,
+  })
+  expect(within(dialog).getByText('gpt-4o')).toBeVisible()
+  expect(
+    get.mock.calls.some(([url]) => url.startsWith('/api/channel/test/'))
+  ).toBe(false)
 })

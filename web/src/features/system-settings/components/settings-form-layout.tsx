@@ -46,18 +46,18 @@ type SettingsSwitchFieldProps = SettingsSwitchRowProps & {
 }
 
 const settingsSwitchRowClassName =
-  'flex min-w-0 flex-row items-center justify-between gap-4 py-2.5'
+  'flex min-w-0 flex-row items-center justify-between gap-3 py-2.5 sm:gap-4'
 
 export function SettingsFormGrid(props: SettingsFormGridProps) {
   return (
     <div
       data-settings-form-span='full'
       className={cn(
-        'grid min-w-0 gap-x-5 gap-y-6 lg:grid-cols-2',
-        'lg:[&>[data-settings-form-span=full]]:col-span-2',
-        '[&>[data-slot=form-item]]:min-w-0',
-        'lg:[&>[data-slot=form-item]:has(textarea)]:col-span-2',
-        'lg:[&>[data-slot=form-item]:has([data-slot=switch])]:col-span-2',
+        'grid min-w-0 grid-cols-1 items-start gap-x-6 gap-y-5 @2xl/settings:grid-cols-2',
+        '[&>[data-settings-form-span=full]]:col-span-full',
+        '[&>*]:min-w-0',
+        '[&>[data-slot=form-item]:has(textarea)]:col-span-full',
+        '[&>[data-slot=form-item]:has([data-slot=switch])]:col-span-full',
         props.className
       )}
     >
@@ -72,12 +72,35 @@ export function SettingsFormGridItem(props: SettingsFormGridItemProps) {
       data-settings-form-span={props.span === 'full' ? 'full' : undefined}
       className={cn(
         'min-w-0',
-        props.span === 'full' && 'lg:col-span-2',
+        props.span === 'full' && 'col-span-full',
         props.className
       )}
     >
       {props.children}
     </div>
+  )
+}
+
+export function SettingsFormGroup(
+  props: SettingsFormGridProps & {
+    headingId: string
+    title: string
+  }
+) {
+  return (
+    <section
+      aria-labelledby={props.headingId}
+      className={cn('flex min-w-0 flex-col gap-3 sm:gap-4', props.className)}
+    >
+      <h3
+        id={props.headingId}
+        tabIndex={-1}
+        className='scroll-mt-4 text-base font-semibold tracking-tight wrap-anywhere'
+      >
+        {props.title}
+      </h3>
+      {props.children}
+    </section>
   )
 }
 
@@ -147,7 +170,7 @@ export function SettingsSwitchField({
 
 export function SettingsSwitchContent(props: SettingsFormGridProps) {
   return (
-    <div className={cn('min-w-0 space-y-0.5', props.className)}>
+    <div className={cn('min-w-0 space-y-0.5 wrap-anywhere', props.className)}>
       {props.children}
     </div>
   )
@@ -161,7 +184,7 @@ export function SettingsControlGroup({
     <div
       data-settings-form-span='full'
       className={cn(
-        'bg-muted/20 min-w-0 space-y-3 rounded-md border px-3 py-2.5',
+        'border-border bg-muted/25 min-w-0 space-y-3 rounded-lg border px-3 py-2.5 sm:px-4',
         className
       )}
       {...props}
@@ -175,7 +198,10 @@ export function SettingsControlChildren({
 }: SettingsControlChildrenProps) {
   return (
     <div
-      className={cn('border-border/70 ml-2 min-w-0 border-l pl-3', className)}
+      className={cn(
+        'border-border ms-1 min-w-0 border-s ps-3 sm:ms-2',
+        className
+      )}
       {...props}
     />
   )
@@ -185,13 +211,13 @@ export function SettingsForm({ className, ...props }: ComponentProps<'form'>) {
   return (
     <form
       className={cn(
-        'grid min-w-0 gap-x-5 gap-y-6 lg:grid-cols-2',
-        'lg:[&>*:not([data-slot=form-item])]:col-span-2',
-        'lg:[&>[data-settings-form-span=full]]:col-span-2',
-        'lg:[&>[data-slot=alert]]:col-span-2',
-        '[&>[data-slot=form-item]]:min-w-0',
-        'lg:[&>[data-slot=form-item]:has(textarea)]:col-span-2',
-        'lg:[&>[data-slot=form-item]:has([data-slot=switch])]:col-span-2',
+        'grid min-w-0 grid-cols-1 items-start gap-x-6 gap-y-5 @2xl/settings:grid-cols-2',
+        '[&>*:not([data-slot=form-item])]:col-span-full',
+        '[&>[data-settings-form-span=full]]:col-span-full',
+        '[&>[data-slot=alert]]:col-span-full',
+        '[&>*]:min-w-0',
+        '[&>[data-slot=form-item]:has(textarea)]:col-span-full',
+        '[&>[data-slot=form-item]:has([data-slot=switch])]:col-span-full',
         className
       )}
       {...props}

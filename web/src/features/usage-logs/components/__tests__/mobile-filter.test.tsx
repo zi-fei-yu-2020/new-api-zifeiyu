@@ -70,7 +70,7 @@ function Fixture() {
     </UsageLogsProvider>
   )
 }
-async function renderMobileFilter() {
+async function renderMobileFilter(stats = { quota: 0, rpm: 0, tpm: 0 }) {
   const original = window.matchMedia
   vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
     ...original(query),
@@ -79,7 +79,7 @@ async function renderMobileFilter() {
   vi.spyOn(api, 'get').mockImplementation(async (url) => ({
     data: {
       success: true,
-      data: url === '/api/user/self/groups' ? {} : { quota: 0, rpm: 0, tpm: 0 },
+      data: url === '/api/user/self/groups' ? {} : stats,
     },
   }))
   const root = createRootRoute()
@@ -184,6 +184,23 @@ it('keeps all quick actions visible without opening a menu', async () => {
     await user.tab()
     expect(screen.getByRole('button', { name })).toHaveFocus()
   }
+})
+
+it('keeps rate statistics visible on the mobile toolbar when the usage amount is masked', async () => {
+  await renderMobileFilter({ quota: 0, rpm: 17, tpm: 2380 })
+  const user = userEvent.setup()
+  const rpm = await screen.findByText('17')
+  const tpm = screen.getByText('2380')
+  expect(rpm).toBeVisible()
+  expect(tpm).toBeVisible()
+  expect(screen.queryByText('••••', { selector: 'dd' })).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Hide' }))
+
+  expect(screen.getByText('••••', { selector: 'dd' })).toBeVisible()
+  expect(rpm).toBeVisible()
+  expect(tpm).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Search' })).toBeVisible()
 })
 
 function LoadingFixture(props: { loading: boolean; onSearch: () => void }) {

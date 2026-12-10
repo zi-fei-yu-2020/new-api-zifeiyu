@@ -20,11 +20,13 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
+import { EmptyState } from '../components/empty-state'
 import { PricingSidebar } from '../components/pricing-sidebar'
 import {
   PricingToolbar,
   type PricingToolbarProps,
 } from '../components/pricing-toolbar'
+import { SearchBar } from '../components/search-bar'
 import { filterByQuotaType } from '../lib/filters'
 import type { PricingModel } from '../types'
 
@@ -304,6 +306,49 @@ describe('pricing controls', () => {
     ).toBeVisible()
   })
 
+  it('focuses model search with Ctrl+K and blurs it on Escape', async () => {
+    const user = userEvent.setup()
+    render(
+      <PricingToolbar
+        {...toolbarProps()}
+        search={<SearchBar value='' onChange={vi.fn()} onClear={vi.fn()} />}
+      />
+    )
+    const search = screen.getByRole('textbox', { name: 'Search models' })
+
+    await user.keyboard('{Control>}k{/Control}')
+    expect(search).toHaveFocus()
+
+    await user.keyboard('{Escape}')
+    expect(search).not.toHaveFocus()
+  })
+
+  it('keeps the clear action reachable when a long search has no matches', async () => {
+    const user = userEvent.setup()
+    const onClearFilters = vi.fn()
+    const query = 'unmatched-model-identifier'.repeat(8)
+    render(
+      <EmptyState
+        searchQuery={query}
+        hasActiveFilters={false}
+        onClearFilters={onClearFilters}
+      />
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'No models found' })
+    ).toBeVisible()
+    expect(screen.getByText((text) => text.includes(query))).toHaveClass(
+      '[overflow-wrap:anywhere]'
+    )
+    await user.tab()
+    expect(
+      screen.getByRole('button', { name: 'Clear all filters' })
+    ).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(onClearFilters).toHaveBeenCalledOnce()
+  })
+
   it('changes the token unit and keeps the selected unit pressed when clicked again', async () => {
     const props = toolbarProps()
     const user = userEvent.setup()
@@ -387,23 +432,36 @@ describe('pricing controls', () => {
   it('opens mobile filters from the left, selects a group, and restores focus on close', async () => {
     const props = toolbarProps()
     const user = userEvent.setup()
-    const { rerender } = render(<PricingToolbar {...props} />)
+    const group = 'premium-group-with-a-long-access-policy-name'
+    const groupProps = {
+      ...props,
+      groups: ['default', group],
+      groupRatios: { default: 1, [group]: 3 },
+    }
+    const { rerender } = render(<PricingToolbar {...groupProps} />)
     await user.click(screen.getByRole('button', { name: 'Filter' }))
     const dialog = await screen.findByRole('dialog', { name: 'Filter' })
     expect(dialog).toHaveAttribute('data-side', 'left')
+    expect(
+      within(dialog).getAllByRole('heading', { name: 'Filter' })
+    ).toHaveLength(1)
     expect(within(dialog).getByRole('button', { name: 'Reset' })).toBeDisabled()
-    await user.click(within(dialog).getByRole('button', { name: /premium/ }))
-    expect(props.onGroupChange).toHaveBeenCalledWith('premium')
+    const groupOption = within(dialog).getByRole('button', {
+      name: `${group} x3`,
+    })
+    expect(groupOption).toHaveAttribute('title', group)
+    await user.click(groupOption)
+    expect(props.onGroupChange).toHaveBeenCalledWith(group)
     rerender(
       <PricingToolbar
-        {...props}
-        groupFilter='premium'
+        {...groupProps}
+        groupFilter={group}
         hasActiveFilters
         activeFilterCount={1}
       />
     )
     expect(
-      within(dialog).getByRole('button', { name: /premium/ })
+      within(dialog).getByRole('button', { name: `${group} x3` })
     ).toHaveAttribute('aria-pressed', 'true')
     await user.click(within(dialog).getByRole('button', { name: 'Reset' }))
     expect(props.onClearFilters).toHaveBeenCalledOnce()

@@ -53,6 +53,7 @@ import {
 } from '@/components/ui/sheet'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
+import { ModelIcon } from '@/features/pricing/components/model-icon'
 import { formatTimestampToDate } from '@/lib/format'
 import { createServerError } from '@/lib/server-error-message'
 
@@ -145,8 +146,17 @@ export function VendorMutateDialog(props: {
       <Sheet open={props.open} onOpenChange={close}>
         <SheetContent className={sideDrawerContentClassName('sm:max-w-3xl')}>
           <SheetHeader className={sideDrawerHeaderClassName()}>
-            <SheetTitle className='pr-6 break-all'>
-              {id ? props.currentVendor?.name : t('Create Vendor')}
+            <SheetTitle className='flex min-w-0 items-center gap-2.5 pe-8'>
+              {props.currentVendor && (
+                <ModelIcon
+                  name={props.currentVendor.name}
+                  icon={props.currentVendor.icon}
+                  size='sm'
+                />
+              )}
+              <span className='min-w-0 wrap-anywhere'>
+                {id ? props.currentVendor?.name : t('Create Vendor')}
+              </span>
             </SheetTitle>
             <SheetDescription>
               {t('Manage vendor details and linked model records.')}
@@ -156,11 +166,19 @@ export function VendorMutateDialog(props: {
             <Tabs
               value={section}
               onValueChange={setSection}
-              className='shrink-0 px-4 pb-3'
+              className='shrink-0 px-3 sm:px-4'
             >
-              <TabsList>
-                <TabsTrigger value='details'>{t('Vendor details')}</TabsTrigger>
-                <TabsTrigger value='models'>
+              <TabsList variant='line' className='grid grid-cols-2'>
+                <TabsTrigger
+                  value='details'
+                  className='min-w-0 px-1.5 text-xs wrap-anywhere whitespace-normal sm:text-sm'
+                >
+                  {t('Vendor details')}
+                </TabsTrigger>
+                <TabsTrigger
+                  value='models'
+                  className='min-w-0 px-1.5 text-xs wrap-anywhere whitespace-normal tabular-nums sm:text-sm'
+                >
                   {t('Linked models')} ({query.data?.model_count ?? 0})
                 </TabsTrigger>
               </TabsList>

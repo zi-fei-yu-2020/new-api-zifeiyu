@@ -129,7 +129,7 @@ export function CompactDateTimeRangePicker({
             variant='outline'
             aria-label={label}
             className={cn(
-              'w-full justify-start gap-2 px-2.5 text-sm leading-5 font-normal tabular-nums',
+              'h-auto min-h-8 w-full min-w-0 justify-start gap-2 px-2.5 py-1 text-start text-sm leading-5 font-normal tabular-nums',
               !start && !end && 'text-muted-foreground',
               className
             )}
@@ -158,7 +158,7 @@ export function CompactDateTimeRangePicker({
                 value={draftStart}
                 aria-label={t('Start Time')}
                 onChange={(e) => setDraftStart(e.target.value)}
-                className='h-8 text-sm leading-5 tabular-nums'
+                className='h-9 min-w-0 text-sm leading-5 tabular-nums'
               />
             </div>
             <span className='text-muted-foreground hidden pb-2 text-xs sm:block'>
@@ -174,12 +174,12 @@ export function CompactDateTimeRangePicker({
                 value={draftEnd}
                 aria-label={t('End Time')}
                 onChange={(e) => setDraftEnd(e.target.value)}
-                className='h-8 text-sm leading-5 tabular-nums'
+                className='h-9 min-w-0 text-sm leading-5 tabular-nums'
               />
             </div>
           </div>
 
-          <div className='flex flex-wrap gap-1.5'>
+          <div className='flex min-w-0 flex-wrap gap-1.5 [&>button]:h-auto [&>button]:min-h-8 [&>button]:max-w-full [&>button]:wrap-anywhere [&>button]:whitespace-normal'>
             <Button
               type='button'
               variant='secondary'

@@ -18,6 +18,9 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import type { DashboardChartPreferences, DashboardFilters } from './types'
 
+export const DASHBOARD_PRIMARY_ACTION_CLASS_NAME =
+  'hover:bg-[color:color-mix(in_oklab,var(--primary)_93%,var(--foreground))] in-data-[theme-preset=anthropic]:text-foreground in-data-[theme-preset=anthropic]:hover:text-foreground'
+
 export const TIME_GRANULARITY_STORAGE_KEY = 'data_export_default_time'
 export const DASHBOARD_CHART_PREFERENCES_STORAGE_KEY =
   'dashboard_models_chart_preferences'

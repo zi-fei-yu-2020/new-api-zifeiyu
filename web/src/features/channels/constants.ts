@@ -260,22 +260,22 @@ export const CHANNEL_STATUS_CONFIG = {
   [CHANNEL_STATUS.UNKNOWN]: {
     variant: 'neutral' as const,
     label: 'Unknown',
-    className: 'border-border bg-muted text-muted-foreground',
+    className: 'text-muted-foreground',
   },
   [CHANNEL_STATUS.ENABLED]: {
     variant: 'success' as const,
     label: 'Enabled',
-    className: 'border-primary bg-primary text-primary-foreground',
+    className: 'text-success-emphasis',
   },
   [CHANNEL_STATUS.MANUAL_DISABLED]: {
-    variant: 'danger' as const,
+    variant: 'neutral' as const,
     label: 'Disabled',
-    className: 'border-border bg-muted text-muted-foreground',
+    className: 'text-muted-foreground',
   },
   [CHANNEL_STATUS.AUTO_DISABLED]: {
     variant: 'warning' as const,
     label: 'Auto Disabled',
-    className: 'border-primary/40 border-dashed bg-primary/10 text-primary',
+    className: 'text-warning-emphasis',
   },
 }
 
@@ -461,17 +461,18 @@ export const RESPONSE_TIME_CONFIG = {
   GOOD: {
     variant: 'success' as const,
     label: 'Good',
-    className: 'border-green-200 bg-green-50 text-green-800',
+    className: 'border-success/20 bg-success/10 text-success-emphasis',
   },
   FAIR: {
     variant: 'warning' as const,
     label: 'Fair',
-    className: 'border-yellow-200 bg-yellow-50 text-yellow-800',
+    className: 'border-warning/30 bg-warning/10 text-warning-emphasis',
   },
   POOR: {
     variant: 'danger' as const,
     label: 'Poor',
-    className: 'border-red-200 bg-red-50 text-red-800',
+    className:
+      'border-destructive/20 bg-destructive/10 text-destructive-emphasis',
   },
   UNKNOWN: { variant: 'neutral' as const, label: 'Not tested', className: '' },
 } as const

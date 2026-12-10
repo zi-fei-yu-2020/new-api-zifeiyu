@@ -45,7 +45,7 @@ export function ModelLink(props: ModelLinkProps) {
       to='/pricing/$modelId'
       params={{ modelId: props.modelName }}
       className={cn(
-        'decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-4 transition-colors',
+        'decoration-primary/55 hover:text-primary hover:decoration-primary focus-visible:outline-ring rounded-xs underline decoration-1 underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
         props.className
       )}
     >
@@ -72,7 +72,7 @@ export function VendorLink(props: VendorLinkProps) {
       to='/pricing'
       search={{ vendor: props.vendor }}
       className={cn(
-        'hover:text-foreground underline decoration-current/40 decoration-1 underline-offset-2 transition-colors hover:decoration-current',
+        'hover:text-primary focus-visible:outline-ring rounded-xs underline decoration-current/50 decoration-1 underline-offset-2 transition-colors hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2',
         props.className
       )}
     >

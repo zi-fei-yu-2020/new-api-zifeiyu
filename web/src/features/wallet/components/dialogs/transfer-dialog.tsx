@@ -89,56 +89,61 @@ export function TransferDialog({
       description={t('Move affiliate rewards to your main balance')}
       contentClassName='max-sm:w-[calc(100vw-1.5rem)] sm:max-w-md'
       titleClassName='text-xl font-semibold'
-      footerClassName='grid grid-cols-2 gap-2 sm:flex'
+      footerClassName='grid gap-2 min-[400px]:grid-cols-2 sm:flex'
       contentHeight='auto'
       bodyClassName='space-y-4'
       footer={
         <>
           <Button
             variant='outline'
+            className='h-auto min-h-9 max-w-full py-1 whitespace-normal'
             onClick={() => onOpenChange(false)}
             disabled={transferring}
           >
             {t('Cancel')}
           </Button>
           <Button
+            className='h-auto min-h-9 max-w-full py-1 whitespace-normal'
             onClick={handleConfirm}
             disabled={transferring || !canTransfer}
           >
-            {transferring && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
+            {transferring && (
+              <Loader2 aria-hidden='true' className='size-4 animate-spin' />
+            )}
             {t('Transfer')}
           </Button>
         </>
       }
     >
       <div className='space-y-4 py-3 sm:space-y-6 sm:py-4'>
-        <div className='space-y-2'>
-          <Label className='text-muted-foreground text-xs font-medium tracking-wider uppercase'>
+        <dl className='bg-primary/8 grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] items-baseline gap-3 rounded-lg p-3 wrap-anywhere'>
+          <dt className='text-muted-foreground text-sm font-medium'>
             {t('Available Rewards')}
-          </Label>
-          <div className='text-2xl font-semibold'>
+          </dt>
+          <dd className='min-w-0 text-end text-xl font-semibold tabular-nums'>
             {formatQuota(availableQuota)}
-          </div>
-        </div>
+          </dd>
+        </dl>
 
         <div className='space-y-3'>
-          <Label
-            htmlFor='transfer-amount'
-            className='text-muted-foreground text-xs font-medium tracking-wider uppercase'
-          >
+          <Label htmlFor='transfer-amount' className='text-sm font-medium'>
             {t('Transfer Amount')}
           </Label>
           <Input
             id='transfer-amount'
+            aria-describedby='transfer-amount-minimum'
             type='number'
             value={amount}
             onChange={(e) => setAmount(Number(e.target.value))}
             min={minimumAmount}
             max={maximumAmount}
             step={minimumAmount}
-            className='font-mono text-lg'
+            className='h-10 text-base tabular-nums'
           />
-          <p className='text-muted-foreground text-xs'>
+          <p
+            id='transfer-amount-minimum'
+            className='text-muted-foreground text-xs wrap-anywhere'
+          >
             {t('Minimum:')} {formatQuota(minimumQuota)}
           </p>
         </div>

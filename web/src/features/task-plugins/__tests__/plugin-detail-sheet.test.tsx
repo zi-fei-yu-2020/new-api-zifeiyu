@@ -564,7 +564,11 @@ test('keeps header and navigation outside the scrolling content with long metada
     ],
   })
   const panel = screen.getByRole('tabpanel', { name: 'Overview' })
+  const details = screen.getByRole('region', { name: 'Plugin details' })
   expect(panel).toHaveClass('min-h-0', 'overflow-y-auto')
+  expect(details).toHaveClass('overflow-y-auto')
+  expect(details).toHaveAttribute('tabindex', '0')
+  expect(panel).not.toContainElement(details)
   expect(panel).not.toContainElement(screen.getByRole('tablist'))
   expect(panel).not.toContainElement(screen.getByRole('heading', { level: 2 }))
   expect(screen.getByText('very-long-model-name-'.repeat(20))).toHaveClass(

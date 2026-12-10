@@ -73,17 +73,19 @@ export function PluginMetadataCard(props: PluginMetadataCardProps) {
   }
 
   return (
-    <div className='min-w-0 space-y-4'>
+    <div className='min-w-0 space-y-5'>
       <section
-        className='rounded-lg border p-4'
+        className='bg-card border-border overflow-hidden rounded-xl border'
         aria-label={t('Plugin metadata')}
       >
-        <h3 className='mb-4 text-sm font-semibold'>{t('Plugin metadata')}</h3>
-        <dl className='grid gap-x-6 gap-y-4 sm:grid-cols-2'>
+        <h3 className='bg-muted/55 border-border border-b px-3.5 py-2.5 text-sm font-semibold sm:px-4'>
+          {t('Plugin metadata')}
+        </h3>
+        <dl className='grid gap-x-6 gap-y-3.5 p-3.5 sm:grid-cols-2 sm:p-4'>
           {fields.map((field) => (
             <div key={field.label} className='min-w-0 space-y-1'>
               <dt className='text-muted-foreground text-xs'>{field.label}</dt>
-              <dd className='text-sm break-words'>
+              <dd className='text-sm wrap-anywhere'>
                 {field.value || t('Not declared')}
               </dd>
             </div>
@@ -101,7 +103,7 @@ export function PluginMetadataCard(props: PluginMetadataCardProps) {
             </dd>
           </div>
           {hasChannel && (
-            <div className='min-w-0 space-y-1 sm:col-span-2'>
+            <div className='border-border min-w-0 space-y-1 border-t pt-3 sm:col-span-2'>
               <dt className='text-muted-foreground text-xs'>
                 {t('Default base URL')}
               </dt>
@@ -130,14 +132,17 @@ export function PluginMetadataCard(props: PluginMetadataCardProps) {
         />
       )}
       {hasChannel && (
-        <section className='rounded-lg border p-4' aria-label={t('Models')}>
+        <section
+          className='border-border border-t pt-4'
+          aria-label={t('Models')}
+        >
           <div className='mb-3 flex items-center gap-2'>
             <h3 className='text-sm font-semibold'>{t('Models')}</h3>
             <Badge variant='secondary'>{models.length}</Badge>
             {models.length > 0 && (
               <CopyButton
                 value={models.join('\n')}
-                className='ml-auto size-7'
+                className='ms-auto size-7'
                 iconClassName='size-3.5'
                 aria-label={t('Copy all models')}
               />
@@ -152,14 +157,17 @@ export function PluginMetadataCard(props: PluginMetadataCardProps) {
       )}
       {relay.length > 0 && (
         <section
-          className='rounded-lg border p-4'
+          className='border-border border-t pt-4'
           aria-label={t('Forwarded routes')}
         >
           <PluginRelayRoutes routes={relay} />
         </section>
       )}
       {props.parts.task && (
-        <section className='rounded-lg border p-4' aria-label={t('Endpoints')}>
+        <section
+          className='border-border border-t pt-4'
+          aria-label={t('Endpoints')}
+        >
           <PluginEndpoints
             protocols={props.meta.protocols}
             routes={props.meta.routes}

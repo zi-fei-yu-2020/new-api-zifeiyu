@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { InputGroupInput } from '@/components/ui/input-group'
 import { formatPricingNumber } from '@/features/system-settings/models/pricing-format'
+import { cn } from '@/lib/utils'
 
 import { USD_PRICING_CURRENCY, type PricingCurrency } from './currency'
 
@@ -85,6 +86,10 @@ export function PricingAmountInput({
     <>
       <Control
         {...props}
+        className={cn(
+          'min-w-0 text-end font-medium tabular-nums',
+          props.className
+        )}
         ref={(element) => {
           element?.setCustomValidity(error)
           if (typeof props.ref === 'function') return props.ref(element)
@@ -134,8 +139,8 @@ export function PricingAmountInput({
           data-pricing-error=''
           className={
             grouped
-              ? 'text-destructive order-[10000] w-full px-2.5 pb-1 text-xs'
-              : 'text-destructive block text-xs'
+              ? 'text-destructive order-[10000] w-full px-2.5 pb-1 text-xs wrap-anywhere'
+              : 'text-destructive mt-1 block text-xs wrap-anywhere'
           }
         >
           {error}

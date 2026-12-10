@@ -92,14 +92,15 @@ export function PlaygroundMessageContent({
       )}
     >
       {hasSources && (
-        <Sources>
+        <Sources className='w-full max-w-[78ch] min-w-0'>
           <SourcesTrigger count={sources.length} />
-          <SourcesContent>
+          <SourcesContent className='ml-0 w-full min-w-0 pl-3'>
             {sources.map((source) => (
               <Source
                 href={source.href}
                 key={`${source.href}-${source.title}`}
                 title={source.title}
+                className='focus-visible:outline-ring flex min-w-0 items-start gap-2 rounded-sm wrap-anywhere focus-visible:outline-2 [&>svg]:mt-0.5 [&>svg]:shrink-0'
               />
             ))}
           </SourcesContent>
@@ -108,12 +109,15 @@ export function PlaygroundMessageContent({
 
       {hasReasoning && (
         <Reasoning
+          className='w-full max-w-[78ch] min-w-0'
           defaultOpen
           duration={message.reasoning?.duration}
           isStreaming={message.isReasoningStreaming}
         >
           <ReasoningTrigger />
-          <ReasoningContent>{reasoningContent}</ReasoningContent>
+          <ReasoningContent className='wrap-anywhere'>
+            {reasoningContent}
+          </ReasoningContent>
         </Reasoning>
       )}
 

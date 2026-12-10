@@ -50,7 +50,6 @@ class FakeUtterance {
 
 let client: QueryClient
 const synth = {
-  getVoices: vi.fn(() => [zhVoice]),
   speak: vi.fn<(utterance: FakeUtterance) => void>(),
   cancel: vi.fn(),
   addEventListener: vi.fn(),
@@ -61,10 +60,10 @@ const urlDescriptors = {
   revoke: Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL'),
 }
 
-function installBrowserVoice() {
+function installBrowserVoice(voices = [zhVoice]) {
   Object.defineProperty(window, 'speechSynthesis', {
     configurable: true,
-    value: synth,
+    value: { ...synth, getVoices: () => voices },
   })
   vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance)
 }
@@ -175,6 +174,29 @@ async function openQuestion(engine: 'browser' | 'model' = 'browser') {
 }
 
 describe('Career Studio read aloud', () => {
+  it('keeps the full name available when selecting a long system voice', async () => {
+    const longVoice = {
+      ...zhVoice,
+      voiceURI: 'huihui',
+      name: 'Microsoft Huihui - Chinese (Simplified, PRC)',
+      default: false,
+    }
+    installBrowserVoice([zhVoice, longVoice])
+    render(
+      <QueryClientProvider client={client}>
+        <CareerStudio />
+      </QueryClientProvider>
+    )
+
+    const voice = screen.getByRole('combobox', { name: 'Choose a voice' })
+    expect(voice).toHaveClass('min-w-0', 'max-w-full')
+    await userEvent.click(voice)
+    const label = `${longVoice.name} (${longVoice.lang})`
+    await userEvent.click(await screen.findByRole('option', { name: label }))
+    expect(voice).toHaveTextContent(label)
+    expect(voice).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('reads the question with the Chinese browser voice and sends no speech request', async () => {
     installBrowserVoice()
     const post = mockRelay(async () => ({ data: new Blob() }))

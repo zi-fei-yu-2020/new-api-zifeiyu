@@ -35,6 +35,7 @@ import { Switch } from '@/components/ui/switch'
 
 import {
   SettingsForm,
+  SettingsFormGrid,
   SettingsSwitchContent,
   SettingsSwitchItem,
 } from '../components/settings-form-layout'
@@ -107,7 +108,7 @@ export function WorkerSettingsSection({
   }
 
   return (
-    <SettingsSection title={t('Worker Proxy')}>
+    <SettingsSection title={t('Worker Proxy')} className='max-w-4xl'>
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)} autoComplete='off'>
           <SettingsPageFormActions
@@ -115,57 +116,58 @@ export function WorkerSettingsSection({
             isSaving={updateOption.isPending}
             saveLabel='Save Worker settings'
           />
-          <FormField
-            control={form.control}
-            name='WorkerUrl'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('Worker URL')}</FormLabel>
-                <FormControl>
-                  <Input
-                    type='url'
-                    inputMode='url'
-                    placeholder={t('https://worker.example.workers.dev')}
-                    autoComplete='off'
-                    {...field}
-                    onChange={(event) => field.onChange(event.target.value)}
-                  />
-                </FormControl>
-                <FormDescription>
-                  {t(
-                    'Requests will be forwarded to this worker. Trailing slashes are removed automatically.'
-                  )}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <SettingsFormGrid className='bg-secondary/25 rounded-lg p-3 sm:p-4'>
+            <FormField
+              control={form.control}
+              name='WorkerUrl'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Worker URL')}</FormLabel>
+                  <FormControl>
+                    <Input
+                      type='url'
+                      inputMode='url'
+                      placeholder={t('https://worker.example.workers.dev')}
+                      autoComplete='off'
+                      {...field}
+                      onChange={(event) => field.onChange(event.target.value)}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {t(
+                      'Requests will be forwarded to this worker. Trailing slashes are removed automatically.'
+                    )}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <FormField
-            control={form.control}
-            name='WorkerValidKey'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('Worker Access Key')}</FormLabel>
-                <FormControl>
-                  <Input
-                    type='password'
-                    placeholder={t('Enter new key to update')}
-                    autoComplete='new-password'
-                    {...field}
-                    onChange={(event) => field.onChange(event.target.value)}
-                  />
-                </FormControl>
-                <FormDescription>
-                  {t(
-                    'Used to authenticate with the worker. Leave blank to keep the existing secret.'
-                  )}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
+            <FormField
+              control={form.control}
+              name='WorkerValidKey'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Worker Access Key')}</FormLabel>
+                  <FormControl>
+                    <Input
+                      type='password'
+                      placeholder={t('Enter new key to update')}
+                      autoComplete='new-password'
+                      {...field}
+                      onChange={(event) => field.onChange(event.target.value)}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {t(
+                      'Used to authenticate with the worker. Leave blank to keep the existing secret.'
+                    )}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </SettingsFormGrid>
           <FormField
             control={form.control}
             name='WorkerAllowHttpImageRequestEnabled'

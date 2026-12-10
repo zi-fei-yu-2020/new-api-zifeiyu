@@ -42,7 +42,7 @@ export function PulseSection(props: PulseSectionProps) {
   const { t } = useTranslation()
 
   return (
-    <section className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
+    <section className='grid min-w-0 grid-cols-1 gap-4 @xl:grid-cols-2'>
       <PulseCard
         title={t('Trending up')}
         description={t('Models climbing the leaderboard')}
@@ -51,7 +51,7 @@ export function PulseSection(props: PulseSectionProps) {
         {props.movers.length === 0 ? (
           <PulseEmpty label={t('No notable climbers right now')} />
         ) : (
-          <ul>
+          <ul className='divide-border/70 divide-y'>
             {props.movers.map((row) => (
               <MoverRow key={row.model_name} row={row} intent='up' />
             ))}
@@ -67,7 +67,7 @@ export function PulseSection(props: PulseSectionProps) {
         {props.droppers.length === 0 ? (
           <PulseEmpty label={t('No notable drops right now')} />
         ) : (
-          <ul>
+          <ul className='divide-border/70 divide-y'>
             {props.droppers.map((row) => (
               <MoverRow key={row.model_name} row={row} intent='down' />
             ))}
@@ -85,24 +85,24 @@ function PulseCard(props: {
   children: React.ReactNode
 }) {
   return (
-    <div className='bg-card overflow-hidden border'>
-      <header className='border-b px-4 py-3'>
+    <div className='border-border bg-card text-card-foreground min-w-0 overflow-hidden rounded-xl border'>
+      <header className='border-border border-b px-4 py-3'>
         <h3 className='text-foreground inline-flex items-center gap-2 text-sm font-semibold'>
           {props.icon}
           {props.title}
         </h3>
-        <p className='text-muted-foreground/80 mt-0.5 text-xs'>
+        <p className='text-muted-foreground mt-0.5 text-xs'>
           {props.description}
         </p>
       </header>
-      <div className='py-1'>{props.children}</div>
+      <div className='px-4 py-1'>{props.children}</div>
     </div>
   )
 }
 
 function PulseEmpty(props: { label: string }) {
   return (
-    <div className='text-muted-foreground/80 px-4 py-6 text-center text-xs'>
+    <div className='text-muted-foreground py-6 text-center text-xs'>
       {props.label}
     </div>
   )
@@ -110,16 +110,16 @@ function PulseEmpty(props: { label: string }) {
 
 function MoverRow(props: { row: RankingMover; intent: 'up' | 'down' }) {
   return (
-    <li className='flex items-center gap-3 px-4 py-2'>
+    <li className='flex items-center gap-2 py-2.5 sm:gap-3'>
       <span className='shrink-0'>{getLobeIcon(props.row.vendor_icon, 20)}</span>
       <div className='min-w-0 flex-1'>
         <ModelLink
           modelName={props.row.model_name}
-          className='text-foreground block truncate font-mono text-xs font-medium'
+          className='text-foreground block text-sm font-medium wrap-anywhere'
         >
           {props.row.model_name}
         </ModelLink>
-        <p className='text-muted-foreground/80 truncate text-[11px]'>
+        <p className='text-muted-foreground text-xs wrap-anywhere'>
           #{props.row.current_rank} ·{' '}
           <VendorLink vendor={props.row.vendor}>
             {props.row.vendor.toLowerCase()}
@@ -128,8 +128,10 @@ function MoverRow(props: { row: RankingMover; intent: 'up' | 'down' }) {
       </div>
       <span
         className={cn(
-          'inline-flex shrink-0 items-center gap-0.5 font-mono text-xs font-semibold tabular-nums',
-          props.intent === 'up' ? 'text-foreground' : 'text-muted-foreground'
+          'inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums',
+          props.intent === 'up'
+            ? 'bg-accent text-accent-foreground'
+            : 'text-muted-foreground'
         )}
       >
         {props.intent === 'up' ? (

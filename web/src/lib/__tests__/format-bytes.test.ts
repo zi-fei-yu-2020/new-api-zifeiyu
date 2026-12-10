@@ -20,7 +20,7 @@ import { expect, test } from 'vitest'
 
 import { toIntlLocale } from '@/i18n/languages'
 
-import { formatBytes } from '../format'
+import { formatBytes, formatNumber } from '../format'
 
 test.each([
   ['en', '1.2 MB'],
@@ -40,3 +40,21 @@ test('formatBytes keeps small sizes in bytes and moves up at each thousand', () 
   expect(formatBytes(800_000)).toBe('800 KB')
   expect(formatBytes(3_000_000_000)).toBe('3 GB')
 })
+
+test.each([
+  ['en', '.'],
+  ['zhCN', '.'],
+  ['zhTW', '.'],
+  ['fr', ','],
+  ['ja', '.'],
+  ['ru', ','],
+  ['vi', ','],
+  ['not a language', '.'],
+])(
+  'respects the chosen precision and decimal separator for %s',
+  (language, separator) => {
+    const locale = toIntlLocale(language)
+    expect(formatNumber(1.246, locale, 1)).toBe(`1${separator}2`)
+    expect(formatNumber(1.246, locale)).toBe(`1${separator}25`)
+  }
+)

@@ -48,7 +48,7 @@ export function QuotaDetailsPopover(props: QuotaDetailsPopoverProps) {
               variant='ghost'
               aria-label={props.triggerLabel}
               className={cn(
-                'h-auto w-full min-w-0 justify-start rounded-none px-0 py-0.5 text-left font-normal hover:bg-transparent aria-expanded:bg-transparent',
+                'h-auto w-full min-w-0 justify-start rounded-md px-0 py-0.5 text-left font-normal hover:bg-transparent aria-expanded:bg-transparent',
                 props.triggerClassName
               )}
             />
@@ -60,7 +60,7 @@ export function QuotaDetailsPopover(props: QuotaDetailsPopoverProps) {
       </div>
       <PopoverContent
         align='start'
-        className='w-72 max-w-[calc(100vw-2rem)] gap-3 rounded-none border-2 border-black bg-white p-3.5 shadow-none'
+        className='border-border bg-card w-72 max-w-[calc(100vw-2rem)] gap-3 rounded-md border p-3.5 shadow-none'
       >
         <PopoverTitle className='mb-2 text-xs font-semibold tracking-wider uppercase'>
           {props.title}
@@ -76,7 +76,7 @@ export function QuotaDetailsPopover(props: QuotaDetailsPopoverProps) {
           ))}
         </dl>
         {props.description && (
-          <p className='text-muted-foreground mt-2 border-t border-black/10 pt-2 text-xs leading-relaxed'>
+          <p className='text-muted-foreground border-border/10 mt-2 border-t pt-2 text-xs leading-relaxed'>
             {props.description}
           </p>
         )}

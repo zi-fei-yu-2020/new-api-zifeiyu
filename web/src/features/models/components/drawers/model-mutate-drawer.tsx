@@ -248,7 +248,7 @@ export function ModelMutateDrawer(props: {
           className={sideDrawerContentClassName('sm:max-w-[1280px]')}
         >
           <SheetHeader className={sideDrawerHeaderClassName()}>
-            <SheetTitle className='pr-6 break-all'>
+            <SheetTitle className='pr-6 tracking-tight [overflow-wrap:anywhere]'>
               {hasModelName ? currentRow?.model_name : t('Create Model')}
             </SheetTitle>
             <SheetDescription>
@@ -263,26 +263,29 @@ export function ModelMutateDrawer(props: {
               setSection(value)
               if (value === 'pricing') setPricingVisited(true)
             }}
-            className='shrink-0 px-4'
+            className='shrink-0 px-4 pt-2 sm:px-6'
           >
-            <TabsList className='grid w-full grid-cols-3 group-data-horizontal/tabs:h-auto'>
+            <TabsList
+              variant='line'
+              className='grid w-full grid-cols-3 gap-1 group-data-horizontal/tabs:h-auto'
+            >
               <TabsTrigger
                 value='metadata'
-                className='h-auto min-w-0 whitespace-normal'
+                className='h-auto min-w-0 px-1.5 text-xs [overflow-wrap:anywhere] whitespace-normal sm:px-3 sm:text-sm'
               >
                 {t('Model metadata')}
               </TabsTrigger>
               <TabsTrigger
                 value='pricing'
                 disabled={!hasModelName}
-                className='h-auto min-w-0 whitespace-normal'
+                className='h-auto min-w-0 px-1.5 text-xs [overflow-wrap:anywhere] whitespace-normal sm:px-3 sm:text-sm'
               >
                 {t('Pricing')}
               </TabsTrigger>
               <TabsTrigger
                 value='connections'
                 disabled={!hasModelName}
-                className='h-auto min-w-0 whitespace-normal'
+                className='h-auto min-w-0 px-1.5 text-xs [overflow-wrap:anywhere] whitespace-normal sm:px-3 sm:text-sm'
               >
                 {t('Channels and groups')}
               </TabsTrigger>
@@ -624,12 +627,12 @@ export function ModelMutateDrawer(props: {
             <div
               className={
                 section === 'pricing'
-                  ? 'flex min-h-0 flex-1 flex-col'
+                  ? 'flex min-h-0 flex-1 flex-col gap-2.5 px-4 pt-2.5 pb-3 sm:px-6 sm:pb-4'
                   : 'hidden'
               }
             >
               {savedModel.name_rule !== 0 && (
-                <div className='space-y-2 p-4'>
+                <div className='bg-card flex flex-col gap-2 rounded-lg border p-3'>
                   <p className='text-muted-foreground text-sm'>
                     {t(
                       'Select a concrete model to configure pricing. Metadata matching does not propagate prices.'

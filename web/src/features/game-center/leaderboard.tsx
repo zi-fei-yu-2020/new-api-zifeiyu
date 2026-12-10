@@ -71,7 +71,7 @@ export function Leaderboard(props: { weeklyPrizes: number[] }) {
           >
             <span className='text-muted-foreground w-5 shrink-0 font-mono text-xs'>
               {row.rank === 1 ? (
-                <Crown className='size-4 text-amber-700' />
+                <Crown className='text-warning size-4' />
               ) : (
                 String(row.rank).padStart(2, '0')
               )}
@@ -98,8 +98,11 @@ export function Leaderboard(props: { weeklyPrizes: number[] }) {
     )
   }
   return (
-    <section className='border' aria-label={t('Global leaderboard')}>
-      <div className='flex items-center justify-between px-5 pt-5'>
+    <section
+      className='bg-card rounded-xl border'
+      aria-label={t('Global leaderboard')}
+    >
+      <div className='flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3.5 pt-4 sm:px-4'>
         <h2 className='flex items-center gap-2 text-sm font-semibold'>
           <Trophy className='size-4' />
           {t('Global leaderboard')}
@@ -111,24 +114,29 @@ export function Leaderboard(props: { weeklyPrizes: number[] }) {
       <Tabs
         value={period}
         onValueChange={(v) => setPeriod(v as 'day' | 'week')}
-        className='px-5 pt-4'
+        className='px-3.5 pt-3 sm:px-4'
       >
         <TabsList className='w-full'>
-          <TabsTrigger value='day' className='flex-1'>
+          <TabsTrigger value='day' className='min-w-0 flex-1 whitespace-normal'>
             {t('Today')}
           </TabsTrigger>
-          <TabsTrigger value='week' className='flex-1'>
+          <TabsTrigger
+            value='week'
+            className='min-w-0 flex-1 whitespace-normal'
+          >
             {t('This week')}
           </TabsTrigger>
         </TabsList>
       </Tabs>
-      <p className='text-muted-foreground px-5 pt-3 pb-2 text-[11px]'>
+      <p className='text-muted-foreground px-3.5 pt-3 pb-2 text-xs sm:px-4'>
         {period === 'day'
           ? t('One attempt. Highest score wins.')
           : t('Total score from this week’s daily runs.')}
       </p>
-      <div className='max-h-[355px] overflow-y-auto px-5'>{content}</div>
-      <div className='bg-muted/20 mt-2 flex justify-between border-t px-5 py-3 text-xs'>
+      <div className='max-h-[355px] overflow-y-auto px-3.5 sm:px-4'>
+        {content}
+      </div>
+      <div className='bg-muted/35 mt-2 flex justify-between gap-2 rounded-b-xl border-t px-3.5 py-3 text-xs sm:px-4'>
         <span className='text-muted-foreground'>{t('Your rank')}</span>
         <span className='font-mono'>{myRank ? `#${myRank.rank}` : '—'}</span>
       </div>

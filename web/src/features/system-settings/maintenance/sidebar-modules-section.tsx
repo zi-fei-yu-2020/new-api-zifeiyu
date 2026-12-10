@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useEffect, useMemo } from 'react'
+import { useEffect, useId, useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
@@ -203,13 +203,30 @@ export function SidebarModulesSection({
   }
 
   const resetToDefault = () => {
-    form.reset(SIDEBAR_MODULES_DEFAULT)
+    form.reset(SIDEBAR_MODULES_DEFAULT, { keepDefaultValues: true })
   }
 
-  const sections = Object.entries(config)
+  const outlineId = useId()
+  const sections = Object.entries(config).map(
+    ([key, sectionConfig], index) => ({
+      key,
+      sectionConfig,
+      headingId: `${outlineId}-${index}`,
+      info: sectionMeta[key] ?? {
+        title: toTitleCase(key),
+        description: t('Custom sidebar section'),
+      },
+    })
+  )
 
   return (
-    <SettingsSection title={t('Sidebar modules')}>
+    <SettingsSection
+      title={t('Sidebar modules')}
+      outline={sections.map(({ headingId, info }) => ({
+        id: headingId,
+        title: info.title,
+      }))}
+    >
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)}>
           <SettingsPageFormActions
@@ -219,78 +236,92 @@ export function SidebarModulesSection({
             resetLabel='Reset to default'
             saveLabel='Save sidebar modules'
           />
-          {sections.map(([sectionKey, sectionConfig]) => {
-            const sectionInfo = sectionMeta[sectionKey] ?? {
-              title: toTitleCase(sectionKey),
-              description: t('Custom sidebar section'),
-            }
-            const modules = Object.entries(sectionConfig).filter(
-              ([moduleKey]) => moduleKey !== 'enabled'
-            )
+          {sections.map(
+            ({
+              key: sectionKey,
+              sectionConfig,
+              headingId,
+              info: sectionInfo,
+            }) => {
+              const modules = Object.entries(sectionConfig).filter(
+                ([moduleKey]) => moduleKey !== 'enabled'
+              )
 
-            return (
-              <SettingsControlGroup key={sectionKey}>
-                <FormField
-                  control={form.control}
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  name={`${sectionKey}.enabled` as any}
-                  render={({ field }) => (
-                    <SettingsSwitchItem>
-                      <SettingsSwitchContent>
-                        <FormLabel>{sectionInfo.title}</FormLabel>
-                        <FormDescription>
-                          {sectionInfo.description}
-                        </FormDescription>
-                      </SettingsSwitchContent>
-                      <FormControl>
-                        <Switch
-                          checked={Boolean(field.value)}
-                          onCheckedChange={field.onChange}
+              return (
+                <SettingsControlGroup
+                  key={sectionKey}
+                  className='border-border rounded-none border-0 border-b bg-transparent px-0 pb-4 last:border-b-0 sm:px-0'
+                >
+                  <FormField
+                    control={form.control}
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    name={`${sectionKey}.enabled` as any}
+                    render={({ field }) => (
+                      <SettingsSwitchItem>
+                        <SettingsSwitchContent>
+                          <FormLabel
+                            id={headingId}
+                            tabIndex={-1}
+                            className='scroll-mt-4 text-base font-semibold wrap-anywhere'
+                          >
+                            {sectionInfo.title}
+                          </FormLabel>
+                          <FormDescription>
+                            {sectionInfo.description}
+                          </FormDescription>
+                        </SettingsSwitchContent>
+                        <FormControl>
+                          <Switch
+                            checked={Boolean(field.value)}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </SettingsSwitchItem>
+                    )}
+                  />
+
+                  <SettingsControlChildren className='grid gap-x-5 gap-y-1 @3xl/settings:grid-cols-2'>
+                    {modules.map(([moduleKey]) => {
+                      const moduleInfo = moduleMeta[sectionKey]?.[
+                        moduleKey
+                      ] ?? {
+                        title: toTitleCase(moduleKey),
+                        description: t('Custom module'),
+                      }
+                      return (
+                        <FormField
+                          key={`${sectionKey}.${moduleKey}`}
+                          control={form.control}
+                          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                          name={`${sectionKey}.${moduleKey}` as any}
+                          render={({ field }) => (
+                            <SettingsSwitchItem className='py-2'>
+                              <SettingsSwitchContent>
+                                <FormLabel>{moduleInfo.title}</FormLabel>
+                                <FormDescription>
+                                  {moduleInfo.description}
+                                </FormDescription>
+                              </SettingsSwitchContent>
+                              <FormControl>
+                                <Switch
+                                  checked={Boolean(field.value)}
+                                  onCheckedChange={field.onChange}
+                                  disabled={
+                                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                                    !form.watch(`${sectionKey}.enabled` as any)
+                                  }
+                                />
+                              </FormControl>
+                            </SettingsSwitchItem>
+                          )}
                         />
-                      </FormControl>
-                    </SettingsSwitchItem>
-                  )}
-                />
-
-                <SettingsControlChildren className='grid gap-3 md:grid-cols-2'>
-                  {modules.map(([moduleKey]) => {
-                    const moduleInfo = moduleMeta[sectionKey]?.[moduleKey] ?? {
-                      title: toTitleCase(moduleKey),
-                      description: t('Custom module'),
-                    }
-                    return (
-                      <FormField
-                        key={`${sectionKey}.${moduleKey}`}
-                        control={form.control}
-                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                        name={`${sectionKey}.${moduleKey}` as any}
-                        render={({ field }) => (
-                          <SettingsSwitchItem className='py-2'>
-                            <SettingsSwitchContent>
-                              <FormLabel>{moduleInfo.title}</FormLabel>
-                              <FormDescription>
-                                {moduleInfo.description}
-                              </FormDescription>
-                            </SettingsSwitchContent>
-                            <FormControl>
-                              <Switch
-                                checked={Boolean(field.value)}
-                                onCheckedChange={field.onChange}
-                                disabled={
-                                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                  !form.watch(`${sectionKey}.enabled` as any)
-                                }
-                              />
-                            </FormControl>
-                          </SettingsSwitchItem>
-                        )}
-                      />
-                    )
-                  })}
-                </SettingsControlChildren>
-              </SettingsControlGroup>
-            )
-          })}
+                      )
+                    })}
+                  </SettingsControlChildren>
+                </SettingsControlGroup>
+              )
+            }
+          )}
         </SettingsForm>
       </Form>
     </SettingsSection>

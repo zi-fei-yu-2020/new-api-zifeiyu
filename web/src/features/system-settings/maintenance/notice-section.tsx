@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/form'
 import { Textarea } from '@/components/ui/textarea'
 
+import { FormDirtyIndicator } from '../components/form-dirty-indicator'
 import { SettingsForm } from '../components/settings-form-layout'
 import { SettingsPageFormActions } from '../components/settings-page-context'
 import { SettingsSection } from '../components/settings-section'
@@ -57,6 +58,8 @@ export function NoticeSection({ defaultValue }: NoticeSectionProps) {
     },
   })
 
+  const { isDirty } = form.formState
+
   useEffect(() => {
     form.reset({ Notice: defaultValue ?? '' })
   }, [defaultValue, form])
@@ -73,12 +76,15 @@ export function NoticeSection({ defaultValue }: NoticeSectionProps) {
   }
 
   return (
-    <SettingsSection title={t('System Notice')}>
+    <SettingsSection title={t('System Notice')} className='max-w-4xl'>
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)}>
           <SettingsPageFormActions
             onSave={form.handleSubmit(onSubmit)}
             isSaving={updateOption.isPending}
+            isSaveDisabled={!isDirty}
+            hasUnsavedChanges={isDirty}
+            status={<FormDirtyIndicator inline isDirty={isDirty} />}
             saveLabel='Save notice'
           />
           <FormField
@@ -89,7 +95,8 @@ export function NoticeSection({ defaultValue }: NoticeSectionProps) {
                 <FormLabel>{t('Announcement content')}</FormLabel>
                 <FormControl>
                   <Textarea
-                    rows={8}
+                    rows={12}
+                    className='min-h-52 resize-y leading-relaxed'
                     placeholder={t(
                       'Planned maintenance on Friday at 22:00 UTC...'
                     )}

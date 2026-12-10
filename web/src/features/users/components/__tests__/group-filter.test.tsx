@@ -24,7 +24,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -127,6 +127,12 @@ it('searches only the selected user group and lists all users again after the fi
   expect(get).toHaveBeenCalledWith('/api/user/', {
     params: { p: 1, page_size: 20 },
   })
+  const surface = getGroupFilterTrigger().closest(
+    '[data-slot=data-table-surface]'
+  )
+  expect(surface).toContainElement(screen.getByRole('article'))
+  await user.click(screen.getByRole('button', { name: 'Table view' }))
+  expect(surface).toContainElement(screen.getByRole('table'))
 
   await user.click(getGroupFilterTrigger())
   await user.click(await screen.findByRole('option', { name: /^premium/ }))
@@ -150,5 +156,32 @@ it('restores the user group filter from the page URL on load', async () => {
 
   expect(get).toHaveBeenCalledWith(premiumSearchUrl)
   expect(get).not.toHaveBeenCalledWith('/api/user/', expect.anything())
+  expect(getGroupFilterTrigger()).toHaveTextContent('premium')
+})
+
+it('keeps mobile account identity, selection and group when switching from the directory to the table', async () => {
+  const matchMedia = window.matchMedia
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    ...matchMedia(query),
+    matches: query === '(max-width: 640px)' || matchMedia(query).matches,
+  }))
+  const user = userEvent.setup()
+  await renderUsers('/users/?group=%5B%22premium%22%5D')
+  const entry = screen.getByRole('article')
+  const name = within(entry).getByText('premium-user')
+  expect(name.closest('header')).toContainElement(
+    within(entry).getByText('Enabled')
+  )
+  await user.click(within(entry).getByRole('checkbox', { name: 'Select row' }))
+  expect(
+    screen.getByRole('toolbar', { name: 'Bulk actions for 1 selected records' })
+  ).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Table view' }))
+  const row = within(screen.getByRole('table')).getByRole('row', {
+    name: /premium-user/,
+  })
+  expect(
+    within(row).getByRole('checkbox', { name: 'Select row' })
+  ).toBeChecked()
   expect(getGroupFilterTrigger()).toHaveTextContent('premium')
 })

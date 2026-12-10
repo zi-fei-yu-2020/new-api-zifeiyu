@@ -16,13 +16,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Languages, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import { Card, CardContent } from '@/components/ui/card'
 import { Combobox } from '@/components/ui/combobox'
-import { TitledCard } from '@/components/ui/titled-card'
 import {
   INTERFACE_LANGUAGE_OPTIONS,
   normalizeInterfaceLanguage,
@@ -98,23 +98,22 @@ export function LanguagePreferencesCard(props: LanguagePreferencesCardProps) {
   }
 
   return (
-    <TitledCard
-      title={t('Language Preferences')}
-      description={t('Set the language used across the interface')}
-      icon={<Languages className='h-4 w-4' />}
-      iconTone='chart-4'
-      disableHoverEffect
+    <Card
+      data-card-hover='false'
+      className='@container/language-preferences gap-0 py-0'
     >
-      <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4'>
-        <div className='space-y-1'>
-          <div className='text-sm font-medium'>{t('Interface Language')}</div>
-          <p className='text-muted-foreground line-clamp-2 text-xs sm:text-sm'>
+      <CardContent className='grid min-w-0 gap-3 p-4 sm:p-5 @xl/language-preferences:grid-cols-[minmax(0,1fr)_13rem] @xl/language-preferences:items-center @xl/language-preferences:gap-6'>
+        <div className='grid min-w-0 gap-1 wrap-anywhere'>
+          <h2 className='text-base font-semibold tracking-tight sm:text-lg'>
+            {t('Language Preferences')}
+          </h2>
+          <p className='text-muted-foreground text-xs sm:text-sm'>
             {t(
               'Language preferences sync across your signed-in devices and affect API error messages.'
             )}
           </p>
         </div>
-        <div className='flex items-center gap-2 sm:min-w-48'>
+        <div className='flex min-w-0 items-center gap-2'>
           <Combobox
             options={INTERFACE_LANGUAGE_OPTIONS.map((language) => ({
               value: language.code,
@@ -123,14 +122,15 @@ export function LanguagePreferencesCard(props: LanguagePreferencesCardProps) {
             value={currentLanguage}
             onValueChange={handleLanguageChange}
             disabled={saving}
-            className='w-full sm:w-48'
+            className='min-h-11 min-w-0 flex-1 sm:min-h-10'
+            aria-label={t('Interface Language')}
             placeholder={t('Select language')}
           />
           {saving && (
             <Loader2 className='text-muted-foreground size-4 animate-spin' />
           )}
         </div>
-      </div>
-    </TitledCard>
+      </CardContent>
+    </Card>
   )
 }

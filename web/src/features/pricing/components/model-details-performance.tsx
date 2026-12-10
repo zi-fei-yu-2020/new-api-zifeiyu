@@ -54,23 +54,21 @@ function StatCard(props: {
 }) {
   const Icon = props.icon
   return (
-    <div className='bg-background flex flex-col gap-1 rounded-lg border p-3'>
-      <span className='text-muted-foreground inline-flex items-center gap-1.5 text-[10px] font-medium tracking-wider uppercase'>
-        <Icon className='size-3' />
+    <div className='bg-card flex min-w-0 flex-col gap-1 rounded-lg border p-2.5 sm:p-3'>
+      <span className='text-muted-foreground text-xs [overflow-wrap:anywhere] sm:inline-flex sm:items-center sm:gap-1.5'>
+        <Icon aria-hidden='true' className='hidden size-3 shrink-0 sm:block' />
         {props.label}
       </span>
       <span
         className={cn(
-          'text-foreground font-mono text-lg font-semibold tabular-nums',
+          'text-foreground text-base font-semibold tabular-nums [overflow-wrap:anywhere] sm:text-lg',
           props.valueClassName
         )}
       >
         {props.value}
       </span>
       {props.hint && (
-        <span className='text-muted-foreground/70 text-[11px]'>
-          {props.hint}
-        </span>
+        <span className='text-muted-foreground text-xs'>{props.hint}</span>
       )}
     </div>
   )
@@ -173,8 +171,8 @@ export function ModelDetailsPerformance(props: { model: PricingModel }) {
   const incidentCount = uptimeSeries.reduce((s, p) => s + p.incidents, 0)
 
   return (
-    <div className='flex flex-col gap-4'>
-      <div className='grid grid-cols-1 gap-2 sm:grid-cols-3'>
+    <div className='flex min-w-0 flex-col gap-3 sm:gap-4'>
+      <div className='grid grid-cols-3 gap-1.5 sm:gap-2'>
         <StatCard
           icon={Timer}
           label='TPS'
@@ -201,7 +199,7 @@ export function ModelDetailsPerformance(props: { model: PricingModel }) {
         />
       </div>
 
-      <section>
+      <section className='bg-card min-w-0 rounded-xl border p-3 sm:p-4'>
         <SectionHeader
           icon={HeartPulse}
           title={t('Per-group performance')}
@@ -259,7 +257,7 @@ export function ModelDetailsPerformance(props: { model: PricingModel }) {
         />
       </section>
 
-      <section>
+      <section className='bg-card min-w-0 rounded-xl border p-3 sm:p-4'>
         <SectionHeader
           icon={Timer}
           title={t('Latency trend (last 24h)')}
@@ -268,7 +266,7 @@ export function ModelDetailsPerformance(props: { model: PricingModel }) {
         <LatencyTrendChart series={latencySeries} />
       </section>
 
-      <section>
+      <section className='bg-card min-w-0 rounded-xl border p-3 sm:p-4'>
         <SectionHeader
           icon={HeartPulse}
           title={t('Availability (last 24h)')}
@@ -277,8 +275,11 @@ export function ModelDetailsPerformance(props: { model: PricingModel }) {
           )}
           accent={
             incidentCount > 0 ? (
-              <span className='inline-flex items-center gap-1 text-amber-600'>
-                <AlertTriangle className='size-3.5' />
+              <span className='text-warning inline-flex max-w-full min-w-0 items-center gap-1 wrap-anywhere whitespace-normal'>
+                <AlertTriangle
+                  aria-hidden='true'
+                  className='size-3.5 shrink-0'
+                />
                 {t('{{count}} incidents', {
                   count: incidentCount,
                 })}
@@ -308,14 +309,14 @@ function SectionHeader(props: {
             {props.title}
           </div>
           {props.description && (
-            <p className='text-muted-foreground/80 text-xs'>
-              {props.description}
-            </p>
+            <p className='text-muted-foreground text-xs'>{props.description}</p>
           )}
         </div>
       </div>
       {props.accent && (
-        <div className='shrink-0 text-xs font-medium'>{props.accent}</div>
+        <div className='max-w-full min-w-0 text-xs font-medium'>
+          {props.accent}
+        </div>
       )}
     </div>
   )

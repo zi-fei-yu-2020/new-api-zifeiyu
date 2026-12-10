@@ -44,8 +44,8 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: 'border border-border/70 bg-muted/50 p-1',
-        line: 'gap-2 rounded-none border-b border-border bg-transparent p-0',
+        default: 'border-border bg-muted/60 rounded-lg border p-1',
+        line: 'border-border gap-2 rounded-none border-b bg-transparent p-0',
       },
     },
     defaultVariants: {
@@ -74,10 +74,10 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot='tabs-trigger'
       className={cn(
-        'relative inline-flex min-h-8 flex-1 items-center justify-center gap-2 rounded-sm border border-transparent px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4',
-        'data-active:border-primary/30 data-active:bg-background data-active:font-semibold data-active:text-foreground data-active:shadow-xs data-active:hover:bg-background data-active:hover:text-foreground',
-        'group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:border-0 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:shadow-none group-data-[variant=line]/tabs-list:py-2.5',
-        'after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 data-active:after:opacity-100',
+        'relative inline-flex min-h-8 flex-1 items-center justify-center gap-2 rounded-md border border-transparent px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground outline-hidden transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4',
+        'data-active:bg-card data-active:font-semibold data-active:text-card-foreground data-active:shadow-xs data-active:hover:bg-card data-active:hover:text-card-foreground',
+        'group-data-[variant=line]/tabs-list:border-0 group-data-[variant=line]/tabs-list:py-2.5 group-data-[variant=line]/tabs-list:data-active:bg-transparent group-data-[variant=line]/tabs-list:data-active:shadow-none group-data-[variant=line]/tabs-list:data-active:hover:bg-muted',
+        'after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 group-data-[variant=line]/tabs-list:data-active:after:opacity-100',
         className
       )}
       {...props}

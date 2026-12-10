@@ -23,12 +23,12 @@ import type { PingStatus } from '@/features/dashboard/types'
  */
 export function getLatencyColorClass(latency: number): string {
   if (latency < 200) {
-    return 'text-green-600'
+    return 'text-success-emphasis'
   }
   if (latency < 500) {
-    return 'text-yellow-600'
+    return 'text-warning-emphasis'
   }
-  return 'text-red-600'
+  return 'text-destructive-emphasis'
 }
 
 /**

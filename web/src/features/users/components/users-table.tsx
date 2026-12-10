@@ -48,6 +48,7 @@ import {
 } from '../constants'
 import type { User, UserSortBy } from '../types'
 import { DataTableBulkActions } from './data-table-bulk-actions'
+import { UserDirectoryCard } from './user-directory-card'
 import { useUsersColumns } from './users-columns'
 import { useUsers } from './users-provider'
 
@@ -202,6 +203,7 @@ export function UsersTable() {
     data: users,
     columns,
     enableRowSelection: true,
+    getRowId: (user) => String(user.id),
     columnFilters,
     globalFilter,
     pagination,
@@ -232,6 +234,7 @@ export function UsersTable() {
 
   return (
     <DataTablePage
+      integrated
       table={table}
       columns={columns}
       isLoading={isLoading}
@@ -241,6 +244,11 @@ export function UsersTable() {
         'No users available. Try adjusting your search or filters.'
       )}
       skeletonKeyPrefix='users-skeleton'
+      enableCardView
+      viewModeStorageKey='users-view-mode'
+      cardGridClassName='grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-3 p-2 sm:p-3 [&>[data-slot=data-table-card]]:min-w-0 [&>[data-slot=data-table-card]]:p-0'
+      renderCard={(row) => <UserDirectoryCard row={row} />}
+      showMobileBulkActions
       applyHeaderSize
       toolbarProps={{
         searchPlaceholder: t('Filter by username, name or email...'),

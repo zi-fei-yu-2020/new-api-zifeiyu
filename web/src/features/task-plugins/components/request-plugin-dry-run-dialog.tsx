@@ -21,6 +21,10 @@ import { Play } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import {
+  StaticDataTable,
+  staticDataTableClassNames,
+} from '@/components/data-table'
 import { Dialog } from '@/components/dialog'
 import { JsonCodeEditor } from '@/components/json-code-editor'
 import { Button } from '@/components/ui/button'
@@ -41,7 +45,6 @@ import {
 } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -154,7 +157,7 @@ function DryRunForm(props: RequestPluginDryRunDialogProps) {
 
   return (
     <div className='space-y-5'>
-      <div className='grid gap-4 sm:grid-cols-2'>
+      <div className='grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 [&>*]:min-w-0'>
         <Field>
           <FieldLabel htmlFor='request-plugin-dry-run-format'>
             {t('Format')}
@@ -324,9 +327,18 @@ function DryRunResult(props: {
           {t('No instance ran for this request.')}
         </p>
       ) : (
-        <Table aria-label={t('Steps')}>
+        <StaticDataTable
+          className='bg-card focus-visible:outline-ring overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2'
+          containerProps={{
+            role: 'region',
+            'aria-label': t('Steps'),
+            tabIndex: 0,
+          }}
+          tableProps={{ withContainer: false, 'aria-label': t('Steps') }}
+          tableClassName='min-w-[36rem]'
+        >
           <TableHeader>
-            <TableRow>
+            <TableRow className={staticDataTableClassNames.mutedHeaderRow}>
               <TableHead>{t('Instance')}</TableHead>
               <TableHead>{t('Stage')}</TableHead>
               <TableHead>{t('Action')}</TableHead>
@@ -343,7 +355,7 @@ function DryRunResult(props: {
               if (step.action === 'unchecked') action = t('Not checked')
               return (
                 <TableRow key={`${step.instance}-${step.stage}`}>
-                  <TableCell className='max-w-48 break-words whitespace-normal'>
+                  <TableCell className='max-w-48 wrap-anywhere whitespace-normal'>
                     {step.name || props.instanceName(step.instance)}
                     <span className='text-muted-foreground block text-xs'>
                       {props.pluginName(step.plugin)}
@@ -352,7 +364,7 @@ function DryRunResult(props: {
                   <TableCell>
                     {t(REQUEST_PLUGIN_STAGE_LABELS[step.stage] ?? step.stage)}
                   </TableCell>
-                  <TableCell className='max-w-56 break-words whitespace-normal'>
+                  <TableCell className='max-w-56 wrap-anywhere whitespace-normal'>
                     {action}
                     {step.error && (
                       <span className='text-destructive block text-xs'>
@@ -363,7 +375,7 @@ function DryRunResult(props: {
                   <TableCell>
                     {formatNumber(step.effects, props.locale)}
                   </TableCell>
-                  <TableCell className='max-w-56 break-words whitespace-normal'>
+                  <TableCell className='max-w-56 wrap-anywhere whitespace-normal'>
                     {step.findings?.length
                       ? step.findings
                           .map(
@@ -382,7 +394,7 @@ function DryRunResult(props: {
               )
             })}
           </TableBody>
-        </Table>
+        </StaticDataTable>
       )}
       <div className='space-y-2'>
         <h4 className='text-sm font-medium'>{t('Request body')}</h4>

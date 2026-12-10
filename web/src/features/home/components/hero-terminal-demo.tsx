@@ -16,8 +16,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useState, useEffect, useRef, type ReactNode } from 'react'
+import { Terminal } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
+import { CopyButton } from '@/components/copy-button'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
 interface ApiDemoConfig {
@@ -29,7 +35,6 @@ interface ApiDemoConfig {
   request: string[]
   response: string[]
   tokens: number
-  latency: number
 }
 
 const API_DEMOS: ApiDemoConfig[] = [
@@ -38,7 +43,7 @@ const API_DEMOS: ApiDemoConfig[] = [
     label: 'Chat',
     method: 'POST',
     endpoint: '/v1/chat/completions',
-    headers: ['"Authorization: Bearer sk-••••"'],
+    headers: ['"Authorization: Bearer $API_KEY"'],
     request: [
       '"model": "your-model",',
       '"messages": [',
@@ -47,35 +52,37 @@ const API_DEMOS: ApiDemoConfig[] = [
     ],
     response: [
       '{',
-      '  "choices": [{ "content": <text> }],',
+      '  "choices": [{ "message": {',
+      '    "role": "assistant", "content": <text>',
+      '  } }],',
       '  "usage": { "total_tokens": <tokens> }',
       '}',
     ],
     tokens: 27,
-    latency: 142,
   },
   {
     id: 'responses',
     label: 'Responses',
     method: 'POST',
     endpoint: '/v1/responses',
-    headers: ['"Authorization: Bearer sk-••••"'],
+    headers: ['"Authorization: Bearer $API_KEY"'],
     request: ['"model": "your-model",', '"input": "..."'],
     response: [
       '{',
-      '  "output": [{ "text": <text> }],',
+      '  "output": [{ "type": "message", "role": "assistant",',
+      '    "content": [{ "type": "output_text", "text": <text> }]',
+      '  }],',
       '  "usage": { "total_tokens": <tokens> }',
       '}',
     ],
     tokens: 31,
-    latency: 168,
   },
   {
     id: 'claude',
     label: 'Claude',
     method: 'POST',
     endpoint: '/v1/messages',
-    headers: ['"x-api-key: sk-••••"', '"anthropic-version: 2023-06-01"'],
+    headers: ['"x-api-key: $API_KEY"', '"anthropic-version: 2023-06-01"'],
     request: [
       '"model": "your-model",',
       '"max_tokens": 1024,',
@@ -85,19 +92,18 @@ const API_DEMOS: ApiDemoConfig[] = [
     ],
     response: [
       '{',
-      '  "content": [{ "text": <text> }],',
+      '  "content": [{ "type": "text", "text": <text> }],',
       '  "usage": { "input_tokens": <in>, "output_tokens": <out> }',
       '}',
     ],
     tokens: 29,
-    latency: 156,
   },
   {
     id: 'gemini',
     label: 'Gemini',
     method: 'POST',
     endpoint: '/v1beta/models/{model}:generateContent',
-    headers: ['"x-goog-api-key: sk-••••"'],
+    headers: ['"x-goog-api-key: $API_KEY"'],
     request: [
       '"contents": [',
       '  { "role": "user",',
@@ -106,155 +112,95 @@ const API_DEMOS: ApiDemoConfig[] = [
     ],
     response: [
       '{',
-      '  "candidates": [{ "text": <text> }],',
+      '  "candidates": [{ "content": {',
+      '    "role": "model", "parts": [{ "text": <text> }]',
+      '  } }],',
       '  "usageMetadata": { "totalTokenCount": <tokens> }',
       '}',
     ],
     tokens: 25,
-    latency: 93,
   },
 ]
 
-const CYCLE_INTERVAL = 4500
-const TRANSITION_MS = 220
-
 interface HeroTerminalDemoProps {
+  heading: string
   className?: string
 }
 
 export function HeroTerminalDemo(props: HeroTerminalDemoProps) {
+  const { t } = useTranslation()
   const [activeIndex, setActiveIndex] = useState(0)
-  const [transitioning, setTransitioning] = useState(false)
-  const intervalRef = useRef<ReturnType<typeof setInterval>>(undefined)
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (mq.matches) return
-
-    intervalRef.current = setInterval(() => {
-      setTransitioning(true)
-      timeoutRef.current = setTimeout(() => {
-        setActiveIndex((prev) => (prev + 1) % API_DEMOS.length)
-        setTransitioning(false)
-      }, TRANSITION_MS)
-    }, CYCLE_INTERVAL)
-
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current)
-      if (timeoutRef.current) clearTimeout(timeoutRef.current)
-    }
-  }, [])
-
-  const handleSelect = (index: number) => {
-    if (index === activeIndex) return
-    if (intervalRef.current) clearInterval(intervalRef.current)
-    if (timeoutRef.current) clearTimeout(timeoutRef.current)
-    setTransitioning(true)
-    timeoutRef.current = setTimeout(() => {
-      setActiveIndex(index)
-      setTransitioning(false)
-    }, TRANSITION_MS)
-  }
-
   const demo = API_DEMOS[activeIndex]
 
   return (
-    <div
+    <Card
+      role='region'
+      aria-label={props.heading}
       className={cn(
-        'flex min-h-0 w-full max-w-none flex-1 flex-col',
+        'home-terminal @container/terminal min-w-0 gap-0 py-0',
         props.className
       )}
     >
-      <div className='flex min-h-[32rem] w-full flex-1 flex-col border-t-2 border-black bg-white'>
-        {/* Tab strip */}
-        <div className='flex overflow-x-auto border-b border-black'>
+      <div className='home-terminal-toolbar flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 px-3 py-2 sm:px-6'>
+        <h2 className='flex min-w-0 items-center gap-2 text-sm font-semibold'>
+          <Terminal className='size-4 shrink-0 opacity-80' aria-hidden='true' />
+          {props.heading}
+        </h2>
+        <div className='flex w-full min-w-0 flex-wrap gap-1 @min-[34rem]/terminal:w-auto'>
           {API_DEMOS.map((item, index) => {
             const isActive = index === activeIndex
             return (
-              <button
+              <Button
                 key={item.id}
                 type='button'
-                onClick={() => handleSelect(index)}
-                className={cn(
-                  '-mb-px min-w-20 shrink-0 border-r border-black px-4 py-3 font-mono text-[10px] tracking-[0.18em] uppercase transition-none',
-                  isActive
-                    ? 'bg-black text-white'
-                    : 'bg-white text-black hover:bg-neutral-100'
-                )}
+                variant={isActive ? 'secondary' : 'ghost'}
+                aria-pressed={isActive}
+                onClick={() => setActiveIndex(index)}
+                className='h-auto min-h-9 min-w-0 px-1.5 py-1.5 text-xs wrap-anywhere whitespace-normal sm:px-3'
               >
                 {item.label}
-              </button>
+              </Button>
             )
           })}
-          <div className='ml-auto hidden min-w-24 items-center justify-end border-l border-black px-4 py-3 sm:flex'>
-            <span className='mm-label'>200 OK</span>
-          </div>
-        </div>
-
-        {/* Endpoint row */}
-        <div className='flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-black px-5 py-4'>
-          <span className='border border-black px-2 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] uppercase'>
-            {demo.method}
-          </span>
-          <code
-            className={cn(
-              'min-w-0 flex-1 truncate font-mono text-xs transition-opacity duration-100',
-              transitioning ? 'opacity-0' : 'opacity-100'
-            )}
-          >
-            {demo.endpoint}
-          </code>
-        </div>
-
-        <div className='flex min-h-0 flex-1 flex-col font-mono text-[11px] leading-relaxed sm:text-xs'>
-          <div className='min-h-0 flex-1'>
-            <RequestBlock demo={demo} transitioning={transitioning} />
-            <ResponseBlock demo={demo} transitioning={transitioning} />
-          </div>
-
-          <div className='mt-auto grid grid-cols-2 border-t-2 border-black bg-black text-white sm:grid-cols-4'>
-            <MetricCell label='ms' value={String(demo.latency)} />
-            <MetricCell label='tokens' value={String(demo.tokens)} />
-            <MetricCell
-              label='cost'
-              value={`$${(demo.tokens * 0.00003).toFixed(5)}`}
-            />
-            <MetricCell label='stream' value='sse' />
-          </div>
         </div>
       </div>
-    </div>
+
+      <div className='border-border grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b px-4 py-3 sm:gap-3 sm:px-6'>
+        <Badge variant='outline' className='font-mono'>
+          {demo.method}
+        </Badge>
+        <code className='min-w-0 font-mono text-xs leading-snug font-medium wrap-anywhere'>
+          {demo.endpoint}
+        </code>
+        <CopyButton
+          value={demo.endpoint}
+          tooltip={t('Copy endpoint path')}
+          className='text-muted-foreground'
+        />
+      </div>
+
+      <div className='grid grid-cols-1 text-xs leading-5 @min-[42rem]/terminal:min-h-[16rem] @min-[42rem]/terminal:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] @min-[42rem]/terminal:text-[0.8125rem] @min-[42rem]/terminal:leading-6'>
+        <RequestBlock demo={demo} />
+        <ResponseBlock demo={demo} />
+      </div>
+    </Card>
   )
 }
 
-function MetricCell(props: { label: string; value: string }) {
+function RequestBlock({ demo }: { demo: ApiDemoConfig }) {
+  const { t } = useTranslation()
   return (
-    <div className='border-r border-white/20 px-3 py-3 last:border-r-0 sm:px-4'>
-      <div className='mm-label text-white/55'>{props.label}</div>
-      <div className='mt-2 font-mono text-sm tabular-nums'>{props.value}</div>
-    </div>
-  )
-}
-
-function RequestBlock(props: { demo: ApiDemoConfig; transitioning: boolean }) {
-  const { demo, transitioning } = props
-
-  return (
-    <div className='relative min-w-0 px-4 py-3.5 sm:px-5 sm:py-4'>
-      <SectionLabel>Request</SectionLabel>
-      <div
-        className={cn(
-          'mt-2 transition-opacity duration-100',
-          transitioning ? 'opacity-0' : 'opacity-100'
-        )}
-      >
+    <div className='min-w-0 px-4 py-4 sm:px-6 sm:py-5'>
+      <SectionLabel>{t('Request')}</SectionLabel>
+      <div className='mt-3 font-mono'>
         <CodeLine>
           <Command>curl</Command> <Flag>-X</Flag> <Flag>POST</Flag>{' '}
-          <StringText>&quot;{demo.endpoint}&quot;</StringText>{' '}
+          <StringText>
+            &quot;$BASE_URL{demo.endpoint.replace('{model}', '$MODEL')}&quot;
+          </StringText>{' '}
           <Muted>{'\\'}</Muted>
         </CodeLine>
-        {demo.headers.map((header) => (
+        {['"Content-Type: application/json"', ...demo.headers].map((header) => (
           <CodeLine key={header} indent={2}>
             <Flag>-H</Flag> <StringText>{header}</StringText>{' '}
             <Muted>{'\\'}</Muted>
@@ -278,18 +224,18 @@ function RequestBlock(props: { demo: ApiDemoConfig; transitioning: boolean }) {
   )
 }
 
-function ResponseBlock(props: { demo: ApiDemoConfig; transitioning: boolean }) {
-  const { demo, transitioning } = props
+function ResponseBlock({ demo }: { demo: ApiDemoConfig }) {
+  const { t } = useTranslation()
 
   return (
-    <div className='relative min-w-0 border-t border-black bg-neutral-50 px-4 py-3.5 sm:px-5 sm:py-4'>
-      <SectionLabel>Response</SectionLabel>
-      <div
-        className={cn(
-          'mt-2 transition-opacity duration-100',
-          transitioning ? 'opacity-0' : 'opacity-100'
-        )}
-      >
+    <div className='border-border bg-secondary/35 min-w-0 border-t px-4 py-4 sm:px-6 sm:py-5 @min-[42rem]/terminal:border-s @min-[42rem]/terminal:border-t-0'>
+      <div className='flex items-center justify-between gap-3'>
+        <SectionLabel>{t('Response')}</SectionLabel>
+        <span className='text-success-emphasis text-xs font-medium tabular-nums'>
+          200 OK
+        </span>
+      </div>
+      <div className='mt-3 font-mono'>
         {demo.response.map((line, i) => (
           // Static code lines can repeat and never reorder independently.
           // eslint-disable-next-line react/no-array-index-key
@@ -301,7 +247,11 @@ function ResponseBlock(props: { demo: ApiDemoConfig; transitioning: boolean }) {
 }
 
 function SectionLabel(props: { children: ReactNode }) {
-  return <span className='mm-label text-neutral-500'>{props.children}</span>
+  return (
+    <h3 className='text-muted-foreground text-xs font-semibold'>
+      {props.children}
+    </h3>
+  )
 }
 
 const STRING_RE = /"[^"]*"/g
@@ -403,7 +353,7 @@ function tokenize(input: string): ReactNode {
 
 function CodeLine(props: { children: ReactNode; indent?: number }) {
   return (
-    <div className='break-words whitespace-pre-wrap'>
+    <div className='wrap-anywhere whitespace-pre-wrap'>
       {props.indent ? (
         <span
           aria-hidden
@@ -417,23 +367,25 @@ function CodeLine(props: { children: ReactNode; indent?: number }) {
 }
 
 function Command(props: { children: ReactNode }) {
-  return <span className='font-semibold'>{props.children}</span>
-}
-
-function Flag(props: { children: ReactNode }) {
   return (
-    <span className='underline decoration-2 underline-offset-4'>
+    <span className='home-terminal-code-accent font-semibold'>
       {props.children}
     </span>
   )
 }
 
+function Flag(props: { children: ReactNode }) {
+  return (
+    <span className='text-muted-foreground font-medium'>{props.children}</span>
+  )
+}
+
 function Key(props: { children: ReactNode }) {
-  return <span className='text-neutral-900'>{props.children}</span>
+  return <span className='home-terminal-code-accent'>{props.children}</span>
 }
 
 function StringText(props: { children: ReactNode }) {
-  return <span className='text-neutral-600 italic'>{props.children}</span>
+  return <span className='home-terminal-code-string'>{props.children}</span>
 }
 
 function NumberText(props: { children: ReactNode }) {
@@ -441,9 +393,13 @@ function NumberText(props: { children: ReactNode }) {
 }
 
 function Muted(props: { children: ReactNode }) {
-  return <span className='text-neutral-500'>{props.children}</span>
+  return <span className='text-muted-foreground'>{props.children}</span>
 }
 
 function Accent(props: { children: ReactNode }) {
-  return <span className='font-semibold'>{props.children}</span>
+  return (
+    <span className='home-terminal-code-string font-semibold'>
+      {props.children}
+    </span>
+  )
 }

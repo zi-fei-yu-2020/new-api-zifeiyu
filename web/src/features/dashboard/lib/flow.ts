@@ -33,7 +33,7 @@ import type {
   ProcessedFlowData,
 } from '@/features/dashboard/types'
 
-import { getDashboardChartColors } from './charts'
+import { getDashboardChartColors } from './chart-colors'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type VChartSpec = Record<string, any>
@@ -1126,7 +1126,8 @@ export function buildFlowSankeySpec(
   labels: FlowSankeyLabels = DEFAULT_FLOW_SANKEY_LABELS,
   // The app theme's text color, so labels and the active node outline match
   // the surrounding UI in every light/dark mode and theme preset.
-  textColor?: string
+  textColor?: string,
+  borderColor?: string
 ): VChartSpec {
   const labelColor = textColor ?? DEFAULT_FLOW_LABEL_COLOR
   const activeStroke = textColor ?? DEFAULT_FLOW_ACTIVE_STROKE
@@ -1239,7 +1240,7 @@ export function buildFlowSankeySpec(
         stroke: (datum: Record<string, unknown>) =>
           sankeyDatumFlag(datum, 'highlighted')
             ? activeStroke
-            : 'rgba(148, 163, 184, 0.45)',
+            : (borderColor ?? 'rgba(148, 163, 184, 0.45)'),
         lineWidth: (datum: Record<string, unknown>) =>
           sankeyDatumFlag(datum, 'highlighted') ? 1.5 : 1,
         cursor: 'pointer',

@@ -31,6 +31,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -43,6 +44,7 @@ import { Route as PolicyIndexRoute } from '@/routes/_authenticated/system-settin
 import { Route as SecurityRoute } from '@/routes/_authenticated/system-settings/security/$section'
 
 import { RequestPolicies } from '..'
+import { SiteSettings } from '../../site'
 import {
   defaultRequestPolicySettings,
   type RequestPolicySettings,
@@ -100,6 +102,11 @@ async function renderPolicies(path: string) {
       getParentRoute: () => authenticated,
       path: '/system-settings/operations/$section',
       beforeLoad: OperationsRoute.options.beforeLoad as PolicyBeforeLoad,
+    }),
+    createRoute({
+      getParentRoute: () => authenticated,
+      path: '/system-settings/site/$section',
+      component: SiteSettings,
     }),
   ]
   const router = createRouter({
@@ -188,6 +195,187 @@ afterEach(() => {
 })
 
 describe('request policy settings', () => {
+  it('the settings directory marks the current page and opens another category with the keyboard', async () => {
+    const user = userEvent.setup()
+    await renderPolicies('/system-settings/request-policies/routing')
+
+    const trigger = screen.getByRole('button', { name: 'Request policies' })
+    trigger.focus()
+    await user.keyboard('{Enter}')
+    const directory = within(
+      await screen.findByRole('dialog', { name: 'System Settings' })
+    )
+    expect(
+      directory.getByRole('link', { name: 'Sessions and retries' })
+    ).toHaveAttribute('aria-current', 'page')
+
+    const search = directory.getByRole('textbox', { name: 'Search settings' })
+    await user.type(search, 'site system')
+    const match = directory.getByRole('link', { name: 'System Information' })
+    expect(match).toBeVisible()
+    expect(
+      directory.queryByRole('link', { name: 'Sessions and retries' })
+    ).not.toBeInTheDocument()
+    await user.clear(search)
+    await user.type(search, 'nonexistent-page')
+    expect(directory.getByRole('status')).toHaveTextContent('No results found')
+    await user.click(directory.getByRole('button', { name: 'Clear search' }))
+    expect(search).toHaveFocus()
+    const site = directory.getByRole('button', { name: 'Site & Branding' })
+    site.focus()
+    await user.keyboard('{Enter}')
+    const destination = await directory.findByRole('link', {
+      name: 'System Information',
+    })
+    destination.focus()
+    await user.keyboard('{Enter}')
+
+    expect(
+      await screen.findByRole('textbox', { name: 'System Name' })
+    ).toHaveValue('New API')
+    expect(
+      screen.queryByRole('dialog', { name: 'System Settings' })
+    ).not.toBeInTheDocument()
+  })
+
+  it('treats restoring the navigation defaults as an edit until they are saved', async () => {
+    const user = userEvent.setup()
+    let stored = JSON.stringify({ home: false })
+    vi.mocked(api.get).mockImplementation(async () => ({
+      data: {
+        success: true,
+        data: [{ key: 'HeaderNavModules', value: stored }],
+      },
+    }))
+    vi.mocked(api.put).mockImplementation(async (_url, body) => {
+      stored = (body as { value: string }).value
+      return { data: { success: true } }
+    })
+
+    await renderPolicies('/system-settings/site/header-navigation')
+    const save = await screen.findByRole('button', { name: 'Save navigation' })
+    const home = screen.getByRole('switch', { name: 'Home' })
+    expect(home).not.toBeChecked()
+    expect(save).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'Reset to default' }))
+    expect(home).toBeChecked()
+    expect(save).toBeEnabled()
+    expect(screen.getByRole('status')).toHaveTextContent('Unsaved changes')
+    expect(api.put).not.toHaveBeenCalled()
+
+    await user.click(save)
+    await waitFor(() => expect(save).toBeDisabled())
+    expect(api.put).toHaveBeenCalledExactlyOnceWith('/api/option/', {
+      key: 'HeaderNavModules',
+      value: stored,
+    })
+    expect(JSON.parse(stored).home).toBe(true)
+  })
+
+  it('requires confirmation to leave an unsaved policy through the directory', async () => {
+    const user = userEvent.setup()
+    const router = await renderPolicies(
+      '/system-settings/request-policies/routing'
+    )
+    const retries = await screen.findByRole('spinbutton', {
+      name: 'Maximum retries',
+    })
+    fireEvent.change(retries, { target: { value: '6' } })
+    expect(screen.getByText('Unsaved changes')).toHaveAttribute(
+      'role',
+      'status'
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Request policies' }))
+    const directory = within(
+      await screen.findByRole('dialog', { name: 'System Settings' })
+    )
+    await user.click(directory.getByRole('link', { name: 'Channel health' }))
+    const confirmation = within(
+      await screen.findByRole('alertdialog', { name: 'Unsaved changes' })
+    )
+    await user.click(confirmation.getByRole('button', { name: 'Stay' }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    )
+    expect(router.state.location.pathname).toBe(
+      '/system-settings/request-policies/routing'
+    )
+    expect(retries).toHaveValue(6)
+
+    await user.click(screen.getByRole('button', { name: 'Request policies' }))
+    const reopened = within(
+      await screen.findByRole('dialog', { name: 'System Settings' })
+    )
+    await user.click(reopened.getByRole('link', { name: 'Channel health' }))
+    const discard = within(
+      await screen.findByRole('alertdialog', { name: 'Unsaved changes' })
+    )
+    await user.click(discard.getByRole('button', { name: 'Leave' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Channel health' })
+    ).toBeVisible()
+    expect(
+      screen.queryByRole('spinbutton', { name: 'Maximum retries' })
+    ).not.toBeInTheDocument()
+    expect(api.patch).not.toHaveBeenCalled()
+  })
+
+  it('jumps to the retry budget without leaving the draft or scrolling the save bar', async () => {
+    const user = userEvent.setup()
+    const router = await renderPolicies(
+      '/system-settings/request-policies/routing'
+    )
+    const retries = await screen.findByRole('spinbutton', {
+      name: 'Maximum retries',
+    })
+    fireEvent.change(retries, { target: { value: '5' } })
+
+    const outline = screen.getByRole('navigation', {
+      name: 'Sessions and retries',
+    })
+    const jump = within(outline).getByRole('button', { name: 'Retry budget' })
+    const heading = screen.getByRole('heading', { name: 'Retry budget' })
+    const scrollIntoView = vi.fn()
+    Object.defineProperty(heading, 'scrollIntoView', { value: scrollIntoView })
+    expect(
+      within(outline).getByRole('button', { current: 'location' })
+    ).not.toBe(jump)
+    jump.focus()
+    await user.keyboard('{Enter}')
+    expect(jump).toHaveAttribute('aria-current', 'location')
+    expect(
+      within(outline).getByRole('combobox', { name: 'On this page' })
+    ).toHaveValue(heading.id)
+
+    expect(heading).toHaveFocus()
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
+    const mobileOutline = within(outline).getByRole('combobox', {
+      name: 'On this page',
+    })
+    const sessionRules = screen.getByRole('heading', { name: 'Session rules' })
+    await user.selectOptions(mobileOutline, sessionRules.id)
+    expect(sessionRules).toHaveFocus()
+    expect(router.state.location.pathname).toBe(
+      '/system-settings/request-policies/routing'
+    )
+    expect(retries).toHaveValue(5)
+    expect(api.patch).not.toHaveBeenCalled()
+    const save = screen.getByRole('button', { name: 'Save Changes' })
+    const scrollPane = outline.closest('.overflow-auto')
+    expect(scrollPane).not.toBeNull()
+    expect(scrollPane).not.toContainElement(save)
+    await user.click(save)
+    await waitFor(() =>
+      expect(api.patch).toHaveBeenCalledExactlyOnceWith(
+        '/api/option/request_policy',
+        { options: { RetryTimes: '5' } }
+      )
+    )
+  })
+
   it.each([
     ['retry', 'Save Changes'],
     ['health', 'Save Changes'],
@@ -198,8 +386,8 @@ describe('request policy settings', () => {
       await renderPolicies(`/system-settings/request-policies/${section}`)
       const save = await screen.findByRole('button', { name: saveLabel })
       expect(api.put).not.toHaveBeenCalled()
+      expect(save).toBeDisabled()
       await userEvent.click(save)
-      await waitFor(() => expect(save).toBeEnabled())
       expect(api.put).not.toHaveBeenCalled()
     }
   )

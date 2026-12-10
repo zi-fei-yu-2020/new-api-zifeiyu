@@ -16,17 +16,17 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Link } from '@tanstack/react-router'
+import { Link, useMatch } from '@tanstack/react-router'
 import { Gamepad2, House } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { LanguageSwitcher } from '@/components/language-switcher'
-import { NotificationPopover } from '@/components/notification-popover'
+import { NotificationCenter } from '@/components/notification-center'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { Button } from '@/components/ui/button'
-import { useSidebar } from '@/components/ui/sidebar'
-import { useNotifications } from '@/hooks/use-notifications'
+import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
+import { useLayout } from '@/context/layout-provider'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
 
 import { defaultTopNavLinks } from '../config/top-nav.config'
@@ -104,80 +104,73 @@ export function AppHeader({
   const { t } = useTranslation()
   // Prioritize dynamically generated links from backend
   const dynamicLinks = useTopNavLinks()
-  const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
+  const links =
+    dynamicLinks.length > 0
+      ? dynamicLinks
+      : navLinks.map((link) => ({ ...link, title: t(link.title) }))
 
-  // Notifications hook
-  const notifications = useNotifications()
-  const { isMobile, toggleSidebar } = useSidebar()
+  const isOverview = useMatch({
+    from: '/_authenticated/dashboard/$section',
+    shouldThrow: false,
+    select: (match) => match.params.section === 'overview',
+  })
+  const { collapsible } = useLayout()
+  const { isMobile, mobileTriggerRef } = useSidebar()
 
-  let left = leftContent ? (
-    <div className='flex min-w-0 items-center gap-3'>{leftContent}</div>
-  ) : null
-  if (isMobile) {
-    left = (
-      <div className='flex items-center gap-1'>
+  const left = (
+    <div className='flex min-w-0 items-center gap-0.5 sm:gap-2'>
+      {(isMobile || collapsible !== 'none') && (
+        <SidebarTrigger
+          ref={isMobile ? mobileTriggerRef : undefined}
+          size='icon-lg'
+          className='text-muted-foreground focus-visible:text-foreground max-[384px]:size-[2rem]'
+          aria-label={isMobile ? t('Open navigation menu') : undefined}
+          aria-haspopup={isMobile ? 'dialog' : undefined}
+        />
+      )}
+      {isMobile ? (
         <Button
           type='button'
           variant='ghost'
-          size='icon'
-          className='size-9'
-          onClick={toggleSidebar}
-          aria-label='Open navigation menu'
+          size='icon-lg'
+          className='max-[384px]:size-[2rem]'
+          render={<Link to='/' aria-label={t('Go to home')} />}
         >
-          <div className='relative size-4'>
-            <span className='absolute inset-x-0 top-[3px] block h-[1.5px] bg-current' />
-            <span className='absolute inset-x-0 top-[7px] block h-[1.5px] bg-current' />
-            <span className='absolute inset-x-0 top-[11px] block h-[1.5px] bg-current' />
-          </div>
+          <House className='size-4' aria-hidden='true' />
         </Button>
-        <Button
-          type='button'
-          variant='ghost'
-          size='icon'
-          className='size-9'
-          render={<Link to='/' aria-label='Go to home' />}
-        >
-          <House className='size-4' />
-        </Button>
-      </div>
-    )
-  }
+      ) : (
+        leftContent
+      )}
+    </div>
+  )
 
   const center = showTopNav ? <TopNav links={links} /> : null
 
   const right = rightContent ?? (
-    <div className='flex items-center justify-end gap-1 sm:gap-3'>
+    <div className='flex items-center justify-end gap-0.5 sm:gap-1.5 max-[384px]:[&>button]:size-[2rem]'>
       {links.some((link) => link.href === '/games') && (
         <Button
           type='button'
           variant='ghost'
-          size='icon'
-          className='size-9 lg:hidden'
+          size='icon-lg'
+          className='max-[384px]:size-[2rem] lg:hidden'
           render={<Link to='/games' aria-label={t('Game Center')} />}
         >
           <Gamepad2 className='size-4' />
         </Button>
       )}
-      {showSearch && <Search className='h-9 w-9 p-0 sm:w-36 lg:w-44' />}
-      {showNotifications && (
-        <NotificationPopover
-          open={notifications.popoverOpen}
-          onOpenChange={notifications.setPopoverOpen}
-          unreadCount={notifications.unreadCount}
-          activeTab={notifications.activeTab}
-          onTabChange={notifications.setActiveTab}
-          notice={notifications.notice}
-          announcements={notifications.announcements}
-          loading={notifications.loading}
-        />
-      )}
+      {showSearch && <Search className='@max-[44rem]/toolbar:max-w-9' />}
+      {showNotifications && <NotificationCenter autoOpenNotice={isOverview} />}
       <LanguageSwitcher />
       {showProfileDropdown && <ProfileDropdown />}
     </div>
   )
 
   return (
-    <Header>
+    <Header
+      className='@container/toolbar'
+      contentClassName='max-w-none sm:gap-x-2 sm:px-4 lg:px-5 xl:px-6'
+    >
       <Header.Left>{left}</Header.Left>
       <Header.Center>{center}</Header.Center>
       <Header.Right>{right}</Header.Right>

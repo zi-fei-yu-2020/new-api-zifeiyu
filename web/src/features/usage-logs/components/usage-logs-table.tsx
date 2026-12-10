@@ -23,9 +23,10 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
+  DATA_TABLE_VIEW_MODES,
   DataTablePage,
-  DataTableRow,
   useDataTable,
+  useDataTableViewMode,
 } from '@/components/data-table'
 import {
   getAdminPlans,
@@ -48,6 +49,7 @@ import { parseLogOther } from '../lib/format'
 import { fetchLogsByCategory } from '../lib/utils'
 import type { LogCategory } from '../types'
 import { CommonLogsFilterBar } from './common-logs-filter-bar'
+import { DrawingLogRecord } from './drawing-log-record'
 import { TaskLogsFilterBar } from './task-logs-filter-bar'
 import { UsageLogsMobileList } from './usage-logs-mobile-card'
 import { useLogsViewScope, type LogsViewAccess } from './usage-logs-provider'
@@ -55,13 +57,15 @@ import { useLogsViewScope, type LogsViewAccess } from './usage-logs-provider'
 const route = getRouteApi('/_authenticated/usage-logs/$section')
 
 const logTypeRowTint: Record<number, string> = {
-  [LOG_TYPE_ENUM.ERROR]: 'bg-rose-50/40',
-  [LOG_TYPE_ENUM.REFUND]: 'bg-blue-50/30',
+  [LOG_TYPE_ENUM.ERROR]:
+    '[&>td:first-child]:shadow-[inset_3px_0_var(--destructive)]',
+  [LOG_TYPE_ENUM.REFUND]: '[&>td:first-child]:shadow-[inset_3px_0_var(--info)]',
 }
 
 // Warning tint for logs where a quota conversion saturated (admin-only marker).
 // Takes precedence over the per-type tint since it flags a billing anomaly.
-const quotaSaturationRowTint = 'bg-amber-50/60'
+const quotaSaturationRowTint =
+  '[&>td:first-child]:shadow-[inset_3px_0_var(--warning)]'
 
 function getColumnVisibilityStorageKey(
   logCategory: LogCategory,
@@ -87,7 +91,14 @@ interface UsageLogsTableProps {
 export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
   const { t } = useTranslation()
   const getColumnClassName = useCallback(
-    () => (logCategory === 'common' ? 'py-2' : 'py-3.5'),
+    (id: string, type: 'header' | 'cell') => {
+      const numeric =
+        logCategory === 'common' && (id === 'prompt_tokens' || id === 'quota')
+      return cn(
+        type === 'header' ? 'text-foreground' : 'py-2.5',
+        numeric && 'text-end'
+      )
+    },
     [logCategory]
   )
   const {
@@ -96,6 +107,9 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
     viewAccess,
   } = useLogsViewScope()
   const isMobile = useMediaQuery('(max-width: 640px)')
+  const [drawingView, setDrawingView] = useDataTableViewMode({
+    defaultMode: DATA_TABLE_VIEW_MODES.CARD,
+  })
   const searchParams = route.useSearch()
   const userId = useAuthStore((state) => state.auth.user?.id)
   const { data: showBillingSource = false } = useQuery({
@@ -209,6 +223,7 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
 
   const { table } = useDataTable({
     data: logs as Record<string, unknown>[],
+    getRowId: (log) => String(log.id),
     columns: columns as ColumnDef<Record<string, unknown>>[],
     columnFilters,
     columnVisibilityStorageKey: getColumnVisibilityStorageKey(
@@ -226,61 +241,64 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
   })
 
   const isCommon = logCategory === 'common'
+  const isDrawing = logCategory === 'drawing'
+  const emptyTitle = t('No Logs Found')
+  const emptyDescription = isCommon
+    ? t(
+        'No usage logs available. Logs will appear here once API calls are made.'
+      )
+    : undefined
 
   return (
     <DataTablePage
       table={table}
+      integrated
+      className='@container/logs'
+      paginationInFooter
       compactPagination={isMobile && isCommon}
       columns={columns as ColumnDef<Record<string, unknown>>[]}
       isLoading={isLoadingData}
       isFetching={isFetching}
-      emptyTitle={t('No Logs Found')}
-      emptyDescription={t(
-        'No usage logs available. Logs will appear here once API calls are made.'
-      )}
+      emptyTitle={emptyTitle}
+      emptyDescription={emptyDescription}
       skeletonKeyPrefix='usage-log-skeleton'
       applyHeaderSize
-      tableClassName={cn(
-        '[&_[data-slot=table]]:text-[13px] [&_[data-slot=table]_td]:text-[13px] [&_[data-slot=table]_td_*]:text-[13px] [&_[data-slot=table]_th]:text-[13px] [&_[data-slot=table]_th_*]:text-[13px]'
-      )}
+      getColumnClassName={getColumnClassName}
+      enableCardView={isDrawing && !isMobile}
+      viewMode={drawingView}
+      cardGridClassName='grid grid-cols-1 gap-3 p-3 @min-[50rem]/logs:grid-cols-2'
+      renderCard={(row) => <DrawingLogRecord row={row} />}
       mobile={
         <UsageLogsMobileList
           table={table}
           isLoading={isLoadingData}
           logCategory={logCategory}
+          emptyTitle={emptyTitle}
+          emptyDescription={emptyDescription}
         />
       }
       toolbar={
         isCommon ? (
           <CommonLogsFilterBar table={table} />
         ) : (
-          <TaskLogsFilterBar table={table} logCategory={logCategory} />
-        )
-      }
-      renderRow={(row) => {
-        const logType = (row.original as Record<string, unknown>).type as
-          | number
-          | undefined
-        let tintClass =
-          isCommon && logType != null ? (logTypeRowTint[logType] ?? '') : ''
-        if (isCommon && isAdmin) {
-          const other = parseLogOther(
-            ((row.original as Record<string, unknown>).other as string) ?? ''
-          )
-          if (other?.admin_info?.quota_saturation) {
-            tintClass = quotaSaturationRowTint
-          }
-        }
-
-        return (
-          <DataTableRow
-            key={row.id}
-            row={row}
-            className={cn('transition-colors', tintClass)}
-            getColumnClassName={getColumnClassName}
-            cellRenderColumns={table.options.columns}
+          <TaskLogsFilterBar
+            table={table}
+            logCategory={logCategory}
+            drawingView={isDrawing && !isMobile ? drawingView : undefined}
+            onDrawingViewChange={setDrawingView}
           />
         )
+      }
+      getRowClassName={(row) => {
+        if (!isCommon) return
+        if (isAdmin) {
+          const other = parseLogOther((row.original.other as string) ?? '')
+          if (other?.admin_info?.quota_saturation) {
+            return quotaSaturationRowTint
+          }
+        }
+        const logType = row.original.type
+        return typeof logType === 'number' ? logTypeRowTint[logType] : undefined
       }}
     />
   )

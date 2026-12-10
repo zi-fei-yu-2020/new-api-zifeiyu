@@ -31,7 +31,7 @@ function Table({
     <table
       data-slot='table'
       className={cn(
-        'w-full caption-bottom text-sm tabular-nums [font-family:var(--font-body)] [&_td]:text-sm [&_td]:font-medium [&_th]:text-sm [&_:is(th,td)_*]:[font-family:inherit] [&_:is(th,td)_*]:[font-size:inherit] [&_:is(th,td)_*]:[font-weight:inherit]',
+        'w-full caption-bottom text-sm tabular-nums [font-family:var(--font-body)]',
         '[&_[data-table-text=secondary]]:text-xs [&_[data-table-text=secondary]]:font-normal',
         className
       )}
@@ -55,7 +55,10 @@ function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
   return (
     <thead
       data-slot='table-header'
-      className={cn('[&_tr]:border-b', className)}
+      className={cn(
+        'bg-(--table-header) [--table-row-hover-bg:var(--table-header-hover)] [&_tr]:border-b',
+        className
+      )}
       {...props}
     />
   )
@@ -89,7 +92,9 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
     <tr
       data-slot='table-row'
       className={cn(
-        'group data-[state=selected]:bg-muted border-b transition-colors hover:[background-color:color-mix(in_oklch,var(--muted)_50%,var(--background))] has-aria-expanded:[background-color:color-mix(in_oklch,var(--muted)_50%,var(--background))]',
+        'group border-b bg-[color:var(--table-row-bg,transparent)] transition-colors',
+        'hover:bg-[color:var(--table-row-hover-bg,color-mix(in_oklch,var(--muted)_60%,var(--card)))] has-aria-expanded:bg-[color:var(--table-row-hover-bg,color-mix(in_oklch,var(--muted)_60%,var(--card)))]',
+        'data-[state=selected]:bg-[color:var(--table-row-selected-bg,color-mix(in_oklch,var(--primary)_9%,var(--card)))] data-[state=selected]:hover:bg-[color:var(--table-row-hover-bg,color-mix(in_oklch,var(--primary)_12%,var(--card)))]',
         className
       )}
       {...props}
@@ -102,7 +107,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     <th
       data-slot='table-head'
       className={cn(
-        'text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0',
+        'text-muted-foreground h-10 px-2 text-left align-middle text-xs font-semibold whitespace-nowrap [&:has([role=checkbox])]:pr-0',
         className
       )}
       {...props}

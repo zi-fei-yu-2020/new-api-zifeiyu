@@ -19,19 +19,17 @@ For commercial licensing, please contact support@quantumnous.com
 import type { ColumnDef } from '@tanstack/react-table'
 import { useTranslation } from 'react-i18next'
 
-import {
-  BadgeCell,
-  BadgeListCell,
-  DataTableColumnHeader,
-} from '@/components/data-table'
+import { BadgeListCell, DataTableColumnHeader } from '@/components/data-table'
 import { GroupBadge } from '@/components/group-badge'
+import { ProviderBadge } from '@/components/provider-badge'
 import { StatusBadge } from '@/components/status-badge'
-import { getLobeIcon } from '@/lib/lobe-icon'
+import { Button } from '@/components/ui/button'
 
 import { parseTags } from '../lib/filters'
 import type { PricingModel } from '../types'
 import { CachedPriceCell } from './cached-price-cell'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
+import { ModelIcon } from './model-icon'
 import { ModelPriceCell, type ModelPriceCellOptions } from './model-price-cell'
 
 // ----------------------------------------------------------------------------
@@ -41,7 +39,8 @@ import { ModelPriceCell, type ModelPriceCellOptions } from './model-price-cell'
 export type PricingColumnsOptions = ModelPriceCellOptions
 
 export function usePricingColumns(
-  options: PricingColumnsOptions = {}
+  options: PricingColumnsOptions = {},
+  onModelClick?: (modelName: string) => void
 ): ColumnDef<PricingModel>[] {
   const { t } = useTranslation()
 
@@ -55,30 +54,36 @@ export function usePricingColumns(
       ),
       cell: ({ row }) => {
         const model = row.original
-        const modelIconKey = model.icon || model.vendor_icon
-        const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 14) : null
 
         return (
           <div className='flex max-w-full min-w-0 items-center gap-2'>
-            {modelIcon}
-            <span className='truncate font-mono text-sm font-medium'>
-              {model.model_name}
-            </span>
+            <ModelIcon
+              name={model.model_name}
+              icon={model.icon || model.vendor_icon}
+              size='sm'
+            />
+            {onModelClick ? (
+              <Button
+                type='button'
+                variant='link'
+                title={model.model_name}
+                className='text-foreground hover:text-primary h-auto min-w-0 shrink justify-start p-0 text-start font-semibold'
+                onClick={(event) => {
+                  event.stopPropagation()
+                  onModelClick(model.model_name)
+                }}
+              >
+                <span className='truncate'>{model.model_name}</span>
+              </Button>
+            ) : (
+              <span className='truncate font-semibold' title={model.model_name}>
+                {model.model_name}
+              </span>
+            )}
           </div>
         )
       },
-      minSize: 200,
-    },
-
-    // Type column
-    {
-      accessorKey: 'quota_type',
-      header: t('Type'),
-      cell: ({ row }) => (
-        <ModelBillingModeBadge model={row.original} className='-ml-1.5' />
-      ),
-      size: 110,
-      enableSorting: false,
+      size: 208,
     },
 
     // Price column
@@ -89,9 +94,22 @@ export function usePricingColumns(
         <DataTableColumnHeader column={column} title={t('Price')} />
       ),
       cell: ({ row }) => (
-        <ModelPriceCell model={row.original} options={options} />
+        <ModelPriceCell
+          model={row.original}
+          options={options}
+          layout='stacked'
+        />
       ),
-      size: 180,
+      size: 248,
+      enableSorting: false,
+    },
+
+    // Type column
+    {
+      accessorKey: 'quota_type',
+      header: t('Type'),
+      cell: ({ row }) => <ModelBillingModeBadge model={row.original} />,
+      size: 112,
       enableSorting: false,
     },
 
@@ -113,21 +131,16 @@ export function usePricingColumns(
       cell: ({ row }) => {
         const model = row.original
         if (!model.vendor_name) {
-          return <span className='text-muted-foreground/50 text-xs'>—</span>
+          return <span className='text-muted-foreground text-xs'>—</span>
         }
-        const vendorIcon = model.vendor_icon
-          ? getLobeIcon(model.vendor_icon, 12)
-          : null
         return (
-          <BadgeCell className='gap-1.5'>
-            {vendorIcon}
-            <StatusBadge
-              label={model.vendor_name}
-              autoColor={model.vendor_name}
-              size='sm'
-              copyable={false}
-            />
-          </BadgeCell>
+          <ProviderBadge
+            label={model.vendor_name}
+            iconKey={model.vendor_icon}
+            iconSize={12}
+            colorText={false}
+            copyable={false}
+          />
         )
       },
       size: 130,
@@ -142,14 +155,10 @@ export function usePricingColumns(
         const tags = parseTags(row.original.tags)
         return (
           <BadgeListCell
+            expandable
+            max={1}
             items={tags.map((tag) => (
-              <StatusBadge
-                key={tag}
-                label={tag}
-                autoColor={tag}
-                size='sm'
-                copyable={false}
-              />
+              <StatusBadge key={tag} label={tag} size='sm' copyable={false} />
             ))}
           />
         )
@@ -166,14 +175,11 @@ export function usePricingColumns(
         const endpoints = row.original.supported_endpoint_types || []
         return (
           <BadgeListCell
+            expandable
+            expandLabel={t('Supported endpoints')}
+            max={1}
             items={endpoints.map((ep) => (
-              <StatusBadge
-                key={ep}
-                label={ep}
-                autoColor={ep}
-                size='sm'
-                copyable={false}
-              />
+              <StatusBadge key={ep} label={ep} size='sm' copyable={false} />
             ))}
           />
         )
@@ -190,10 +196,12 @@ export function usePricingColumns(
         const groups = row.original.enable_groups || []
         return (
           <BadgeListCell
+            expandable
+            expandLabel={t('Groups')}
+            max={1}
             items={groups.map((group) => (
               <GroupBadge key={group} group={group} size='sm' />
             ))}
-            tooltipClassName='max-w-[280px] p-2'
           />
         )
       },

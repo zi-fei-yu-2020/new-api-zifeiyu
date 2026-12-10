@@ -60,11 +60,15 @@ export function getSuccessRateLevel(rate: number): SuccessRateLevel {
   return 'critical'
 }
 
+// Presets can supply very light success and warning colors. Blend toward the
+// foreground so small KPI values remain readable on the theme surfaces.
 const SUCCESS_RATE_TEXT_CLASS: Record<SuccessRateLevel, string> = {
-  excellent: 'text-emerald-600',
-  good: 'text-emerald-500',
-  warning: 'text-amber-600',
-  critical: 'text-red-600',
+  excellent:
+    'text-[color:color-mix(in_oklab,var(--success)_32%,var(--foreground))]',
+  good: 'text-[color:color-mix(in_oklab,var(--success)_42%,var(--foreground))]',
+  warning:
+    'text-[color:color-mix(in_oklab,var(--warning)_42%,var(--foreground))]',
+  critical: 'text-destructive-emphasis',
   unknown: 'text-muted-foreground',
 }
 

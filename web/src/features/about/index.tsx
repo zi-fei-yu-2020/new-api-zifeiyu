@@ -18,10 +18,13 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
 import { Construction } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
 import { RichContent } from '@/components/rich-content'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { IconBadge } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { isHttpUrl, isLikelyHtml } from '@/lib/content-format'
 import { requireServerSuccess } from '@/lib/server-error-message'
@@ -33,83 +36,81 @@ function EmptyAboutState() {
   const currentYear = new Date().getFullYear()
 
   return (
-    <div className='flex items-center justify-center'>
-      <div className='w-full text-start'>
-        <div className='border-border border-b pb-8'>
-          <div className='border-border bg-muted flex size-12 items-center justify-center border'>
-            <Construction className='text-muted-foreground size-6' />
-          </div>
-          <h2 className='mt-6 text-xl leading-tight font-semibold tracking-tight sm:text-2xl'>
-            {t('No About Content Set')}
-          </h2>
-          <p className='text-muted-foreground mt-4 max-w-xl text-sm leading-relaxed'>
-            {t(
-              'The administrator has not configured any about content yet. You can set it in the settings page, supporting HTML or URL.'
-            )}
-          </p>
-        </div>
-        <div className='space-y-4 pt-8 text-sm'>
-          <p>
-            {t('New API Project Repository:')}{' '}
-            <a
-              href='https://github.com/QuantumNous/new-api'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-foreground decoration-foreground/30 hover:decoration-foreground underline underline-offset-4'
-            >
-              {t('https://github.com/QuantumNous/new-api')}
-            </a>
-          </p>
-          <p className='text-muted-foreground'>
-            <a
-              href='https://github.com/QuantumNous/new-api'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-foreground decoration-foreground/30 hover:decoration-foreground underline underline-offset-4'
-            >
-              {t('NewAPI')}
-            </a>{' '}
-            © {currentYear}{' '}
-            <a
-              href='https://github.com/QuantumNous'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-foreground decoration-foreground/30 hover:decoration-foreground underline underline-offset-4'
-            >
-              {t('QuantumNous')}
-            </a>{' '}
-            {t('| Based on')}{' '}
-            <a
-              href='https://github.com/songquanpeng/one-api'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-foreground decoration-foreground/30 hover:decoration-foreground underline underline-offset-4'
-            >
-              {t('One API')}
-            </a>{' '}
-            © 2023{' '}
-            <a
-              href='https://github.com/songquanpeng'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-foreground decoration-foreground/30 hover:decoration-foreground underline underline-offset-4'
-            >
-              {t('JustSong')}
-            </a>
-          </p>
-          <p className='text-muted-foreground'>
-            {t('This project must be used in compliance with the')}{' '}
-            <a
-              href='https://github.com/QuantumNous/new-api/blob/main/LICENSE'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-foreground decoration-foreground/30 hover:decoration-foreground underline underline-offset-4'
-            >
-              {t('AGPL v3.0 License')}
-            </a>
-            .
-          </p>
-        </div>
+    <div className='grid gap-5 text-start wrap-anywhere sm:gap-7'>
+      <div className='grid gap-3'>
+        <IconBadge tone='info' size='lg'>
+          <Construction />
+        </IconBadge>
+        <h2 className='text-xl leading-tight font-semibold tracking-tight sm:text-2xl'>
+          {t('No About Content Set')}
+        </h2>
+        <p className='text-muted-foreground max-w-[62ch] text-sm leading-relaxed'>
+          {t(
+            'The administrator has not configured any about content yet. You can set it in the settings page, supporting HTML or URL.'
+          )}
+        </p>
+      </div>
+      <div className='border-border grid gap-3 border-t pt-4 text-sm leading-relaxed sm:pt-5'>
+        <p>
+          {t('New API Project Repository:')}{' '}
+          <a
+            href='https://github.com/QuantumNous/new-api'
+            target='_blank'
+            rel='noopener noreferrer'
+            className='text-foreground decoration-primary hover:decoration-foreground underline underline-offset-4'
+          >
+            {t('https://github.com/QuantumNous/new-api')}
+          </a>
+        </p>
+        <p className='text-muted-foreground'>
+          <a
+            href='https://github.com/QuantumNous/new-api'
+            target='_blank'
+            rel='noopener noreferrer'
+            className='text-foreground decoration-primary hover:decoration-foreground underline underline-offset-4'
+          >
+            {t('NewAPI')}
+          </a>{' '}
+          © {currentYear}{' '}
+          <a
+            href='https://github.com/QuantumNous'
+            target='_blank'
+            rel='noopener noreferrer'
+            className='text-foreground decoration-primary hover:decoration-foreground underline underline-offset-4'
+          >
+            {t('QuantumNous')}
+          </a>{' '}
+          {t('| Based on')}{' '}
+          <a
+            href='https://github.com/songquanpeng/one-api'
+            target='_blank'
+            rel='noopener noreferrer'
+            className='text-foreground decoration-primary hover:decoration-foreground underline underline-offset-4'
+          >
+            {t('One API')}
+          </a>{' '}
+          © 2023{' '}
+          <a
+            href='https://github.com/songquanpeng'
+            target='_blank'
+            rel='noopener noreferrer'
+            className='text-foreground decoration-primary hover:decoration-foreground underline underline-offset-4'
+          >
+            {t('JustSong')}
+          </a>
+        </p>
+        <p className='text-muted-foreground'>
+          {t('This project must be used in compliance with the')}{' '}
+          <a
+            href='https://github.com/QuantumNous/new-api/blob/main/LICENSE'
+            target='_blank'
+            rel='noopener noreferrer'
+            className='text-foreground decoration-primary hover:decoration-foreground underline underline-offset-4'
+          >
+            {t('AGPL v3.0 License')}
+          </a>
+          .
+        </p>
       </div>
     </div>
   )
@@ -127,41 +128,53 @@ export function About() {
   const isUrl = hasContent && isHttpUrl(rawContent)
   const contentIsHtml = hasContent && isLikelyHtml(rawContent)
 
+  let content: ReactNode
+  if (isLoading) {
+    content = (
+      <div className='space-y-4'>
+        <Skeleton className='h-8 w-[45%]' />
+        <Skeleton className='h-4 w-full' />
+        <Skeleton className='h-4 w-[90%]' />
+        <Skeleton className='h-4 w-[80%]' />
+      </div>
+    )
+  } else if (!hasContent) {
+    content = <EmptyAboutState />
+  } else if (isUrl) {
+    content = (
+      <iframe
+        src={rawContent}
+        className='block h-[calc(100dvh-14rem)] min-h-80 w-full rounded-lg border-0'
+        title={t('About')}
+        sandbox='allow-forms allow-popups allow-popups-to-escape-sandbox allow-scripts'
+      />
+    )
+  } else {
+    content = (
+      <RichContent
+        mode={contentIsHtml ? 'html' : 'markdown'}
+        htmlVariant='article'
+        content={rawContent}
+        className='prose-neutral max-w-none'
+      />
+    )
+  }
+
   return (
     <PublicLayout>
-      <div className='mx-auto max-w-4xl min-w-0 space-y-6'>
-        <header className='border-border border-b pb-5'>
-          <h1 className='text-2xl font-semibold tracking-tight sm:text-3xl'>
+      <Card
+        data-card-hover='false'
+        className='mx-auto max-w-4xl min-w-0 gap-0 rounded-2xl py-0'
+      >
+        <CardHeader className='border-border rounded-none border-b px-4 py-5 sm:px-8 sm:py-7 sm:!pb-7'>
+          <h1 className='text-foreground text-3xl leading-tight font-semibold tracking-tight text-balance wrap-anywhere sm:text-4xl'>
             {t('About')}
           </h1>
-        </header>
-        <section className='border-border bg-card text-card-foreground min-w-0 overflow-hidden rounded-lg border p-5 sm:p-8'>
-          {isLoading ? (
-            <div className='space-y-4'>
-              <Skeleton className='h-8 w-[45%]' />
-              <Skeleton className='h-4 w-full' />
-              <Skeleton className='h-4 w-[90%]' />
-              <Skeleton className='h-4 w-[80%]' />
-            </div>
-          ) : !hasContent ? (
-            <EmptyAboutState />
-          ) : isUrl ? (
-            <iframe
-              src={rawContent}
-              className='h-[calc(100dvh-14rem)] min-h-80 w-full border-0'
-              title={t('About')}
-              sandbox='allow-forms allow-popups allow-popups-to-escape-sandbox allow-scripts'
-            />
-          ) : (
-            <RichContent
-              mode={contentIsHtml ? 'html' : 'markdown'}
-              htmlVariant='article'
-              content={rawContent}
-              className='prose-neutral max-w-none'
-            />
-          )}
-        </section>
-      </div>
+        </CardHeader>
+        <CardContent className='min-w-0 px-4 py-5 sm:px-8 sm:py-7'>
+          {content}
+        </CardContent>
+      </Card>
     </PublicLayout>
   )
 }

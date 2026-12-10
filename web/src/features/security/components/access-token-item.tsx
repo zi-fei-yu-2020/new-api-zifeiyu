@@ -16,11 +16,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { History, Pencil, Trash2 } from 'lucide-react'
+import { History, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTableRowActionMenu } from '@/components/data-table/core/row-action-menu'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -77,33 +78,48 @@ export function AccessTokenItem(props: AccessTokenItemProps) {
   }
 
   return (
-    <div className='flex items-start gap-3 py-3'>
-      <div className='min-w-0 flex-1 space-y-1.5'>
+    <div className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2 py-3'>
+      <div className='grid min-w-0 gap-2'>
         <div className='flex flex-wrap items-center gap-x-2 gap-y-1'>
-          <p className='font-medium break-all'>{token.name}</p>
-          <code className='text-muted-foreground text-xs'>
+          <p className='min-w-0 font-medium wrap-anywhere'>{token.name}</p>
+          <code className='text-muted-foreground min-w-0 text-xs wrap-anywhere'>
             nap_…{token.token_hint}
           </code>
         </div>
         <div className='flex flex-wrap gap-1'>
           {labels.slice(0, VISIBLE_RESOURCE_BADGES).map((label) => (
-            <Badge key={label} variant='secondary'>
+            <Badge
+              key={label}
+              variant='secondary'
+              className='h-auto min-h-5 max-w-full min-w-0 wrap-anywhere whitespace-normal'
+            >
               {label}
             </Badge>
           ))}
           {hiddenCount > 0 && <Badge variant='outline'>+{hiddenCount}</Badge>}
         </div>
-        <p className='text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-xs'>
+        <p className='text-muted-foreground flex min-w-0 flex-wrap gap-x-3 gap-y-1 text-xs leading-relaxed wrap-anywhere'>
           <span>
             {t('Created {{time}}', {
               time: props.formatTime(token.created_at),
             })}
           </span>
           {expiry}
-          <span className='break-all'>{lastUsed}</span>
+          <span>{lastUsed}</span>
         </p>
       </div>
-      <DataTableRowActionMenu ariaLabel={t('Open menu')}>
+      <DataTableRowActionMenu
+        ariaLabel={t('Open menu')}
+        trigger={
+          <Button
+            variant='ghost'
+            size='icon'
+            className='data-popup-open:bg-muted size-11 sm:size-9'
+          >
+            <MoreHorizontal aria-hidden />
+          </Button>
+        }
+      >
         <DropdownMenuItem
           disabled={props.disabled || !props.canEdit}
           onClick={() => props.onEdit(token)}

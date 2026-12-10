@@ -79,12 +79,24 @@ function authoritative(
 beforeEach(() => {
   vi.useFakeTimers()
   vi.setSystemTime(new Date('2026-10-27T04:00:00Z'))
+  vi.spyOn(pvpApi, 'signPvPInput')
 })
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
   vi.useRealTimers()
 })
+
+async function advanceDuelClock(milliseconds: number): Promise<void> {
+  // Fake timers can cross another sync interval while WebCrypto is still
+  // signing. Let each interval finish its real signature before advancing.
+  for (let remaining = milliseconds; remaining > 0; remaining -= 600) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(Math.min(remaining, 600))
+      await vi.mocked(pvpApi.signPvPInput).mock.results.at(-1)?.value
+    })
+  }
+}
 
 it('submits strictly sequenced signed batches and adopts the authoritative state', async () => {
   const initial = playableMatch()
@@ -98,9 +110,7 @@ it('submits strictly sequenced signed batches and adopts the authoritative state
     result.current.install(initial)
     result.current.input.current.direction = 3
   })
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(1300)
-  })
+  await advanceDuelClock(1300)
   // One batch per 600 ms synchronization window, each strictly sequenced and
   // continuing at the previously acknowledged cursor.
   expect(submit).toHaveBeenCalledTimes(2)
@@ -141,9 +151,7 @@ it('recovers with the authoritative duel after a rejected packet', async () => {
     result.current.install(initial)
     result.current.input.current.direction = 3
   })
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(1300)
-  })
+  await advanceDuelClock(1300)
   expect(submit).toHaveBeenCalledOnce()
   // The next synchronization re-installs the authoritative duel instead of
   // replaying the rejected sequence number.
@@ -170,9 +178,7 @@ it('resigns with a final quit batch', async () => {
     result.current.install(initial)
     result.current.input.current.direction = 3
   })
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(700)
-  })
+  await advanceDuelClock(700)
   await act(async () => {
     await result.current.quit()
   })
@@ -205,9 +211,7 @@ it('keeps quit requested when recovery installs the same match while quit awaits
   act(() => {
     result.current.install(initial)
   })
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(1200)
-  })
+  await advanceDuelClock(1200)
   expect(pvpApi.getPvPMatch).toHaveBeenCalledOnce()
 
   let quitting!: Promise<void>
@@ -218,9 +222,7 @@ it('keeps quit requested when recovery installs the same match while quit awaits
     resolveRecovery(recovered)
     await quitting
   })
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(600)
-  })
+  await advanceDuelClock(600)
 
   // quit() began while the recovery GET was awaiting. Its same-match install
   // must not clear the quit flag before the following input submission.
@@ -243,10 +245,8 @@ it('catches up with neutral batches after falling behind the server clock', asyn
     result.current.install(initial)
     result.current.input.current.direction = 3
   })
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(1300)
-  })
-  expect(submit).toHaveBeenCalled()
+  await advanceDuelClock(1300)
+  expect(submit).toHaveBeenCalledTimes(2)
   const [matchId, seq, from, inputs] = submit.mock.calls[0]
   expect(matchId).toBe('duel-1')
   expect(seq).toBe(1)
@@ -287,16 +287,12 @@ it('counts down to the future start and neither simulates nor submits before it'
     result.current.input.current.direction = 3
   })
   expect(result.current.countdown).toBe(4)
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(3000)
-  })
+  await advanceDuelClock(3000)
   expect(submit).not.toHaveBeenCalled()
   expect(result.current.state.current.tick).toBe(0)
   expect(result.current.countdown).toBe(1)
 
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(2000)
-  })
+  await advanceDuelClock(2000)
   expect(result.current.countdown).toBe(0)
   expect(submit).toHaveBeenCalled()
   expect(submit.mock.calls[0][2]).toBe(0)
@@ -316,19 +312,13 @@ it('keeps queued inputs and resends the same sequence after a 429', async () => 
     result.current.install(initial)
     result.current.input.current.direction = 3
   })
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(700)
-  })
+  await advanceDuelClock(700)
   expect(submit).toHaveBeenCalledTimes(1)
   expect(result.current.connection).toBe('reconnecting')
   // Retry-After holds the next attempt back instead of hammering the limiter.
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(600)
-  })
+  await advanceDuelClock(600)
   expect(submit).toHaveBeenCalledTimes(1)
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(600)
-  })
+  await advanceDuelClock(600)
   expect(submit).toHaveBeenCalledTimes(2)
   const [first, retry] = submit.mock.calls
   expect(retry[1]).toBe(first[1])
@@ -360,9 +350,7 @@ it('sends the resignation with the fresh sequence after a rejected packet forced
   act(() => {
     result.current.install(initial)
   })
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(700)
-  })
+  await advanceDuelClock(700)
   expect(submit).toHaveBeenCalledOnce()
   // Install re-seeded the sequence at 5 but the failed packet used 1; the
   // resign must refetch first and then go out as seq 6 instead of looping.

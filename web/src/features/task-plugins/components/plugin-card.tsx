@@ -17,10 +17,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { flexRender, type Row } from '@tanstack/react-table'
+import { ArrowUpRight } from 'lucide-react'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { resolveLocalizedText } from '@/lib/localized-text'
 
 import type { PluginKind } from '../lib/plugin-kinds'
@@ -33,170 +35,158 @@ import { PluginPartsBadges } from './plugin-parts-badges'
 import { PluginWebsiteLink } from './plugin-website-link'
 import { RevokedPluginWarning } from './revoked-plugin-warning'
 
-/**
- * A card is one grid cell, so the model list has to stay a fixed number of
- * lines regardless of how many models a plugin binds. The overflow count keeps
- * the remaining names reachable through its tooltip.
- */
 const MAX_VISIBLE_MODELS = 4
 
-/**
- * Bespoke task-plugin card for the card view. Reuses the column cell renderers
- * via `flexRender` so the table and card views share one implementation of the
- * source/runtime badges, the enable switch (with its usage-guard mutation),
- * and the actions menu.
- *
- * The card answers "which plugin is this and is it live" — identity, source,
- * runtime state, the plugin version, the models it binds, and the enable toggle.
- * Manifest detail (billing parameters, endpoints, source) belongs to the detail
- * sheet: rendering it here made every card a different height and buried the
- * plugin's own description under its parameter descriptions.
- *
- * The card sits in the list of one kind, so it leaves out that kind's tag, and
- * in the request processing list it names the stages instead of the models.
- */
+/** The shelf and table share the same state, source, and management cells. */
 function PluginCardComponent({
   row,
   kind,
   revoked,
+  onDetails,
 }: {
   row: Row<TaskPluginListItem>
   kind: PluginKind
-  /** Set when the community list took this installed code down. */
   revoked?: MarketplaceRevokedEntry
+  onDetails: (plugin: TaskPluginListItem) => void
 }) {
   const { t, i18n } = useTranslation()
-  const cells = row.getAllCells()
+  const plugin = row.original
+  const name = localizedPluginName(plugin.meta, i18n.language)
   const description = resolveLocalizedText(
-    row.original.meta.description,
+    plugin.meta.description,
     i18n.language
   )
-  const models = row.original.meta.models ?? []
-  const parts = resolvePluginParts(row.original)
+  const models = plugin.meta.models ?? []
+  const parts = resolvePluginParts(plugin)
   const hiddenModels = models.slice(MAX_VISIBLE_MODELS)
-  const stages = row.original.transform_hooks ?? []
+  const stages = plugin.transform_hooks ?? []
 
   const renderCell = (id: string) => {
-    const cell = cells.find((c) => c.column.id === id)
-    if (!cell || !cell.column.columnDef.cell) {
-      return null
-    }
+    const cell = row.getAllCells().find((entry) => entry.column.id === id)
+    if (!cell || !cell.column.columnDef.cell) return null
     return flexRender(cell.column.columnDef.cell, cell.getContext())
   }
 
-  const labelClass = 'text-muted-foreground text-[11px] font-medium select-none'
+  const labelClass = 'text-muted-foreground text-xs'
 
   return (
-    <div className='flex h-full flex-col gap-2'>
-      {/* Row 1: type icon + name/key, with runtime status + actions menu */}
-      <div className='flex items-start justify-between gap-2'>
-        <div className='flex min-w-0 flex-1 items-center gap-2.5'>
-          <span className='mt-0.5 shrink-0'>
+    <div className='flex h-full min-w-0 flex-col'>
+      <div className='border-border bg-secondary/35 border-b px-3.5 pt-3.5 pb-3'>
+        <div className='flex min-w-0 items-start gap-2.5'>
+          <span className='border-border bg-card grid size-10 shrink-0 place-items-center rounded-lg border'>
             <PluginIcon
-              plugin={{ ...row.original.meta, hasIcon: row.original.has_icon }}
-              size={20}
+              plugin={{ ...plugin.meta, hasIcon: plugin.has_icon }}
+              size={23}
             />
           </span>
-          <div className='min-w-0'>
-            <div className='truncate text-sm font-medium'>
-              {localizedPluginName(row.original.meta, i18n.language)}
-            </div>
-            <div className='text-muted-foreground truncate font-mono text-xs'>
-              {row.original.meta.key}
+          <div className='min-w-0 flex-1'>
+            <Button
+              type='button'
+              variant='link'
+              className='text-foreground h-auto max-w-full justify-start gap-1.5 px-0 py-0.5 text-start text-base leading-snug font-semibold tracking-tight wrap-anywhere whitespace-normal'
+              onClick={() => onDetails(plugin)}
+            >
+              <span className='min-w-0'>{name}</span>
+              <ArrowUpRight
+                aria-hidden='true'
+                className='text-muted-foreground size-3.5'
+              />
+            </Button>
+            <div className='text-muted-foreground mt-0.5 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 font-mono text-xs wrap-anywhere'>
+              <span className='min-w-0'>{plugin.meta.key}</span>
+              <span
+                className='text-secondary-foreground min-w-0 font-medium'
+                aria-label={`${t('Active version')} ${plugin.meta.version}`}
+              >
+                {plugin.meta.version ? `v${plugin.meta.version}` : '?'}
+              </span>
             </div>
           </div>
-        </div>
-        <div className='flex shrink-0 items-center gap-1.5'>
           {renderCell('actions')}
         </div>
       </div>
 
-      <PluginWebsiteLink website={row.original.meta.website} />
-      <RevokedPluginWarning entry={revoked} />
+      <div className='flex min-w-0 flex-1 flex-col gap-3 px-3.5 py-3'>
+        <div className='flex min-w-0 flex-wrap items-start gap-1.5 [&_[data-slot=badge]]:h-auto [&_[data-slot=badge]]:max-w-full [&_[data-slot=badge]]:wrap-anywhere [&_[data-slot=badge]]:whitespace-normal'>
+          {renderCell('source')}
+          <PluginPartsBadges
+            task={kind !== 'task' && parts.task}
+            provider={kind !== 'provider' && parts.provider}
+            login={parts.login}
+            transform={kind !== 'transform' && parts.transform}
+          />
+        </div>
 
-      {/* Row 2: source, runtime, version, and part badges wrap freely. */}
-      <div className='flex min-w-0 flex-wrap items-center gap-1.5 [&_[data-slot=badge]]:h-auto [&_[data-slot=badge]]:max-w-full [&_[data-slot=badge]]:whitespace-normal'>
-        {renderCell('source')}
-        {renderCell('runtime')}
-        <Badge
-          variant='secondary'
-          className='font-mono font-normal'
-          aria-label={`${t('Active version')} ${row.original.meta.version}`}
-        >
-          {row.original.meta.version ? `v${row.original.meta.version}` : '—'}
-        </Badge>
-        <PluginPartsBadges
-          task={kind !== 'task' && parts.task}
-          provider={kind !== 'provider' && parts.provider}
-          login={parts.login}
-          transform={kind !== 'transform' && parts.transform}
-        />
+        <PluginWebsiteLink website={plugin.meta.website} />
+        <RevokedPluginWarning entry={revoked} />
+
+        {description && (
+          <p className='text-muted-foreground line-clamp-2 text-sm leading-snug wrap-anywhere'>
+            {description}
+          </p>
+        )}
+
+        {kind === 'transform' && (
+          <dl className='min-w-0 space-y-1.5'>
+            <dt className={labelClass}>{t('When it runs')}</dt>
+            <dd className='flex min-w-0 flex-wrap gap-1'>
+              {stages.length > 0 ? (
+                stages.map((stage) => (
+                  <Badge
+                    key={stage}
+                    variant='outline'
+                    className='h-auto max-w-full font-normal wrap-anywhere whitespace-normal'
+                  >
+                    {t(REQUEST_PLUGIN_STAGE_LABELS[stage] ?? stage)}
+                  </Badge>
+                ))
+              ) : (
+                <span className={labelClass}>{t('Not declared')}</span>
+              )}
+            </dd>
+          </dl>
+        )}
+
+        {kind !== 'transform' && models.length > 0 && (
+          <dl className='min-w-0 space-y-1.5'>
+            <dt className={labelClass}>{t('Models')}</dt>
+            <dd className='flex min-w-0 flex-wrap gap-1'>
+              {models.slice(0, MAX_VISIBLE_MODELS).map((model) => (
+                <Badge
+                  key={model}
+                  variant='outline'
+                  className='max-w-full font-mono font-normal'
+                  title={model}
+                >
+                  <span className='min-w-0 truncate'>{model}</span>
+                </Badge>
+              ))}
+              {hiddenModels.length > 0 && (
+                <Badge
+                  variant='secondary'
+                  className='font-normal'
+                  title={hiddenModels.join(', ')}
+                >
+                  +{hiddenModels.length}
+                </Badge>
+              )}
+            </dd>
+          </dl>
+        )}
       </div>
 
-      {description ? (
-        <p className='text-muted-foreground line-clamp-2 text-xs'>
-          {description}
-        </p>
-      ) : null}
-
-      {kind === 'transform' ? (
-        <div className='space-y-1.5'>
-          <div className={labelClass}>{t('When it runs')}</div>
-          <div className='flex flex-wrap gap-1'>
-            {stages.length > 0 ? (
-              stages.map((stage) => (
-                <Badge key={stage} variant='outline' className='font-normal'>
-                  {t(REQUEST_PLUGIN_STAGE_LABELS[stage] ?? stage)}
-                </Badge>
-              ))
-            ) : (
-              <span className='text-muted-foreground text-xs'>
-                {t('Not declared')}
-              </span>
-            )}
-          </div>
+      <div className='border-border bg-muted/35 mt-auto flex min-w-0 flex-wrap items-end justify-between gap-x-3 gap-y-2 border-t px-3.5 py-2.5'>
+        <div className='min-w-0 space-y-1'>
+          <p className={labelClass}>{t('Runtime status')}</p>
+          {renderCell('runtime')}
         </div>
-      ) : null}
-
-      {/* Row 3: the bound models, named rather than counted */}
-      {kind !== 'transform' && models.length > 0 ? (
-        <div className='space-y-1.5'>
-          <div className={labelClass}>{t('Models')}</div>
-          <div className='flex flex-wrap gap-1'>
-            {models.slice(0, MAX_VISIBLE_MODELS).map((model) => (
-              <Badge
-                key={model}
-                variant='outline'
-                className='max-w-full font-mono font-normal'
-                title={model}
-              >
-                <span className='min-w-0 truncate'>{model}</span>
-              </Badge>
-            ))}
-            {hiddenModels.length > 0 ? (
-              <Badge
-                variant='secondary'
-                className='font-normal'
-                title={hiddenModels.join(', ')}
-              >
-                +{hiddenModels.length}
-              </Badge>
-            ) : null}
-          </div>
+        <div className='ms-auto flex min-w-0 flex-wrap items-center gap-2'>
+          <span className={labelClass}>{t('Enabled')}</span>
+          {renderCell('enabled')}
         </div>
-      ) : null}
-
-      {/* Footer: enabled toggle pinned to the card bottom */}
-      <div className='mt-auto flex items-center justify-between gap-2 border-t pt-2'>
-        <span className={labelClass}>{t('Enabled')}</span>
-        {renderCell('enabled')}
       </div>
     </div>
   )
 }
 
-/**
- * Memoized so each card only re-renders when its own react-table row reference
- * changes rather than on every parent table state update.
- */
 export const PluginCard = memo(PluginCardComponent)

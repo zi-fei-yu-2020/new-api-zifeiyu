@@ -168,7 +168,10 @@ export function MonitoringSettingsSection({
   }
 
   return (
-    <SettingsSection title={t('Model performance metrics')}>
+    <SettingsSection
+      title={t('Model performance metrics')}
+      className='max-w-5xl'
+    >
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)}>
           <SettingsPageFormActions
@@ -181,7 +184,7 @@ export function MonitoringSettingsSection({
             )}
           </p>
 
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-4'>
+          <div className='[&>[data-slot=form-item]:first-child]:border-border grid min-w-0 grid-cols-1 gap-4 @2xl/settings:grid-cols-2 @4xl/settings:grid-cols-3 [&>[data-slot=form-item]:first-child]:col-span-full [&>[data-slot=form-item]:first-child]:border-b [&>[data-slot=form-item]:first-child]:pb-4'>
             <FormField
               control={form.control}
               name='perf_metrics_setting.enabled'

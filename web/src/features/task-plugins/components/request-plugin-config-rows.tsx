@@ -54,17 +54,16 @@ type RequestPluginConfigRowsProps = {
 /** How wide a table column is: patterns and long text take the room left. */
 function columnWidth(field: ConfigField) {
   const kind = requestPluginFieldKind(field)
-  if (kind === 'boolean') return 'auto'
-  if (kind === 'enum') return '8.5rem'
-  if (kind === 'number') return '6.5rem'
+  if (kind === 'boolean' || kind === 'number') return 'minmax(0, 1fr)'
+  if (kind === 'enum') return 'minmax(0, 1.5fr)'
   if (
     field.format === 'regex' ||
     field.maxLength === undefined ||
     field.maxLength > 64
   ) {
-    return 'minmax(8rem, 2fr)'
+    return 'minmax(0, 2fr)'
   }
-  return 'minmax(6rem, 1fr)'
+  return 'minmax(0, 1fr)'
 }
 
 /**
@@ -89,10 +88,10 @@ export function RequestPluginConfigRows(props: RequestPluginConfigRowsProps) {
     props.field.maxItems !== undefined &&
     props.rows.length >= props.field.maxItems
   // Columns line up across the title row and every item row.
-  const gridStyle: CSSProperties | undefined = table
-    ? {
-        gridTemplateColumns: `${fields.map(([, field]) => columnWidth(field)).join(' ')} auto`,
-      }
+  const columns = table
+    ? ({
+        '--request-plugin-config-columns': `${fields.map(([, field]) => columnWidth(field)).join(' ')} auto`,
+      } as CSSProperties)
     : undefined
 
   const move = (index: number, offset: number) => {
@@ -110,7 +109,12 @@ export function RequestPluginConfigRows(props: RequestPluginConfigRowsProps) {
     const path = `${props.name}.${row.key}.${fieldName}`
     // A cell keeps its column even while its field is hidden.
     if (!requestPluginFieldVisible(field, properties, row.values)) {
-      return table ? <div key={fieldName} /> : null
+      return table ? (
+        <div
+          key={fieldName}
+          className='hidden @min-[34rem]/plugin-fields:block'
+        />
+      ) : null
     }
     return (
       <RequestPluginConfigField
@@ -140,7 +144,7 @@ export function RequestPluginConfigRows(props: RequestPluginConfigRowsProps) {
   const rowActions = (row: RequestPluginConfigRow, index: number) => {
     const rowName = `${itemTitle} ${index + 1}`
     return (
-      <div className='flex items-center'>
+      <div className='flex items-center justify-end'>
         <Button
           type='button'
           variant='ghost'
@@ -178,7 +182,9 @@ export function RequestPluginConfigRows(props: RequestPluginConfigRowsProps) {
   }
 
   return (
-    <FieldSet className={cn('gap-3', props.className)}>
+    <FieldSet
+      className={cn('@container/plugin-fields min-w-0 gap-3', props.className)}
+    >
       <div className='space-y-0.5'>
         <FieldLegend variant='label' className='mb-0'>
           {title}
@@ -189,44 +195,40 @@ export function RequestPluginConfigRows(props: RequestPluginConfigRowsProps) {
         <p className='text-muted-foreground text-sm'>{t('None added yet')}</p>
       )}
       {table && props.rows.length > 0 && (
-        <div className='overflow-x-auto'>
-          <div
-            className='grid min-w-max items-start gap-x-2 gap-y-2 sm:min-w-0'
-            style={gridStyle}
-          >
-            {fields.map(([fieldName, field]) => (
-              <div
-                key={fieldName}
-                aria-hidden='true'
-                className='text-muted-foreground flex items-center gap-1 text-xs whitespace-nowrap'
-              >
-                <span>
-                  {resolveLocalizedText(field.title, i18n.language) ||
-                    fieldName}
-                </span>
-                {required.has(fieldName) && (
-                  <span className='text-destructive'>*</span>
-                )}
-                <RequestPluginFieldHint
-                  text={resolveLocalizedText(field.description, i18n.language)}
-                />
-              </div>
-            ))}
-            <div />
-            {props.rows.map((row, index) => (
-              <div
-                key={row.key}
-                role='group'
-                aria-label={`${itemTitle} ${index + 1}`}
-                className='contents'
-              >
-                {fields.map(([fieldName, field]) =>
-                  renderField(row, fieldName, field)
-                )}
-                {rowActions(row, index)}
-              </div>
-            ))}
-          </div>
+        <div
+          className='grid min-w-0 grid-cols-1 gap-x-2 @min-[34rem]/plugin-fields:grid-cols-(--request-plugin-config-columns)'
+          style={columns}
+        >
+          {fields.map(([fieldName, field]) => (
+            <div
+              key={fieldName}
+              className='text-muted-foreground hidden min-w-0 items-center gap-1 pb-2 text-xs wrap-anywhere @min-[34rem]/plugin-fields:flex'
+            >
+              <span>
+                {resolveLocalizedText(field.title, i18n.language) || fieldName}
+              </span>
+              {required.has(fieldName) && (
+                <span className='text-destructive'>*</span>
+              )}
+              <RequestPluginFieldHint
+                text={resolveLocalizedText(field.description, i18n.language)}
+              />
+            </div>
+          ))}
+          <div className='hidden @min-[34rem]/plugin-fields:block' />
+          {props.rows.map((row, index) => (
+            <div
+              key={row.key}
+              role='group'
+              aria-label={`${itemTitle} ${index + 1}`}
+              className='border-border grid min-w-0 gap-2 border-t py-3 @min-[34rem]/plugin-fields:col-span-full @min-[34rem]/plugin-fields:grid-cols-subgrid @min-[34rem]/plugin-fields:items-start @min-[34rem]/plugin-fields:py-2'
+            >
+              {fields.map(([fieldName, field]) =>
+                renderField(row, fieldName, field)
+              )}
+              {rowActions(row, index)}
+            </div>
+          ))}
         </div>
       )}
       {!table && props.rows.length > 0 && (
@@ -235,15 +237,15 @@ export function RequestPluginConfigRows(props: RequestPluginConfigRowsProps) {
             <li
               key={row.key}
               aria-label={`${itemTitle} ${index + 1}`}
-              className='bg-muted/30 space-y-3 rounded-lg border p-3'
+              className='border-border min-w-0 space-y-3 border-t py-3'
             >
-              <div className='flex items-center justify-between gap-2'>
-                <span className='text-muted-foreground text-xs font-medium'>
+              <div className='flex min-w-0 flex-wrap items-center justify-between gap-2'>
+                <span className='text-muted-foreground min-w-0 text-xs font-medium wrap-anywhere'>
                   {`${itemTitle} ${index + 1}`}
                 </span>
                 {rowActions(row, index)}
               </div>
-              <div className='grid gap-3 sm:grid-cols-3'>
+              <div className='grid min-w-0 grid-cols-1 gap-3 @min-[34rem]/plugin-fields:grid-cols-3'>
                 {fields.map(([fieldName, field]) => {
                   if (
                     !requestPluginFieldVisible(field, properties, row.values)
@@ -264,7 +266,7 @@ export function RequestPluginConfigRows(props: RequestPluginConfigRowsProps) {
                   return (
                     <div
                       key={fieldName}
-                      className={cn('min-w-0', wide && 'sm:col-span-3')}
+                      className={cn('min-w-0', wide && 'col-span-full')}
                     >
                       {renderField(row, fieldName, field)}
                     </div>
@@ -280,7 +282,7 @@ export function RequestPluginConfigRows(props: RequestPluginConfigRowsProps) {
           type='button'
           variant='ghost'
           size='sm'
-          className='text-muted-foreground -ml-2'
+          className='text-primary h-auto min-h-8 max-w-full py-1.5 wrap-anywhere whitespace-normal'
           disabled={props.disabled || full}
           onClick={() =>
             props.onChange([

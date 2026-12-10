@@ -23,16 +23,21 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  Sparkles,
 } from 'lucide-react'
 import { useEffect, useState, useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { Dialog } from '@/components/dialog'
+import { StatusBadge } from '@/components/status-badge'
 import { Turnstile } from '@/components/turnstile'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
 import { IconBadge } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -228,17 +233,13 @@ export function CheckinCalendarCard({
   if (isLoading) {
     return (
       <Card data-card-hover='false' className='gap-0 overflow-hidden py-0'>
-        <div className='p-6'>
-          <div className='flex items-start justify-between gap-4'>
-            <div className='flex items-center gap-3'>
-              <Skeleton className='h-10 w-10 rounded-xl' />
-              <div className='space-y-2'>
-                <Skeleton className='h-5 w-32' />
-                <Skeleton className='h-3 w-56' />
-              </div>
-            </div>
-            <Skeleton className='h-9 w-28 rounded-md' />
+        <div className='flex min-w-0 flex-wrap items-center gap-3 p-4 sm:p-5'>
+          <Skeleton className='size-10 shrink-0 rounded-xl' />
+          <div className='grid min-w-0 flex-1 gap-2'>
+            <Skeleton className='h-5 w-32 max-w-full' />
+            <Skeleton className='h-3 w-56 max-w-full' />
           </div>
+          <Skeleton className='h-9 w-28 max-w-full rounded-md' />
         </div>
       </Card>
     )
@@ -283,96 +284,60 @@ export function CheckinCalendarCard({
         </div>
       </Dialog>
 
-      <Card data-card-hover='false' className='gap-0 overflow-hidden py-0'>
-        {/* Header */}
-        <div className='border-b p-4 sm:p-6'>
-          <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4'>
-            <button
-              type='button'
-              className='flex min-w-0 flex-1 items-start gap-3 rounded-lg text-left whitespace-normal outline-none'
-              onClick={() => setCollapsed((v) => !v)}
-            >
-              <IconBadge tone='neutral' size='lg' className='sm:size-11'>
-                <CalendarDays
-                  className='h-4 w-4 sm:h-5 sm:w-5'
-                  strokeWidth={2}
-                />
-              </IconBadge>
-              <div className='min-w-0 flex-1'>
-                <div className='flex flex-wrap items-center gap-1.5 sm:gap-2'>
-                  <h3 className='text-base font-semibold tracking-tight sm:text-lg'>
-                    {t('Daily Check-in')}
-                  </h3>
-                  {checkedToday && (
-                    <div className='inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 sm:gap-1.5 sm:px-2.5 sm:text-xs'>
-                      <Sparkles className='h-2.5 w-2.5 sm:h-3 sm:w-3' />
-                      {t('Checked in')}
-                    </div>
-                  )}
-                  <span className='text-muted-foreground inline-flex items-center'>
-                    {collapsed ? (
-                      <ChevronDown className='h-4 w-4' />
-                    ) : (
-                      <ChevronUp className='h-4 w-4' />
-                    )}
-                  </span>
-                </div>
-                <p className='text-muted-foreground mt-1 line-clamp-2 text-xs sm:text-sm'>
+      <Card
+        data-card-hover='false'
+        className='@container/checkin-calendar gap-0 py-0'
+      >
+        <Collapsible
+          open={!collapsed}
+          onOpenChange={(open) => setCollapsed(!open)}
+        >
+          <div className='bg-secondary/30 flex min-w-0 flex-col gap-3 p-3 sm:p-5 @lg/checkin-calendar:flex-row @lg/checkin-calendar:items-start @lg/checkin-calendar:justify-between'>
+            <div className='grid min-w-0 gap-1'>
+              <h2 className='min-w-0'>
+                <CollapsibleTrigger
+                  render={
+                    <Button
+                      variant='ghost'
+                      className='h-auto min-h-11 max-w-full justify-start gap-2 py-1.5 ps-1.5 text-start text-base font-semibold tracking-tight wrap-anywhere whitespace-normal'
+                    />
+                  }
+                >
+                  <IconBadge tone='neutral' size='sm'>
+                    <CalendarDays />
+                  </IconBadge>
+                  <span>{t('Daily Check-in')}</span>
+                  {collapsed ? <ChevronDown /> : <ChevronUp />}
+                </CollapsibleTrigger>
+              </h2>
+              <div className='text-muted-foreground flex min-w-0 flex-wrap items-center gap-2 px-1.5 text-xs wrap-anywhere sm:text-sm'>
+                {checkedToday && (
+                  <StatusBadge
+                    label={t('Checked in')}
+                    variant='success'
+                    copyable={false}
+                  />
+                )}
+                <p className='min-w-0'>
                   {checkedToday && todayAward !== undefined
                     ? `${t('Today')} +${formatQuotaWithCurrency(todayAward)}`
                     : t('Check in daily to receive random quota rewards')}
                 </p>
               </div>
-            </button>
+            </div>
             <Button
               onClick={() => doCheckin()}
               disabled={checkinLoading || checkedToday}
               size='sm'
-              className='w-full shrink-0 sm:w-auto'
+              className='h-auto min-h-11 w-full py-2 wrap-anywhere whitespace-normal @lg/checkin-calendar:w-auto @lg/checkin-calendar:max-w-[38%]'
             >
               {checkinButtonLabel}
             </Button>
           </div>
-        </div>
 
-        {!collapsed ? (
-          <>
-            {/* Stats */}
-            <div className='grid grid-cols-3 gap-px border-b'>
-              <div className='bg-card p-3 text-center sm:p-5'>
-                <div className='text-xl font-semibold tracking-tight tabular-nums sm:text-2xl'>
-                  {checkinData?.stats?.total_checkins || 0}
-                </div>
-                <div className='text-muted-foreground mt-0.5 text-[10px] font-medium sm:mt-1 sm:text-xs'>
-                  {t('Total check-ins')}
-                </div>
-              </div>
-              <div className='bg-card p-3 text-center sm:p-5'>
-                <div className='text-xl font-semibold tracking-tight tabular-nums sm:text-2xl'>
-                  {formatQuotaWithCurrency(monthlyQuota, { digitsLarge: 0 })}
-                </div>
-                <div className='text-muted-foreground mt-0.5 text-[10px] font-medium sm:mt-1 sm:text-xs'>
-                  {t('This month')}
-                </div>
-              </div>
-              <div className='bg-card p-3 text-center sm:p-5'>
-                <div className='text-xl font-semibold tracking-tight tabular-nums sm:text-2xl'>
-                  {formatQuotaWithCurrency(
-                    checkinData?.stats?.total_quota || 0,
-                    {
-                      digitsLarge: 0,
-                    }
-                  )}
-                </div>
-                <div className='text-muted-foreground mt-0.5 text-[10px] font-medium sm:mt-1 sm:text-xs'>
-                  {t('Total earned')}
-                </div>
-              </div>
-            </div>
-
-            {/* Calendar */}
-            <div className='p-4 sm:p-6'>
-              <div className='space-y-3 sm:space-y-4'>
+          <CollapsibleContent className='border-border border-t p-3 sm:p-5'>
+            <div className='grid min-w-0 items-start gap-4 @2xl/checkin-calendar:grid-cols-[minmax(0,1fr)_15rem] @2xl/checkin-calendar:gap-6'>
+              <div className='grid min-w-0 gap-3'>
                 {/* Month navigation */}
                 <div className='flex items-center justify-between'>
                   <h4 className='text-xs font-semibold sm:text-sm'>
@@ -380,17 +345,19 @@ export function CheckinCalendarCard({
                   </h4>
                   <div className='flex items-center gap-0.5 sm:gap-1'>
                     <Button
+                      aria-label={t('Previous')}
                       variant='ghost'
                       size='icon'
-                      className='h-7 w-7 sm:h-8 sm:w-8'
+                      className='size-11 sm:size-9'
                       onClick={handlePrevMonth}
                     >
                       <ChevronLeft className='h-3.5 w-3.5 sm:h-4 sm:w-4' />
                     </Button>
                     <Button
+                      aria-label={t('Next')}
                       variant='ghost'
                       size='icon'
-                      className='h-7 w-7 sm:h-8 sm:w-8'
+                      className='size-11 sm:size-9'
                       onClick={handleNextMonth}
                     >
                       <ChevronRight className='h-3.5 w-3.5 sm:h-4 sm:w-4' />
@@ -425,7 +392,8 @@ export function CheckinCalendarCard({
                     const dayButton = (
                       <Button
                         key={dateStr}
-                        variant={isToday ? 'default' : 'ghost'}
+                        variant={isToday ? 'secondary' : 'ghost'}
+                        aria-current={isToday ? 'date' : undefined}
                         disabled={!dayObj.isCurrentMonth}
                         className={cn(
                           'relative flex h-9 w-full flex-col items-center justify-center rounded-lg px-0 text-xs font-medium sm:h-10 sm:text-sm',
@@ -462,27 +430,47 @@ export function CheckinCalendarCard({
                     return dayButton
                   })}
                 </div>
-
-                {/* Footer hint */}
-                <div className='text-muted-foreground border-t pt-3 text-center text-[11px] sm:pt-4 sm:text-xs'>
-                  {t('You can only check in once per day')}
-                </div>
-
-                <div className='bg-muted/30 text-muted-foreground rounded-lg border p-3 text-xs'>
-                  <ul className='list-disc space-y-1 pl-5'>
-                    <li>
-                      {t('Check in daily to receive random quota rewards')}
-                    </li>
-                    <li>
-                      {t('Rewards will be added directly to your balance')}
-                    </li>
-                    <li>{t('Do not repeat check-in; only once per day')}</li>
-                  </ul>
+              </div>
+              <div className='border-border grid min-w-0 gap-3 border-t pt-3 text-sm @2xl/checkin-calendar:border-s @2xl/checkin-calendar:border-t-0 @2xl/checkin-calendar:ps-4 @2xl/checkin-calendar:pt-0'>
+                <dl className='divide-border divide-y'>
+                  <div className='flex flex-wrap justify-between gap-x-3 gap-y-1 py-2'>
+                    <dt className='text-muted-foreground min-w-0 wrap-anywhere'>
+                      {t('This month')}
+                    </dt>
+                    <dd className='min-w-0 font-semibold wrap-anywhere tabular-nums'>
+                      {formatQuotaWithCurrency(monthlyQuota, {
+                        digitsLarge: 0,
+                      })}
+                    </dd>
+                  </div>
+                  <div className='flex flex-wrap justify-between gap-x-3 gap-y-1 py-2'>
+                    <dt className='text-muted-foreground min-w-0 wrap-anywhere'>
+                      {t('Total earned')}
+                    </dt>
+                    <dd className='min-w-0 font-semibold wrap-anywhere tabular-nums'>
+                      {formatQuotaWithCurrency(
+                        checkinData?.stats?.total_quota || 0,
+                        { digitsLarge: 0 }
+                      )}
+                    </dd>
+                  </div>
+                  <div className='flex flex-wrap justify-between gap-x-3 gap-y-1 py-2'>
+                    <dt className='text-muted-foreground min-w-0 wrap-anywhere'>
+                      {t('Total check-ins')}
+                    </dt>
+                    <dd className='min-w-0 font-semibold wrap-anywhere tabular-nums'>
+                      {checkinData?.stats?.total_checkins || 0}
+                    </dd>
+                  </div>
+                </dl>
+                <div className='text-muted-foreground grid gap-1 text-xs leading-relaxed wrap-anywhere'>
+                  <p>{t('You can only check in once per day')}</p>
+                  <p>{t('Rewards will be added directly to your balance')}</p>
                 </div>
               </div>
             </div>
-          </>
-        ) : null}
+          </CollapsibleContent>
+        </Collapsible>
       </Card>
     </TooltipProvider>
   )

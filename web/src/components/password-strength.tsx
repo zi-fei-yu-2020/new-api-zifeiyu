@@ -99,7 +99,7 @@ function PasswordRuleItem(props: PasswordRuleItemProps) {
       <span
         aria-hidden='true'
         className={cn(
-          'grid size-3.5 shrink-0 place-items-center rounded-none border transition-colors',
+          'grid size-3.5 shrink-0 place-items-center rounded-full border transition-colors',
           rule.met
             ? 'border-foreground bg-foreground text-background'
             : 'border-border'
@@ -231,12 +231,12 @@ export function PasswordStrength(props: PasswordStrengthProps) {
         {STRENGTH_SEGMENTS.map((segment) => (
           <div
             key={segment}
-            className='bg-muted relative h-1.5 overflow-hidden rounded-none'
+            className='bg-muted relative h-1.5 overflow-hidden rounded-full'
           >
             <motion.span
               aria-hidden='true'
               className={cn(
-                'absolute inset-0 origin-left rounded-none',
+                'absolute inset-0 origin-left rounded-full',
                 tone.bar
               )}
               initial={false}

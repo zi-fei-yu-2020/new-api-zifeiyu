@@ -34,7 +34,7 @@ import { useAuthStore } from '@/stores/auth-store'
 
 import { useModels } from './models-provider'
 
-export function ModelsPrimaryButtons() {
+export function ModelsPrimaryButtons(props: { compact?: boolean }) {
   const { t } = useTranslation()
   const { setOpen, setCurrentRow } = useModels()
   const canPrice = useCanEditModelPricing()
@@ -62,26 +62,30 @@ export function ModelsPrimaryButtons() {
 
   return (
     <div className='flex flex-wrap items-center gap-2'>
-      <Button onClick={handleSync} variant='outline' size='sm'>
-        {t('Sync metadata')}
-      </Button>
-      {canPrice && (
-        <Button
-          onClick={() => setOpen('price-sync')}
-          variant='outline'
-          size='sm'
-        >
-          {t('Sync pricing')}
-        </Button>
-      )}
-      {isRoot && (
-        <Button
-          onClick={() => setOpen('model-square-order')}
-          variant='outline'
-          size='sm'
-        >
-          {t('Model square order')}
-        </Button>
+      {!props.compact && (
+        <>
+          <Button onClick={handleSync} variant='outline' size='sm'>
+            {t('Sync metadata')}
+          </Button>
+          {canPrice && (
+            <Button
+              onClick={() => setOpen('price-sync')}
+              variant='outline'
+              size='sm'
+            >
+              {t('Sync pricing')}
+            </Button>
+          )}
+          {isRoot && (
+            <Button
+              onClick={() => setOpen('model-square-order')}
+              variant='outline'
+              size='sm'
+            >
+              {t('Model square order')}
+            </Button>
+          )}
+        </>
       )}
       {/* Create Model */}
       <Button onClick={handleCreateModel} size='sm'>
@@ -98,7 +102,37 @@ export function ModelsPrimaryButtons() {
         >
           <MoreHorizontal className='h-4 w-4' />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align='end' className='w-56'>
+        <DropdownMenuContent
+          align='end'
+          className='w-60 max-w-[calc(100dvw-1.5rem)]'
+        >
+          {props.compact && (
+            <>
+              <DropdownMenuItem
+                onClick={handleSync}
+                className='whitespace-normal'
+              >
+                {t('Sync metadata')}
+              </DropdownMenuItem>
+              {canPrice && (
+                <DropdownMenuItem
+                  onClick={() => setOpen('price-sync')}
+                  className='whitespace-normal'
+                >
+                  {t('Sync pricing')}
+                </DropdownMenuItem>
+              )}
+              {isRoot && (
+                <DropdownMenuItem
+                  onClick={() => setOpen('model-square-order')}
+                  className='whitespace-normal'
+                >
+                  {t('Model square order')}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
+            </>
+          )}
           <DropdownMenuItem onClick={handleMissingModels}>
             {t('Missing Models')}
             <DropdownMenuShortcut>

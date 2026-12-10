@@ -43,6 +43,7 @@ import { useTranslation } from 'react-i18next'
 
 import { MultiSelect } from '@/components/multi-select'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import {
   Empty,
   EmptyDescription,
@@ -59,6 +60,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { getFlowQuotaDates } from '@/features/dashboard/api'
+import { useDashboardChartTheme } from '@/features/dashboard/hooks/use-dashboard-chart-theme'
 import {
   buildDashboardFlowData,
   buildFlowSankeySpec,
@@ -85,14 +87,13 @@ import type {
 import { formatQuota } from '@/lib/format'
 import { ROLE } from '@/lib/roles'
 import { requireServerSuccess } from '@/lib/server-error-message'
-import { useThemeColor } from '@/lib/theme-color'
 import { computeTimeRange } from '@/lib/time'
-import { useChartTheme } from '@/lib/use-chart-theme'
 import { cn } from '@/lib/utils'
 import { VCHART_OPTION } from '@/lib/vchart'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { FlowNodeFilterControl } from './flow-node-filter'
+import { FlowPathRanking } from './flow-path-ranking'
 
 interface FlowChartsProps {
   filters?: DashboardFilters
@@ -254,8 +255,8 @@ function formatFlowMetricNumber(value: number): string {
 
 export function FlowCharts(props: FlowChartsProps) {
   const { t } = useTranslation()
-  const { themeReady } = useChartTheme()
-  const textColor = useThemeColor('--foreground')
+  const { chartTheme, palette, textColor, borderColor, themeReady } =
+    useDashboardChartTheme()
   const chartInstanceRef = useRef<IVChart | null>(null)
   const user = useAuthStore((state) => state.auth.user)
   const isRoot = Boolean(user?.role && user.role >= ROLE.SUPER_ADMIN)
@@ -354,6 +355,7 @@ export function FlowCharts(props: FlowChartsProps) {
         activeNode: activeFlowNode,
         activeLink: activeFlowLink,
         visibleStages,
+        colorPalette: palette,
         topNodeLimit,
         overflowMode,
         maskSensitive,
@@ -366,6 +368,7 @@ export function FlowCharts(props: FlowChartsProps) {
       isLoading,
       metric,
       overflowMode,
+      palette,
       activeFlowNode,
       activeFlowLink,
       selectedNodes,
@@ -394,6 +397,20 @@ export function FlowCharts(props: FlowChartsProps) {
     [flowData.filterOptions.nodes]
   )
   const metricLabel = t(FLOW_METRIC_LABEL_KEYS[metric])
+  const targetStage = visibleStages.at(-1)
+  const sourceStage = visibleStages.at(-2)
+  const leadingPaths = useMemo(() => {
+    // Use the rendered links so the list respects visibility, limits and label masking.
+    const terminalNodes = new Set(
+      flowData.flow.nodes
+        .filter((node) => node.kind === targetStage)
+        .map((node) => node.id)
+    )
+    return flowData.flow.links
+      .filter((link) => terminalNodes.has(link.target) && link.value > 0)
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 6)
+  }, [flowData.flow, targetStage])
   const formatNodeMetricValue = useCallback(
     (value: number) =>
       metric === 'quota' ? formatQuota(value) : formatFlowMetricNumber(value),
@@ -425,34 +442,40 @@ export function FlowCharts(props: FlowChartsProps) {
   // Clicking a node only drives the highlight: keep every node/link on screen
   // but emphasize the full paths through the clicked node and dim the rest.
   // Clicking the active node again, or clicking empty space, clears it.
-  const handleChartPointerDown = useCallback((event: FlowChartPointerEvent) => {
-    const datum = flowChartEventDatum(event)
-    const filter = flowNodeFilterFromSankeyDatum(datum)
-    if (filter) {
-      setActiveFlowLink(undefined)
-      setActiveFlowNode((prev) =>
-        isSameFlowNodeFilter(prev, filter) ? undefined : filter
-      )
-      return
-    }
-
-    const source = flowSankeyDatumValue(datum, 'source')
-    const target = flowSankeyDatumValue(datum, 'target')
-    if (typeof source === 'string' && typeof target === 'string') {
-      setActiveFlowNode(undefined)
-      setActiveFlowLink((prev) =>
-        prev && prev.source === source && prev.target === target
-          ? undefined
-          : { source, target }
-      )
-      return
-    }
-
+  const toggleActiveFlowLink = useCallback((link: FlowLinkSelection) => {
     setActiveFlowNode(undefined)
-    setActiveFlowLink(undefined)
-    chartInstanceRef.current?.clearState('selected')
-    chartInstanceRef.current?.clearState('blur')
+    setActiveFlowLink((prev) =>
+      prev?.source === link.source && prev.target === link.target
+        ? undefined
+        : link
+    )
   }, [])
+  const handleChartPointerDown = useCallback(
+    (event: FlowChartPointerEvent) => {
+      const datum = flowChartEventDatum(event)
+      const filter = flowNodeFilterFromSankeyDatum(datum)
+      if (filter) {
+        setActiveFlowLink(undefined)
+        setActiveFlowNode((prev) =>
+          isSameFlowNodeFilter(prev, filter) ? undefined : filter
+        )
+        return
+      }
+
+      const source = flowSankeyDatumValue(datum, 'source')
+      const target = flowSankeyDatumValue(datum, 'target')
+      if (typeof source === 'string' && typeof target === 'string') {
+        toggleActiveFlowLink({ source, target })
+        return
+      }
+
+      setActiveFlowNode(undefined)
+      setActiveFlowLink(undefined)
+      chartInstanceRef.current?.clearState('selected')
+      chartInstanceRef.current?.clearState('blur')
+    },
+    [toggleActiveFlowLink]
+  )
   const chartTitle = t('Flow')
   const flowSpec = useMemo(
     () =>
@@ -466,9 +489,10 @@ export function FlowCharts(props: FlowChartsProps) {
           requests: t('Requests'),
           share: t('Share'),
         },
-        textColor
+        textColor,
+        borderColor
       ),
-    [chartTitle, flowData.flow, t, textColor]
+    [borderColor, chartTitle, flowData.flow, t, textColor]
   )
   const chartKey = [
     metric,
@@ -500,7 +524,7 @@ export function FlowCharts(props: FlowChartsProps) {
       key={`flow-${chartKey}`}
       spec={{
         ...flowSpec,
-        theme: 'light',
+        theme: chartTheme,
         background: 'transparent',
       }}
       option={VCHART_OPTION}
@@ -511,7 +535,7 @@ export function FlowCharts(props: FlowChartsProps) {
     />
   )
   if (displayState === 'loading') {
-    chartContent = <Skeleton className='h-full w-full rounded-none' />
+    chartContent = <Skeleton className='h-full w-full rounded-md' />
   } else if (displayState === 'error') {
     chartContent = (
       <div className='flex h-full items-center justify-center p-4'>
@@ -524,7 +548,7 @@ export function FlowCharts(props: FlowChartsProps) {
     )
   } else if (displayState === 'empty') {
     chartContent = (
-      <Empty className='h-full rounded-none border-0 py-12'>
+      <Empty className='h-full rounded-md border-0 py-12'>
         <EmptyHeader>
           <EmptyMedia variant='icon'>
             <Route />
@@ -537,12 +561,12 @@ export function FlowCharts(props: FlowChartsProps) {
   }
 
   return (
-    <div className='flex flex-col gap-3'>
-      <div className='flex flex-col gap-2 xl:flex-row xl:items-end xl:justify-between'>
-        <div className='flex min-w-0 flex-wrap items-end gap-2'>
+    <div className='border-border bg-card @container/flow min-w-0 overflow-hidden rounded-xl border'>
+      <div className='border-border flex min-w-0 flex-col gap-2 border-b px-3 py-3 sm:px-5 xl:flex-row xl:items-end xl:justify-between'>
+        <div className='flex min-w-0 flex-wrap items-end gap-x-3 gap-y-2.5'>
           <div className='flex min-w-0 flex-col gap-1.5'>
             <div className='flex items-center gap-1.5'>
-              <span className='font-mono text-xs font-medium tracking-wide text-neutral-500 uppercase'>
+              <span className='text-muted-foreground text-xs font-medium'>
                 {t('Flow width metric')}
               </span>
               <TooltipProvider>
@@ -551,14 +575,14 @@ export function FlowCharts(props: FlowChartsProps) {
                     render={
                       <button
                         type='button'
-                        className='flex size-5 shrink-0 items-center justify-center rounded-none text-neutral-500 hover:text-black'
+                        className='text-muted-foreground hover:text-foreground flex size-5 shrink-0 items-center justify-center rounded-md'
                         aria-label={t('Flow width metric')}
                       />
                     }
                   >
                     <Info className='size-3.5' />
                   </TooltipTrigger>
-                  <TooltipContent className='max-w-[14rem] rounded-none border border-black bg-black font-mono text-xs text-white'>
+                  <TooltipContent className='max-w-[14rem]'>
                     {t('Choose how flow widths are calculated.')}
                   </TooltipContent>
                 </Tooltip>
@@ -567,11 +591,11 @@ export function FlowCharts(props: FlowChartsProps) {
             <Tabs
               value={metric}
               onValueChange={(value) => setMetric(value as FlowMetric)}
-              className='shrink-0'
+              className='max-w-full min-w-0'
             >
               <TabsList
                 aria-label={t('Flow width metric')}
-                className='shrink-0 rounded-none border border-black bg-white p-0.5'
+                className='max-w-full flex-wrap'
               >
                 {FLOW_METRIC_OPTIONS.map((option) => {
                   const Icon = option.icon
@@ -579,7 +603,7 @@ export function FlowCharts(props: FlowChartsProps) {
                     <TabsTrigger
                       key={option.value}
                       value={option.value}
-                      className='gap-1.5 px-2.5 text-xs'
+                      className='max-w-full min-w-0 gap-1.5 px-2.5 text-xs wrap-anywhere whitespace-normal'
                     >
                       <Icon data-icon='inline-start' aria-hidden='true' />
                       {t(option.labelKey)}
@@ -591,23 +615,23 @@ export function FlowCharts(props: FlowChartsProps) {
           </div>
 
           <div className='flex min-w-0 flex-col gap-1.5'>
-            <span className='font-mono text-xs font-medium tracking-wide text-neutral-500 uppercase'>
+            <span className='text-muted-foreground text-xs font-medium'>
               {t('Display limit')}
             </span>
             <Tabs
               value={String(topNodeLimit)}
               onValueChange={(value) => setTopNodeLimit(Number(value))}
-              className='shrink-0'
+              className='max-w-full min-w-0'
             >
               <TabsList
                 aria-label={t('Display limit')}
-                className='shrink-0 rounded-none border border-black bg-white p-0.5'
+                className='max-w-full flex-wrap'
               >
                 {FLOW_TOP_LIMIT_OPTIONS.map((limit) => (
                   <TabsTrigger
                     key={limit}
                     value={String(limit)}
-                    className='px-2.5 text-xs'
+                    className='max-w-full min-w-0 px-2.5 text-xs wrap-anywhere whitespace-normal'
                   >
                     {t('Top {{count}}', { count: limit })}
                   </TabsTrigger>
@@ -617,7 +641,7 @@ export function FlowCharts(props: FlowChartsProps) {
           </div>
 
           <div className='flex min-w-0 flex-col gap-1.5'>
-            <span className='font-mono text-xs font-medium tracking-wide text-neutral-500 uppercase'>
+            <span className='text-muted-foreground text-xs font-medium'>
               {t('Overflow items')}
             </span>
             <Tabs
@@ -625,17 +649,17 @@ export function FlowCharts(props: FlowChartsProps) {
               onValueChange={(value) =>
                 setOverflowMode(value as FlowOverflowMode)
               }
-              className='shrink-0'
+              className='max-w-full min-w-0'
             >
               <TabsList
                 aria-label={t('Overflow items')}
-                className='shrink-0 rounded-none border border-black bg-white p-0.5'
+                className='max-w-full flex-wrap'
               >
                 {FLOW_OVERFLOW_MODE_OPTIONS.map((option) => (
                   <TabsTrigger
                     key={option.value}
                     value={option.value}
-                    className='px-2.5 text-xs'
+                    className='max-w-full min-w-0 px-2.5 text-xs wrap-anywhere whitespace-normal'
                   >
                     {t(option.labelKey)}
                   </TabsTrigger>
@@ -657,53 +681,55 @@ export function FlowCharts(props: FlowChartsProps) {
           />
         </div>
 
-        <div className='flex min-w-0 items-center gap-2 xl:justify-end'>
-          {isAdmin && (
-            <div className='flex min-w-0 flex-col gap-2 sm:flex-row xl:w-[min(24rem,34vw)]'>
-              <MultiSelect
-                options={userFilterOptions}
-                selected={selectedUsers}
-                onChange={setSelectedUsers}
-                placeholder={t('All users')}
-                emptyText={t('No users')}
-                maxVisibleChips={2}
-                renderSelectedSummary={(values) =>
-                  compactFlowSelectionLabel(values.length)
-                }
-              />
-            </div>
-          )}
-          {isLoading && (
-            <Loader2 className='text-muted-foreground size-4 animate-spin' />
-          )}
-        </div>
+        {(isAdmin || isLoading) && (
+          <div className='flex min-w-0 items-center gap-2 xl:justify-end'>
+            {isAdmin && (
+              <div className='flex min-w-0 flex-col gap-2 sm:flex-row xl:w-[min(24rem,34vw)]'>
+                <MultiSelect
+                  options={userFilterOptions}
+                  selected={selectedUsers}
+                  onChange={setSelectedUsers}
+                  placeholder={t('All users')}
+                  emptyText={t('No users')}
+                  maxVisibleChips={2}
+                  renderSelectedSummary={(values) =>
+                    compactFlowSelectionLabel(values.length)
+                  }
+                />
+              </div>
+            )}
+            {isLoading && (
+              <Loader2 className='text-muted-foreground size-4 animate-spin' />
+            )}
+          </div>
+        )}
       </div>
 
-      <div className='overflow-hidden rounded-none border border-black bg-white'>
-        <div className='flex w-full flex-col gap-2 border-b border-black bg-white px-3 py-2 sm:px-5 sm:py-3 lg:flex-row lg:items-center lg:justify-between'>
+      <div className='min-w-0'>
+        <div className='border-border bg-card flex w-full flex-col gap-2 border-b px-3 py-2 sm:px-5 sm:py-3 lg:flex-row lg:items-center lg:justify-between'>
           <div className='flex min-w-0 items-center gap-2'>
-            <div className='flex size-7 shrink-0 items-center justify-center rounded-none border border-black/25 bg-white text-black [&>svg]:size-3.5'>
+            <div className='text-primary flex size-7 shrink-0 items-center justify-center [&>svg]:size-4'>
               <GitBranch />
             </div>
-            <div className='font-mono text-sm font-bold tracking-wider text-black uppercase'>
+            <div className='text-foreground text-sm font-semibold'>
               {chartTitle}
             </div>
           </div>
           <TooltipProvider>
-            <div className='flex min-w-0 items-center gap-1 overflow-x-auto pb-1 lg:justify-end lg:pb-0'>
+            <div className='flex max-w-full min-w-0 flex-wrap items-center gap-1 lg:justify-end'>
               <Tooltip>
                 <TooltipTrigger
                   render={
                     <button
                       type='button'
-                      className='flex size-6 shrink-0 items-center justify-center rounded-none text-neutral-500 hover:text-black'
+                      className='text-muted-foreground hover:text-foreground flex size-6 shrink-0 items-center justify-center rounded-md'
                       aria-label={t('Show or hide flow columns')}
                     />
                   }
                 >
                   <Info className='size-3.5' />
                 </TooltipTrigger>
-                <TooltipContent className='max-w-[16rem] rounded-none border border-black bg-black font-mono text-xs text-white'>
+                <TooltipContent className='max-w-[16rem]'>
                   {t('Click a stage to show or hide that column')}
                 </TooltipContent>
               </Tooltip>
@@ -713,33 +739,29 @@ export function FlowCharts(props: FlowChartsProps) {
                 return (
                   <Fragment key={stage}>
                     {index > 0 && (
-                      <ChevronRight className='size-4 shrink-0 stroke-[2.5] text-black/50' />
+                      <ChevronRight className='text-foreground/50 size-4 shrink-0 stroke-[2.5]' />
                     )}
                     <Tooltip>
                       <TooltipTrigger
                         render={
-                          <button
+                          <Button
                             type='button'
+                            variant={visible ? 'secondary' : 'outline'}
+                            size='sm'
                             onClick={() => toggleStage(stage)}
                             aria-pressed={visible}
                             aria-label={t(meta.labelKey)}
                             className={cn(
-                              'inline-flex shrink-0 items-center gap-1.5 h-8 px-3 rounded-none border text-xs sm:text-sm font-sans font-semibold tracking-tight transition-none cursor-pointer',
-                              visible
-                                ? 'border-2 border-black bg-black text-white hover:bg-neutral-800'
-                                : 'border-2 border-dashed border-neutral-400 bg-neutral-100 text-neutral-600 hover:border-black hover:bg-white hover:text-black'
+                              'h-8 min-w-0 gap-1.5 px-2 whitespace-normal',
+                              !visible && 'text-muted-foreground border-dashed'
                             )}
                           />
                         }
                       >
-                        {!visible && (
-                          <EyeOff className='size-3.5 shrink-0 text-neutral-500' />
-                        )}
+                        {!visible && <EyeOff className='size-3.5 shrink-0' />}
                         <span>{t(meta.labelKey)}</span>
                       </TooltipTrigger>
-                      <TooltipContent className='rounded-none border border-black bg-black font-mono text-xs text-white'>
-                        {t(meta.descKey)}
-                      </TooltipContent>
+                      <TooltipContent>{t(meta.descKey)}</TooltipContent>
                     </Tooltip>
                   </Fragment>
                 )
@@ -747,8 +769,43 @@ export function FlowCharts(props: FlowChartsProps) {
             </div>
           </TooltipProvider>
         </div>
-        <div className='h-[560px] p-1.5 sm:h-[680px] sm:p-2 2xl:h-[760px]'>
-          {chartContent}
+        <div
+          className={cn(
+            'grid min-w-0',
+            leadingPaths.length > 0 &&
+              '@5xl/flow:grid-cols-[minmax(0,1fr)_minmax(17rem,0.36fr)]'
+          )}
+        >
+          <div
+            role={displayState === 'chart' ? 'region' : undefined}
+            aria-label={displayState === 'chart' ? chartTitle : undefined}
+            tabIndex={displayState === 'chart' ? 0 : undefined}
+            className='focus-visible:outline-ring min-w-0 overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2'
+          >
+            <div
+              className={cn(
+                'h-[320px] p-2 sm:h-[570px] sm:p-3 2xl:h-[680px]',
+                displayState === 'chart' && 'min-w-[36rem]'
+              )}
+            >
+              {chartContent}
+            </div>
+          </div>
+          {sourceStage &&
+            targetStage &&
+            !isLoading &&
+            !isError &&
+            leadingPaths.length > 0 && (
+              <FlowPathRanking
+                paths={leadingPaths}
+                sourceLabel={t(FLOW_STAGE_LABEL_KEYS[sourceStage])}
+                targetLabel={t(FLOW_STAGE_LABEL_KEYS[targetStage])}
+                metricLabel={metricLabel}
+                activeLink={activeFlowLink}
+                formatValue={formatNodeMetricValue}
+                onSelect={toggleActiveFlowLink}
+              />
+            )}
         </div>
       </div>
     </div>

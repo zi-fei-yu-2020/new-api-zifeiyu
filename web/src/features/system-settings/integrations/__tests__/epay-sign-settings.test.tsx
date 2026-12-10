@@ -55,7 +55,10 @@ const defaults: PaymentValues = {
   CreemProducts: '[]',
 }
 
-function PaymentFixture(props: { values: PaymentValues }) {
+function PaymentFixture(props: {
+  values: PaymentValues
+  complianceConfirmed?: boolean
+}) {
   const [actions, setActions] = useState<HTMLDivElement | null>(null)
   return (
     <SettingsPageProvider actionsContainer={actions}>
@@ -86,7 +89,7 @@ function PaymentFixture(props: { values: PaymentValues }) {
           WaffoPancakeReturnURL: '',
         }}
         complianceDefaults={{
-          confirmed: true,
+          confirmed: props.complianceConfirmed ?? true,
           termsVersion: 'v1',
           confirmedAt: 1,
           confirmedBy: 1,
@@ -106,11 +109,38 @@ async function openEpayTab(values: Partial<PaymentValues> = {}) {
     </QueryClientProvider>
   )
   const user = userEvent.setup()
-  await user.click(screen.getByRole('tab', { name: 'Epay' }))
+  screen.getByRole('tab', { name: 'General' }).focus()
+  await user.keyboard('{ArrowRight}{Enter}')
+  expect(screen.getByRole('tab', { name: 'Epay' })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
   return user
 }
 
 afterEach(() => vi.restoreAllMocks())
+
+it('keeps confirmation reachable from the compliance notice before payment setup', async () => {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  })
+  render(
+    <QueryClientProvider client={client}>
+      <PaymentFixture values={defaults} complianceConfirmed={false} />
+    </QueryClientProvider>
+  )
+  const user = userEvent.setup()
+  const confirm = screen.getByRole('button', { name: 'Confirm compliance' })
+  confirm.focus()
+  await user.keyboard('{Enter}')
+
+  expect(
+    await screen.findByRole('alertdialog', { name: 'Confirm compliance terms' })
+  ).toBeVisible()
+  expect(
+    screen.getByRole('button', { name: 'Confirm and enable' })
+  ).toBeDisabled()
+})
 
 describe('Epay signature type', () => {
   it('shows only the MD5 secret by default and only the RSA keys after choosing RSA', async () => {

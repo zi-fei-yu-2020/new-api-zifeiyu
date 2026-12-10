@@ -181,10 +181,14 @@ it('opens global affinity settings and the complete rules table without switchin
 it('session rules sit between the session defaults and the retry budget', async () => {
   show()
   const table = await screen.findByRole('table')
-  const defaults = screen.getByRole('switch', {
+  const defaultsPanel = screen.getByRole('region', { name: 'Session defaults' })
+  const retryPanel = screen.getByRole('region', { name: 'Retry budget' })
+  const defaults = within(defaultsPanel).getByRole('switch', {
     name: 'Enable session affinity',
   })
-  const retries = screen.getByRole('spinbutton', { name: 'Maximum retries' })
+  const retries = within(retryPanel).getByRole('spinbutton', {
+    name: 'Maximum retries',
+  })
   const follows = (first: Element, second: Element) =>
     Boolean(
       first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING
@@ -203,6 +207,11 @@ it('editing a rule and retries saves one draft without dropping transforms or ex
   fireEvent.change(retries, { target: { value: '5' } })
   await userEvent.click(screen.getByRole('button', { name: 'Edit Rule' }))
   const dialog = screen.getByRole('dialog')
+  expect(
+    within(
+      within(dialog).getByRole('region', { name: 'Key Sources' })
+    ).getByRole('button', { name: 'Add' })
+  ).toBeEnabled()
   const behavior = within(dialog).getByRole('combobox', {
     name: 'Session behavior',
   })

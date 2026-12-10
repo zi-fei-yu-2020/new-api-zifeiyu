@@ -51,7 +51,8 @@ function formItemOf(control: HTMLElement) {
 describe('channel health layout', () => {
   it('nests only the test mode and interval under the scheduled channel tests switch', () => {
     show()
-    const options = screen.getByRole('group', {
+    const checks = screen.getByRole('region', { name: 'Channel health checks' })
+    const options = within(checks).getByRole('group', {
       name: 'Scheduled test options',
     })
     expect(within(options).getByRole('combobox')).toBeVisible()
@@ -84,16 +85,19 @@ describe('channel health layout', () => {
 
   it('lays out the auto-disable switch, inputs and keyword list in one shared grid', () => {
     show()
+    const rules = within(
+      screen.getByRole('region', { name: 'Auto-disable rules' })
+    )
     const grid = formItemOf(
-      screen.getByRole('switch', { name: 'Disable on failure' })
+      rules.getByRole('switch', { name: 'Disable on failure' })
     )?.parentElement
     expect(grid).toHaveAttribute('data-settings-form-span', 'full')
     for (const control of [
-      screen.getByRole('spinbutton', {
+      rules.getByRole('spinbutton', {
         name: 'Health check timeout threshold (seconds)',
       }),
-      screen.getByRole('textbox', { name: 'Auto-disable status codes' }),
-      screen.getByRole('textbox', { name: 'Failure keywords' }),
+      rules.getByRole('textbox', { name: 'Auto-disable status codes' }),
+      rules.getByRole('textbox', { name: 'Failure keywords' }),
     ]) {
       expect(formItemOf(control)?.parentElement).toBe(grid)
     }

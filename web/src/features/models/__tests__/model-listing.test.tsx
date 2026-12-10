@@ -60,7 +60,7 @@ import {
 import { ModelsDialogs } from '../components/models-dialogs'
 import { ModelsProvider } from '../components/models-provider'
 import { ModelsTable } from '../components/models-table'
-import type { Model } from '../types'
+import type { Model, Vendor } from '../types'
 
 const metadata: Model = {
   id: 7,
@@ -120,6 +120,8 @@ async function renderList(
   ],
   options: {
     pricing?: ModelPricingEntry[] | Promise<ModelPricingConfig>
+    vendors?: Vendor[]
+    vendorCounts?: Record<string, number>
     waitForPricing?: boolean
     initialUrl?: string
     total?: number
@@ -131,12 +133,19 @@ async function renderList(
       return {
         data: {
           success: true,
-          data: { items, total: options.total ?? items.length },
+          data: {
+            items,
+            total: options.total ?? items.length,
+            vendor_counts: options.vendorCounts,
+          },
         },
       }
     }
     if (url === '/api/models/7') {
       return { data: { success: true, data: metadata } }
+    }
+    if (url === '/api/vendors/') {
+      return { data: { success: true, data: { items: options.vendors ?? [] } } }
     }
     if (url === '/api/option/model_pricing') {
       return {
@@ -381,6 +390,62 @@ it('keeps prices and channel explanations readable in the mobile card and detail
       'No channel is configured. This model will not appear in the model square.'
     )
   ).toBeVisible()
+})
+
+it('keeps mobile catalog results and the applied vendor when collapsing the filters', async () => {
+  const originalMatchMedia = window.matchMedia
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    ...originalMatchMedia(query),
+    matches: query === '(max-width: 640px)',
+  }))
+  const vendor = {
+    id: 3,
+    name: 'Provider for research models',
+    status: 1,
+    created_time: 1,
+    updated_time: 2,
+  }
+  const { get } = await renderList(
+    [
+      {
+        ...metadata,
+        model_name: 'provider/research-',
+        vendor_id: vendor.id,
+        name_rule: 1,
+        matched_count: 4,
+      },
+    ],
+    {
+      vendors: [vendor],
+      vendorCounts: { all: 4, [vendor.id]: 4 },
+      initialUrl: '/models/metadata?vendor=%5B%223%22%5D',
+    }
+  )
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button', { name: 'Collapse' }))
+  expect(
+    screen.getByRole('button', { name: 'provider/research-' })
+  ).toBeVisible()
+  expect(screen.getByText('Prefix · 4')).toBeVisible()
+  expect(screen.getByText('Per matched model')).toBeVisible()
+  expect(
+    screen.queryByRole('textbox', { name: 'Filter by model name...' })
+  ).toBeNull()
+
+  await user.click(screen.getByRole('button', { name: 'Expand' }))
+  const vendorFilter = screen.getByRole('button', {
+    name: /Vendor.*Provider for research models/,
+  })
+  expect(vendorFilter).toBeVisible()
+  await user.click(vendorFilter)
+  const option = await screen.findByRole('option', {
+    name: /Provider for research models\s*4/,
+  })
+  expect(within(option).getByText('Provider for research models')).toBeVisible()
+  expect(within(option).getByText('4')).toBeVisible()
+  expect(get).toHaveBeenCalledWith('/api/models/search', {
+    params: expect.objectContaining({ vendor: '3' }),
+  })
 })
 
 it('uses backend square states for success, warning, hidden, and partial rows including models without metadata', async () => {

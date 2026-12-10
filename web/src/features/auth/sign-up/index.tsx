@@ -33,22 +33,21 @@ export function SignUp() {
 
   return (
     <AuthLayout>
-      <div className='w-full space-y-8'>
-        <div className='border-b-4 border-black pb-7'>
-          <div className='mm-label mb-4'>Register</div>
-          <h2 className='mm-display text-4xl uppercase sm:text-5xl'>
+      <div className='grid min-w-0 gap-5 sm:gap-6'>
+        <div className='grid gap-2'>
+          <h1 className='text-3xl leading-tight font-semibold tracking-tight text-balance wrap-anywhere sm:text-4xl'>
             {t('Create Account')}
-          </h2>
-          <p className='mt-4 max-w-md text-sm leading-relaxed text-neutral-600 sm:text-base'>
+          </h1>
+          <p className='text-muted-foreground max-w-md text-sm leading-relaxed wrap-anywhere sm:text-base'>
             {t('Sign up to start using {{siteName}}', {
               siteName: systemName,
             })}
           </p>
-          <p className='mt-5 text-sm text-neutral-600'>
+          <p className='text-muted-foreground mt-1 text-sm'>
             {t('Already have an account?')}{' '}
             <Link
               to='/sign-in'
-              className='font-semibold text-black underline decoration-2 underline-offset-4'
+              className='text-foreground decoration-primary font-semibold underline decoration-2 underline-offset-4'
             >
               {t('Sign in')}
             </Link>

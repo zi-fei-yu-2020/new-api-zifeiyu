@@ -52,9 +52,9 @@ export function AdminStep({ form, rootInitialized }: AdminStepProps) {
 
   if (rootInitialized) {
     return (
-      <Alert className='border-sky-200 bg-sky-50'>
+      <Alert className='border-info/30 bg-info/10'>
         <AlertDescription className='flex items-start gap-2'>
-          <ShieldCheck className='mt-0.5 size-4 text-sky-500' />
+          <ShieldCheck className='text-info mt-0.5 size-4' />
           {t(
             'The administrator account is already initialized. You can keep your existing credentials and continue to the next step.'
           )}

@@ -37,6 +37,7 @@ import { CardRowContent } from './card-row-content'
 
 interface MobileCardListProps<TData> {
   table: Table<TData>
+  embedded?: boolean
   enableRowSelection?: boolean
   isLoading?: boolean
   emptyTitle?: string
@@ -45,23 +46,23 @@ interface MobileCardListProps<TData> {
   getRowClassName?: (row: Row<TData>) => string | undefined
 }
 
-function ListSkeleton() {
+function ListSkeleton(props: { className: string }) {
   return (
-    <div className='divide-y divide-black/20 overflow-hidden rounded-none border-2 border-black bg-white'>
+    <div className={props.className}>
       {[1, 2, 3, 4, 5].map((i) => (
         <div key={i} className='px-3 py-2.5'>
           <div className='flex items-center justify-between'>
-            <Skeleton className='h-4 w-32 rounded-none' />
-            <Skeleton className='h-5 w-16 rounded-none' />
+            <Skeleton className='h-4 w-32 rounded-md' />
+            <Skeleton className='h-5 w-16 rounded-md' />
           </div>
           <div className='mt-1.5 grid grid-cols-2 gap-2'>
             <div className='flex-1'>
-              <Skeleton className='mb-1 h-2 w-8 rounded-none' />
-              <Skeleton className='h-4 w-full rounded-none' />
+              <Skeleton className='mb-1 h-2 w-8 rounded-md' />
+              <Skeleton className='h-4 w-full rounded-md' />
             </div>
             <div className='flex-1'>
-              <Skeleton className='mb-1 h-2 w-8 rounded-none' />
-              <Skeleton className='h-4 w-full rounded-none' />
+              <Skeleton className='mb-1 h-2 w-8 rounded-md' />
+              <Skeleton className='h-4 w-full rounded-md' />
             </div>
           </div>
         </div>
@@ -70,15 +71,15 @@ function ListSkeleton() {
   )
 }
 
-function FallbackListSkeleton() {
+function FallbackListSkeleton(props: { className: string }) {
   return (
-    <div className='divide-y divide-black/20 overflow-hidden rounded-none border-2 border-black bg-white'>
+    <div className={props.className}>
       {[1, 2, 3, 4, 5].map((i) => (
         <div key={i} className='space-y-1.5 px-3 py-2.5'>
           {[1, 2, 3].map((j) => (
             <div key={j} className='flex items-center justify-between'>
-              <Skeleton className='h-2.5 w-16 rounded-none' />
-              <Skeleton className='h-3.5 w-28 rounded-none' />
+              <Skeleton className='h-2.5 w-16 rounded-md' />
+              <Skeleton className='h-3.5 w-28 rounded-md' />
             </div>
           ))}
         </div>
@@ -104,6 +105,10 @@ export function MobileCardList<TData>(props: MobileCardListProps<TData>) {
 
   const resolvedEmptyTitle = emptyTitle ?? t('No Data')
   const resolvedEmptyDescription = emptyDescription ?? t('No data available')
+  const frameClassName = props.embedded
+    ? undefined
+    : 'border-border bg-card text-card-foreground overflow-hidden rounded-xl border'
+  const listClassName = cn('divide-border divide-y', frameClassName)
 
   const visibleColumns = table.getVisibleLeafColumns()
   const hasCompactMeta = React.useMemo(
@@ -113,14 +118,18 @@ export function MobileCardList<TData>(props: MobileCardListProps<TData>) {
   )
 
   if (isLoading) {
-    return hasCompactMeta ? <ListSkeleton /> : <FallbackListSkeleton />
+    return hasCompactMeta ? (
+      <ListSkeleton className={listClassName} />
+    ) : (
+      <FallbackListSkeleton className={listClassName} />
+    )
   }
 
   const rows = table.getRowModel().rows
 
   if (!rows || rows.length === 0) {
     return (
-      <div className='rounded-none border-2 border-black p-6'>
+      <div className={cn('p-6', frameClassName)}>
         <Empty className='border-none p-0'>
           <EmptyHeader>
             <EmptyMedia variant='icon'>
@@ -135,9 +144,9 @@ export function MobileCardList<TData>(props: MobileCardListProps<TData>) {
   }
 
   return (
-    <div className='divide-y divide-black/20 overflow-hidden rounded-none border-2 border-black bg-white'>
+    <div className={listClassName}>
       {enableRowSelection && (
-        <label className='flex items-center gap-2 border-b border-black/20 px-3 py-2 font-mono text-xs'>
+        <label className='flex items-center gap-2 bg-(--table-header) px-3 py-2 text-xs'>
           <Checkbox
             checked={table.getIsAllPageRowsSelected()}
             indeterminate={table.getIsSomePageRowsSelected()}
@@ -150,16 +159,21 @@ export function MobileCardList<TData>(props: MobileCardListProps<TData>) {
       )}
       {rows.map((row) => {
         const key = getRowKey ? getRowKey(row) : row.id
+        const isSelected = enableRowSelection && row.getIsSelected()
         return (
           <div
             key={key}
-            className={cn('px-3 py-2.5 bg-white', getRowClassName?.(row))}
+            data-state={isSelected ? 'selected' : undefined}
+            className={cn(
+              'px-3 py-2.5 data-[state=selected]:bg-[color:var(--table-row-selected-bg,color-mix(in_oklch,var(--primary)_9%,var(--card)))]',
+              getRowClassName?.(row)
+            )}
           >
             <div className='flex min-w-0 items-start gap-2'>
               {enableRowSelection && (
                 <Checkbox
                   className='mt-0.5'
-                  checked={row.getIsSelected()}
+                  checked={isSelected}
                   onCheckedChange={(value) =>
                     row.toggleSelected(Boolean(value))
                   }

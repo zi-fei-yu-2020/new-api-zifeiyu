@@ -19,11 +19,6 @@ For commercial licensing, please contact support@quantumnous.com
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from '@/components/ui/sidebar'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { cn } from '@/lib/utils'
@@ -32,7 +27,7 @@ type SystemBrandProps = {
   defaultName?: string
   /**
    * Visual layout:
-   * - 'sidebar': stacked card style (used inside the sidebar header).
+   * - 'sidebar': brand mark and label in the sidebar header.
    * - 'inline': compact horizontal pill (used inside the top app bar).
    */
   variant?: 'sidebar' | 'inline'
@@ -42,7 +37,7 @@ type SystemBrandProps = {
  * System brand component
  * Displays current system logo + name.
  * - inline: compact pill in the top app bar; clicking navigates to home (/)
- * - sidebar: stacked card in the sidebar header (display only)
+ * - sidebar: brand mark and label in the sidebar header (display only)
  */
 export function SystemBrand(props: SystemBrandProps) {
   const { t } = useTranslation()
@@ -58,7 +53,7 @@ export function SystemBrand(props: SystemBrandProps) {
         to='/'
         aria-label={t('Go to home')}
         className={cn(
-          'text-foreground inline-flex h-7 min-w-0 items-center gap-3 font-mono text-sm font-semibold tracking-tight normal-case outline-none select-none',
+          'text-foreground inline-flex h-7 min-w-0 items-center gap-3 text-sm font-semibold tracking-tight normal-case outline-none select-none',
           'hover:bg-transparent focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3'
         )}
       >
@@ -75,25 +70,13 @@ export function SystemBrand(props: SystemBrandProps) {
   }
 
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <SidebarMenuButton
-          size='lg'
-          className='hover:text-sidebar-foreground active:text-sidebar-foreground cursor-default hover:bg-transparent active:bg-transparent'
-          render={<div />}
-        >
-          <div className='flex aspect-square size-8 items-center justify-center overflow-hidden'>
-            <img
-              src={logo}
-              alt={t('Logo')}
-              className='size-full object-cover'
-            />
-          </div>
-          <div className='grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden'>
-            <span className='truncate font-semibold'>{name}</span>
-          </div>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    </SidebarMenu>
+    <div className='flex min-w-0 items-center gap-2.5' title={name}>
+      <div className='border-sidebar-border bg-card flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border p-1 group-data-[collapsible=icon]:size-8'>
+        <img src={logo} alt={t('Logo')} className='size-full object-contain' />
+      </div>
+      <span className='text-foreground truncate text-sm font-semibold tracking-tight group-data-[collapsible=icon]:sr-only'>
+        {name}
+      </span>
+    </div>
   )
 }

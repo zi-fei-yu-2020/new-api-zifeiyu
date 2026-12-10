@@ -40,6 +40,7 @@ import { TableId } from '@/components/table-id'
 import { TruncatedText } from '@/components/truncated-text'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { IconBadge } from '@/components/ui/icon-badge'
 import {
   Tooltip,
   TooltipContent,
@@ -76,7 +77,6 @@ import {
   formatRelativeTime,
   formatResponseTime,
   getBalanceVariant,
-  getChannelTypeIcon,
   getChannelTypeLabel,
   getResponseTimeConfig,
   isMultiKeyChannel,
@@ -98,7 +98,7 @@ import { parseUpstreamUpdateMeta } from '../lib/upstream-update-utils'
 import type { Channel } from '../types'
 import { ChannelBalanceDetails } from './channel-balance-details'
 import { ChannelRowActionsLayoutContext } from './channel-row-actions-context'
-import { TaskPluginChannelBadge } from './channel-type-badge'
+import { ChannelTypeLogo, TaskPluginChannelBadge } from './channel-type-badge'
 import { useChannels } from './channels-provider'
 import { DataTableRowActions } from './data-table-row-actions'
 import { DataTableTagRowActions } from './data-table-tag-row-actions'
@@ -788,7 +788,7 @@ export function useChannelsColumns(
                 <div className='flex max-w-full min-w-0 items-center gap-1.5'>
                   <TruncatedText
                     text={sensitiveVisible ? name : SENSITIVE_MASK}
-                    className='font-medium'
+                    className='font-semibold'
                     maxWidth='max-w-full'
                   />
                   {isPassThrough && (
@@ -796,7 +796,7 @@ export function useChannelsColumns(
                       <Tooltip>
                         <TooltipTrigger
                           render={
-                            <AlertTriangle className='h-3.5 w-3.5 flex-shrink-0 text-amber-500' />
+                            <AlertTriangle className='text-warning-emphasis size-3.5 shrink-0' />
                           }
                         />
                         <TooltipContent side='top'>
@@ -869,7 +869,6 @@ export function useChannelsColumns(
           const type = row.getValue('type') as number
           const typeNameKey = getChannelTypeLabel(type)
           const typeName = t(typeNameKey)
-          const iconName = getChannelTypeIcon(type)
           const channel = row.original as Channel
           const isMultiKey = isMultiKeyChannel(channel)
           const multiKeyMode = channel.channel_info?.multi_key_mode ?? 'random'
@@ -920,10 +919,17 @@ export function useChannelsColumns(
                       }
                     >
                       <ProviderBadge
-                        iconKey={`${iconName}.Color`}
-                        iconSize={18}
+                        iconNode={
+                          <IconBadge
+                            size='sm'
+                            className='bg-secondary/70 border-transparent'
+                          >
+                            <ChannelTypeLogo type={type} size={16} />
+                          </IconBadge>
+                        }
                         label={typeName}
                         colorText={false}
+                        type='text'
                         copyable={false}
                         showDot={false}
                         className='max-w-full min-w-0 overflow-hidden'
@@ -1010,9 +1016,13 @@ export function useChannelsColumns(
                 <StatusBadge
                   label={`Active (${childrenCount})`}
                   variant='success'
+                  type='text'
                   size='sm'
+                  showDot
                   copyable={false}
-                  className={`-ml-1.5 ${CHANNEL_STATUS_CONFIG[CHANNEL_STATUS.ENABLED].className}`}
+                  className={
+                    CHANNEL_STATUS_CONFIG[CHANNEL_STATUS.ENABLED].className
+                  }
                 />
               )
             } else {
@@ -1020,9 +1030,14 @@ export function useChannelsColumns(
                 <StatusBadge
                   label={`Inactive (${childrenCount})`}
                   variant='neutral'
+                  type='text'
                   size='sm'
+                  showDot
                   copyable={false}
-                  className={`-ml-1.5 ${CHANNEL_STATUS_CONFIG[CHANNEL_STATUS.MANUAL_DISABLED].className}`}
+                  className={
+                    CHANNEL_STATUS_CONFIG[CHANNEL_STATUS.MANUAL_DISABLED]
+                      .className
+                  }
                 />
               )
             }
@@ -1067,12 +1082,21 @@ export function useChannelsColumns(
               return (
                 <TooltipProvider delay={100}>
                   <Tooltip>
-                    <TooltipTrigger render={<span />}>
+                    <TooltipTrigger
+                      render={
+                        <span
+                          tabIndex={0}
+                          className='inline-flex cursor-help'
+                        />
+                      }
+                    >
                       <StatusBadge
                         label={label}
                         variant={config.variant}
+                        type='text'
                         className={config.className}
                         size='sm'
+                        showDot
                         copyable={false}
                       />
                     </TooltipTrigger>
@@ -1101,8 +1125,10 @@ export function useChannelsColumns(
             <StatusBadge
               label={label}
               variant={config.variant}
+              type='text'
               className={config.className}
               size='sm'
+              showDot
               copyable={false}
             />
           )
@@ -1119,6 +1145,72 @@ export function useChannelsColumns(
             return status !== 1
           }
           return false
+        },
+        size: 120,
+        enableSorting: false,
+      },
+
+      // Response Time column
+      {
+        accessorKey: 'response_time',
+        header: t('Response'),
+        meta: { mobileHidden: true },
+        cell: ({ row }) => {
+          const responseTime = row.getValue('response_time') as number
+          const config = getResponseTimeConfig(responseTime)
+
+          return (
+            <StatusBadge
+              label={formatResponseTime(responseTime, t)}
+              variant={config.variant}
+              size='sm'
+              copyable={false}
+              data-response-untested={responseTime === 0 ? '' : undefined}
+              className={`-ml-1.5 border-0 font-semibold tabular-nums ${config.className}`}
+            />
+          )
+        },
+        size: 110,
+      },
+
+      // Test Time column
+      {
+        accessorKey: 'test_time',
+        header: t('Last Tested'),
+        meta: { mobileHidden: true },
+        cell: ({ row }) => {
+          const testTime = row.getValue('test_time') as number
+
+          if (!testTime || testTime === 0) {
+            return <span className='text-muted-foreground text-xs'>-</span>
+          }
+
+          const timeText = formatRelativeTime(testTime, locale)
+          const fullDate = formatTimestampToDate(testTime)
+
+          // For valid timestamps, show tooltip with full date
+          return (
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <StatusBadge
+                      label={timeText}
+                      variant='neutral'
+                      type='text'
+                      size='sm'
+                      copyable={false}
+                      tabIndex={0}
+                      className='focus-visible:outline-ring cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2'
+                    />
+                  }
+                />
+                <TooltipContent side='top'>
+                  <p className='font-mono text-sm'>{fullDate}</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )
         },
         size: 120,
         enableSorting: false,
@@ -1232,70 +1324,6 @@ export function useChannelsColumns(
         header: t('Used / Remaining'),
         cell: ({ row }) => <BalanceCell channel={row.original} />,
         size: 180,
-      },
-
-      // Response Time column
-      {
-        accessorKey: 'response_time',
-        header: t('Response'),
-        meta: { mobileHidden: true },
-        cell: ({ row }) => {
-          const responseTime = row.getValue('response_time') as number
-          const config = getResponseTimeConfig(responseTime)
-
-          return (
-            <StatusBadge
-              label={formatResponseTime(responseTime, t)}
-              variant={config.variant}
-              size='sm'
-              copyable={false}
-              className={`-ml-1.5 ${config.className}`}
-            />
-          )
-        },
-        size: 110,
-      },
-
-      // Test Time column
-      {
-        accessorKey: 'test_time',
-        header: t('Last Tested'),
-        meta: { mobileHidden: true },
-        cell: ({ row }) => {
-          const testTime = row.getValue('test_time') as number
-
-          // For invalid timestamps, show "Never" badge
-          if (!testTime || testTime === 0) {
-            return <span className='text-muted-foreground text-xs'>-</span>
-          }
-
-          const timeText = formatRelativeTime(testTime, locale)
-          const fullDate = formatTimestampToDate(testTime)
-
-          // For valid timestamps, show tooltip with full date
-          return (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <StatusBadge
-                      label={timeText}
-                      variant='neutral'
-                      size='sm'
-                      copyable={false}
-                      className='-ml-1.5 cursor-pointer'
-                    />
-                  }
-                />
-                <TooltipContent side='top'>
-                  <p className='font-mono text-sm'>{fullDate}</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          )
-        },
-        size: 120,
-        enableSorting: false,
       },
 
       // Actions column

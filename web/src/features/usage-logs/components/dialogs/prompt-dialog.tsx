@@ -22,7 +22,6 @@ import { useTranslation } from 'react-i18next'
 import { Dialog } from '@/components/dialog'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 
 interface PromptDialogProps {
@@ -30,6 +29,7 @@ interface PromptDialogProps {
   promptEn?: string
   open: boolean
   onOpenChange: (open: boolean) => void
+  trigger?: React.ReactElement
 }
 
 export function PromptDialog({
@@ -37,6 +37,7 @@ export function PromptDialog({
   promptEn,
   open,
   onOpenChange,
+  trigger,
 }: PromptDialogProps) {
   const { t } = useTranslation()
   const { copiedText, copyToClipboard } = useCopyToClipboard({ notify: false })
@@ -45,65 +46,62 @@ export function PromptDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
+      trigger={trigger}
       title={t('Prompt Details')}
       description={t('View the complete prompt and its English translation')}
-      contentClassName='sm:max-w-lg'
+      contentClassName='min-w-0 max-sm:max-w-[calc(100vw-1.5rem)] sm:max-w-xl'
       contentHeight='auto'
       bodyClassName='space-y-4'
     >
-      <ScrollArea className='max-h-[500px] pr-4'>
-        <div className='space-y-4 py-4'>
-          {/* Original Prompt */}
+      <div className='grid min-w-0 gap-4'>
+        {/* Original Prompt */}
+        <div className='space-y-2'>
+          <Label className='text-sm font-semibold'>{t('Prompt')}</Label>
+          <div className='border-border bg-secondary/30 relative rounded-lg border p-3'>
+            <Button
+              variant='ghost'
+              size='sm'
+              className='absolute top-2 right-2 h-8 w-8 p-0'
+              onClick={() => copyToClipboard(prompt)}
+              title={t('Copy to clipboard')}
+            >
+              {copiedText === prompt ? (
+                <Check className='text-success size-4' />
+              ) : (
+                <Copy className='size-4' />
+              )}
+            </Button>
+            <p className='pr-10 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap'>
+              {prompt || '-'}
+            </p>
+          </div>
+        </div>
+
+        {/* English Prompt */}
+        {promptEn && (
           <div className='space-y-2'>
-            <Label className='text-sm font-semibold'>{t('Prompt')}</Label>
-            <div className='bg-muted/50 relative rounded-md border p-3'>
+            <Label className='text-sm font-semibold'>{t('Prompt (EN)')}</Label>
+            <div className='border-border bg-muted/35 relative rounded-lg border p-3'>
               <Button
                 variant='ghost'
                 size='sm'
                 className='absolute top-2 right-2 h-8 w-8 p-0'
-                onClick={() => copyToClipboard(prompt)}
+                onClick={() => copyToClipboard(promptEn)}
                 title={t('Copy to clipboard')}
               >
-                {copiedText === prompt ? (
-                  <Check className='size-4 text-green-600' />
+                {copiedText === promptEn ? (
+                  <Check className='text-success size-4' />
                 ) : (
                   <Copy className='size-4' />
                 )}
               </Button>
-              <p className='pr-10 text-sm leading-relaxed break-words whitespace-pre-wrap'>
-                {prompt || '-'}
+              <p className='pr-10 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap'>
+                {promptEn}
               </p>
             </div>
           </div>
-
-          {/* English Prompt */}
-          {promptEn && (
-            <div className='space-y-2'>
-              <Label className='text-sm font-semibold'>
-                {t('Prompt (EN)')}
-              </Label>
-              <div className='bg-muted/50 relative rounded-md border p-3'>
-                <Button
-                  variant='ghost'
-                  size='sm'
-                  className='absolute top-2 right-2 h-8 w-8 p-0'
-                  onClick={() => copyToClipboard(promptEn)}
-                  title={t('Copy to clipboard')}
-                >
-                  {copiedText === promptEn ? (
-                    <Check className='size-4 text-green-600' />
-                  ) : (
-                    <Copy className='size-4' />
-                  )}
-                </Button>
-                <p className='pr-10 text-sm leading-relaxed break-words whitespace-pre-wrap'>
-                  {promptEn}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-      </ScrollArea>
+        )}
+      </div>
     </Dialog>
   )
 }

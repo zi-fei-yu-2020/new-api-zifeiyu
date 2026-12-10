@@ -546,6 +546,7 @@ export function ChannelsTable() {
         className='relative h-full min-h-0 data-[priority-dragging=true]:select-none data-[priority-dragging=true]:[&_[data-sortable-id]]:pointer-events-none'
       >
         <DataTablePage
+          integrated
           table={table}
           columns={columns}
           isLoading={isLoading}
@@ -565,10 +566,16 @@ export function ChannelsTable() {
               reorderEnabled={reorderActive}
             />
           )}
-          cardGridClassName='grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-3'
+          cardGridClassName='grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-2.5 p-2 sm:gap-3 sm:p-3'
+          tableClassName='channel-table'
           applyHeaderSize
-          afterTable={<ChannelPriorityStatus order={priorityOrder} />}
+          afterTable={
+            <div className='border-border shrink-0 border-t px-3 py-2 empty:hidden sm:px-4'>
+              <ChannelPriorityStatus order={priorityOrder} />
+            </div>
+          }
           toolbarProps={{
+            className: 'channel-table-toolbar',
             collapsibleOnMobile: true,
             searchPlaceholder: t('Filter by name, ID, or key...'),
             searchDebounceMs: 500,
@@ -577,12 +584,13 @@ export function ChannelsTable() {
             },
             additionalSearch: (
               <Input
+                aria-label={t('Filter by model...')}
                 placeholder={t('Filter by model...')}
                 value={modelFilterInput}
                 onChange={onModelFilterInputChange}
                 onCompositionStart={onModelFilterCompositionStart}
                 onCompositionEnd={onModelFilterCompositionEnd}
-                className='w-full sm:w-[150px] lg:w-[180px]'
+                className='border-input w-full sm:w-[150px] lg:w-[180px]'
               />
             ),
             filters: [
@@ -615,7 +623,7 @@ export function ChannelsTable() {
                         size='icon'
                         onClick={() => setSensitiveVisible(!sensitiveVisible)}
                         aria-label={sensitiveVisible ? t('Hide') : t('Show')}
-                        className='text-muted-foreground hover:text-foreground size-8'
+                        className='text-muted-foreground hover:text-foreground size-8 max-[380px]:w-7'
                       />
                     }
                   >
@@ -638,7 +646,7 @@ export function ChannelsTable() {
                         onClick={() => void refetch()}
                         aria-label={t('Refresh')}
                         aria-busy={isFetching}
-                        className='text-muted-foreground hover:text-foreground size-8'
+                        className='text-muted-foreground hover:text-foreground size-8 max-[380px]:w-7'
                       />
                     }
                   >
@@ -654,20 +662,20 @@ export function ChannelsTable() {
           }}
           getRowClassName={(row, { isMobile }) => {
             if (!isDisabledChannelRow(row.original)) {
-              return 'channel-row data-[state=selected]:![--data-table-card-bg:var(--background)] data-[state=selected]:text-foreground'
+              return 'channel-row'
             }
             return cn(
               'channel-row',
               isMobile ? DISABLED_ROW_MOBILE : DISABLED_ROW_DESKTOP,
-              'data-[state=selected]:text-foreground',
               row.original.status === CHANNEL_STATUS.AUTO_DISABLED
-                ? 'channel-auto-disabled border-primary/50 border-dashed'
-                : 'channel-manual-disabled border-foreground/25'
+                ? 'channel-auto-disabled border-dashed'
+                : 'channel-manual-disabled'
             )
           }}
           bulkActions={
             batchMode ? <DataTableBulkActions table={table} /> : null
           }
+          showMobileBulkActions
         />
       </div>
     </ChannelPriorityContext.Provider>

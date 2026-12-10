@@ -168,71 +168,79 @@ export function ModelPricingPanel(props: {
         onDirtyChange={props.onDirtyChange}
         onSave={() => persist()}
         isSaving={save.isPending}
-        className='rounded-none border-0'
+        className='border-border bg-card text-card-foreground rounded-xl border'
         scrollHeader={
           <>
-            <div className='flex flex-wrap items-center justify-between gap-2'>
-              <div className='min-w-0 flex-1 break-words'>
-                <p className='text-muted-foreground text-xs'>
-                  {Object.keys(entry.configured).length
-                    ? t('Stored configuration with effective defaults')
-                    : t('Using built-in or default pricing')}
-                </p>
-              </div>
-              <Button
-                variant='outline'
-                size='sm'
-                onClick={() => setResetOpen(true)}
-                disabled={save.isPending}
-              >
-                {t('Restore default pricing')}
-              </Button>
-            </div>
             <section
               aria-label={t('Current Billing')}
-              className='space-y-3 border-b pb-3'
+              className='bg-card flex min-w-0 flex-col overflow-hidden rounded-lg border'
             >
-              <h3 className='text-muted-foreground text-xs'>
-                {!effectivePricing.billing_usage_schema &&
-                entry.plugin_variants?.length ? (
-                  <>{t('Default price')} · </>
-                ) : null}
-                {t('Current Billing')}
-              </h3>
-              <div className='max-w-xs'>
+              <header className='bg-muted/40 flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b px-3 py-2.5 sm:px-4'>
+                <div className='min-w-0 flex-1 basis-44'>
+                  <h3 className='text-foreground text-base font-semibold tracking-tight wrap-anywhere'>
+                    {!effectivePricing.billing_usage_schema &&
+                    entry.plugin_variants?.length ? (
+                      <>{t('Default price')} · </>
+                    ) : null}
+                    {t('Current Billing')}
+                  </h3>
+                  <p className='text-muted-foreground mt-1 text-xs wrap-anywhere'>
+                    {Object.keys(entry.configured).length
+                      ? t('Stored configuration with effective defaults')
+                      : t('Using built-in or default pricing')}
+                  </p>
+                </div>
+                <Button
+                  variant='outline'
+                  size='sm'
+                  className='h-auto min-h-8 max-w-full wrap-anywhere whitespace-normal'
+                  onClick={() => setResetOpen(true)}
+                  disabled={save.isPending}
+                >
+                  {t('Restore default pricing')}
+                </Button>
+              </header>
+              <div className='flex min-w-0 flex-col gap-3 p-3 sm:p-4'>
                 <ModelPriceCell
                   model={effectivePricing}
                   options={{ tokenUnit: 'M' }}
                   showExpression={false}
+                  layout='stacked'
                 />
+                {isDynamicPricingModel(effectivePricing) ? (
+                  <DynamicPricingBreakdown
+                    modelName={effectivePricing.model_name}
+                    compact
+                    billingExpr={effectivePricing.billing_expr}
+                    usageSchema={effectivePricing.billing_usage_schema}
+                  />
+                ) : (
+                  details.length > 0 &&
+                  effectivePricing.quota_type === 0 &&
+                  Number.isFinite(effectivePricing.model_ratio) && (
+                    <dl className='border-border/75 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-x-4 gap-y-2 border-t pt-2.5 text-xs'>
+                      {details.map((row) => (
+                        <div key={row.key}>
+                          <dt className='text-muted-foreground [overflow-wrap:anywhere]'>
+                            {row.label}
+                          </dt>
+                          <dd className='mt-0.5 font-medium [overflow-wrap:anywhere] tabular-nums'>
+                            {row.value}
+                            {row.unit !== 'none' && ' / 1M'}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )
+                )}
               </div>
-              {isDynamicPricingModel(effectivePricing) ? (
-                <DynamicPricingBreakdown
-                  modelName={effectivePricing.model_name}
-                  compact
-                  billingExpr={effectivePricing.billing_expr}
-                  usageSchema={effectivePricing.billing_usage_schema}
-                />
-              ) : (
-                effectivePricing.quota_type === 0 &&
-                Number.isFinite(effectivePricing.model_ratio) && (
-                  <dl className='grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-3'>
-                    {details.map((row) => (
-                      <div key={row.key}>
-                        <dt className='text-muted-foreground'>{row.label}</dt>
-                        <dd className='mt-1 font-mono tabular-nums'>
-                          {row.value}
-                          {row.unit !== 'none' && ' / 1M'}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                )
-              )}
             </section>
             {save.isError && (
               <div>
-                <p role='alert' className='text-destructive mb-2 text-sm'>
+                <p
+                  role='alert'
+                  className='text-destructive mb-2 text-sm wrap-anywhere'
+                >
                   {save.error?.message}
                 </p>
                 <Button

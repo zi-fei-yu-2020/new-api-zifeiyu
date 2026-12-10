@@ -86,7 +86,7 @@ export function JdPanel(props: JdPanelProps) {
       />
       {result && (
         <article
-          className='space-y-4 border border-black p-4'
+          className='border-border bg-card space-y-4 rounded-xl border p-4'
           aria-label={t('Match result')}
         >
           <p className='text-4xl font-semibold tabular-nums'>
@@ -103,7 +103,7 @@ export function JdPanel(props: JdPanelProps) {
               {result.gaps.map((gap) => (
                 <div
                   key={gap.item}
-                  className='border-l-2 border-black pl-3 text-sm'
+                  className='border-border border-l-2 pl-3 text-sm'
                 >
                   <p className='font-medium'>{gap.item}</p>
                   <p className='text-muted-foreground'>{gap.advice}</p>
@@ -121,10 +121,10 @@ export function JdPanel(props: JdPanelProps) {
                   key={rewrite.before}
                   className='grid gap-2 text-sm md:grid-cols-2'
                 >
-                  <p className='bg-neutral-100 p-2 whitespace-pre-wrap'>
+                  <p className='bg-muted p-2 whitespace-pre-wrap'>
                     {rewrite.before}
                   </p>
-                  <div className='flex items-start gap-1 border border-black p-2'>
+                  <div className='border-border flex items-start gap-1 border p-2'>
                     <p className='flex-1 whitespace-pre-wrap'>
                       {rewrite.after}
                     </p>

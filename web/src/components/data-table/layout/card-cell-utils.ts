@@ -16,7 +16,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { flexRender, type Cell, type Table } from '@tanstack/react-table'
+import {
+  flexRender,
+  type Cell,
+  type Row,
+  type Table,
+} from '@tanstack/react-table'
 import type { ReactNode } from 'react'
 
 /**
@@ -44,6 +49,20 @@ export function renderCellContent<TData>(
     return flexRender(cellRenderer, cell.getContext())
   }
   return cell.getValue() as ReactNode
+}
+
+/** Named slots for feature cards, using the table's visible columns and renderers. */
+export function getVisibleCardCells<TData>(row: Row<TData>) {
+  const cells: Partial<
+    Record<string, { label: string | null; content: ReactNode }>
+  > = {}
+  for (const cell of row.getVisibleCells()) {
+    cells[cell.column.id] = {
+      label: getCellLabel(cell),
+      content: renderCellContent(cell),
+    }
+  }
+  return cells
 }
 
 /**

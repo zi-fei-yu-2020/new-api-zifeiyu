@@ -216,7 +216,7 @@ async function openNewInstance() {
   return { user, dialog: screen.getByRole('dialog') }
 }
 
-test('the page shows its title and each instance in order with its scope and plugin', async () => {
+test('the page shows scope precedence and keeps the saved rule order visible', async () => {
   renderInstances()
   await screen.findByText('Block secrets')
 
@@ -224,19 +224,43 @@ test('the page shows its title and each instance in order with its scope and plu
     screen.getByRole('heading', { name: 'Request processing' })
   ).toBeVisible()
 
-  const rows = screen.getAllByRole('row').slice(1)
+  const execution = within(screen.getByRole('list', { name: 'When it runs' }))
+  const stages = execution.getAllByRole('listitem')
+  expect(stages[0]).toHaveTextContent('All requests')
+  expect(stages[0]).toHaveTextContent('Where the plugin suggests')
+  expect(stages[1]).toHaveTextContent('Chosen groups')
+  expect(stages[2]).toHaveTextContent('Channels that add it')
+
+  const rows = within(screen.getByRole('list', { name: 'Order' })).getAllByRole(
+    'article'
+  )
   expect(
-    rows.map((row) => within(row).getAllByRole('cell')[1].textContent)
+    rows.map((row) => within(row).getByRole('heading').textContent)
   ).toEqual(['Block secrets', 'VIP filter', 'Channel filter'])
   expect(rows[0]).toHaveTextContent('All requests')
   expect(rows[0]).toHaveTextContent('Request filter')
   expect(rows[1]).toHaveTextContent('vip, svip')
   expect(rows[1]).toHaveTextContent('Models: gpt-4o, claude-sonnet-4-5')
-  expect(rows[0]).not.toHaveTextContent('Models:')
+  expect(rows[0]).toHaveTextContent('All models')
   expect(rows[2]).toHaveTextContent('Channels only')
   expect(
     within(rows[1]).getByRole('switch', { name: 'Enable VIP filter' })
   ).not.toBeChecked()
+})
+
+test('keyboard users move from Add to the first available order control', async () => {
+  const user = userEvent.setup()
+  renderInstances()
+  const region = await screen.findByRole('region', {
+    name: 'Request processing',
+  })
+
+  screen.getByRole('button', { name: 'Add' }).focus()
+  await user.tab()
+
+  expect(
+    within(region).getByRole('button', { name: 'Move Block secrets down' })
+  ).toHaveFocus()
 })
 
 test('moving an instance down saves the whole list in the new order', async () => {
@@ -260,7 +284,7 @@ test('moving an instance down saves the whole list in the new order', async () =
   )
   await waitFor(() =>
     expect(
-      within(screen.getAllByRole('row')[1]).getAllByRole('cell')[1]
+      within(screen.getAllByRole('article')[0]).getByRole('heading')
     ).toHaveTextContent('VIP filter')
   )
 })
@@ -364,20 +388,23 @@ test('a new instance renders every config field type with the schema defaults pr
 test('scope and config values reach the saved list', async () => {
   const put = mockSave()
   const { user, dialog } = await openNewInstance()
+  const scope = within(
+    within(dialog).getByRole('region', { name: 'Where it runs' })
+  )
+  const settings = within(
+    within(dialog).getByRole('region', { name: 'Settings' })
+  )
 
   expect(
     within(dialog).getByText('Refuses the request when it fails')
   ).toBeVisible()
-  await user.click(within(dialog).getByRole('radio', { name: /Chosen groups/ }))
-  await user.click(
-    within(dialog).getByRole('combobox', { name: 'Select groups' })
-  )
+  await user.click(scope.getByRole('radio', { name: /Chosen groups/ }))
+  await user.click(scope.getByRole('combobox', { name: 'Select groups' }))
   await user.click(await screen.findByRole('option', { name: 'vip' }))
   await user.keyboard('{Escape}')
-  fireEvent.change(
-    within(dialog).getByRole('textbox', { name: 'Refusal message' }),
-    { target: { value: 'Custom refusal' } }
-  )
+  fireEvent.change(settings.getByRole('textbox', { name: 'Refusal message' }), {
+    target: { value: 'Custom refusal' },
+  })
   fireEvent.change(within(dialog).getByRole('spinbutton', { name: 'Limit' }), {
     target: { value: '25' },
   })
@@ -550,7 +577,9 @@ test('plugin names follow the interface language when the plugin has one', async
   renderInstances(language)
   await screen.findByText('Block secrets')
 
-  expect(screen.getAllByRole('row')[1]).toHaveTextContent('请求过滤')
+  expect(
+    screen.getByRole('article', { name: 'Block secrets' })
+  ).toHaveTextContent('请求过滤')
   expect(screen.queryByText('Request filter')).toBeNull()
 })
 
@@ -559,7 +588,7 @@ test('an instance whose plugin is disabled or removed is marked in the list', as
   renderInstances()
   await screen.findByText('Block secrets')
 
-  const rows = screen.getAllByRole('row').slice(1)
+  const rows = screen.getAllByRole('article')
   expect(await within(rows[2]).findByText('Plugin disabled')).toBeVisible()
   expect(within(rows[0]).queryByText('Plugin disabled')).toBeNull()
 })
@@ -669,7 +698,7 @@ test('a plugin that changed its scope is marked and its review saves the new sco
   renderInstances()
   await screen.findByText('Scoped')
 
-  const rows = screen.getAllByRole('row').slice(1)
+  const rows = screen.getAllByRole('article')
   expect(rows[3]).toHaveTextContent('Where the plugin suggests')
   expect(
     within(rows[3]).getByText('Plugin changed where it runs')

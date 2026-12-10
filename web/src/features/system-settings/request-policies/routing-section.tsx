@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useId, useMemo } from 'react'
 import { useForm, useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -23,6 +23,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { handleServerError } from '@/lib/handle-server-error'
 import { parseHttpStatusCodeRules } from '@/lib/http-status-code-rules'
 
+import { FormDirtyIndicator } from '../components/form-dirty-indicator'
 import { SettingsAccordion } from '../components/settings-accordion'
 import { SettingsCard } from '../components/settings-card'
 import {
@@ -30,6 +31,7 @@ import {
   SettingsSwitchField,
 } from '../components/settings-form-layout'
 import { SettingsPageFormActions } from '../components/settings-page-context'
+import { SettingsSection } from '../components/settings-section'
 import { ChannelAffinitySection } from '../general/channel-affinity'
 import { safeNumberFieldProps } from '../utils/numeric-field'
 import { getPolicyConfig, type PolicyConfig } from './api'
@@ -64,6 +66,10 @@ export function RoutingPolicySection() {
 
 function RoutingPolicyEditor(props: { config: PolicyConfig }) {
   const { t } = useTranslation()
+  const outlineId = useId()
+  const defaultsId = `${outlineId}-defaults`
+  const rulesId = `${outlineId}-rules`
+  const retryId = `${outlineId}-retry`
   const mutation = useSavePolicy()
   const schema = useMemo(() => createRoutingPolicySchema(t), [t])
   const defaults = useMemo(
@@ -75,7 +81,7 @@ function RoutingPolicyEditor(props: { config: PolicyConfig }) {
     defaultValues: defaults,
   })
   // Subscribe so refreshes can preserve every dirty field, including rule JSON.
-  const { dirtyFields } = form.formState
+  const { dirtyFields, isDirty } = form.formState
   useEffect(() => {
     form.reset(defaults, { keepDirtyValues: true })
   }, [defaults, form])
@@ -121,19 +127,30 @@ function RoutingPolicyEditor(props: { config: PolicyConfig }) {
   // inherit and the retry budget.
   return (
     <Form {...form}>
-      <div className='min-w-0 space-y-5'>
+      <SettingsSection
+        title={t('Sessions and retries')}
+        className='border-0 bg-transparent p-0 sm:p-0'
+        outline={[
+          { id: defaultsId, title: t('Session defaults') },
+          { id: rulesId, title: t('Session rules') },
+          { id: retryId, title: t('Retry budget') },
+        ]}
+      >
         <SettingsPageFormActions
           onSave={submit}
           isSaving={mutation.isPending}
+          hasUnsavedChanges={isDirty}
+          status={<FormDirtyIndicator inline isDirty={isDirty} />}
         />
-        <div className='min-w-0 space-y-4'>
-          <AffinitySettings />
+        <div className='min-w-0 space-y-5 sm:space-y-6'>
+          <AffinitySettings headingId={defaultsId} />
           <FormField
             control={form.control}
             name='channel_affinity_setting.rules'
             render={({ field }) => (
               <FormItem>
                 <ChannelAffinitySection
+                  headingId={rulesId}
                   rulesJson={field.value}
                   onRulesChange={field.onChange}
                   enabled={values.channel_affinity_setting.enabled}
@@ -145,7 +162,7 @@ function RoutingPolicyEditor(props: { config: PolicyConfig }) {
               </FormItem>
             )}
           />
-          <RetrySection />
+          <RetrySection headingId={retryId} />
           {mutation.isError ? (
             <p role='alert' className='text-destructive text-sm'>
               {mutation.error.message}
@@ -160,12 +177,12 @@ function RoutingPolicyEditor(props: { config: PolicyConfig }) {
             </Alert>
           ) : null}
         </div>
-      </div>
+      </SettingsSection>
     </Form>
   )
 }
 
-function AffinitySettings() {
+function AffinitySettings(props: { headingId: string }) {
   const { t } = useTranslation()
   const form = useFormContext<RoutingPolicyFormValues>()
   const enabled = useWatch({
@@ -174,6 +191,7 @@ function AffinitySettings() {
   })
   return (
     <SettingsCard
+      headingId={props.headingId}
       title={t('Session defaults')}
       description={t('Rules can inherit or override these defaults.')}
       className='shadow-none'
@@ -203,7 +221,10 @@ function AffinitySettings() {
                 className='gap-2 sm:grid-cols-3'
               >
                 {(['off', 'prefer', 'strict'] as const).map((mode) => (
-                  <div key={mode} className='rounded-lg border'>
+                  <div
+                    key={mode}
+                    className='bg-card border-border/70 has-data-checked:bg-secondary has-data-checked:text-secondary-foreground has-data-checked:border-primary/30 rounded-lg border'
+                  >
                     <Label
                       htmlFor={`global-session-${mode}`}
                       className='hover:bg-muted/30 flex h-full cursor-pointer items-center gap-3 rounded-lg px-4 py-3 font-normal'

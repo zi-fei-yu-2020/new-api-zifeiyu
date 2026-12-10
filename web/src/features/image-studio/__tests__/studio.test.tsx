@@ -163,11 +163,17 @@ describe('image studio generation', () => {
     expect(
       await screen.findByRole('img', { name: 'Generated image 1' })
     ).toHaveAttribute('src', 'data:image/png;base64,aGVsbG8=')
-    expect(screen.getByRole('button', { name: 'Download image' })).toBeEnabled()
+    const download = screen.getByRole('button', { name: 'Download image' })
+    expect(download).toBeEnabled()
+    expect(download.parentElement).toHaveClass('ms-auto', 'justify-end')
     await userEvent.click(screen.getByRole('button', { name: 'Enlarge image' }))
-    expect(
-      await screen.findByRole('dialog', { name: 'Generated images' })
-    ).toBeVisible()
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Generated images',
+    })
+    expect(within(dialog).getByRole('img')).toHaveClass(
+      'w-full',
+      'object-contain'
+    )
   })
 
   it('does not retry failed billable requests automatically, preserves the prompt and supports explicit retry', async () => {
@@ -203,6 +209,45 @@ describe('image studio generation', () => {
     )
     expect(screen.getByRole('alert')).toHaveTextContent('No image returned')
     expect(api.post).toHaveBeenCalledTimes(2)
+  })
+
+  it('opens the corresponding preview from a gallery of multiple generated images', async () => {
+    const firstUrl = 'https://images.example.test/landscape.png'
+    const secondUrl = 'https://images.example.test/portrait.png'
+    vi.mocked(api.post).mockResolvedValue({
+      data: { data: [{ url: firstUrl }, { url: secondUrl }] },
+    })
+    renderStudio()
+    const actor = userEvent.setup()
+    await actor.click(
+      screen.getByRole('combobox', { name: 'Number of images' })
+    )
+    await actor.click(await screen.findByRole('option', { name: '2' }))
+    fireEvent.change(screen.getByLabelText('Describe your image'), {
+      target: { value: 'Two viewpoints of the same cove' },
+    })
+    await actor.click(screen.getByRole('button', { name: 'Generate image' }))
+
+    const gallery = await screen.findByRole('region', {
+      name: 'Generated images',
+    })
+    expect(
+      await within(gallery).findByRole('img', { name: 'Generated image 1' })
+    ).toHaveAttribute('src', firstUrl)
+    const second = within(gallery).getAllByRole('article')[1]
+    const enlarge = within(second).getByRole('button', {
+      name: 'Enlarge image',
+    })
+    expect(
+      within(second).getByRole('button', { name: 'Download image' })
+    ).toBeEnabled()
+    enlarge.focus()
+    await actor.keyboard('{Enter}')
+
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Generated images',
+    })
+    expect(within(dialog).getByRole('img')).toHaveAttribute('src', secondUrl)
   })
 
   it.each([
@@ -711,6 +756,34 @@ describe('image response normalization', () => {
 })
 
 describe('image studio preview', () => {
+  it('keeps the prompt and aspect ratio when focusing and restoring the preview', async () => {
+    renderStudio()
+    const actor = userEvent.setup()
+    const prompt = screen.getByRole('textbox', { name: 'Describe your image' })
+    await actor.type(prompt, 'A rolling shoreline')
+    const ratios = screen.getByRole('group', { name: 'Aspect ratio' })
+    expect(ratios).toHaveClass('w-full', '@lg/frame:w-76')
+    await actor.click(within(ratios).getByRole('button', { name: '3:2' }))
+
+    const focus = screen.getByRole('button', { name: 'Focus preview' })
+    await actor.click(focus)
+    expect(focus).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      screen.queryByRole('region', { name: 'Creation settings' })
+    ).toBeNull()
+    expect(screen.getByRole('region', { name: 'Canvas preview' })).toBeVisible()
+    expect(
+      screen.getByRole('button', { name: '3:2', pressed: true })
+    ).toBeVisible()
+
+    await actor.keyboard(' ')
+    expect(focus).toHaveAttribute('aria-pressed', 'false')
+    await actor.click(screen.getByRole('button', { name: 'Creation settings' }))
+    expect(prompt).toHaveFocus()
+    expect(prompt).toHaveValue('A rolling shoreline')
+    expect(api.post).not.toHaveBeenCalled()
+  })
+
   it('lists image models from the signed-in group without generating or charging', async () => {
     renderStudio()
     const selector = screen.getByRole('combobox', { name: 'Model' })
@@ -733,6 +806,36 @@ describe('image studio preview', () => {
     expect(api.post).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['Architectural light', 'architecture', 'A minimalist white building'],
+    ['Product still life', 'still-life', 'A clear glass perfume bottle'],
+    ['Botanical study', 'botanical', 'A single branch'],
+  ])(
+    'applies the prompt when the %s thumbnail is clicked',
+    async (name, asset, start) => {
+      renderStudio()
+      const button = screen.getByRole('button', { name })
+      const thumbnail = within(button).getByRole('presentation')
+      expect(thumbnail).toHaveAttribute(
+        'src',
+        expect.stringContaining(`studio-${asset}.webp`)
+      )
+      expect(thumbnail).toHaveAttribute('alt', '')
+      expect(thumbnail).toHaveAttribute('loading', 'lazy')
+      expect(thumbnail).toHaveAttribute('decoding', 'async')
+      expect(thumbnail).toHaveAttribute('width', '576')
+      expect(thumbnail).toHaveAttribute('height', '384')
+      expect(thumbnail).toHaveClass('w-16', '@lg/inspiration:w-full')
+      await userEvent.click(thumbnail)
+      const prompt = screen.getByRole('textbox', {
+        name: 'Describe your image',
+      })
+      expect(prompt).toHaveProperty('value', expect.stringContaining(start))
+      expect(prompt).toHaveFocus()
+      expect(api.post).not.toHaveBeenCalled()
+    }
+  )
+
   it('changes modes and aspect ratio immediately, and applies an inspiration prompt', async () => {
     renderStudio()
     await userEvent.click(
@@ -744,8 +847,10 @@ describe('image studio preview', () => {
     expect(
       screen.getByLabelText('Reference image', { selector: 'input' })
     ).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: '3:2' }))
-    expect(screen.getByRole('button', { name: '3:2' })).toHaveAttribute(
+    const ratios = screen.getByRole('group', { name: 'Aspect ratio' })
+    within(ratios).getByRole('button', { name: '1:1' }).focus()
+    await userEvent.keyboard('{ArrowRight} ')
+    expect(within(ratios).getByRole('button', { name: '3:2' })).toHaveAttribute(
       'aria-pressed',
       'true'
     )
@@ -754,9 +859,11 @@ describe('image studio preview', () => {
         '3:2'
       )
     ).toBeVisible()
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Architectural light' })
-    )
+    const inspiration = screen.getByRole('button', {
+      name: 'Architectural light',
+    })
+    inspiration.focus()
+    await userEvent.keyboard('{Enter}')
     expect(screen.getByLabelText('Describe your image')).toHaveValue(
       'A minimalist white building by the sea, afternoon sunlight crossing an archway, quiet shadows, architectural photography, restrained composition.'
     )
@@ -767,7 +874,7 @@ describe('image studio preview', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('previews and removes a local reference, rejecting invalid replacements', async () => {
+  it('previews a local reference with a long filename and rejects invalid replacements', async () => {
     const view = renderStudio()
     await userEvent.click(
       screen.getByRole('button', { name: 'Image to image' })
@@ -775,14 +882,32 @@ describe('image studio preview', () => {
     const input = screen.getByLabelText('Reference image', {
       selector: 'input',
     })
+    const filename = `${'reference-photo'.repeat(10)}.png`
     fireEvent.change(input, {
       target: {
-        files: [new File(['photo'], 'reference.png', { type: 'image/png' })],
+        files: [new File(['photo'], filename, { type: 'image/png' })],
       },
     })
-    expect(
-      await screen.findByRole('img', { name: 'Reference preview' })
-    ).toHaveAttribute('src', 'blob:studio-reference')
+    const preview = await screen.findByRole('img', {
+      name: 'Reference preview',
+    })
+    expect(preview).toHaveAttribute('src', 'blob:studio-reference')
+    expect(preview).toHaveClass(
+      'absolute',
+      'inset-0',
+      'size-full',
+      'object-contain'
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Enlarge reference image' })
+    )
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Reference preview',
+    })
+    expect(dialog).toHaveAccessibleDescription(filename)
+    expect(within(dialog).getByText(filename)).toHaveClass('wrap-anywhere')
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
     fireEvent.change(input, {
       target: {
         files: [new File(['bad'], 'bad.svg', { type: 'image/svg+xml' })],

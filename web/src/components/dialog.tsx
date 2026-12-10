@@ -42,7 +42,9 @@ type DialogProps = React.ComponentProps<typeof DialogRoot> & {
   descriptionClassName?: string
   bodyClassName?: string
   footerClassName?: string
-  initialFocus?: boolean
+  titleRef?: React.RefObject<HTMLHeadingElement | null>
+  initialFocus?: React.ComponentProps<typeof DialogContent>['initialFocus']
+  finalFocus?: React.ComponentProps<typeof DialogContent>['finalFocus']
   showCloseButton?: boolean
 }
 
@@ -62,7 +64,9 @@ export function Dialog({
   descriptionClassName,
   bodyClassName,
   footerClassName,
+  titleRef,
   initialFocus,
+  finalFocus,
   showCloseButton,
   ...dialogProps
 }: DialogProps) {
@@ -75,7 +79,8 @@ export function Dialog({
           contentClassName,
           dialogContentMotionClassName
         )}
-        initialFocus={initialFocus}
+        initialFocus={initialFocus ?? titleRef}
+        finalFocus={finalFocus}
         showCloseButton={showCloseButton}
         style={
           {
@@ -86,7 +91,13 @@ export function Dialog({
         <DialogHeader
           className={cn('flex-shrink-0 text-start', headerClassName)}
         >
-          <DialogTitle className={titleClassName}>{title}</DialogTitle>
+          <DialogTitle
+            ref={titleRef}
+            tabIndex={titleRef ? -1 : undefined}
+            className={titleClassName}
+          >
+            {title}
+          </DialogTitle>
           {description ? (
             <DialogDescription className={descriptionClassName}>
               {description}

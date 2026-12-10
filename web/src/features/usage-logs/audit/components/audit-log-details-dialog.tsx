@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
+import { ArrowUpRight } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -76,24 +77,21 @@ export function AuditLogDetailsDialog(props: { entry: AuditLog }) {
       description={t('View the complete details for this log entry')}
       descriptionClassName='sr-only'
       trigger={
-        <Button variant='ghost' size='sm' className='h-7 px-2'>
+        <Button
+          variant='outline'
+          size='sm'
+          className='h-auto min-h-8 max-w-full gap-1.5 px-2 py-1 text-start wrap-anywhere whitespace-normal'
+        >
           {t('Details')}
+          <ArrowUpRight aria-hidden className='size-3.5' />
         </Button>
       }
       contentClassName='min-w-0 sm:max-w-lg max-sm:max-h-(--dialog-available-height) max-sm:w-[calc(100vw-1.5rem)] max-sm:max-w-[calc(100vw-1.5rem)]'
       titleClassName='text-base'
       contentHeight='auto'
-      bodyClassName='space-y-3'
+      bodyClassName='grid gap-4'
     >
-      <div className='min-w-0 space-y-1.5'>
-        <p className='text-sm leading-relaxed font-medium break-words'>
-          {detail.summary}
-        </p>
-        {detail.operation?.description && (
-          <p className='text-muted-foreground text-sm leading-relaxed break-words'>
-            {detail.operation.description}
-          </p>
-        )}
+      <div className='border-border bg-secondary/30 grid min-w-0 gap-2 rounded-lg border p-3'>
         <div className='flex flex-wrap items-center gap-2 text-xs'>
           <StatusBadge
             label={props.entry.success ? t('Success') : t('Failed')}
@@ -106,6 +104,14 @@ export function AuditLogDetailsDialog(props: { entry: AuditLog }) {
             </span>
           )}
         </div>
+        <p className='text-sm leading-relaxed font-semibold wrap-anywhere'>
+          {detail.summary}
+        </p>
+        {detail.operation?.description && (
+          <p className='text-muted-foreground text-sm leading-relaxed wrap-anywhere'>
+            {detail.operation.description}
+          </p>
+        )}
       </div>
       {detail.operation && (
         <DetailSection

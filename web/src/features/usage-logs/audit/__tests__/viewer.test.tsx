@@ -137,7 +137,7 @@ it.each([
     'Requested: 4 · Returned: 0',
   ],
 ])(
-  'shows the target and business outcome for %s directly in the event cell',
+  'shows the target and business outcome for %s directly in the event record',
   async (action, params, headline, outcome) => {
     vi.spyOn(api, 'get').mockResolvedValue({
       data: {
@@ -168,12 +168,12 @@ it.each([
         <AuditLogViewer scope='self' />
       </QueryClientProvider>
     )
-    const cell = await screen.findByRole('cell', { name: new RegExp(headline) })
-    expect(cell).toHaveTextContent(headline)
+    const record = await screen.findByRole('article')
+    expect(record).toHaveTextContent(headline)
     if ('id' in params || 'target_user_id' in params) {
-      expect(cell).toHaveTextContent('(ID: 11)')
+      expect(record).toHaveTextContent('(ID: 11)')
     }
-    if (outcome) expect(cell).toHaveTextContent(outcome)
+    if (outcome) expect(record).toHaveTextContent(outcome)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   }
 )
@@ -226,9 +226,15 @@ it.each([false, true])(
     expect(id).toHaveClass('shrink-0')
     expect(id.closest('.truncate')).toBeNull()
     expect(screen.getByText('Enabled → Disabled')).toBeVisible()
-    if (mobile) expect(screen.queryByRole('table')).not.toBeInTheDocument()
-    else expect(screen.getByRole('table')).toBeVisible()
     const user = userEvent.setup()
+    expect(screen.getByRole('article')).toBeVisible()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    if (!mobile) {
+      await user.click(screen.getByRole('button', { name: 'Table view' }))
+      expect(screen.getByRole('table')).toBeVisible()
+      expect(screen.getByText('(ID: 11)')).toBeVisible()
+      await user.click(screen.getByRole('button', { name: 'Card view' }))
+    }
     await user.click(screen.getByRole('button', { name: 'Details' }))
     const dialog = await screen.findByRole('dialog', { name: 'Log Details' })
     expect(
@@ -383,13 +389,12 @@ it.each([
         </QueryClientProvider>
       </I18nextProvider>
     )
-    expect(await screen.findByRole('cell', { name: single })).toBeVisible()
-    expect(screen.getByRole('cell', { name: batch })).toBeVisible()
+    const [first, second] = await screen.findAllByRole('article')
+    expect(first).toHaveTextContent(single)
+    expect(second).toHaveTextContent(batch)
+    expect(screen.queryByText('channel.status_update')).not.toBeInTheDocument()
     expect(
-      screen.queryByRole('cell', { name: 'channel.status_update' })
-    ).not.toBeInTheDocument()
-    expect(
-      screen.queryByRole('cell', { name: 'channel.status_update_batch' })
+      screen.queryByText('channel.status_update_batch')
     ).not.toBeInTheDocument()
   }
 )
@@ -574,7 +579,7 @@ it('changing rows per page resets pagination and sends the selected page size', 
       params: expect.objectContaining({ p: 2 }),
     })
   )
-  await user.click(screen.getByRole('combobox', { name: '' }))
+  await user.click(screen.getByRole('combobox', { name: 'Rows per page' }))
   await user.click(await screen.findByRole('option', { name: '50' }))
   await waitFor(() =>
     expect(get).toHaveBeenLastCalledWith('/api/audit/self', {

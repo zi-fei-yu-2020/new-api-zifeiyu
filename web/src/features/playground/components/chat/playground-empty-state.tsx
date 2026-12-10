@@ -19,13 +19,19 @@ For commercial licensing, please contact support@quantumnous.com
 import {
   BarChartIcon,
   CodeSquareIcon,
+  CornerDownLeftIcon,
   GraduationCapIcon,
-  MessageSquarePlusIcon,
   NotepadTextIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+} from '@/components/ui/empty'
 
 type PlaygroundEmptyStateProps = {
   onSelectPrompt: (prompt: string) => void
@@ -44,41 +50,39 @@ export function PlaygroundEmptyState({
   const { t } = useTranslation()
 
   return (
-    <div className='flex min-h-[min(520px,calc(100svh-18rem))] items-center justify-center px-1 py-8 md:py-12'>
-      <div className='grid w-full max-w-2xl gap-5 text-center'>
-        <div className='bg-muted/50 text-muted-foreground mx-auto flex size-11 items-center justify-center rounded-xl border'>
-          <MessageSquarePlusIcon className='size-5' aria-hidden='true' />
-        </div>
+    <Empty className='mx-auto flex max-w-xl items-stretch gap-4 px-0 py-5 text-start @xl/playground:gap-6 @xl/playground:px-2'>
+      <EmptyHeader className='max-w-none min-w-0 items-start gap-1.5'>
+        <h2 className='text-2xl leading-tight font-semibold tracking-tight text-balance @xl/playground:text-3xl'>
+          {t('Start a playground chat')}
+        </h2>
+        <EmptyDescription className='max-w-prose leading-relaxed'>
+          {t(
+            'Test a model with a starter prompt, or write your own request below.'
+          )}
+        </EmptyDescription>
+      </EmptyHeader>
 
-        <div className='grid gap-2'>
-          <h2 className='text-xl font-semibold tracking-tight text-balance md:text-2xl'>
-            {t('Start a playground chat')}
-          </h2>
-          <p className='text-muted-foreground mx-auto max-w-lg text-sm leading-6 text-balance'>
-            {t(
-              'Test a model with a starter prompt, or write your own request below.'
-            )}
-          </p>
-        </div>
+      <EmptyContent className='border-border grid max-w-none grid-cols-1 items-stretch gap-1 border-y py-1 @xl/playground:grid-cols-2'>
+        {starterPrompts.map(({ icon: Icon, text }) => {
+          const prompt = t(text)
 
-        <div className='grid gap-2 sm:grid-cols-2'>
-          {starterPrompts.map(({ icon: Icon, text }) => {
-            const prompt = t(text)
-
-            return (
-              <Button
-                className='h-auto min-h-11 justify-start gap-2 px-3 py-2.5 text-left whitespace-normal'
-                key={text}
-                onClick={() => onSelectPrompt(prompt)}
-                variant='outline'
-              >
-                <Icon className='text-muted-foreground size-4' />
-                <span>{prompt}</span>
-              </Button>
-            )
-          })}
-        </div>
-      </div>
-    </div>
+          return (
+            <Button
+              className='group hover:bg-secondary hover:text-secondary-foreground h-auto min-h-11 min-w-0 justify-start gap-2.5 rounded-lg px-2 py-1.5 text-start whitespace-normal'
+              key={text}
+              onClick={() => onSelectPrompt(prompt)}
+              variant='ghost'
+            >
+              <Icon className='text-primary size-4' aria-hidden='true' />
+              <span className='min-w-0 flex-1 wrap-anywhere'>{prompt}</span>
+              <CornerDownLeftIcon
+                className='text-muted-foreground/70 group-hover:text-primary size-3.5'
+                aria-hidden='true'
+              />
+            </Button>
+          )
+        })}
+      </EmptyContent>
+    </Empty>
   )
 }

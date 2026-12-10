@@ -59,7 +59,7 @@ export function RedemptionsPrimaryButtons() {
 
   return (
     <>
-      <div className='flex flex-wrap gap-2'>
+      <div className='flex max-w-full flex-wrap justify-end gap-2'>
         <Button
           size='sm'
           variant='outline'

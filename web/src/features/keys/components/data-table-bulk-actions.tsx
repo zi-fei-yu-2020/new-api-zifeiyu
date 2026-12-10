@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { Table } from '@tanstack/react-table'
-import { Copy, Trash2, Loader2 } from 'lucide-react'
+import { ArrowRightLeft, Copy, Trash2, Loader2 } from 'lucide-react'
 import { useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -35,15 +35,13 @@ import type { ApiKey } from '../types'
 import { ApiKeysMultiDeleteDialog } from './api-keys-multi-delete-dialog'
 import { useApiKeys } from './api-keys-provider'
 
-type DataTableBulkActionsProps<TData> = {
-  table: Table<TData>
+type DataTableBulkActionsProps = {
+  table: Table<ApiKey>
 }
 
-export function DataTableBulkActions<TData>({
-  table,
-}: DataTableBulkActionsProps<TData>) {
+export function DataTableBulkActions({ table }: DataTableBulkActionsProps) {
   const { t } = useTranslation()
-  const { resolveRealKeysBatch } = useApiKeys()
+  const { resolveRealKeysBatch, openClientImport } = useApiKeys()
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [isCopying, setIsCopying] = useState(false)
   const selectedRows = table.getFilteredSelectedRowModel().rows
@@ -53,12 +51,12 @@ export function DataTableBulkActions<TData>({
 
     setIsCopying(true)
     try {
-      const ids = selectedRows.map((row) => (row.original as ApiKey).id)
+      const ids = selectedRows.map((row) => row.original.id)
       const keysMap = await resolveRealKeysBatch(ids)
 
       const lines: string[] = []
       for (const row of selectedRows) {
-        const apiKey = row.original as ApiKey
+        const apiKey = row.original
         const realKey = keysMap[apiKey.id]
         if (realKey) {
           lines.push(`${apiKey.name}\t${realKey}`)
@@ -82,14 +80,28 @@ export function DataTableBulkActions<TData>({
 
   return (
     <>
-      <BulkActionsToolbar table={table} entityName='API key'>
+      <BulkActionsToolbar table={table} entityName='API key' placement='inline'>
+        {selectedRows.length === 1 && (
+          <Button
+            size='sm'
+            variant='outline'
+            className='h-auto min-h-8 max-w-full whitespace-normal'
+            onClick={() =>
+              openClientImport(selectedRows[0].original, 'cc-switch')
+            }
+          >
+            <ArrowRightLeft aria-hidden='true' />
+            <span className='min-w-0 wrap-anywhere'>
+              {t('Import to client')}
+            </span>
+          </Button>
+        )}
         <Tooltip>
           <TooltipTrigger
             render={
               <Button
                 variant='outline'
-                size='icon'
-                className='hover:bg-accent hover:text-accent-foreground border-border size-8 rounded-none border transition-none'
+                size='icon-sm'
                 onClick={handleBatchCopy}
                 disabled={isCopying}
                 aria-label={t('Copy selected keys')}
@@ -112,9 +124,8 @@ export function DataTableBulkActions<TData>({
             render={
               <Button
                 variant='destructive'
-                size='icon'
+                size='icon-sm'
                 onClick={() => setShowDeleteConfirm(true)}
-                className='border-border size-8 rounded-none border transition-none'
                 aria-label={t('Delete selected API keys')}
               />
             }

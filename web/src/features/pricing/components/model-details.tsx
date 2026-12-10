@@ -35,7 +35,10 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
 import { StaticDataTable } from '@/components/data-table'
-import { sideDrawerContentClassName } from '@/components/drawer-layout'
+import {
+  sideDrawerContentClassName,
+  sideDrawerFormClassName,
+} from '@/components/drawer-layout'
 import { GroupBadge } from '@/components/group-badge'
 import { PublicLayout } from '@/components/layout'
 import { Button } from '@/components/ui/button'
@@ -56,7 +59,6 @@ import {
   getSuccessRateTextClass,
 } from '@/features/performance-metrics/lib/format'
 import { PluginIcon } from '@/features/task-plugins/components/plugin-icon'
-import { getLobeIcon } from '@/lib/lobe-icon'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
 import { useSystemConfigStore } from '@/stores/system-config-store'
@@ -109,6 +111,7 @@ import { DynamicPricingBreakdown } from './dynamic-pricing-breakdown'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
 import { ModelDetailsApi } from './model-details-api'
 import { ModelDetailsPerformance } from './model-details-performance'
+import { ModelIcon } from './model-icon'
 
 // ----------------------------------------------------------------------------
 // Local UI helpers
@@ -116,7 +119,7 @@ import { ModelDetailsPerformance } from './model-details-performance'
 
 function SectionTitle(props: { children: React.ReactNode }) {
   return (
-    <h2 className='text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase'>
+    <h2 className='text-foreground mb-2.5 text-sm font-semibold tracking-tight'>
       {props.children}
     </h2>
   )
@@ -251,15 +254,18 @@ function OverviewMetric(props: {
   const Icon = props.icon
 
   return (
-    <div className='flex min-w-0 items-center gap-2 px-3 py-2'>
-      <Icon className='text-muted-foreground/70 size-3.5 shrink-0' />
+    <div className='bg-card flex min-w-0 items-center gap-2 px-2.5 py-2 sm:px-3'>
+      <Icon
+        aria-hidden='true'
+        className='text-muted-foreground hidden size-3.5 shrink-0 sm:block'
+      />
       <div className='min-w-0 flex-1'>
-        <div className='text-muted-foreground truncate text-[10px] font-medium tracking-wider uppercase'>
+        <div className='text-muted-foreground text-xs [overflow-wrap:anywhere]'>
           {props.label}
         </div>
         <div
           className={cn(
-            'text-foreground truncate font-mono text-sm font-semibold tabular-nums',
+            'text-foreground text-sm font-semibold tabular-nums [overflow-wrap:anywhere]',
             props.valueClassName
           )}
         >
@@ -285,7 +291,7 @@ function OverviewSummaryGrid(props: { model: PricingModel }) {
   const avgLatency = summary?.avg_latency_ms ?? 0
 
   return (
-    <div className='bg-muted/20 grid overflow-hidden rounded-lg border sm:grid-cols-3 sm:divide-x'>
+    <div className='bg-border grid grid-cols-3 gap-px overflow-hidden rounded-xl border'>
       <OverviewMetric
         icon={Timer}
         label='TPS'
@@ -602,35 +608,40 @@ function ModelBackendDetailsSection(props: { model: PricingModel }) {
 function ModelHeader(props: { model: PricingModel }) {
   const { t } = useTranslation()
   const model = props.model
-  const modelIconKey = model.icon || model.vendor_icon
-  const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 20) : null
   const description = model.description || model.vendor_description || null
 
   return (
-    <header className='pb-4'>
-      <div className='flex items-center gap-2.5'>
-        {modelIcon}
-        <h1 className='font-mono text-xl font-bold tracking-tight sm:text-2xl'>
-          {model.model_name}
-        </h1>
+    <header className='bg-secondary/35 rounded-xl border p-4 sm:p-5'>
+      <div className='grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2.5 sm:items-center sm:gap-3'>
+        <ModelIcon
+          name={model.model_name}
+          icon={model.icon || model.vendor_icon}
+          className='size-11 sm:size-14'
+        />
+        <div className='flex min-w-0 flex-col gap-1'>
+          <h1 className='text-foreground text-xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-3xl'>
+            {model.model_name}
+          </h1>
+          <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs'>
+            {model.vendor_name && (
+              <span className='text-muted-foreground min-w-0 [overflow-wrap:anywhere]'>
+                {model.vendor_name}
+              </span>
+            )}
+            <ModelBillingModeBadge model={model} />
+          </div>
+        </div>
         <CopyButton
           value={model.model_name || ''}
-          className='size-6'
-          iconClassName='size-3'
+          className='size-8 shrink-0'
+          iconClassName='size-3.5'
           tooltip={t('Copy model name')}
           successTooltip={t('Copied!')}
           aria-label={t('Copy model name')}
         />
       </div>
-      <div className='mt-1 flex flex-wrap items-center gap-1.5 text-xs'>
-        {model.vendor_name && (
-          <span className='text-muted-foreground'>{model.vendor_name}</span>
-        )}
-        <span className='text-muted-foreground/30'>·</span>
-        <ModelBillingModeBadge model={model} />
-      </div>
       {description && (
-        <p className='text-muted-foreground mt-2 text-sm leading-relaxed'>
+        <p className='text-muted-foreground mt-2.5 max-w-3xl text-sm leading-relaxed [overflow-wrap:anywhere]'>
           {description}
         </p>
       )}
@@ -722,8 +733,8 @@ function PriceSection(props: {
       return (
         <section>
           <SectionTitle>{t('Base Price')}</SectionTitle>
-          <div className='rounded-lg border border-amber-200/70 bg-amber-50/70 p-3'>
-            <div className='text-sm font-medium text-amber-800'>
+          <div className='border-warning/30 bg-warning/10 rounded-lg border p-3'>
+            <div className='text-foreground text-sm font-semibold'>
               {t('Special billing expression')}
             </div>
             <p className='text-muted-foreground mt-1 text-xs'>
@@ -779,14 +790,14 @@ function PriceSection(props: {
               return (
                 <div
                   key={entry.key}
-                  className='bg-muted/20 rounded-lg border p-3'
+                  className='bg-secondary/35 min-w-0 rounded-lg p-3'
                 >
                   <div className='text-muted-foreground text-xs'>
                     <DynamicPriceEntryLabel entry={entry} />
                   </div>
-                  <div className='text-foreground mt-1 font-mono text-base font-semibold tabular-nums'>
+                  <div className='text-foreground mt-1 text-lg font-semibold wrap-anywhere tabular-nums'>
                     {entry.formattedRange ?? entry.formatted}
-                    <span className='text-muted-foreground/40 ml-1 text-xs font-normal'>
+                    <span className='text-muted-foreground ms-1 text-xs font-normal'>
                       / {unitLabel}
                     </span>
                   </div>
@@ -802,7 +813,7 @@ function PriceSection(props: {
           </p>
         )}
         {dynamicSummary.secondaryEntries.length > 0 && (
-          <div className='bg-muted/20 mt-3 rounded-lg border px-3 py-2.5'>
+          <div className='bg-muted/60 mt-3 rounded-lg px-3 py-2.5'>
             <div className='space-y-1.5'>
               {dynamicSummary.secondaryEntries.map((entry) => {
                 const unitLabelKey = getDynamicPriceUnitLabelKey(entry)
@@ -814,14 +825,14 @@ function PriceSection(props: {
                 return (
                   <div
                     key={entry.key}
-                    className='flex items-baseline justify-between gap-4'
+                    className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 wrap-anywhere'
                   >
-                    <span className='text-muted-foreground/70 text-sm'>
+                    <span className='text-muted-foreground text-sm'>
                       <DynamicPriceEntryLabel entry={entry} />
                     </span>
                     <span className='text-muted-foreground font-mono text-sm tabular-nums'>
                       {entry.formattedRange ?? entry.formatted}
-                      <span className='text-muted-foreground/40 ml-1 text-xs font-normal'>
+                      <span className='text-muted-foreground ms-1 text-xs font-normal'>
                         / {unitLabel}
                       </span>
                     </span>
@@ -848,11 +859,11 @@ function PriceSection(props: {
     return (
       <section>
         <SectionTitle>{t('Base Price')}</SectionTitle>
-        <div className='flex items-baseline justify-between'>
+        <div className='bg-secondary/35 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-lg p-3 wrap-anywhere'>
           <span className='text-muted-foreground text-sm'>
             {t('Per request')}
           </span>
-          <span className='text-foreground font-mono text-sm font-semibold tabular-nums'>
+          <span className='text-foreground text-lg font-semibold tabular-nums'>
             {formatFixedPrice(
               props.model,
               baseGroupKey,
@@ -880,7 +891,7 @@ function PriceSection(props: {
         props.usdExchangeRate,
         baseGroupRatioMap
       )}
-      <span className='text-muted-foreground/40 ml-1 text-xs font-normal'>
+      <span className='text-muted-foreground ms-1 text-xs font-normal'>
         / {tokenUnitLabel}
       </span>
     </>
@@ -891,23 +902,26 @@ function PriceSection(props: {
       <SectionTitle>{t('Base Price')}</SectionTitle>
       <div className='grid grid-cols-2 gap-2'>
         {primaryPriceTypes.map((item) => (
-          <div key={item.type} className='bg-muted/20 rounded-lg border p-3'>
+          <div
+            key={item.type}
+            className='bg-secondary/35 min-w-0 rounded-lg p-3'
+          >
             <div className='text-muted-foreground text-xs'>{item.label}</div>
-            <div className='text-foreground mt-1 font-mono text-base font-semibold tabular-nums'>
+            <div className='text-foreground mt-1 text-lg font-semibold wrap-anywhere tabular-nums'>
               {renderPrice(item.type)}
             </div>
           </div>
         ))}
       </div>
       {secondaryItems.length > 0 && (
-        <div className='bg-muted/20 mt-3 rounded-lg border px-3 py-2.5'>
+        <div className='bg-muted/60 mt-3 rounded-lg px-3 py-2.5'>
           <div className='space-y-1.5'>
             {secondaryItems.map((item) => (
               <div
                 key={item.type}
-                className='flex items-baseline justify-between gap-4'
+                className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 wrap-anywhere'
               >
-                <span className='text-muted-foreground/70 text-sm'>
+                <span className='text-muted-foreground text-sm'>
                   {item.label}
                 </span>
                 <span className='text-muted-foreground font-mono text-sm tabular-nums'>
@@ -1162,8 +1176,8 @@ function ProviderGroupPricingSection(
             <SectionTitle>{t('Pricing by Group')}</SectionTitle>
           )}
           <AutoGroupChain model={props.model} autoGroups={props.autoGroups} />
-          <div className='rounded-lg border border-amber-200/70 bg-amber-50/70 p-3'>
-            <div className='text-sm font-medium text-amber-800'>
+          <div className='border-warning/30 bg-warning/10 rounded-lg border p-3'>
+            <div className='text-foreground text-sm font-semibold'>
               {t('Special billing expression')}
             </div>
             <p className='text-muted-foreground mt-1 text-xs'>
@@ -1415,7 +1429,7 @@ function ProviderGroupPricingSection(
       {!props.hideTitle && <SectionTitle>{t('Pricing by Group')}</SectionTitle>}
       <AutoGroupChain model={props.model} autoGroups={props.autoGroups} />
       <StaticDataTable
-        className='-mx-4 rounded-none border-0 sm:mx-0'
+        className='rounded-lg'
         tableClassName='text-sm'
         headerRowClassName='hover:bg-transparent'
         data={availableGroups}
@@ -1470,13 +1484,11 @@ function ProviderGroupPricingSection(
               ]),
         ]}
       />
-      <div className='-mx-4 sm:mx-0'>
-        {isTokenBased && (
-          <p className='text-muted-foreground/40 mt-1.5 px-4 text-[10px] sm:px-0'>
-            {t('Prices shown per {{unit}} tokens', { unit: tokenUnitLabel })}
-          </p>
-        )}
-      </div>
+      {isTokenBased && (
+        <p className='text-muted-foreground mt-1.5 text-xs'>
+          {t('Prices shown per {{unit}} tokens', { unit: tokenUnitLabel })}
+        </p>
+      )}
     </section>
   )
 }
@@ -1526,64 +1538,73 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
     taskTiers.length === 0
 
   return (
-    <div className='@container/details space-y-4'>
+    <div className='@container/details flex min-w-0 flex-col gap-3 sm:gap-4'>
       <ModelHeader model={props.model} />
 
-      <Tabs defaultValue='overview' className='gap-4'>
-        <TabsList className='bg-muted/60 grid w-full grid-cols-3 gap-1 rounded-lg p-1 group-data-horizontal/tabs:h-auto'>
+      <Tabs defaultValue='overview' className='gap-3 sm:gap-4'>
+        <TabsList
+          variant='line'
+          className='grid w-full grid-cols-3 gap-1 group-data-horizontal/tabs:h-auto'
+        >
           {TAB_VALUES.map((value) => {
             const Icon = TAB_META[value].icon
             return (
               <TabsTrigger
                 key={value}
                 value={value}
-                className='h-8 min-w-0 gap-1.5 rounded-md px-3 text-xs sm:text-sm'
+                className='min-w-0 gap-1.5 px-1.5 text-xs whitespace-normal sm:px-3 sm:text-sm'
               >
-                <Icon className='size-3.5' />
-                <span className='truncate'>{t(TAB_META[value].labelKey)}</span>
+                <Icon aria-hidden='true' className='hidden size-3.5 sm:block' />
+                <span className='min-w-0 [overflow-wrap:anywhere]'>
+                  {t(TAB_META[value].labelKey)}
+                </span>
               </TabsTrigger>
             )
           })}
         </TabsList>
 
-        <TabsContent value='overview' className='space-y-6 outline-none'>
-          <OverviewSummaryGrid model={props.model} />
-
-          <section className='bg-card/60 space-y-5 rounded-xl border p-4 shadow-sm'>
+        <TabsContent
+          value='overview'
+          className='flex min-w-0 flex-col gap-4 sm:gap-5'
+        >
+          <section className='bg-card rounded-xl border p-4 sm:p-5'>
             <SectionTitle>{t('Pricing')}</SectionTitle>
-            {showBasePrices && (
-              <PriceSection
-                model={baseModel}
+            <div className='flex min-w-0 flex-col gap-4 sm:gap-5'>
+              {showBasePrices && (
+                <PriceSection
+                  model={baseModel}
+                  priceRate={props.priceRate}
+                  usdExchangeRate={props.usdExchangeRate}
+                  tokenUnit={props.tokenUnit}
+                  showRechargePrice={showRechargePrice}
+                />
+              )}
+              {isDynamic && !simpleTaskPricing && (
+                <DynamicPricingBreakdown
+                  modelName={baseModel.model_name}
+                  billingExpr={baseModel.billing_expr}
+                  usageSchema={baseModel.billing_usage_schema}
+                  taskPriceOptions={{
+                    showRechargePrice,
+                    priceRate: props.priceRate,
+                    usdExchangeRate: props.usdExchangeRate,
+                  }}
+                />
+              )}
+              <GroupPricingSection
+                model={props.model}
+                groupRatio={props.groupRatio}
+                usableGroup={props.usableGroup}
+                autoGroups={props.autoGroups}
                 priceRate={props.priceRate}
                 usdExchangeRate={props.usdExchangeRate}
                 tokenUnit={props.tokenUnit}
                 showRechargePrice={showRechargePrice}
               />
-            )}
-            {isDynamic && !simpleTaskPricing && (
-              <DynamicPricingBreakdown
-                modelName={baseModel.model_name}
-                billingExpr={baseModel.billing_expr}
-                usageSchema={baseModel.billing_usage_schema}
-                taskPriceOptions={{
-                  showRechargePrice,
-                  priceRate: props.priceRate,
-                  usdExchangeRate: props.usdExchangeRate,
-                }}
-              />
-            )}
-            <GroupPricingSection
-              model={props.model}
-              groupRatio={props.groupRatio}
-              usableGroup={props.usableGroup}
-              autoGroups={props.autoGroups}
-              priceRate={props.priceRate}
-              usdExchangeRate={props.usdExchangeRate}
-              tokenUnit={props.tokenUnit}
-              showRechargePrice={showRechargePrice}
-            />
+            </div>
           </section>
 
+          <OverviewSummaryGrid model={props.model} />
           <ModelBackendDetailsSection model={props.model} />
         </TabsContent>
 
@@ -1627,7 +1648,11 @@ export function ModelDetailsDrawer(props: ModelDetailsDrawerProps) {
           <SheetTitle>{props.model.model_name}</SheetTitle>
           <SheetDescription>{t('Model details')}</SheetDescription>
         </SheetHeader>
-        <div className='flex-1 overflow-y-auto px-4 pt-11 pb-5 sm:px-6 sm:pt-12 sm:pb-6'>
+        <div
+          className={sideDrawerFormClassName(
+            'gap-0 px-3 pt-11 pb-4 sm:pt-12 sm:pb-6'
+          )}
+        >
           <ModelDetailsContent {...contentProps} />
         </div>
       </SheetContent>

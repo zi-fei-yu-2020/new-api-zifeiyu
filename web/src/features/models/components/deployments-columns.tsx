@@ -17,7 +17,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { ColumnDef } from '@tanstack/react-table'
-import { Eye, Info, Pencil, Settings2, Timer, Trash2 } from 'lucide-react'
+import {
+  Eye,
+  Info,
+  Pencil,
+  Server,
+  Settings2,
+  Timer,
+  Trash2,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTableRowActionMenu } from '@/components/data-table/core/row-action-menu'
@@ -29,6 +37,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
 } from '@/components/ui/dropdown-menu'
+import { IconBadge } from '@/components/ui/icon-badge'
+import { Progress } from '@/components/ui/progress'
 import { formatTimestampToDate } from '@/lib/format'
 
 import { getDeploymentStatusConfig } from '../constants'
@@ -51,16 +61,6 @@ export function useDeploymentsColumns(opts: {
 
   return [
     {
-      accessorKey: 'id',
-      header: t('ID'),
-      meta: { mobileHidden: true },
-      cell: ({ row }) => {
-        const id = row.original.id
-        return <TableId value={id} />
-      },
-      size: 120,
-    },
-    {
       id: 'name',
       accessorFn: (row) =>
         row.container_name || row.deployment_name || row.name || '',
@@ -69,13 +69,21 @@ export function useDeploymentsColumns(opts: {
       cell: ({ getValue }) => {
         const name = String(getValue() || '-') || '-'
         return (
-          <StatusBadge
-            label={name}
-            variant='neutral'
-            copyText={name}
-            size='sm'
-            className='-ml-1.5 font-mono'
-          />
+          <div className='flex min-w-0 items-center gap-2'>
+            <IconBadge
+              size='sm'
+              className='bg-secondary text-secondary-foreground'
+            >
+              <Server />
+            </IconBadge>
+            <StatusBadge
+              label={name}
+              copyText={name}
+              size='sm'
+              type='text'
+              className='text-foreground min-w-0 text-sm font-semibold'
+            />
+          </div>
         )
       },
       minSize: 220,
@@ -83,7 +91,7 @@ export function useDeploymentsColumns(opts: {
     {
       accessorKey: 'status',
       header: t('Status'),
-      meta: { mobileBadge: true },
+      meta: { mobileOrder: 1 },
       cell: ({ row }) => {
         const raw = row.original.status
         const key = normalizeDeploymentStatus(raw)
@@ -98,7 +106,7 @@ export function useDeploymentsColumns(opts: {
             variant={config.variant}
             size='sm'
             copyable={false}
-            className='-ml-1.5'
+            showDot
           />
         )
       },
@@ -119,6 +127,7 @@ export function useDeploymentsColumns(opts: {
     {
       accessorKey: 'provider',
       header: t('Provider'),
+      meta: { mobileOrder: 2 },
       cell: ({ row }) => {
         const provider = row.original.provider
         if (!provider) {
@@ -127,10 +136,9 @@ export function useDeploymentsColumns(opts: {
         return (
           <StatusBadge
             label={String(provider)}
-            autoColor={String(provider)}
+            variant='neutral'
             size='sm'
             copyable={false}
-            className='-ml-1.5'
           />
         )
       },
@@ -140,6 +148,7 @@ export function useDeploymentsColumns(opts: {
     {
       accessorKey: 'time_remaining',
       header: t('Time remaining'),
+      meta: { mobileOrder: 0 },
       cell: ({ row }) => {
         const status = normalizeDeploymentStatus(row.original.status)
         const remainingText =
@@ -164,20 +173,32 @@ export function useDeploymentsColumns(opts: {
             : Math.max(0, Math.min(100, 100 - percentUsed))
 
         return (
-          <div className='flex flex-col gap-1 text-sm'>
-            <div className='flex flex-wrap items-center gap-2'>
-              <span className='font-medium'>{remainingText}</span>
+          <div className='flex min-w-0 flex-col gap-1.5 py-1 text-sm'>
+            <div className='flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-1'>
+              <span className='min-w-0 font-semibold wrap-anywhere whitespace-normal tabular-nums'>
+                {remainingText}
+              </span>
               {status === 'running' && percentRemain !== null ? (
-                <StatusBadge
-                  label={`${percentRemain}%`}
-                  variant='info'
-                  size='sm'
-                  copyable={false}
-                />
+                <span
+                  className='text-muted-foreground shrink-0 text-xs tabular-nums'
+                  data-table-text='secondary'
+                >
+                  {percentRemain}%
+                </span>
               ) : null}
             </div>
+            {status === 'running' && percentRemain !== null ? (
+              <Progress
+                value={percentRemain}
+                aria-label={t('Time remaining')}
+                className='[&_[data-slot=progress-track]]:bg-secondary [&_[data-slot=progress-track]]:h-1.5 [&_[data-slot=progress-track]]:border-0'
+              />
+            ) : null}
             {remainingHuman ? (
-              <div className='text-muted-foreground text-xs'>
+              <div
+                className='text-muted-foreground text-xs wrap-anywhere whitespace-normal'
+                data-table-text='secondary'
+              >
                 {t('Approx.')} {remainingHuman}
               </div>
             ) : null}
@@ -190,7 +211,7 @@ export function useDeploymentsColumns(opts: {
     {
       id: 'hardware',
       header: t('Hardware'),
-      meta: { mobileHidden: true },
+      meta: { mobileOrder: 3 },
       accessorFn: (row) =>
         row.hardware_info || row.hardware_name || row.brand_name || '',
       cell: ({ row }) => {
@@ -207,7 +228,7 @@ export function useDeploymentsColumns(opts: {
           return <span className='text-muted-foreground text-xs'>-</span>
         }
         return (
-          <div className='flex max-w-full min-w-0 flex-nowrap items-center gap-2 overflow-hidden'>
+          <div className='flex max-w-full min-w-0 items-center gap-1.5'>
             <StatusBadge
               label={String(hardware)}
               variant='neutral'
@@ -215,13 +236,22 @@ export function useDeploymentsColumns(opts: {
               size='sm'
             />
             {qty !== null ? (
-              <span className='text-muted-foreground text-xs'>×{qty}</span>
+              <span className='text-muted-foreground shrink-0 text-xs tabular-nums'>
+                ×{qty}
+              </span>
             ) : null}
           </div>
         )
       },
       minSize: 220,
       enableSorting: false,
+    },
+    {
+      accessorKey: 'id',
+      header: t('ID'),
+      meta: { mobileHidden: true },
+      cell: ({ row }) => <TableId value={row.original.id} />,
+      size: 120,
     },
     {
       accessorKey: 'created_at',
@@ -235,7 +265,7 @@ export function useDeploymentsColumns(opts: {
           ts = Number(row.original.created_at)
         }
         return (
-          <div className='min-w-[140px] font-mono text-sm'>
+          <div className='min-w-[140px] text-sm tabular-nums'>
             {formatTimestampToDate(ts)}
           </div>
         )

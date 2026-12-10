@@ -24,6 +24,8 @@ import {
   type ReactNode,
 } from 'react'
 
+import { cn } from '@/lib/utils'
+
 import { Main } from './main'
 import { PageFooterProvider } from './page-footer'
 
@@ -52,6 +54,8 @@ SectionPageLayoutBreadcrumb.displayName = 'SectionPageLayout.Breadcrumb'
 export type SectionPageLayoutProps = {
   children: ReactNode
   fixedContent?: boolean
+  contentKey?: string
+  titleContainerClassName?: string
   stackActionsOnMobile?: boolean
 }
 
@@ -80,44 +84,45 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
 
   return (
     <PageFooterProvider container={footerContainer}>
-      <Main>
-        <div className='shrink-0 px-3 pt-3 pb-2.5 sm:px-4 sm:pt-5 sm:pb-3'>
+      <Main className='[--section-gutter:--spacing(3)] sm:[--section-gutter:--spacing(5)] xl:[--section-gutter:--spacing(6)]'>
+        <header className='shrink-0 px-(--section-gutter) pt-3 sm:pt-4'>
           {breadcrumb != null && (
             <div className='mb-2 sm:mb-3'>{breadcrumb}</div>
           )}
-          <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:gap-x-4'>
+          <div className='border-border flex flex-wrap items-center gap-x-4 gap-y-2 border-b pb-3'>
             <div
-              className={
-                props.stackActionsOnMobile
-                  ? 'min-w-0 flex-1 max-sm:basis-full'
-                  : 'min-w-0 flex-1'
-              }
+              className={cn(
+                'min-w-0 grow basis-40',
+                props.titleContainerClassName,
+                props.stackActionsOnMobile && 'max-sm:basis-full'
+              )}
             >
-              <h2 className='truncate text-base font-bold tracking-tight sm:text-lg'>
+              <h2 className='text-foreground text-xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-2xl'>
                 {title}
               </h2>
             </div>
             {actions != null && (
-              <div className='flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-x-4'>
+              <div className='ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2'>
                 {actions}
               </div>
             )}
           </div>
-        </div>
+        </header>
 
         <div
-          className={
-            props.fixedContent
-              ? 'min-h-0 flex-1 overflow-hidden px-3 pt-1 pb-3 sm:px-4 sm:pt-1.5 sm:pb-4'
-              : 'min-h-0 flex-1 overflow-auto px-3 pt-1 pb-3 sm:px-4 sm:pt-1.5 sm:pb-4'
-          }
+          key={props.contentKey}
+          data-slot='section-page-content'
+          className={cn(
+            'min-h-0 flex-1 px-(--section-gutter) py-3 sm:py-4',
+            props.fixedContent ? 'overflow-hidden' : 'overflow-auto'
+          )}
         >
           {content}
         </div>
 
         <div
           ref={setFooterContainer}
-          className='bg-background shrink-0 border-t px-3 py-2.5 empty:hidden sm:px-4 sm:py-3'
+          className='bg-card border-border shrink-0 border-t px-(--section-gutter) py-2.5 empty:hidden sm:py-3'
         />
       </Main>
     </PageFooterProvider>

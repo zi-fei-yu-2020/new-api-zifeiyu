@@ -335,9 +335,15 @@ export function OAuthSection(props: OAuthSectionProps) {
           },
         }
 
-        form.setValue('oidc.authorization_endpoint', authEndpoint)
-        form.setValue('oidc.token_endpoint', tokenEndpoint)
-        form.setValue('oidc.user_info_endpoint', userInfoEndpoint)
+        form.setValue('oidc.authorization_endpoint', authEndpoint, {
+          shouldDirty: true,
+        })
+        form.setValue('oidc.token_endpoint', tokenEndpoint, {
+          shouldDirty: true,
+        })
+        form.setValue('oidc.user_info_endpoint', userInfoEndpoint, {
+          shouldDirty: true,
+        })
 
         toast.success(t('OIDC configuration fetched successfully'))
       } catch (err) {
@@ -386,15 +392,21 @@ export function OAuthSection(props: OAuthSectionProps) {
         <Form {...form}>
           <SettingsForm onSubmit={form.handleSubmit(onSubmit)}>
             <SettingsPageFormActions
+              guardNavigation={false}
               onSave={form.handleSubmit(onSubmit)}
               onReset={handleReset}
               isSaving={form.formState.isSubmitting}
               isResetDisabled={!form.formState.isDirty}
+              status={
+                <FormDirtyIndicator inline isDirty={form.formState.isDirty} />
+              }
             />
-            <FormDirtyIndicator isDirty={form.formState.isDirty} />
 
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className='grid w-full grid-cols-6'>
+              <TabsList
+                aria-label={t('OAuth Integrations')}
+                className='grid grid-cols-2 gap-1 @xl/settings:grid-cols-3 @3xl/settings:grid-cols-6 [&>[role=tab]]:min-w-0 [&>[role=tab]]:wrap-anywhere [&>[role=tab]]:whitespace-normal'
+              >
                 <TabsTrigger value='github'>{t('GitHub')}</TabsTrigger>
                 <TabsTrigger value='discord'>{t('Discord')}</TabsTrigger>
                 <TabsTrigger value='oidc'>{t('OIDC')}</TabsTrigger>

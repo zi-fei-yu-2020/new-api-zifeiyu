@@ -22,15 +22,14 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { formatNumber } from '@/lib/format'
 
 import { MAX_SOURCE_CHARACTERS } from '../lib/source'
 import type { TranslationMode, TranslationSource } from '../types'
 
 type Props = {
+  hidden?: boolean
   mode: TranslationMode
-  onModeChange: (mode: TranslationMode) => void
   text: string
   onTextChange: (text: string) => void
   source: TranslationSource | null
@@ -57,27 +56,47 @@ export function TranslationSourcePanel(props: Props) {
       fileDetails += ` · ${t('{{count}} characters', { count: props.source.text.length })}`
     }
   }
+  const previewImage =
+    props.source?.preview ??
+    (props.source?.format === 'pdf' && !props.source.text
+      ? props.source.renderedPages?.[0]?.image
+      : undefined)
   let preview: ReactNode = null
   if (props.preparing) {
     preview = (
       <div className='translation-reading' role='status'>
-        <Loader2 className='animate-spin' aria-hidden='true' />
+        <Loader2
+          className='shrink-0 animate-spin motion-reduce:animate-none'
+          aria-hidden='true'
+        />
         {t('Preparing the source...')}
       </div>
     )
-  } else if (props.source?.preview) {
+  } else if (previewImage) {
     preview = (
-      <div className='translation-image-preview'>
-        <img src={props.source.preview} alt={t('Source preview')} />
-        {props.source.text && (
-          <pre className='translation-extracted-text'>{props.source.text}</pre>
+      <div
+        className='translation-image-preview'
+        role='region'
+        aria-label={t('Source preview')}
+        tabIndex={0}
+      >
+        <img src={previewImage} alt={t('Source preview')} />
+        {props.source?.text && (
+          <pre
+            className='translation-extracted-text wrap-anywhere whitespace-pre-wrap'
+            dir='auto'
+          >
+            {props.source.text}
+          </pre>
         )}
       </div>
     )
   } else if (props.source?.text) {
     preview = (
       <pre
-        className='translation-extracted-text'
+        className='translation-extracted-text wrap-anywhere whitespace-pre-wrap'
+        role='region'
+        tabIndex={0}
         aria-label={t('Extracted source text')}
         dir='auto'
       >
@@ -99,8 +118,9 @@ export function TranslationSourcePanel(props: Props) {
   }
   return (
     <section
-      className='translation-panel'
+      className='translation-panel translation-source'
       aria-labelledby='translation-source-title'
+      hidden={props.hidden}
     >
       <div className='translation-panel-heading'>
         <h2 id='translation-source-title'>{t('Source content')}</h2>
@@ -110,24 +130,6 @@ export function TranslationSourcePanel(props: Props) {
             : t('File translation')}
         </span>
       </div>
-      <ToggleGroup
-        aria-label={t('Translation input type')}
-        value={[props.mode]}
-        disabled={props.busy || props.preparing}
-        onValueChange={(values) => {
-          const next = values[0]
-          if (next === 'text' || next === 'image' || next === 'document') {
-            props.onModeChange(next)
-          }
-        }}
-        className='translation-modes'
-      >
-        <ToggleGroupItem value='text'>{t('Text')}</ToggleGroupItem>
-        <ToggleGroupItem value='image'>{t('Image')}</ToggleGroupItem>
-        <ToggleGroupItem value='document'>
-          {t('Documents / PDF')}
-        </ToggleGroupItem>
-      </ToggleGroup>
       {props.mode === 'text' ? (
         <Textarea
           aria-label={t('Text to translate')}
@@ -162,7 +164,10 @@ export function TranslationSourcePanel(props: Props) {
               <div className='translation-file-heading'>
                 <FileText size={20} aria-hidden='true' />
                 <div className='min-w-0 flex-1'>
-                  <p className='truncate font-medium' title={props.fileName}>
+                  <p
+                    className='font-medium wrap-anywhere'
+                    title={props.fileName}
+                  >
                     {props.fileName}
                   </p>
                   <p className='translation-caption'>{fileDetails}</p>

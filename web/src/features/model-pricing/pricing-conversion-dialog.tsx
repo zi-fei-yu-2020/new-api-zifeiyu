@@ -50,6 +50,13 @@ export type PricingConversionPreview = {
   billingDetails?: LegacyBillingDetails
 }
 
+const comparisonRowClassName =
+  'grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,44%)] items-baseline gap-2 px-3 py-2 sm:px-4'
+const comparisonLabelClassName =
+  'text-muted-foreground min-w-0 text-sm wrap-anywhere'
+const comparisonValueClassName =
+  'text-foreground min-w-0 text-end text-sm font-semibold wrap-anywhere tabular-nums'
+
 export function PricingConversionDialog(props: {
   preview: PricingConversionPreview
   currency: PricingCurrency
@@ -115,16 +122,20 @@ export function PricingConversionDialog(props: {
       )}
       confirmText={t('Apply to draft')}
       handleConfirm={props.onConfirm}
-      className='max-h-[min(90dvh,var(--dialog-available-height))] overflow-y-auto data-[size=default]:max-w-[calc(100%-2rem)] data-[size=default]:sm:max-w-5xl'
+      className='max-h-[min(90dvh,var(--dialog-available-height))] overflow-y-auto data-[size=default]:max-w-[calc(100%-1.5rem)] data-[size=default]:sm:max-w-5xl'
     >
-      <p className='font-mono text-sm break-all'>{props.preview.modelName}</p>
-      <div className='grid min-w-0 gap-4 md:grid-cols-2'>
+      <p className='text-foreground border-border border-b pb-2.5 text-base font-semibold tracking-tight wrap-anywhere'>
+        {props.preview.modelName}
+      </p>
+      <div className='grid min-w-0 items-start gap-3 md:grid-cols-2 md:gap-4'>
         <section
           aria-label={t('Before conversion')}
-          className='min-w-0 space-y-4 rounded-lg border p-4'
+          className='bg-card min-w-0 overflow-hidden rounded-lg border'
         >
-          <h3 className='font-semibold'>{t('Before conversion')}</h3>
-          <dl className='space-y-3'>
+          <h3 className='bg-muted/45 border-b px-3 py-2.5 text-sm font-semibold sm:px-4'>
+            {t('Before conversion')}
+          </h3>
+          <dl className='divide-border divide-y'>
             {beforeRows.map((row) => {
               let unitLabel =
                 before.billingMode === 'per-request'
@@ -132,12 +143,9 @@ export function PricingConversionDialog(props: {
                   : t('1M token')
               if (row.unit === 'image') unitLabel = t('image')
               return (
-                <div
-                  key={row.key}
-                  className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1'
-                >
-                  <dt className='text-muted-foreground text-sm'>{row.label}</dt>
-                  <dd className='font-mono text-sm tabular-nums'>
+                <div key={row.key} className={comparisonRowClassName}>
+                  <dt className={comparisonLabelClassName}>{row.label}</dt>
+                  <dd className={comparisonValueClassName}>
                     {row.value}
                     {row.unit !== 'none' && <> / {unitLabel}</>}
                   </dd>
@@ -148,24 +156,23 @@ export function PricingConversionDialog(props: {
         </section>
         <section
           aria-label={t('After conversion')}
-          className='border-primary/30 bg-primary/5 min-w-0 space-y-4 rounded-lg border p-4'
+          className='bg-card border-primary/25 min-w-0 overflow-hidden rounded-lg border'
         >
-          <h3 className='font-semibold'>{t('After conversion')}</h3>
-          <dl className='space-y-3'>
+          <h3 className='bg-secondary text-secondary-foreground border-b px-3 py-2.5 text-sm font-semibold sm:px-4'>
+            {t('After conversion')}
+          </h3>
+          <dl className='divide-border divide-y'>
             {afterRows.map((row) => {
               let unitLabel =
                 row.unit === 'request' ? t('request') : t('1M token')
               if (row.imageCount) unitLabel = t('image')
               return (
-                <div
-                  key={row.key}
-                  className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1'
-                >
-                  <dt className='text-muted-foreground text-sm'>
+                <div key={row.key} className={comparisonRowClassName}>
+                  <dt className={comparisonLabelClassName}>
                     {row.tierLabel && `${row.tierLabel} · `}
                     {t(row.label)}
                   </dt>
-                  <dd className='font-mono text-sm tabular-nums'>
+                  <dd className={comparisonValueClassName}>
                     {formatPricingAmount(row.value, props.currency)} /{' '}
                     {unitLabel}
                   </dd>
@@ -173,23 +180,20 @@ export function PricingConversionDialog(props: {
               )
             })}
             {afterAdjustments.map((row) => (
-              <div
-                key={row.key}
-                className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1'
-              >
-                <dt className='text-muted-foreground text-sm'>{row.label}</dt>
-                <dd className='font-mono text-sm tabular-nums'>{row.value}</dd>
+              <div key={row.key} className={comparisonRowClassName}>
+                <dt className={comparisonLabelClassName}>{row.label}</dt>
+                <dd className={comparisonValueClassName}>{row.value}</dd>
               </div>
             ))}
           </dl>
-          <div className='space-y-2 border-t pt-3'>
+          <div className='bg-muted/40 flex min-w-0 flex-col gap-2 border-t p-3'>
             <div className='flex items-center justify-between gap-2'>
-              <h4 className='text-sm font-medium'>
+              <h4 className='min-w-0 text-sm font-medium wrap-anywhere'>
                 {t('Billing expression')} (USD)
               </h4>
               <CopyButton value={props.preview.expression} />
             </div>
-            <pre className='bg-background rounded-md border p-3 text-xs break-words whitespace-pre-wrap'>
+            <pre className='bg-background min-w-0 rounded-md border p-2.5 text-xs wrap-anywhere whitespace-pre-wrap'>
               <code>{props.preview.expression}</code>
             </pre>
           </div>

@@ -98,7 +98,7 @@ export function FlowNodeFilterControl(props: FlowNodeFilterControlProps) {
 
   return (
     <div className='flex min-w-0 flex-col gap-1.5'>
-      <span className='font-mono text-xs font-medium tracking-wide text-neutral-500 uppercase'>
+      <span className='text-muted-foreground font-mono text-xs font-medium tracking-wide uppercase'>
         {t('Node filters')}
       </span>
       <div className='flex min-w-0 flex-wrap items-center gap-1.5'>
@@ -109,7 +109,7 @@ export function FlowNodeFilterControl(props: FlowNodeFilterControlProps) {
                 type='button'
                 variant='outline'
                 size='sm'
-                className='rounded-none border border-black bg-white font-mono text-xs font-medium text-black transition-none hover:bg-black hover:text-white'
+                className='border-border bg-card text-foreground hover:bg-accent hover:text-accent-foreground rounded-md border font-mono text-xs font-medium transition-colors'
                 aria-label={t('Filter by node')}
               />
             }
@@ -119,21 +119,21 @@ export function FlowNodeFilterControl(props: FlowNodeFilterControlProps) {
             {selectedCount > 0 && (
               <Badge
                 variant='secondary'
-                className='rounded-none border border-black/30 bg-neutral-100 px-1 font-mono text-[10px] text-black'
+                className='border-border bg-muted text-foreground rounded-md border px-1 font-mono text-[10px]'
               >
                 {selectedCount}
               </Badge>
             )}
           </PopoverTrigger>
           <PopoverContent
-            className='w-[min(28rem,calc(100vw-2rem))] rounded-none border-2 border-black bg-white p-0 shadow-none'
+            className='border-border bg-card w-[min(28rem,calc(100vw-2rem))] rounded-md border p-0 shadow-none'
             align='start'
           >
-            <PopoverHeader className='border-b border-black/20 px-3 pt-3 pb-2'>
-              <PopoverTitle className='font-mono text-sm font-bold tracking-wider text-black uppercase'>
+            <PopoverHeader className='border-border border-b px-3 pt-3 pb-2'>
+              <PopoverTitle className='text-foreground font-mono text-sm font-bold tracking-wider uppercase'>
                 {t('Node filters')}
               </PopoverTitle>
-              <PopoverDescription className='font-mono text-xs text-neutral-500'>
+              <PopoverDescription className='text-muted-foreground font-mono text-xs'>
                 {t('Value metric')}: {props.metricLabel}
               </PopoverDescription>
             </PopoverHeader>
@@ -166,14 +166,14 @@ export function FlowNodeFilterControl(props: FlowNodeFilterControlProps) {
                             }
                           >
                             <span
-                              className='size-2.5 shrink-0 rounded-none border border-black/30'
+                              className='border-border size-2.5 shrink-0 rounded-md border'
                               style={{ backgroundColor: option.color }}
                               aria-hidden='true'
                             />
                             <span className='min-w-0 flex-1 truncate'>
                               {option.label}
                             </span>
-                            <span className='flex shrink-0 items-center gap-1 font-mono text-xs text-neutral-500'>
+                            <span className='text-muted-foreground flex shrink-0 items-center gap-1 font-mono text-xs'>
                               <span>{props.metricLabel}</span>
                               <span className='font-mono'>
                                 {metricValueLabel}
@@ -207,14 +207,14 @@ export function FlowNodeFilterControl(props: FlowNodeFilterControlProps) {
           <Badge
             key={flowNodeFilterKey(option)}
             variant='secondary'
-            className='max-w-[14rem] rounded-none border border-black/30 bg-neutral-50 pr-1 font-mono text-xs text-black'
+            className='border-border bg-muted/50 text-foreground max-w-[14rem] rounded-md border pr-1 font-mono text-xs'
           >
             <span className='truncate'>
               {t(props.stageLabels[option.kind])}: {option.label}
             </span>
             <button
               type='button'
-              className='flex size-4 shrink-0 items-center justify-center rounded-none transition-none hover:bg-black hover:text-white'
+              className='hover:bg-accent hover:text-accent-foreground flex size-4 shrink-0 items-center justify-center rounded-md transition-colors'
               aria-label={t('Remove node filter')}
               onClick={() =>
                 props.onRemoveNode({ kind: option.kind, id: option.id })
@@ -231,7 +231,7 @@ export function FlowNodeFilterControl(props: FlowNodeFilterControlProps) {
             variant='ghost'
             size='xs'
             onClick={props.onClearNodes}
-            className='rounded-none font-mono text-xs text-neutral-500 hover:bg-neutral-100 hover:text-black'
+            className='text-muted-foreground hover:bg-muted hover:text-foreground rounded-md font-mono text-xs'
           >
             {t('Clear')}
           </Button>

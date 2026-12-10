@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -187,6 +187,12 @@ type PerformanceStats = {
 
 export function PerformanceSection(props: Props) {
   const { t } = useTranslation()
+  const diskId = useId()
+  const monitoringId = useId()
+  const statsId = useId()
+  const diskTitle = t('Disk Cache Settings')
+  const monitoringTitle = t('System Performance Monitoring')
+  const statsTitle = t('Performance Monitor')
   const updateOption = useUpdateOption()
   const [stats, setStats] = useState<PerformanceStats | null>(null)
 
@@ -324,7 +330,14 @@ export function PerformanceSection(props: Props) {
       : 0
 
   return (
-    <SettingsSection title={t('Performance Settings')}>
+    <SettingsSection
+      title={t('Performance Settings')}
+      outline={[
+        { id: diskId, title: diskTitle },
+        { id: monitoringId, title: monitoringTitle },
+        { id: statsId, title: statsTitle },
+      ]}
+    >
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)}>
           <SettingsPageFormActions
@@ -333,7 +346,13 @@ export function PerformanceSection(props: Props) {
           />
           {/* Disk Cache Settings */}
           <div>
-            <h4 className='font-medium'>{t('Disk Cache Settings')}</h4>
+            <h3
+              id={diskId}
+              tabIndex={-1}
+              className='scroll-mt-4 text-base font-semibold wrap-anywhere'
+            >
+              {diskTitle}
+            </h3>
             <p className='text-muted-foreground mt-1 text-xs'>
               {t(
                 'When enabled, large request bodies are temporarily stored on disk instead of memory, significantly reducing memory usage. SSD recommended.'
@@ -341,7 +360,7 @@ export function PerformanceSection(props: Props) {
             </p>
           </div>
 
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+          <div className='bg-muted/30 grid min-w-0 grid-cols-1 gap-4 rounded-lg p-3 sm:p-4 @2xl/settings:grid-cols-2 @5xl/settings:grid-cols-3'>
             <FormField
               control={form.control}
               name='performance_setting.disk_cache_enabled'
@@ -449,9 +468,13 @@ export function PerformanceSection(props: Props) {
 
           {/* System Performance Monitor */}
           <div>
-            <h4 className='font-medium'>
-              {t('System Performance Monitoring')}
-            </h4>
+            <h3
+              id={monitoringId}
+              tabIndex={-1}
+              className='scroll-mt-4 text-base font-semibold wrap-anywhere'
+            >
+              {monitoringTitle}
+            </h3>
             <p className='text-muted-foreground mt-1 text-xs'>
               {t(
                 'When performance monitoring is enabled and system resource usage exceeds the set threshold, new Relay requests will be rejected.'
@@ -459,7 +482,7 @@ export function PerformanceSection(props: Props) {
             </p>
           </div>
 
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-4'>
+          <div className='grid min-w-0 grid-cols-1 gap-4 @2xl/settings:grid-cols-2 @5xl/settings:grid-cols-4'>
             <FormField
               control={form.control}
               name='performance_setting.monitor_enabled'
@@ -540,12 +563,18 @@ export function PerformanceSection(props: Props) {
         </SettingsForm>
       </Form>
 
-      <Separator />
-
-      {/* Performance Stats Dashboard */}
-      <div className='space-y-4'>
-        <div className='flex items-center gap-2'>
-          <h4 className='font-medium'>{t('Performance Monitor')}</h4>
+      <section
+        aria-labelledby={statsId}
+        className='border-border mt-6 space-y-4 border-t pt-5'
+      >
+        <div className='flex flex-wrap items-center gap-2 [&>button]:h-auto [&>button]:min-h-8 [&>button]:max-w-full [&>button]:py-1.5 [&>button]:wrap-anywhere [&>button]:whitespace-normal'>
+          <h3
+            id={statsId}
+            tabIndex={-1}
+            className='me-auto scroll-mt-4 text-base font-semibold wrap-anywhere'
+          >
+            {statsTitle}
+          </h3>
           <Button variant='outline' size='sm' onClick={fetchStats}>
             {t('Refresh Stats')}
           </Button>
@@ -584,14 +613,14 @@ export function PerformanceSection(props: Props) {
         </div>
 
         {stats && (
-          <>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-              <div className='space-y-2 rounded-lg border p-4'>
+          <div className='bg-muted/35 divide-border min-w-0 divide-y rounded-lg'>
+            <div className='grid gap-4 px-3 py-4 sm:px-4 @2xl/settings:grid-cols-2'>
+              <div className='min-w-0 space-y-2'>
                 <p className='text-sm font-medium'>
                   {t('Request Body Disk Cache')}
                 </p>
                 <Progress value={diskCachePercent} />
-                <div className='text-muted-foreground flex justify-between text-xs'>
+                <div className='text-muted-foreground flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs'>
                   <span>
                     {formatBytes(
                       stats.cache_stats?.current_disk_usage_bytes ?? 0
@@ -608,11 +637,11 @@ export function PerformanceSection(props: Props) {
                   {t('Disk Hits')}: {stats.cache_stats?.disk_cache_hits ?? 0}
                 </StatusBadge>
               </div>
-              <div className='space-y-2 rounded-lg border p-4'>
+              <div className='min-w-0 space-y-2'>
                 <p className='text-sm font-medium'>
                   {t('Request Body Memory Cache')}
                 </p>
-                <div className='text-muted-foreground flex justify-between text-xs'>
+                <div className='text-muted-foreground flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs'>
                   <span>
                     {t('Current Cache Size')}:{' '}
                     {formatBytes(
@@ -632,14 +661,14 @@ export function PerformanceSection(props: Props) {
             </div>
 
             {stats.disk_space_info && stats.disk_space_info.total > 0 && (
-              <div className='rounded-lg border p-4'>
+              <div className='min-w-0 px-3 py-4 sm:px-4'>
                 <p className='mb-2 text-sm font-medium'>
                   {t('Cache Directory Disk Space')}
                 </p>
                 <Progress
                   value={Math.round(stats.disk_space_info.used_percent)}
                 />
-                <div className='text-muted-foreground mt-2 flex justify-between text-xs'>
+                <div className='text-muted-foreground mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs'>
                   <span>
                     {t('Used')}: {formatBytes(stats.disk_space_info.used)}
                   </span>
@@ -654,11 +683,11 @@ export function PerformanceSection(props: Props) {
             )}
 
             {stats.memory_stats && (
-              <div className='rounded-lg border p-4'>
+              <div className='min-w-0 px-3 py-4 sm:px-4'>
                 <p className='mb-2 text-sm font-medium'>
                   {t('System Memory Stats')}
                 </p>
-                <div className='grid grid-cols-2 gap-2 text-xs md:grid-cols-5'>
+                <div className='grid grid-cols-2 gap-2 text-xs @3xl/settings:grid-cols-3 @5xl/settings:grid-cols-5'>
                   <div>
                     <span className='text-muted-foreground'>
                       {t('Allocated Memory')}:
@@ -692,16 +721,16 @@ export function PerformanceSection(props: Props) {
             )}
 
             {stats.disk_cache_info && (
-              <div className='rounded-lg border p-4'>
+              <div className='min-w-0 px-3 py-4 sm:px-4'>
                 <p className='mb-2 text-sm font-medium'>
                   {t('Cache Directory Info')}
                 </p>
-                <div className='grid grid-cols-3 gap-2 text-xs'>
+                <div className='grid gap-x-4 gap-y-2 text-xs @2xl/settings:grid-cols-3'>
                   <div>
                     <span className='text-muted-foreground'>
                       {t('Cache Directory')}:
                     </span>{' '}
-                    <span className='font-mono'>
+                    <span className='font-mono wrap-anywhere'>
                       {stats.disk_cache_info.path}
                     </span>
                   </div>
@@ -720,9 +749,9 @@ export function PerformanceSection(props: Props) {
                 </div>
               </div>
             )}
-          </>
+          </div>
         )}
-      </div>
+      </section>
     </SettingsSection>
   )
 }

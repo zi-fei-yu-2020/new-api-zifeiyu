@@ -59,12 +59,12 @@ function ResponseCell(props: { time: number }) {
 }
 
 it.each([
-  [1, '1ms', 'success', 'text-green-800', 'bg-green-50'],
-  [5000, '5.00s', 'success', 'text-green-800', 'bg-green-50'],
-  [5001, '5.00s', 'warning', 'text-yellow-800', 'bg-yellow-50'],
-  [10000, '10.00s', 'warning', 'text-yellow-800', 'bg-yellow-50'],
-  [10001, '10.00s', 'danger', 'text-red-800', 'bg-red-50'],
-  [60000, '60.00s', 'danger', 'text-red-800', 'bg-red-50'],
+  [1, '1ms', 'success', 'text-success-emphasis', 'bg-success/10'],
+  [5000, '5.00s', 'success', 'text-success-emphasis', 'bg-success/10'],
+  [5001, '5.00s', 'warning', 'text-warning-emphasis', 'bg-warning/10'],
+  [10000, '10.00s', 'warning', 'text-warning-emphasis', 'bg-warning/10'],
+  [10001, '10.00s', 'danger', 'text-destructive-emphasis', 'bg-destructive/10'],
+  [60000, '60.00s', 'danger', 'text-destructive-emphasis', 'bg-destructive/10'],
 ] as const)(
   'renders %ims with its response-time color',
   (time, label, variant, color, background) => {

@@ -204,6 +204,9 @@ test('successful batch creation opens export with returned codes and the configu
   fireEvent.change(within(createDialog).getByLabelText('Quota (CNY)'), {
     target: { value: '2000' },
   })
+  expect(screen.getByRole('status', { name: 'Total Quota' })).toHaveTextContent(
+    '¥4,000'
+  )
   await user.click(
     within(createDialog).getByRole('button', { name: 'Save changes' })
   )

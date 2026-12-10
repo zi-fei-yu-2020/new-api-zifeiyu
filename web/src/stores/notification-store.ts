@@ -49,15 +49,21 @@ export const useNotificationStore = create<NotificationState>()(
       markNoticeRead: (noticeContent: string) => {
         // Persist the full trimmed content so edits beyond 100 chars register
         const normalizedContent = noticeContent.trim()
+        if (!normalizedContent || normalizedContent === get().lastReadNotice) {
+          return
+        }
         set({ lastReadNotice: normalizedContent })
       },
 
       markAnnouncementsRead: (keys: string[]) => {
-        set((state) => ({
-          readAnnouncementKeys: [
-            ...new Set([...state.readAnnouncementKeys, ...keys]),
-          ],
-        }))
+        const readKeys = new Set(get().readAnnouncementKeys)
+        const previousCount = readKeys.size
+        for (const key of keys) {
+          if (key) readKeys.add(key)
+        }
+        if (readKeys.size !== previousCount) {
+          set({ readAnnouncementKeys: [...readKeys] })
+        }
       },
 
       setClosedUntilDate: (date: string | null) => {

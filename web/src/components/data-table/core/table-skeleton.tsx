@@ -70,7 +70,7 @@ export function TableSkeleton<TData>({
               <TableCell key={column.id} className='py-3'>
                 <Skeleton
                   className={cn(
-                    'h-4 rounded-none',
+                    'h-4 rounded-md',
                     isSelectColumn ? 'size-4' : undefined
                   )}
                   style={

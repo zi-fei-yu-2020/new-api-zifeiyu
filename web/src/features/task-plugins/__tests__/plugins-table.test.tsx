@@ -45,7 +45,8 @@ function renderPlugins(
   enabled: boolean,
   view: 'card' | 'table' = 'card',
   source: TaskPluginListItem['source'] = 'override',
-  overrides?: Partial<TaskPluginListItem>
+  overrides?: Partial<TaskPluginListItem>,
+  onDetails: (plugin: TaskPluginListItem) => void = () => undefined
 ) {
   localStorage.setItem('task-plugins-view-mode', view)
   const item: TaskPluginListItem = {
@@ -86,13 +87,44 @@ function renderPlugins(
     <QueryClientProvider client={client}>
       <PluginsTable
         onKindChange={() => undefined}
-        onDetails={() => undefined}
+        onDetails={onDetails}
         onUpload={() => undefined}
       />
     </QueryClientProvider>
   )
   return screen.getAllByRole('switch', { name: 'Enable plugin example' })[0]
 }
+
+test.each(['card', 'table'] as const)(
+  '%s view: an enabled plugin can show compilation failure and open its definition by name',
+  async (view) => {
+    const user = userEvent.setup()
+    const onDetails = vi.fn()
+    const toggle = renderPlugins(
+      true,
+      view,
+      'override',
+      {
+        runtime_status: 'compile_failed',
+        runtime_error: 'Compile error',
+      },
+      onDetails
+    )
+
+    expect(toggle).toBeChecked()
+    expect(screen.getByText('Compilation failed')).toHaveAttribute(
+      'title',
+      'Compile error'
+    )
+    await user.click(screen.getByRole('button', { name: 'Example' }))
+    expect(onDetails).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        meta: expect.objectContaining({ key: 'example' }),
+        runtime_status: 'compile_failed',
+      })
+    )
+  }
+)
 
 test.each([
   ['card', true],

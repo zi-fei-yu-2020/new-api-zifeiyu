@@ -19,7 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
-import { MoreHorizontal } from 'lucide-react'
+import { ArrowUpRight, Building2, MoreHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -37,6 +37,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { IconBadge } from '@/components/ui/icon-badge'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
 import { formatTimestampToDate } from '@/lib/format'
 import { getLobeIcon } from '@/lib/lobe-icon'
@@ -131,20 +132,20 @@ export function VendorsTable() {
       size: 250,
       meta: { mobileTitle: true },
       cell: ({ row }) => (
-        <div className='flex min-w-0 items-center gap-2'>
-          <span className='flex size-7 shrink-0 items-center justify-center'>
-            {getLobeIcon(row.original.icon, 24)}
-          </span>
+        <div className='flex min-w-0 items-center gap-2.5 py-1'>
+          <IconBadge size='md' className='rounded-lg'>
+            {getLobeIcon(row.original.icon || row.original.name[0], 18)}
+          </IconBadge>
           <Button
             variant='link'
-            className='text-foreground h-auto min-w-0 justify-start p-0 text-left'
+            className='text-foreground hover:text-primary h-auto min-w-0 shrink justify-start p-0 text-start font-semibold'
             title={row.original.name}
             onClick={() => {
               setCurrentVendor(row.original)
               setOpen('update-vendor')
             }}
           >
-            <span className='max-w-72 truncate'>{row.original.name}</span>
+            <span className='min-w-0 truncate'>{row.original.name}</span>
           </Button>
         </div>
       ),
@@ -155,7 +156,7 @@ export function VendorsTable() {
       size: 350,
       cell: ({ row }) => (
         <p
-          className='text-muted-foreground line-clamp-2 max-w-lg break-words whitespace-normal'
+          className='text-muted-foreground line-clamp-3 max-w-lg wrap-anywhere whitespace-normal sm:line-clamp-2'
           title={row.original.description}
         >
           {row.original.description || '—'}
@@ -166,10 +167,12 @@ export function VendorsTable() {
       accessorKey: 'model_count',
       header: t('Linked models'),
       size: 160,
+      meta: { mobileOrder: 0 },
       cell: ({ row }) => (
         <Button
-          variant='link'
-          className='h-auto p-0 tabular-nums'
+          variant='outline'
+          size='sm'
+          className='text-primary hover:text-primary h-auto min-h-7 max-w-full gap-1.5 px-2 font-semibold tabular-nums'
           onClick={() =>
             void navigate({
               to: '/models/$section',
@@ -179,6 +182,7 @@ export function VendorsTable() {
           }
         >
           {row.original.model_count ?? 0}
+          <ArrowUpRight aria-hidden='true' className='size-3.5' />
         </Button>
       ),
     },
@@ -261,6 +265,8 @@ export function VendorsTable() {
   return (
     <>
       <DataTablePage
+        integrated
+        paginationInFooter
         showMobileBulkActions
         mobileProps={{ enableRowSelection: true }}
         table={table}
@@ -268,8 +274,10 @@ export function VendorsTable() {
         isLoading={query.isLoading}
         isFetching={query.isFetching}
         emptyTitle={t('No vendors found')}
+        emptyIcon={<Building2 aria-hidden='true' />}
         emptyDescription={t('Add a vendor or adjust your search.')}
         applyHeaderSize
+        pinnedColumns={[{ columnId: 'name', side: 'left' }]}
         toolbarProps={{
           searchPlaceholder: t('Search vendor names or descriptions'),
           searchDebounceMs: 300,

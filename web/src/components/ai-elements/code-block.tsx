@@ -189,23 +189,39 @@ const codeMirrorTheme = EditorView.theme({
 
 const codeMirrorHighlightStyle = syntaxHighlighting(
   HighlightStyle.define([
-    { tag: highlightTags.heading, color: '#e06c75', fontWeight: '600' },
-    { tag: [highlightTags.strong, highlightTags.emphasis], color: '#d19a66' },
-    { tag: [highlightTags.link, highlightTags.url], color: '#61afef' },
+    {
+      tag: highlightTags.heading,
+      color: 'color-mix(in oklch, var(--destructive) 72%, var(--foreground))',
+      fontWeight: '600',
+    },
+    {
+      tag: [highlightTags.strong, highlightTags.emphasis],
+      color: 'color-mix(in oklch, var(--warning) 72%, var(--foreground))',
+    },
+    {
+      tag: [highlightTags.link, highlightTags.url],
+      color: 'color-mix(in oklch, var(--primary) 72%, var(--foreground))',
+    },
     {
       tag: [highlightTags.monospace, highlightTags.contentSeparator],
-      color: '#98c379',
+      color: 'color-mix(in oklch, var(--success) 72%, var(--foreground))',
     },
     {
       tag: [highlightTags.keyword, highlightTags.processingInstruction],
-      color: '#c678dd',
+      color: 'color-mix(in oklch, var(--chart-4) 72%, var(--foreground))',
     },
     {
       tag: [highlightTags.atom, highlightTags.bool, highlightTags.number],
-      color: '#d19a66',
+      color: 'color-mix(in oklch, var(--warning) 72%, var(--foreground))',
     },
-    { tag: [highlightTags.string, highlightTags.inserted], color: '#98c379' },
-    { tag: [highlightTags.deleted, highlightTags.invalid], color: '#e06c75' },
+    {
+      tag: [highlightTags.string, highlightTags.inserted],
+      color: 'color-mix(in oklch, var(--success) 72%, var(--foreground))',
+    },
+    {
+      tag: [highlightTags.deleted, highlightTags.invalid],
+      color: 'color-mix(in oklch, var(--destructive) 72%, var(--foreground))',
+    },
     {
       tag: [highlightTags.meta, highlightTags.comment],
       color: 'var(--muted-foreground)',

@@ -143,42 +143,46 @@ export function LogStatCards(props: LogStatCardsProps) {
   })
 
   return (
-    <div className='overflow-hidden rounded-none border border-black bg-white'>
-      <div className='grid min-w-0 grid-cols-2 divide-x divide-black/15 sm:grid-cols-3 lg:grid-cols-7'>
+    <div className='border-border bg-card @container/stats overflow-hidden rounded-xl border'>
+      <div className='grid min-w-0 grid-cols-12'>
         {items.map((it, idx) => {
           const Icon = it.icon
+          const isTotal = idx < 3
+          const valueClassName = cn(
+            'leading-tight font-semibold tracking-tight wrap-anywhere tabular-nums',
+            isTotal
+              ? 'text-lg @lg/stats:text-3xl'
+              : 'text-base @lg/stats:text-xl'
+          )
           let valueContent
           if (loading) {
             valueContent = (
-              <div className='mt-1 flex flex-col gap-1 sm:mt-2 sm:gap-1.5'>
-                <Skeleton className='h-5 w-16 rounded-none sm:h-7 sm:w-20' />
-                <Skeleton className='hidden h-3.5 w-28 rounded-none md:block' />
+              <div className='flex min-w-0 flex-col gap-1.5'>
+                <Skeleton
+                  className={cn(
+                    'w-16 max-w-full',
+                    isTotal ? 'h-6 @lg/stats:h-9' : 'h-5 @lg/stats:h-6'
+                  )}
+                />
+                <Skeleton className='hidden h-3 w-24 max-w-full @2xl/stats:block' />
               </div>
-            )
-          } else if (error) {
-            valueContent = (
-              <>
-                <div className='text-muted-foreground mt-1 font-mono text-base leading-tight font-bold tracking-tight tabular-nums sm:mt-2 sm:text-2xl sm:leading-normal'>
-                  --
-                </div>
-                <div className='text-muted-foreground/40 mt-1 hidden text-xs md:block'>
-                  {it.desc}
-                </div>
-              </>
             )
           } else {
             valueContent = (
-              <>
+              <div className='grid min-w-0 gap-1'>
                 <div
-                  className='mt-1 max-w-full truncate font-mono text-base leading-tight font-bold tracking-tight text-black tabular-nums sm:mt-2 sm:text-2xl sm:leading-normal'
-                  title={it.fullValue}
+                  className={cn(
+                    valueClassName,
+                    error ? 'text-muted-foreground' : 'text-foreground'
+                  )}
+                  title={error ? undefined : it.fullValue}
                 >
-                  {it.value}
+                  {error ? '--' : it.value}
                 </div>
-                <div className='mt-1 hidden font-mono text-xs text-neutral-500 md:block'>
+                <div className='text-muted-foreground hidden text-xs @2xl/stats:block'>
                   {it.desc}
                 </div>
-              </>
+              </div>
             )
           }
 
@@ -189,18 +193,19 @@ export function LogStatCards(props: LogStatCardsProps) {
               aria-label={it.title}
               aria-busy={loading}
               className={cn(
-                'min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-4 xl:px-4',
-                idx === items.length - 1 &&
-                  items.length % 2 !== 0 &&
-                  'col-span-2 sm:col-span-1'
+                'flex min-w-0 flex-col gap-2 px-3 sm:px-5',
+                isTotal
+                  ? 'col-span-4 py-3.5 @lg/stats:py-5'
+                  : 'border-border bg-muted/30 col-span-6 border-t py-3 @lg/stats:col-span-3'
               )}
             >
-              <div className='flex min-w-0 items-center gap-1.5 sm:gap-2'>
-                <div className='flex size-5 shrink-0 items-center justify-center rounded-none border border-black/25 bg-white text-black sm:size-7 [&>svg]:size-3 sm:[&>svg]:size-3.5'>
-                  <Icon />
-                </div>
+              <div className='text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5'>
+                <Icon
+                  className={cn('size-3.5 shrink-0', isTotal && 'text-primary')}
+                  aria-hidden='true'
+                />
                 <div
-                  className='truncate font-mono text-[11px] leading-4 font-medium tracking-wide text-neutral-500 uppercase sm:text-xs sm:tracking-wider'
+                  className='min-w-0 text-xs leading-snug font-medium wrap-anywhere'
                   title={it.title}
                 >
                   {it.title}

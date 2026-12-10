@@ -141,12 +141,15 @@ export function ChatSettingsSection({
             value={editMode}
             onValueChange={(value) => setEditMode(value as 'visual' | 'json')}
           >
-            <TabsList className='grid w-full grid-cols-2'>
+            <TabsList
+              variant='line'
+              className='w-fit max-w-full flex-wrap [&>[role=tab]]:min-w-0 [&>[role=tab]]:wrap-anywhere [&>[role=tab]]:whitespace-normal'
+            >
               <TabsTrigger value='visual'>{t('Visual')}</TabsTrigger>
               <TabsTrigger value='json'>{t('JSON')}</TabsTrigger>
             </TabsList>
 
-            <TabsContent value='visual' className='mt-6'>
+            <TabsContent value='visual' className='mt-3'>
               <FormField
                 control={form.control}
                 name='Chats'
@@ -164,7 +167,7 @@ export function ChatSettingsSection({
               />
             </TabsContent>
 
-            <TabsContent value='json' className='mt-6'>
+            <TabsContent value='json' className='mt-3'>
               <FormField
                 control={form.control}
                 name='Chats'

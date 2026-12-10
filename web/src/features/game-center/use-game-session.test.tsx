@@ -1,9 +1,10 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
+import { AxiosError } from 'axios'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import * as gameApi from './api'
 import type { GameRun, GameStatus } from './api'
-import { gameCursor, MAX_INPUT_BATCH, newGame, step } from './engine'
+import { gameCursor, MAX_INPUT_BATCH, newGame, step, TICK_MS } from './engine'
 import { useGameSession } from './use-game-session'
 
 function playableRun(): GameRun {
@@ -44,74 +45,111 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it('continues simulating and retains every input during an eight-second response delay', async () => {
-  let resolve!: (run: GameRun) => void
-  const delayed = new Promise<GameRun>((done) => {
-    resolve = done
-  })
-  const send = vi.spyOn(gameApi, 'sendInputs').mockReturnValue(delayed)
-  const finished = vi.fn()
-  const initial = playableRun()
-  const { result } = renderHook(() => useGameSession(finished))
-  act(() => {
-    result.current.install(initial)
-    result.current.input.current.direction = 3
-  })
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(8000)
-  })
-  expect(gameCursor(result.current.state.current)).toBe(79)
-  expect(result.current.connection).toBe('reconnecting')
-  expect(send).toHaveBeenCalledTimes(1)
-  const firstInputs = send.mock.calls[0][2]
-  const acknowledged = checkpoint(initial, firstInputs)
-  await act(async () => {
-    resolve(acknowledged)
-    await delayed
-  })
-  expect(gameCursor(result.current.state.current)).toBe(79)
-  send.mockImplementation(async (_id, from, inputs) => {
-    expect(from).toBe(firstInputs.length)
-    return checkpoint(acknowledged, inputs)
-  })
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(2000)
-  })
-  expect(send.mock.calls[1][2].length).toBeGreaterThan(50)
-  expect(gameCursor(result.current.state.current)).toBe(99)
-  expect(result.current.connection).toBe('online')
-  expect(finished).not.toHaveBeenCalled()
-})
+it.each([
+  { scenario: 'a slow ACK', timesOut: false, firstCommits: true },
+  { scenario: 'a timeout before commit', timesOut: true, firstCommits: false },
+  { scenario: 'a timeout after commit', timesOut: true, firstCommits: true },
+])(
+  'preserves the ordered input stream through $scenario',
+  async ({ timesOut, firstCommits }) => {
+    const initial = playableRun()
+    const finished = vi.fn()
+    const { result } = renderHook(() => useGameSession(finished))
+    const sendInterval = 2_000
+    const firstResponseDelay = timesOut ? 10_000 : 8_000
+    const ticksPerSend = sendInterval / TICK_MS
+    const beforeDash = [
+      ...Array<number>(19).fill(3),
+      ...Array<number>(firstResponseDelay / TICK_MS + ticksPerSend).fill(5),
+    ]
+    const played = [
+      ...beforeDash,
+      7 | 16,
+      ...Array<number>(ticksPerSend - 1).fill(7),
+    ]
+    const expectedState = (cursor: number) =>
+      checkpoint(initial, played.slice(0, cursor)).state
+    const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
 
-it('retries the original unacknowledged prefix after a timeout without freezing gameplay', async () => {
-  let reject!: (error: Error) => void
-  const delayed = new Promise<GameRun>((_resolve, fail) => {
-    reject = fail
-  })
-  const initial = playableRun()
-  const send = vi
-    .spyOn(gameApi, 'sendInputs')
-    .mockReturnValueOnce(delayed)
-    .mockImplementation(async (_id, _from, inputs) =>
-      checkpoint(initial, inputs)
-    )
-  const { result } = renderHook(() => useGameSession(vi.fn()))
-  act(() => {
-    result.current.install(initial)
+    // A dispatch can run before the simulation callback at the same deadline.
+    // Compare each packet with the exact input prefix available when it was sent.
+    const dispatchedThrough: number[] = []
+    let committed = initial
+    let deliverResponse!: () => void
+    const send = vi
+      .spyOn(gameApi, 'sendInputs')
+      .mockImplementation(async (_id, from, inputs) => {
+        const attempt = dispatchedThrough.push(
+          gameCursor(result.current.state.current)
+        )
+        const cursor = gameCursor(committed.state)
+        // AdvanceGame skips the committed prefix and leaves gaps untouched.
+        if (from <= cursor && (attempt > 1 || firstCommits)) {
+          committed = checkpoint(committed, inputs.slice(cursor - from))
+        }
+        const ack = committed
+        if (attempt > 2) return ack
+
+        return new Promise<GameRun>((resolve, reject) => {
+          deliverResponse = () => {
+            if (attempt === 1 && timesOut) {
+              reject(new AxiosError('timeout', AxiosError.ECONNABORTED))
+            } else {
+              resolve(ack)
+            }
+          }
+        })
+      })
+
+    act(() => result.current.install(initial))
     result.current.input.current.direction = 3
-  })
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(8000)
-    reject(new Error('timeout'))
-  })
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(2000)
-  })
-  expect(send.mock.calls[1][1]).toBe(0)
-  expect(send.mock.calls[1][2]).toHaveLength(99)
-  expect(gameCursor(result.current.state.current)).toBe(99)
-  expect(result.current.connection).toBe('online')
-})
+    await advance(sendInterval)
+    result.current.input.current.direction = 5
+    await advance(firstResponseDelay)
+    expect(send).toHaveBeenCalledTimes(1)
+    expect(result.current.connection).toBe('reconnecting')
+    expect(result.current.run?.state).toEqual(initial.state)
+    const beforeFirstResponse = expectedState(beforeDash.length - ticksPerSend)
+    expect(result.current.display).toEqual(beforeFirstResponse)
+
+    await act(async () => deliverResponse())
+    const [firstCursor] = dispatchedThrough
+    const firstAckCursor = timesOut ? 0 : firstCursor
+    expect(result.current.run?.state).toEqual(expectedState(firstAckCursor))
+    expect(result.current.display).toEqual(beforeFirstResponse)
+
+    await advance(sendInterval)
+    expect(send).toHaveBeenCalledTimes(2)
+    result.current.input.current.direction = 7
+    result.current.input.current.dash = true
+    await advance(TICK_MS)
+    const withDash = expectedState(beforeDash.length + 1)
+    expect(result.current.display).toEqual(withDash)
+    await act(async () => deliverResponse())
+    const [, secondCursor] = dispatchedThrough
+    expect(result.current.run?.state).toEqual(expectedState(secondCursor))
+    expect(result.current.display).toEqual(withDash)
+
+    await advance(sendInterval - TICK_MS)
+    const [, , thirdCursor] = dispatchedThrough
+    const packet = (from: number, through: number) => [
+      initial.id,
+      from,
+      played.slice(from, through),
+      false,
+      expect.any(AbortSignal),
+    ]
+    expect(send.mock.calls).toEqual([
+      packet(0, firstCursor),
+      packet(firstAckCursor, secondCursor),
+      packet(secondCursor, thirdCursor),
+    ])
+    expect(result.current.run?.state).toEqual(expectedState(thirdCursor))
+    expect(result.current.display).toEqual(expectedState(played.length))
+    expect(result.current.connection).toBe('online')
+    expect(finished).not.toHaveBeenCalled()
+  }
+)
 
 it('ignores a late response after the same run is reinstalled and aborts the old request', async () => {
   let resolve!: (run: GameRun) => void

@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { Row, PaginationState } from '@tanstack/react-table'
-import { useState, useCallback } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -25,11 +25,20 @@ import {
   DataTableRow,
   DataTableView,
   useDataTable,
+  type DataTablePinnedColumn,
 } from '@/components/data-table'
 
 import { DEFAULT_PRICING_PAGE_SIZE, DEFAULT_TOKEN_UNIT } from '../constants'
 import type { PricingModel, TokenUnit } from '../types'
 import { usePricingColumns } from './pricing-columns'
+
+const pinnedModelColumn: DataTablePinnedColumn[] = [
+  {
+    columnId: 'model_name',
+    side: 'left',
+    className: 'max-md:static max-md:border-r-0',
+  },
+]
 
 export interface PricingTableProps {
   models: PricingModel[]
@@ -60,13 +69,10 @@ export function PricingTable(props: PricingTableProps) {
     pageSize: DEFAULT_PRICING_PAGE_SIZE,
   })
 
-  const columns = usePricingColumns({
-    tokenUnit,
-    priceRate,
-    usdExchangeRate,
-    showRechargePrice,
-    selectedGroup,
-  })
+  const columns = usePricingColumns(
+    { tokenUnit, priceRate, usdExchangeRate, showRechargePrice, selectedGroup },
+    onModelClick
+  )
 
   const { table } = useDataTable({
     data: models,
@@ -80,15 +86,8 @@ export function PricingTable(props: PricingTableProps) {
     withFacetedRowModel: false,
   })
 
-  const handleRowClick = useCallback(
-    (model: PricingModel) => {
-      onModelClick?.(model.model_name)
-    },
-    [onModelClick]
-  )
-
   return (
-    <div className='space-y-4'>
+    <div className='flex min-w-0 flex-col gap-3 sm:gap-4'>
       <DataTableView
         table={table}
         isLoading={isLoading}
@@ -96,15 +95,34 @@ export function PricingTable(props: PricingTableProps) {
         emptyDescription={t('No models match your current filters.')}
         skeletonKeyPrefix='pricing-skeleton'
         applyHeaderSize
+        tableClassName='table-fixed!'
+        tableBodyClassName='[&>tr]:h-14'
+        pinnedColumns={pinnedModelColumn}
         getColumnClassName={(_columnId, kind) =>
-          kind === 'header' ? 'text-muted-foreground font-medium' : undefined
+          kind === 'header' ? 'whitespace-normal' : 'py-2'
         }
-        renderRow={(row: Row<PricingModel>) => (
+        renderRow={(row: Row<PricingModel>, { getCellClassName }) => (
           <DataTableRow
             key={row.id}
             row={row}
-            className='hover:bg-muted/30 cursor-pointer transition-colors'
-            onClick={() => handleRowClick(row.original)}
+            cellRenderColumns={columns}
+            getColumnClassName={(columnId) => getCellClassName(columnId)}
+            className={onModelClick ? 'cursor-pointer' : undefined}
+            onClick={
+              onModelClick
+                ? (event) => {
+                    const target = event.target
+                    // The badge popover is portaled, but its clicks still bubble through the row.
+                    if (
+                      target instanceof Element &&
+                      event.currentTarget.contains(target) &&
+                      !target.closest('button, a, [role="button"]')
+                    ) {
+                      onModelClick(row.original.model_name)
+                    }
+                  }
+                : undefined
+            }
           />
         )}
       />

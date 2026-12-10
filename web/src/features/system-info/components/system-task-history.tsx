@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -42,13 +42,14 @@ import { createServerError } from '@/lib/server-error-message'
 
 import { deleteSystemTaskHistory } from '../api'
 import { SYSTEM_TASK_TYPE_LABEL } from '../constants'
-import { SystemTasksTable } from './system-tasks-table'
+import { SystemTasksList } from './system-tasks-list'
 
 const EMPTY_TASKS: SystemTask[] = []
 const HISTORY_QUERY_KEY = ['system-info', 'system-tasks', 'history']
 
 export function SystemTaskHistory(props: { activeRefreshAt: number }) {
   const { t } = useTranslation()
+  const titleId = useId()
   const queryClient = useQueryClient()
   const [filters, setFilters] = useState<
     Pick<SystemTaskFilters, 'type' | 'status'>
@@ -121,13 +122,16 @@ export function SystemTaskHistory(props: { activeRefreshAt: number }) {
   return (
     <div className='space-y-3'>
       <div>
-        <h4 className='text-sm font-medium'>{t('Task History')}</h4>
-        <p className='text-muted-foreground mt-0.5 text-xs'>
-          {t('Recently completed or failed system task runs.')}
-        </p>
+        <h4
+          id={titleId}
+          className='text-base font-semibold tracking-tight wrap-anywhere'
+        >
+          {t('Task History')}
+        </h4>
       </div>
       <DataTableToolbar
         table={table}
+        className='bg-card border-border rounded-xl border p-2'
         hideViewOptions
         hasAdditionalFilters={!!filters.type || !!filters.status}
         onReset={() => {
@@ -183,6 +187,7 @@ export function SystemTaskHistory(props: { activeRefreshAt: number }) {
           <Button
             variant='destructive'
             size='sm'
+            className='h-auto min-h-8 max-w-full py-1.5 wrap-anywhere whitespace-normal'
             disabled={
               historyQuery.isFetching ||
               historyQuery.isError ||
@@ -207,12 +212,11 @@ export function SystemTaskHistory(props: { activeRefreshAt: number }) {
         {!historyQuery.isLoading && !historyQuery.isError && (
           <>
             {tasks.length > 0 ? (
-              <SystemTasksTable tasks={tasks} />
+              <SystemTasksList tasks={tasks} labelledBy={titleId} />
             ) : (
               <EmptyState
                 title={t('No historical system tasks.')}
-                className='min-h-32'
-                bordered
+                className='bg-muted/45 min-h-32'
               />
             )}
             <div className='mt-3'>

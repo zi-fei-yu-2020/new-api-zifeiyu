@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useCallback, useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -74,9 +74,8 @@ function formatBytes(bytes: number, decimals = 2): string {
  * The server log module of the log maintenance page. It shows the log files
  * the server writes to disk and deletes old ones.
  */
-export function ServerLogFiles() {
+export function ServerLogFiles(props: { headingId: string }) {
   const { t } = useTranslation()
-  const titleId = useId()
   const [serverLogInfo, setServerLogInfo] = useState<ServerLogInfo | null>(null)
   const [serverLogCleanupMode, setServerLogCleanupMode] = useState('by_count')
   const [serverLogCleanupValue, setServerLogCleanupValue] = useState(10)
@@ -133,13 +132,17 @@ export function ServerLogFiles() {
   return (
     <div
       role='group'
-      aria-labelledby={titleId}
+      aria-labelledby={props.headingId}
       className='flex min-w-0 flex-col gap-4'
     >
       <div>
-        <h4 id={titleId} className='font-medium'>
+        <h3
+          id={props.headingId}
+          tabIndex={-1}
+          className='scroll-mt-4 text-base font-semibold wrap-anywhere'
+        >
           {t('Server Log Management')}
-        </h4>
+        </h3>
         <p className='text-muted-foreground mt-1 text-xs'>
           {t(
             'Manage server log files. Log files accumulate over time; regular cleanup is recommended to free disk space.'
@@ -150,39 +153,43 @@ export function ServerLogFiles() {
       {serverLogInfo !== null &&
         (serverLogInfo.enabled ? (
           <div className='space-y-4'>
-            <div className='rounded-lg border p-4'>
-              <div className='grid grid-cols-2 gap-2 text-sm md:grid-cols-4'>
-                <div>
-                  <span className='text-muted-foreground'>
-                    {t('Log Directory')}:
-                  </span>{' '}
-                  <span className='font-mono text-xs'>
-                    {serverLogInfo.log_dir}
-                  </span>
-                </div>
-                <div>
-                  <span className='text-muted-foreground'>
-                    {t('Log File Count')}:
-                  </span>{' '}
+            <dl className='bg-muted/40 grid gap-x-4 gap-y-3 rounded-lg p-3 text-sm sm:p-4 @xl/settings:grid-cols-2'>
+              <div className='min-w-0 @xl/settings:col-span-2'>
+                <dt className='text-muted-foreground text-xs'>
+                  {t('Log Directory')}
+                </dt>
+                <dd className='mt-0.5 font-mono text-xs wrap-anywhere'>
+                  {serverLogInfo.log_dir}
+                </dd>
+              </div>
+              <div>
+                <dt className='text-muted-foreground text-xs'>
+                  {t('Log File Count')}
+                </dt>
+                <dd className='mt-0.5 font-medium tabular-nums'>
                   {serverLogInfo.file_count}
-                </div>
-                <div>
-                  <span className='text-muted-foreground'>
-                    {t('Total Log Size')}:
-                  </span>{' '}
+                </dd>
+              </div>
+              <div>
+                <dt className='text-muted-foreground text-xs'>
+                  {t('Total Log Size')}
+                </dt>
+                <dd className='mt-0.5 font-medium tabular-nums'>
                   {formatBytes(serverLogInfo.total_size)}
-                </div>
-                {serverLogInfo.oldest_time && serverLogInfo.newest_time && (
-                  <div>
-                    <span className='text-muted-foreground'>
-                      {t('Date Range')}:
-                    </span>{' '}
+                </dd>
+              </div>
+              {serverLogInfo.oldest_time && serverLogInfo.newest_time && (
+                <div className='@xl/settings:col-span-2'>
+                  <dt className='text-muted-foreground text-xs'>
+                    {t('Date Range')}
+                  </dt>
+                  <dd className='mt-0.5 wrap-anywhere tabular-nums'>
                     {dayjs(serverLogInfo.oldest_time).format('YYYY-MM-DD')} ~{' '}
                     {dayjs(serverLogInfo.newest_time).format('YYYY-MM-DD')}
-                  </div>
-                )}
-              </div>
-            </div>
+                  </dd>
+                </div>
+              )}
+            </dl>
 
             <div className='flex flex-wrap items-end gap-3'>
               <div className='grid gap-1.5'>

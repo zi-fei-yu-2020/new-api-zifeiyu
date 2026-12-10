@@ -16,52 +16,56 @@ const Toaster = (props: ToasterProps) => {
       className='toaster group font-sans'
       icons={{
         success: (
-          <CheckCircle2 className='size-4 text-black' strokeWidth={1.5} />
+          <CheckCircle2 className='text-success size-4' strokeWidth={1.5} />
         ),
-        info: <Info className='size-4 text-black' strokeWidth={1.5} />,
+        info: <Info className='text-info size-4' strokeWidth={1.5} />,
         warning: (
-          <AlertTriangle className='size-4 text-black' strokeWidth={1.5} />
+          <AlertTriangle className='text-warning size-4' strokeWidth={1.5} />
         ),
-        error: <XCircle className='size-4 text-white' strokeWidth={1.5} />,
+        error: (
+          <XCircle className='text-destructive size-4' strokeWidth={1.5} />
+        ),
         loading: (
           <LoaderCircle
-            className='size-4 animate-spin text-black'
+            className='text-muted-foreground size-4 animate-spin'
             strokeWidth={1.5}
           />
         ),
       }}
       toastOptions={{
         classNames: {
-          toast:
-            '!rounded-none !border-2 !border-black !bg-white !text-black !shadow-none !font-medium',
-          title: '!font-semibold !tracking-tight',
-          description: '!text-neutral-600',
+          toast: 'shadow-sm! font-medium!',
+          title: 'font-semibold! tracking-tight!',
+          description: 'text-muted-foreground!',
           actionButton:
-            '!rounded-none !border-2 !border-black !bg-black !text-white hover:!bg-white hover:!text-black',
+            'rounded-md! border-transparent! bg-primary! text-primary-foreground! hover:bg-primary/90!',
           cancelButton:
-            '!rounded-none !border-2 !border-black !bg-white !text-black hover:!bg-black hover:!text-white',
+            'rounded-md! border! border-border! bg-popover! text-popover-foreground! hover:bg-muted! hover:text-foreground!',
           closeButton:
-            '!rounded-none !border-2 !border-black !bg-white !text-black hover:!bg-black hover:!text-white',
+            'rounded-md! border! border-border! bg-popover! text-popover-foreground! hover:bg-muted! hover:text-foreground!',
         },
       }}
       style={
         {
-          '--normal-bg': '#ffffff',
-          '--normal-text': '#000000',
-          '--normal-border': '#000000',
-          '--success-bg': '#ffffff',
-          '--success-border': '#000000',
-          '--success-text': '#000000',
-          '--info-bg': '#ffffff',
-          '--info-border': '#000000',
-          '--info-text': '#000000',
-          '--warning-bg': '#ffffff',
-          '--warning-border': '#000000',
-          '--warning-text': '#000000',
-          '--error-bg': '#000000',
-          '--error-border': '#000000',
-          '--error-text': '#ffffff',
-          '--border-radius': '0px',
+          '--normal-bg': 'var(--popover)',
+          '--normal-text': 'var(--popover-foreground)',
+          '--normal-border': 'var(--border)',
+          '--success-bg':
+            'color-mix(in oklch, var(--success) 8%, var(--popover))',
+          '--success-border': 'var(--border)',
+          '--success-text': 'var(--popover-foreground)',
+          '--info-bg': 'color-mix(in oklch, var(--info) 8%, var(--popover))',
+          '--info-border': 'var(--border)',
+          '--info-text': 'var(--popover-foreground)',
+          '--warning-bg':
+            'color-mix(in oklch, var(--warning) 8%, var(--popover))',
+          '--warning-border': 'var(--border)',
+          '--warning-text': 'var(--popover-foreground)',
+          '--error-bg':
+            'color-mix(in oklch, var(--destructive) 8%, var(--popover))',
+          '--error-border': 'var(--border)',
+          '--error-text': 'var(--popover-foreground)',
+          '--border-radius': 'var(--radius)',
         } as React.CSSProperties
       }
       {...props}

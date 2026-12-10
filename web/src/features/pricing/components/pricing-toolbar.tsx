@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { ArrowUpDown, Check, Filter } from 'lucide-react'
-import { Fragment, useState } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTableViewModeToggle } from '@/components/data-table'
@@ -55,7 +55,14 @@ import {
 import type { PricingModel, PricingVendor, TokenUnit } from '../types'
 import { PricingSidebar } from './pricing-sidebar'
 
+const PRICING_TOGGLE_CLASS_NAME =
+  'h-auto min-h-7 min-w-0 shrink px-2 wrap-anywhere whitespace-normal aria-pressed:border-primary/25 aria-pressed:bg-secondary aria-pressed:font-semibold aria-pressed:text-secondary-foreground aria-pressed:hover:bg-secondary'
+
+const pricingToggleGroupClassName =
+  'border-border bg-background max-w-full gap-0.5 rounded-lg border p-0.5'
+
 export interface PricingToolbarProps {
+  search?: ReactNode
   filteredCount: number
   totalCount?: number
   sortBy: string
@@ -90,6 +97,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
   const { t } = useTranslation()
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const sortLabels = getSortLabels(t)
+  const sortLabel = sortLabels[props.sortBy as SortOption] || t('Sort')
   const sortEntries = Object.entries(sortLabels)
   const sortGroups = [
     {
@@ -103,40 +111,54 @@ export function PricingToolbar(props: PricingToolbarProps) {
   ]
 
   return (
-    <div className='bg-card rounded-xl border p-3'>
-      <div className='flex flex-wrap items-center justify-between gap-3'>
-        <div className='flex items-center gap-2'>
-          <Button
-            type='button'
-            variant='outline'
-            size='sm'
-            onClick={() => setMobileFiltersOpen(true)}
-            className='gap-1.5 xl:hidden'
-          >
-            <Filter className='size-4' />
-            {t('Filter')}
-            {props.activeFilterCount > 0 && (
-              <Badge className='ml-0.5 size-5 justify-center p-0 text-[10px]'>
-                {props.activeFilterCount}
-              </Badge>
+    <div className='bg-card flex min-w-0 flex-col gap-2.5 rounded-xl border p-2.5 sm:gap-3 sm:p-3.5'>
+      <div
+        className={cn(
+          'flex min-w-0 items-center gap-2',
+          !props.search && 'lg:hidden'
+        )}
+      >
+        {props.search && <div className='min-w-0 flex-1'>{props.search}</div>}
+        <Button
+          type='button'
+          variant={props.activeFilterCount > 0 ? 'secondary' : 'outline'}
+          size='sm'
+          onClick={() => setMobileFiltersOpen(true)}
+          className='h-11 max-w-[48%] min-w-0 gap-1.5 px-2.5 lg:hidden'
+          title={t('Filter')}
+        >
+          <Filter aria-hidden='true' className='size-4' />
+          <span className='min-w-0 truncate'>{t('Filter')}</span>
+          {props.activeFilterCount > 0 && (
+            <Badge
+              variant='outline'
+              className='min-w-5 justify-center px-1 text-[10px] tabular-nums'
+            >
+              {props.activeFilterCount}
+            </Badge>
+          )}
+        </Button>
+      </div>
+      <div
+        className={cn(
+          'flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2',
+          props.search && 'border-border/70 border-t pt-2.5'
+        )}
+      >
+        <div className='text-muted-foreground flex min-w-0 flex-wrap items-baseline gap-x-1 text-sm'>
+          <span className='text-foreground font-semibold tabular-nums'>
+            {props.filteredCount.toLocaleString()}
+          </span>
+          <span>{props.filteredCount === 1 ? t('model') : t('models')}</span>
+          {props.totalCount != null &&
+            props.filteredCount !== props.totalCount && (
+              <span className='text-muted-foreground text-xs tabular-nums'>
+                / {props.totalCount.toLocaleString()}
+              </span>
             )}
-          </Button>
-
-          <div className='text-muted-foreground flex items-baseline gap-1 text-sm'>
-            <span className='text-foreground font-semibold tabular-nums'>
-              {props.filteredCount.toLocaleString()}
-            </span>
-            <span>{props.filteredCount === 1 ? t('model') : t('models')}</span>
-            {props.totalCount != null &&
-              props.filteredCount !== props.totalCount && (
-                <span className='text-muted-foreground/60 text-xs'>
-                  / {props.totalCount.toLocaleString()}
-                </span>
-              )}
-          </div>
         </div>
 
-        <div className='flex min-w-0 flex-wrap items-center gap-2'>
+        <div className='flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2'>
           <ToggleGroup
             value={[props.showRechargePrice ? 'recharge' : 'standard']}
             onValueChange={(values) => {
@@ -144,12 +166,23 @@ export function PricingToolbar(props: PricingToolbarProps) {
                 props.onRechargePriceChange(values[0] === 'recharge')
               }
             }}
-            variant='outline'
             size='sm'
+            spacing={1}
+            className={pricingToggleGroupClassName}
             aria-label={t('Price display mode')}
           >
-            <ToggleGroupItem value='standard'>{t('Standard')}</ToggleGroupItem>
-            <ToggleGroupItem value='recharge'>{t('Recharge')}</ToggleGroupItem>
+            <ToggleGroupItem
+              value='standard'
+              className={PRICING_TOGGLE_CLASS_NAME}
+            >
+              {t('Standard')}
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              value='recharge'
+              className={PRICING_TOGGLE_CLASS_NAME}
+            >
+              {t('Recharge')}
+            </ToggleGroupItem>
           </ToggleGroup>
           <ToggleGroup
             value={[props.tokenUnit]}
@@ -158,12 +191,17 @@ export function PricingToolbar(props: PricingToolbarProps) {
                 props.onTokenUnitChange(values[0])
               }
             }}
-            variant='outline'
             size='sm'
+            spacing={1}
+            className={pricingToggleGroupClassName}
             aria-label={t('Token unit')}
           >
-            <ToggleGroupItem value='M'>/1M</ToggleGroupItem>
-            <ToggleGroupItem value='K'>/1K</ToggleGroupItem>
+            <ToggleGroupItem value='M' className={PRICING_TOGGLE_CLASS_NAME}>
+              /1M
+            </ToggleGroupItem>
+            <ToggleGroupItem value='K' className={PRICING_TOGGLE_CLASS_NAME}>
+              /1K
+            </ToggleGroupItem>
           </ToggleGroup>
 
           <DropdownMenu modal={false}>
@@ -173,14 +211,19 @@ export function PricingToolbar(props: PricingToolbarProps) {
                   type='button'
                   variant='outline'
                   size='sm'
-                  className='h-8 gap-1.5 px-3 text-xs'
+                  className='h-8 max-w-full min-w-0 gap-1.5 px-2.5 text-xs'
                 />
               }
             >
-              <ArrowUpDown className='size-3.5' />
-              <span>{sortLabels[props.sortBy as SortOption] || t('Sort')}</span>
+              <ArrowUpDown aria-hidden='true' className='size-3.5' />
+              <span className='min-w-0 truncate' title={sortLabel}>
+                {sortLabel}
+              </span>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align='end' className='w-44'>
+            <DropdownMenuContent
+              align='end'
+              className='w-56 max-w-[calc(100dvw-1.5rem)]'
+            >
               {sortGroups.map((group, index) => (
                 <Fragment key={group.id}>
                   {index > 0 && <DropdownMenuSeparator />}
@@ -189,15 +232,18 @@ export function PricingToolbar(props: PricingToolbarProps) {
                       <DropdownMenuItem
                         key={value}
                         onClick={() => props.onSortChange(value)}
-                        className='gap-2'
+                        className='items-start gap-2'
                       >
                         <Check
+                          aria-hidden='true'
                           className={cn(
-                            'size-4 shrink-0',
+                            'mt-0.5 size-4 shrink-0',
                             props.sortBy === value ? 'opacity-100' : 'opacity-0'
                           )}
                         />
-                        {label}
+                        <span className='min-w-0 wrap-anywhere whitespace-normal'>
+                          {label}
+                        </span>
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuGroup>
@@ -226,6 +272,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
           </SheetHeader>
           <div className={sideDrawerFormClassName('gap-0')}>
             <PricingSidebar
+              embedded
               quotaTypeFilter={props.quotaTypeFilter}
               endpointTypeFilter={props.endpointTypeFilter}
               vendorFilter={props.vendorFilter}
@@ -243,7 +290,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
               models={props.models}
               hasActiveFilters={props.hasActiveFilters}
               onClearFilters={props.onClearFilters}
-              className='border-0 bg-transparent p-0 shadow-none'
+              className='border-0 bg-transparent p-0'
             />
           </div>
         </SheetContent>

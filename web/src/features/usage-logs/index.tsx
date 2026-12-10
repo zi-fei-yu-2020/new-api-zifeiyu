@@ -26,6 +26,7 @@ import type { NavGroup } from '@/components/layout/types'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { CacheStatsDialog } from '@/features/system-settings/general/channel-affinity/cache-stats-dialog'
 import { useSidebarConfig } from '@/hooks/use-sidebar-config'
+import { cn } from '@/lib/utils'
 
 import { UserInfoDialog } from './components/dialogs/user-info-dialog'
 import {
@@ -43,6 +44,8 @@ import {
 
 const route = getRouteApi('/_authenticated/usage-logs/$section')
 const TASK_LOG_SECTIONS = ['drawing', 'task'] as const
+const LOG_TAB_CLASS_NAME =
+  'data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground data-active:after:bg-current data-active:hover:bg-sidebar-accent data-active:hover:text-sidebar-accent-foreground'
 
 const SECTION_META: Record<UsageLogsSectionId, { titleKey: string }> = {
   common: {
@@ -118,8 +121,7 @@ function UsageLogsContent() {
     [setViewScope]
   )
 
-  const pageMeta =
-    activeCategory === 'common' ? SECTION_META.common : SECTION_META.task
+  const pageMeta = SECTION_META[activeCategory]
   const showTaskSwitcher =
     activeCategory !== 'common' && visibleSections.length > 1
 
@@ -132,9 +134,13 @@ function UsageLogsContent() {
         <SectionPageLayout.Actions>
           {canManageScope && (
             <Tabs value={viewScope} onValueChange={handleViewScopeChange}>
-              <TabsList>
-                <TabsTrigger value='all'>{t('All')}</TabsTrigger>
-                <TabsTrigger value='self'>{t('Only Mine')}</TabsTrigger>
+              <TabsList aria-label={t('View scope')}>
+                <TabsTrigger value='all' className={LOG_TAB_CLASS_NAME}>
+                  {t('All')}
+                </TabsTrigger>
+                <TabsTrigger value='self' className={LOG_TAB_CLASS_NAME}>
+                  {t('Only Mine')}
+                </TabsTrigger>
               </TabsList>
             </Tabs>
           )}
@@ -143,13 +149,20 @@ function UsageLogsContent() {
           <div className='flex h-full min-h-0 flex-col gap-4'>
             {showTaskSwitcher && (
               <Tabs value={activeCategory} onValueChange={handleSectionChange}>
-                <TabsList className='w-full sm:w-fit'>
+                <TabsList className='h-auto min-h-8 w-full sm:w-fit'>
                   {visibleSections.map((section) => (
-                    <TabsTrigger key={section} value={section}>
+                    <TabsTrigger
+                      key={section}
+                      value={section}
+                      className={cn(
+                        LOG_TAB_CLASS_NAME,
+                        'h-auto min-w-0 whitespace-normal'
+                      )}
+                    >
                       {section === 'drawing' ? (
-                        <Image aria-hidden />
+                        <Image aria-hidden className='max-sm:hidden' />
                       ) : (
-                        <ListChecks aria-hidden />
+                        <ListChecks aria-hidden className='max-sm:hidden' />
                       )}
                       {t(SECTION_META[section].titleKey)}
                     </TabsTrigger>

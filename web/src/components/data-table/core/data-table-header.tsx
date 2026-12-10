@@ -51,7 +51,10 @@ export function DataTableHeader<TData>({
   return (
     <TableHeader className={className}>
       {table.getHeaderGroups().map((headerGroup) => (
-        <TableRow key={headerGroup.id} className={rowClassName}>
+        <TableRow
+          key={headerGroup.id}
+          className={cn('bg-inherit', rowClassName)}
+        >
           {headerGroup.headers.map((header) => (
             <TableHead
               key={header.id}
@@ -81,8 +84,8 @@ export function DataTableHeader<TData>({
                   }
                   className={cn(
                     'absolute top-0 right-0 h-full w-2 cursor-col-resize touch-none select-none',
-                    'after:bg-border hover:after:bg-black after:absolute after:top-2 after:right-0 after:h-[calc(100%-1rem)] after:w-px',
-                    header.column.getIsResizing() && 'after:bg-black'
+                    'after:bg-border hover:after:bg-ring focus-visible:after:bg-ring after:absolute after:top-2 after:right-0 after:h-[calc(100%-1rem)] after:w-px',
+                    header.column.getIsResizing() && 'after:bg-ring'
                   )}
                 />
               )}

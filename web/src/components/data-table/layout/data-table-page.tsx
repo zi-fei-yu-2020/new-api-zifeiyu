@@ -211,9 +211,12 @@ export type DataTablePageProps<TData> = {
 
   /**
    * Render pagination via `PageFooterPortal` (sticks to page footer).
-   * Defaults to `true`. Set `false` to render inline below the table.
+   * Defaults to `true` except in an integrated panel.
    */
   paginationInFooter?: boolean
+
+  /** Group filters, results, inline bulk actions and pagination in one panel. */
+  integrated?: boolean
 
   /**
    * Extra content rendered between the table/mobile list and the pagination.
@@ -330,44 +333,88 @@ export function DataTablePage<TData>(props: DataTablePageProps<TData>) {
   const viewMode = props.viewMode ?? internalViewMode
   const setViewMode = props.onViewModeChange ?? setInternalViewMode
   const cardViewActive = !!props.enableCardView
+  const fixedHeight = props.fixedHeight !== false
+  const integrated = props.integrated === true
+  const hasAttachedToolbar =
+    !showMobile &&
+    (!cardViewActive || viewMode === DATA_TABLE_VIEW_MODES.TABLE) &&
+    props.toolbar === undefined &&
+    props.toolbarProps != null
+  const hasSurface = integrated || hasAttachedToolbar
+  const paginationInFooter = props.paginationInFooter ?? !integrated
 
   const viewToggle = cardViewActive ? (
     <DataTableViewModeToggle value={viewMode} onChange={setViewMode} />
   ) : undefined
 
-  const toolbarNode = renderToolbar(props, viewToggle)
+  const toolbarNode = renderToolbar(props, viewToggle, hasSurface)
   const mobileNode = renderMobile(props, showMobile, cardViewActive, viewMode)
-  const desktopNode = renderDesktop(props, showMobile, cardViewActive, viewMode)
-  const paginationNode = renderPagination(props)
+  const desktopNode = renderDesktop(
+    props,
+    showMobile,
+    cardViewActive,
+    viewMode,
+    hasSurface
+  )
+  const bulkActions =
+    (!showMobile || props.showMobileBulkActions) && props.bulkActions
+  const pagination = props.showPagination !== false && (
+    <DataTablePagination
+      table={props.table}
+      compact={props.compactPagination}
+      showVisibleRows={integrated && !props.isLoading}
+    />
+  )
 
   return (
     <>
       <div
         className={cn(
-          props.fixedHeight !== false
-            ? 'flex h-full min-h-0 flex-col gap-2.5 sm:gap-3'
-            : 'space-y-2.5 sm:space-y-3',
+          'flex min-w-0 flex-col gap-2.5 sm:gap-3',
+          fixedHeight && 'h-full min-h-0',
           props.className
         )}
       >
-        {toolbarNode}
-        {mobileNode}
-        {desktopNode}
-        {props.afterTable}
+        <div
+          data-slot={hasSurface ? 'data-table-surface' : undefined}
+          data-integrated={integrated || undefined}
+          className={cn(
+            hasSurface
+              ? 'border-border bg-card text-card-foreground flex min-w-0 flex-col rounded-xl border'
+              : 'contents',
+            hasSurface && fixedHeight && 'min-h-0 flex-1',
+            integrated && 'overflow-hidden'
+          )}
+        >
+          {toolbarNode}
+          {mobileNode}
+          {desktopNode}
+          {integrated && props.afterTable}
+          {integrated && bulkActions}
+          {integrated && !paginationInFooter && pagination && (
+            <div className='border-border bg-secondary/25 shrink-0 border-t px-3 py-2 sm:px-4'>
+              {pagination}
+            </div>
+          )}
+        </div>
+        {!integrated && props.afterTable}
       </div>
 
-      {/* Bulk actions are typically a fixed-position toolbar; let the consumer
-          handle its own visibility, we just gate it to non-mobile. */}
-      {(!showMobile || props.showMobileBulkActions) && props.bulkActions}
-
-      {paginationNode}
+      {!integrated && bulkActions}
+      {pagination && paginationInFooter && (
+        <PageFooterPortal>{pagination}</PageFooterPortal>
+      )}
+      {pagination && !paginationInFooter && !integrated && (
+        <div className='pt-2'>{pagination}</div>
+      )}
     </>
   )
 }
 
 function renderToolbar<TData>(
   props: DataTablePageProps<TData>,
-  viewToggle: React.ReactNode
+  viewToggle: React.ReactNode,
+  hasSurface: boolean
 ): React.ReactNode {
   if (props.toolbar !== undefined) {
     // Fully custom toolbar: the consumer owns layout, including any toggle.
@@ -382,31 +429,15 @@ function renderToolbar<TData>(
         table={props.table}
         {...props.toolbarProps}
         viewToggle={props.toolbarProps.viewToggle ?? viewToggle}
+        className={cn(
+          props.toolbarProps.className,
+          hasSurface &&
+            'border-border shrink-0 rounded-none border-0 border-b bg-transparent p-3 shadow-none sm:px-4'
+        )}
       />
     )
   }
   return null
-}
-
-function renderPagination<TData>(
-  props: DataTablePageProps<TData>
-): React.ReactNode {
-  if (props.showPagination === false) {
-    return null
-  }
-
-  const pagination = (
-    <DataTablePagination
-      table={props.table}
-      compact={props.compactPagination}
-    />
-  )
-
-  return props.paginationInFooter !== false ? (
-    <PageFooterPortal>{pagination}</PageFooterPortal>
-  ) : (
-    <div className='pt-2'>{pagination}</div>
-  )
 }
 
 function renderMobile<TData>(
@@ -441,16 +472,14 @@ function renderMobile<TData>(
           skeletonKeyPrefix={props.skeletonKeyPrefix}
           renderRow={props.renderRow}
           applyHeaderSize={props.applyHeaderSize}
-          tableHeaderClassName={cn(
-            '[background-color:var(--table-header)]',
-            props.tableHeaderClassName
-          )}
+          tableHeaderClassName={props.tableHeaderClassName}
           getColumnClassName={props.getColumnClassName}
           pinnedColumns={props.pinnedColumns}
           containerClassName={cn(
             'transition-opacity duration-150',
             isFetchingOnly && 'pointer-events-none opacity-60',
-            props.tableClassName
+            props.tableClassName,
+            props.integrated && 'rounded-none border-0'
           )}
           getRowClassName={(row) =>
             props.getRowClassName?.(row, { isMobile: false })
@@ -467,6 +496,7 @@ function renderMobile<TData>(
           emptyIcon={props.emptyIcon}
           renderCard={props.renderCard}
           gridClassName={props.cardGridClassName ?? 'grid grid-cols-1 gap-3'}
+          embedded={props.integrated}
           skeletonKeyPrefix={props.skeletonKeyPrefix}
           getRowKey={props.mobileProps?.getRowKey}
           getRowClassName={mobileGetRowClassName}
@@ -476,6 +506,7 @@ function renderMobile<TData>(
       mobileContent = (
         <MobileCardList
           enableRowSelection={props.mobileProps?.enableRowSelection}
+          embedded={props.integrated}
           table={props.table}
           isLoading={props.isLoading}
           emptyTitle={props.emptyTitle}
@@ -487,14 +518,28 @@ function renderMobile<TData>(
     }
   }
 
-  return <div className='min-h-0 flex-1 overflow-y-auto'>{mobileContent}</div>
+  return (
+    <div
+      className={cn(
+        'min-h-0 flex-1 overflow-y-auto',
+        props.integrated &&
+          props.mobile === undefined &&
+          cardViewActive &&
+          viewMode === DATA_TABLE_VIEW_MODES.CARD &&
+          'bg-muted/35'
+      )}
+    >
+      {mobileContent}
+    </div>
+  )
 }
 
 function renderDesktop<TData>(
   props: DataTablePageProps<TData>,
   showMobile: boolean,
   cardViewActive: boolean,
-  viewMode: DataTableViewMode
+  viewMode: DataTableViewMode,
+  hasSurface: boolean
 ): React.ReactNode {
   if (showMobile) {
     return null
@@ -508,6 +553,7 @@ function renderDesktop<TData>(
       <div
         className={cn(
           fixedHeight && 'min-h-0 flex-1 overflow-y-auto',
+          props.integrated && 'bg-muted/35',
           'transition-opacity duration-150',
           isFetchingOnly && 'pointer-events-none opacity-60'
         )}
@@ -520,6 +566,7 @@ function renderDesktop<TData>(
           emptyIcon={props.emptyIcon}
           renderCard={props.renderCard}
           gridClassName={props.cardGridClassName}
+          embedded={props.integrated}
           skeletonKeyPrefix={props.skeletonKeyPrefix}
           getRowClassName={(row) =>
             props.getRowClassName?.(row, { isMobile: false })
@@ -542,17 +589,16 @@ function renderDesktop<TData>(
       applyHeaderSize={props.applyHeaderSize}
       splitHeader={fixedHeight}
       tableContainerClassName={fixedHeight ? 'h-full min-h-0' : undefined}
-      tableHeaderClassName={cn(
-        fixedHeight && '[background-color:var(--table-header)]',
-        props.tableHeaderClassName
-      )}
+      tableHeaderClassName={props.tableHeaderClassName}
       getColumnClassName={props.getColumnClassName}
       pinnedColumns={props.pinnedColumns}
       containerClassName={cn(
         fixedHeight && 'min-h-0 flex-1',
         'transition-opacity duration-150',
         isFetchingOnly && 'pointer-events-none opacity-60',
-        props.tableClassName
+        props.tableClassName,
+        hasSurface && 'rounded-t-none border-0',
+        props.integrated && 'rounded-none'
       )}
       getRowClassName={(row) =>
         props.getRowClassName?.(row, { isMobile: false })

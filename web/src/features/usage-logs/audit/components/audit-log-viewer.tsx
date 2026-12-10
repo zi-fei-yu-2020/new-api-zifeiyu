@@ -21,15 +21,24 @@ import { isAxiosError } from 'axios'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { DataTablePage, useDataTable } from '@/components/data-table'
+import {
+  DATA_TABLE_VIEW_MODES,
+  DataTablePage,
+  DataTableViewModeToggle,
+  useDataTable,
+  useDataTableViewMode,
+} from '@/components/data-table'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { useMediaQuery } from '@/hooks'
 import { requireServerSuccess } from '@/lib/server-error-message'
+import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { getAuditLogs, type AuditFilters, type AuditLog } from '../api'
 import { useAuditLogColumns } from './audit-log-columns'
 import { AuditLogFilterBar } from './audit-log-filter-bar'
+import { AuditLogRecord } from './audit-log-record'
 
 const EMPTY_LOGS: AuditLog[] = []
 
@@ -43,6 +52,13 @@ export function AuditLogViewer(props: {
 }) {
   const { t } = useTranslation()
   const userId = useAuthStore((state) => state.auth.user?.id)
+  const isMobile = useMediaQuery('(max-width: 640px)')
+  const [desktopView, setDesktopView] = useDataTableViewMode({
+    defaultMode: DATA_TABLE_VIEW_MODES.CARD,
+  })
+  const viewMode = isMobile ? DATA_TABLE_VIEW_MODES.CARD : desktopView
+  const showRecords =
+    !props.accessOnly && viewMode === DATA_TABLE_VIEW_MODES.CARD
   const [filters, setFilters] = useState<AuditFilters>({ p: 1, page_size: 20 })
   const defaultTokenScope = props.defaultTokenScope ?? 'all'
   const [tokenScope, setTokenScope] = useState<string>(defaultTokenScope)
@@ -119,13 +135,31 @@ export function AuditLogViewer(props: {
           query.isError ? t('Failed to load audit records') : t('No records')
         }
         hideMobile={props.accessOnly}
+        integrated={!props.accessOnly}
+        enableCardView={!props.accessOnly}
+        viewMode={viewMode}
+        renderCard={(row) => <AuditLogRecord row={row} isMobile={isMobile} />}
+        cardGridClassName='grid'
+        getRowClassName={
+          showRecords
+            ? (row) =>
+                cn(
+                  'rounded-none border-0 border-b border-s-2 border-s-transparent px-3 py-3.5 last:border-b-0 sm:px-4',
+                  row.original.success === false && 'border-s-destructive'
+                )
+            : undefined
+        }
         paginationInFooter={!props.accessOnly}
-        className='h-auto min-h-0 flex-1'
+        className='@container/audit h-auto min-h-0 flex-1'
         applyHeaderSize
-        getColumnClassName={() => 'py-2'}
-        tableClassName='[&_[data-slot=table]]:text-[13px] [&_[data-slot=table]_td]:text-[13px] [&_[data-slot=table]_td_*]:text-[13px] [&_[data-slot=table]_th]:text-[13px] [&_[data-slot=table]_th_*]:text-[13px]'
+        getColumnClassName={(id, type) =>
+          cn(
+            type === 'header' ? 'text-foreground' : 'py-2',
+            id === 'status' && 'text-end'
+          )
+        }
         toolbar={
-          <div className='shrink-0 space-y-2'>
+          <div className='grid min-w-0 shrink-0 gap-2'>
             <AuditLogFilterBar
               table={table}
               filters={filters}
@@ -135,6 +169,15 @@ export function AuditLogViewer(props: {
               tokenScope={tokenScope}
               defaultTokenScope={defaultTokenScope}
               currentTokenRef={props.currentTokenRef}
+              actionEnd={
+                !props.accessOnly &&
+                !isMobile && (
+                  <DataTableViewModeToggle
+                    value={desktopView}
+                    onChange={setDesktopView}
+                  />
+                )
+              }
               onTokenScopeChange={(value) => {
                 setTokenScope(value)
                 update({})
@@ -157,7 +200,7 @@ export function AuditLogViewer(props: {
             )}
             {query.isError && (
               <Alert variant='destructive'>
-                <AlertDescription className='flex items-center justify-between gap-2'>
+                <AlertDescription className='flex flex-wrap items-center justify-between gap-2'>
                   <span>{t('Failed to load audit records')}</span>
                   <Button
                     size='sm'

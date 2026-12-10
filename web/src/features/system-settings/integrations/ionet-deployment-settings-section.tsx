@@ -137,7 +137,7 @@ export function IoNetDeploymentSettingsSection({
   }
 
   return (
-    <SettingsSection title={t('io.net Deployments')}>
+    <SettingsSection title={t('io.net Deployments')} className='max-w-4xl'>
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)} autoComplete='off'>
           <SettingsPageFormActions
@@ -176,7 +176,7 @@ export function IoNetDeploymentSettingsSection({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t('io.net API Key')}</FormLabel>
-                    <div className='flex gap-2'>
+                    <div className='flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:items-center'>
                       <FormControl>
                         <Input
                           type='password'
@@ -190,7 +190,7 @@ export function IoNetDeploymentSettingsSection({
                         variant='secondary'
                         onClick={handleTestConnection}
                         disabled={testState.loading || updateOption.isPending}
-                        className='shrink-0'
+                        className='h-auto min-h-8 max-w-full py-1.5 wrap-anywhere whitespace-normal'
                       >
                         {testState.loading ? (
                           <Loader2 className='me-2 size-4 animate-spin' />

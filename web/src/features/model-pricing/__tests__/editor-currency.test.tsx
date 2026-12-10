@@ -182,6 +182,14 @@ it('previews legacy conversion in the selected currency and applies only after c
   expect(within(before).getByText(/^¥0 /)).toBeVisible()
   expect(within(after).getByText(/^¥0 /)).toBeVisible()
   expect(within(after).getByText(expression)).toBeVisible()
+  const user = userEvent.setup()
+  const copy = within(after).getByRole('button', { name: 'Copy to clipboard' })
+  copy.focus()
+  await user.keyboard('{Enter}')
+  await expect(navigator.clipboard.readText()).resolves.toBe(expression)
+  expect(
+    within(dialog).getByRole('button', { name: 'Apply to draft' })
+  ).toBeEnabled()
   expect(
     within(before).queryByText('Image input price')
   ).not.toBeInTheDocument()

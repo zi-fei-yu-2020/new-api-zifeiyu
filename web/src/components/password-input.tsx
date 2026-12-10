@@ -61,7 +61,7 @@ export function PasswordInput({
         size='icon'
         variant='ghost'
         disabled={disabled}
-        className='absolute end-2 top-1/2 h-7 w-7 -translate-y-1/2 text-black hover:bg-black hover:text-white'
+        className='text-foreground hover:bg-accent hover:text-accent-foreground absolute end-2 top-1/2 h-7 w-7 -translate-y-1/2'
         onClick={() => setShowPassword((prev) => !prev)}
         aria-label={visibilityLabel}
       >

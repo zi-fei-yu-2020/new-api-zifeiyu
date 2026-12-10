@@ -53,8 +53,14 @@ export function CareerModelField(props: ModelFieldProps) {
     help = t('No models are available in your current group.')
   }
   return (
-    <div className='space-y-2'>
-      <Label htmlFor='career-model'>{t('Model')}</Label>
+    <div className='grid min-w-0 gap-2'>
+      <Label
+        id='career-model-label'
+        htmlFor='career-model'
+        className='text-sm font-semibold'
+      >
+        {t('Model')}
+      </Label>
       <Combobox
         id='career-model'
         aria-label={t('Coaching model')}
@@ -76,7 +82,10 @@ export function CareerModelField(props: ModelFieldProps) {
             : t('Choose a visible model')
         }
       />
-      <p id='career-model-help' className='text-muted-foreground text-xs'>
+      <p
+        id='career-model-help'
+        className='text-muted-foreground text-[0.8125rem] leading-relaxed'
+      >
         {help}
       </p>
     </div>

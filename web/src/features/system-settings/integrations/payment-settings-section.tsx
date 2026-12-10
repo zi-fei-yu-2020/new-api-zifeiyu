@@ -913,7 +913,10 @@ export function PaymentSettingsSection({
   return (
     <SettingsSection title={t('Payment Gateway')}>
       {!complianceConfirmed ? (
-        <Alert variant='destructive' className='mb-6'>
+        <Alert
+          variant='destructive'
+          className='min-w-0 wrap-anywhere has-data-[slot=alert-action]:pr-2.5'
+        >
           <ShieldAlert className='h-4 w-4' />
           <AlertTitle>{t('Compliance confirmation required')}</AlertTitle>
           <AlertDescription>
@@ -930,11 +933,12 @@ export function PaymentSettingsSection({
               </ol>
             </div>
           </AlertDescription>
-          <AlertAction>
+          <AlertAction className='static col-start-2 mt-2 min-w-0 justify-self-start'>
             <Button
               type='button'
               size='sm'
               variant='destructive'
+              className='h-auto min-h-8 max-w-full py-1.5 wrap-anywhere whitespace-normal'
               onClick={() => setShowComplianceDialog(true)}
             >
               {t('Confirm compliance')}
@@ -942,7 +946,7 @@ export function PaymentSettingsSection({
           </AlertAction>
         </Alert>
       ) : (
-        <Alert className='mb-6'>
+        <Alert className='min-w-0 wrap-anywhere'>
           <AlertTitle>{t('Compliance confirmed')}</AlertTitle>
           <AlertDescription>
             {t('Confirmed at {{time}} by user #{{userId}}', {
@@ -990,17 +994,18 @@ export function PaymentSettingsSection({
             saveLabel='Save all settings'
           />
           <Tabs defaultValue='general' className='min-w-0'>
-            <div className='overflow-x-auto pb-1'>
-              <TabsList className='grid min-w-[52rem] grid-cols-7'>
-                <TabsTrigger value='general'>{t('General')}</TabsTrigger>
-                <TabsTrigger value='epay'>Epay</TabsTrigger>
-                <TabsTrigger value='stripe'>{t('Stripe')}</TabsTrigger>
-                <TabsTrigger value='creem'>Creem</TabsTrigger>
-                <TabsTrigger value='waffo-pancake'>Waffo Pancake</TabsTrigger>
-                <TabsTrigger value='waffo'>Waffo</TabsTrigger>
-                <TabsTrigger value='bepusdt'>BEpusdt</TabsTrigger>
-              </TabsList>
-            </div>
+            <TabsList
+              aria-label={t('Payment Gateway')}
+              className='bg-secondary/35 grid grid-cols-2 gap-1 @xl/settings:grid-cols-4 @4xl/settings:grid-cols-7 [&>[role=tab]]:min-w-0 [&>[role=tab]]:wrap-anywhere [&>[role=tab]]:whitespace-normal'
+            >
+              <TabsTrigger value='general'>{t('General')}</TabsTrigger>
+              <TabsTrigger value='epay'>Epay</TabsTrigger>
+              <TabsTrigger value='stripe'>{t('Stripe')}</TabsTrigger>
+              <TabsTrigger value='creem'>Creem</TabsTrigger>
+              <TabsTrigger value='waffo-pancake'>Waffo Pancake</TabsTrigger>
+              <TabsTrigger value='waffo'>Waffo</TabsTrigger>
+              <TabsTrigger value='bepusdt'>BEpusdt</TabsTrigger>
+            </TabsList>
 
             <TabsContent value='general' className={paymentTabContentClassName}>
               <div className='space-y-4'>

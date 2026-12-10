@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
-import { CircleHelp, Upload } from 'lucide-react'
+import { CircleHelp, LibraryBig, Store, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -35,7 +35,9 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { NodeSyncIndicator } from '@/features/system-info/components/node-sync-indicator'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { handleServerError } from '@/lib/handle-server-error'
+import { cn } from '@/lib/utils'
 
 import {
   getTaskPluginEnabledOption,
@@ -54,6 +56,7 @@ const route = getRouteApi('/_authenticated/task-plugins/')
 
 export function TaskPlugins() {
   const { t, i18n } = useTranslation()
+  const fixedContent = !useMediaQuery('(max-height: 560px)')
   const queryClient = useQueryClient()
   const search = route.useSearch()
   const navigate = route.useNavigate()
@@ -86,7 +89,7 @@ export function TaskPlugins() {
   }
   return (
     <>
-      <SectionPageLayout fixedContent>
+      <SectionPageLayout fixedContent={fixedContent} stackActionsOnMobile>
         <SectionPageLayout.Title>{t('Plugins')}</SectionPageLayout.Title>
         <SectionPageLayout.Actions>
           <NodeSyncIndicator
@@ -98,7 +101,7 @@ export function TaskPlugins() {
               ])
             )}
           />
-          <div className='flex items-center gap-2'>
+          <div className='bg-card border-border flex max-w-full min-w-0 items-center gap-2 rounded-lg border px-2.5 py-0.5'>
             <Switch
               id='task-plugin-enabled-switch'
               checked={enabledQuery.data ?? false}
@@ -110,7 +113,7 @@ export function TaskPlugins() {
             />
             <Label
               htmlFor='task-plugin-enabled-switch'
-              className='hidden text-sm font-normal sm:inline'
+              className='min-w-0 text-xs font-medium wrap-anywhere'
             >
               {t('Enable plugins')}
             </Label>
@@ -126,7 +129,10 @@ export function TaskPlugins() {
               >
                 <CircleHelp className='text-muted-foreground' />
               </PopoverTrigger>
-              <PopoverContent align='end' className='w-80'>
+              <PopoverContent
+                align='end'
+                className='w-80 max-w-[calc(100vw-2rem)]'
+              >
                 <div className='space-y-2 text-sm'>
                   <p className='font-medium'>{t('Enable plugins')}</p>
                   <p className='text-muted-foreground'>
@@ -147,7 +153,10 @@ export function TaskPlugins() {
             </Popover>
           </div>
           {tab === 'installed' && (
-            <Button onClick={() => openUpload()}>
+            <Button
+              className='h-auto min-h-8 max-w-full py-1.5 wrap-anywhere whitespace-normal'
+              onClick={() => openUpload()}
+            >
               <Upload />
               {t('Upload plugin')}
             </Button>
@@ -157,29 +166,45 @@ export function TaskPlugins() {
           <Tabs
             value={tab}
             onValueChange={setTab}
-            className='flex h-full min-h-0 flex-col gap-4'
+            className={cn(
+              'flex min-w-0 flex-col gap-4 sm:gap-5',
+              fixedContent && 'h-full min-h-0'
+            )}
           >
-            <div className='shrink-0 border-b'>
-              <TabsList
-                variant='line'
-                className='justify-start gap-4 group-data-horizontal/tabs:h-10'
+            <TabsList variant='line' className='shrink-0 sm:gap-4'>
+              <TabsTrigger
+                value='installed'
+                className='min-w-0 wrap-anywhere whitespace-normal sm:flex-none'
               >
-                <TabsTrigger value='installed'>{t('Installed')}</TabsTrigger>
-                <TabsTrigger value='marketplace'>
-                  {t('Marketplace')}
-                </TabsTrigger>
-              </TabsList>
-            </div>
-            <TabsContent value='installed' className='min-h-0 flex-1'>
+                <LibraryBig aria-hidden='true' />
+                {t('Installed')}
+              </TabsTrigger>
+              <TabsTrigger
+                value='marketplace'
+                className='min-w-0 wrap-anywhere whitespace-normal sm:flex-none'
+              >
+                <Store aria-hidden='true' />
+                {t('Marketplace')}
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent
+              value='installed'
+              className='@container min-h-0 min-w-0 flex-1'
+            >
               <PluginsTable
                 kind={search.kind}
+                fixedHeight={fixedContent}
                 onKindChange={setKind}
                 onDetails={setDetail}
                 onUpload={(key) => openUpload(key)}
               />
             </TabsContent>
-            <TabsContent value='marketplace' className='min-h-0 flex-1'>
-              <MarketplacePanel kind={search.kind} onKindChange={setKind} />
+            <TabsContent value='marketplace' className='min-h-0 min-w-0 flex-1'>
+              <MarketplacePanel
+                kind={search.kind}
+                fixedHeight={fixedContent}
+                onKindChange={setKind}
+              />
             </TabsContent>
           </Tabs>
         </SectionPageLayout.Content>

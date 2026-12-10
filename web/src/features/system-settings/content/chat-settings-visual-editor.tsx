@@ -128,9 +128,9 @@ export function ChatSettingsVisualEditor({
   }
 
   return (
-    <div className='space-y-4'>
-      <div className='flex items-center gap-4'>
-        <div className='relative flex-1'>
+    <div className='min-w-0 space-y-4'>
+      <div className='flex min-w-0 flex-wrap items-center gap-2'>
+        <div className='relative min-w-0 flex-[1_1_12rem]'>
           <Search className='text-muted-foreground absolute top-2.5 left-2.5 h-4 w-4' />
           <Input
             placeholder={t('Search chat presets...')}

@@ -74,6 +74,7 @@ it('filters history on the server and resets pagination without hiding active ta
                 task_id: 'active',
                 status: 'running',
                 locked_by: 'active-runner',
+                state: { progress: 45 },
               },
             ],
             total: 1,
@@ -83,7 +84,8 @@ it('filters history on the server and resets pagination without hiding active ta
       return { data: { success: true, data: [task], total: 21 } }
     })
   const client = renderPanel()
-  await screen.findByRole('combobox', { name: 'Type' })
+  const panel = within(screen.getByRole('region', { name: 'System Tasks' }))
+  await panel.findByRole('combobox', { name: 'Type' })
   await userEvent.click(
     await screen.findByRole('button', { name: 'Go to next page' })
   )
@@ -116,7 +118,21 @@ it('filters history on the server and resets pagination without hiding active ta
       })
     )
   )
-  expect(screen.getByText('active-runner')).toBeVisible()
+  const active = panel.getByRole('region', { name: 'Active Tasks' })
+  expect(within(active).getByText('active-runner')).toBeVisible()
+  expect(
+    within(active).getByRole('progressbar', { name: 'Progress' })
+  ).toHaveAttribute('aria-valuenow', '45')
+  expect(
+    within(panel.getByRole('region', { name: 'Task History' })).getByText(
+      'history-runner'
+    )
+  ).toBeVisible()
+  expect(
+    within(panel.getByRole('region', { name: 'Task History' })).queryByRole(
+      'progressbar'
+    )
+  ).not.toBeInTheDocument()
   client.clear()
 })
 

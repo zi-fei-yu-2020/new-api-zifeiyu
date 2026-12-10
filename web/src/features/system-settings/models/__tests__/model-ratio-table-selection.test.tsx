@@ -384,35 +384,48 @@ it('reviews the first affected model from page one when started from a later pag
   expect(within(editor).getByLabelText('Model name')).toHaveValue('video-00')
 })
 
-it('opens the mobile pricing drawer with the same instructions through the keyboard review action', async () => {
-  const user = userEvent.setup()
-  const originalMatchMedia = window.matchMedia
-  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
-    ...originalMatchMedia(query),
-    matches: query.includes('max-width') || originalMatchMedia(query).matches,
-  }))
-  await renderEditor(pricingIssueFixture)
-  screen.getByRole('button', { name: 'Review prices' }).focus()
+it.each(['phone', 'narrow workspace'])(
+  'opens the pricing drawer with the same instructions through the keyboard review action on a %s',
+  async (layout) => {
+    const user = userEvent.setup()
+    const originalMatchMedia = window.matchMedia
+    if (layout === 'phone') {
+      vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+        ...originalMatchMedia(query),
+        matches:
+          query.includes('max-width') || originalMatchMedia(query).matches,
+      }))
+    }
+    await renderEditor(pricingIssueFixture)
+    if (layout === 'narrow workspace') {
+      const workspace = screen.getByRole('region', { name: 'Model prices' })
+      Object.defineProperty(workspace, 'clientWidth', {
+        value: 590,
+        configurable: true,
+      })
+    }
+    screen.getByRole('button', { name: 'Review prices' }).focus()
 
-  await user.keyboard('{Enter}')
+    await user.keyboard('{Enter}')
 
-  const drawer = await screen.findByRole('dialog', {
-    name: 'Edit model pricing',
-  })
-  const details = within(drawer).getByRole('note', {
-    name: 'Pricing changes needed',
-  })
-  expect(
-    within(details).getByText(
-      'Beta: The price uses usage the plugin no longer provides'
-    )
-  ).toBeVisible()
-  expect(
-    within(details).getByText(
-      'Select this plugin below and reconfigure its price using the current billing fields, then save.'
-    )
-  ).toBeVisible()
-})
+    const drawer = await screen.findByRole('dialog', {
+      name: 'Edit model pricing',
+    })
+    const details = within(drawer).getByRole('note', {
+      name: 'Pricing changes needed',
+    })
+    expect(
+      within(details).getByText(
+        'Beta: The price uses usage the plugin no longer provides'
+      )
+    ).toBeVisible()
+    expect(
+      within(details).getByText(
+        'Select this plugin below and reconfigure its price using the current billing fields, then save.'
+      )
+    ).toBeVisible()
+  }
+)
 
 it('filters the table down to the models whose price needs attention', async () => {
   const user = userEvent.setup()

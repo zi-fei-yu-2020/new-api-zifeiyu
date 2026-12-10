@@ -232,9 +232,9 @@ export function PaymentMethodsVisualEditor({
   }
 
   return (
-    <div className='space-y-4'>
-      <div className='flex flex-col gap-3 sm:flex-row sm:items-center'>
-        <div className='relative flex-1'>
+    <div className='min-w-0 space-y-4'>
+      <div className='flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center'>
+        <div className='relative min-w-0 flex-1'>
           <Search className='text-muted-foreground absolute top-2.5 left-2.5 h-4 w-4' />
           <Input
             placeholder={t('Search payment methods...')}
@@ -243,11 +243,14 @@ export function PaymentMethodsVisualEditor({
             className='pl-9'
           />
         </div>
-        <div className='flex gap-2'>
+        <div className='flex min-w-0 flex-wrap gap-2 [&>button]:h-auto [&>button]:min-h-8 [&>button]:max-w-full [&>button]:py-1.5 [&>button]:wrap-anywhere [&>button]:whitespace-normal'>
           <Popover>
             <PopoverTrigger
               render={
-                <Button variant='outline' className='flex-1 sm:flex-none' />
+                <Button
+                  variant='outline'
+                  className='min-w-0 flex-1 sm:flex-none'
+                />
               }
             >
               <Lightbulb className='h-4 w-4 sm:mr-2' />
@@ -286,7 +289,7 @@ export function PaymentMethodsVisualEditor({
               e.stopPropagation()
               handleAdd()
             }}
-            className='flex-1 sm:flex-none'
+            className='min-w-0 flex-1 sm:flex-none'
           >
             <Plus className='h-4 w-4 sm:mr-2' />
             <span className='sm:inline'>{t('Add method')}</span>

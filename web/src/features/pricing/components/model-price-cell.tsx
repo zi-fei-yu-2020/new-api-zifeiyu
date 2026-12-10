@@ -20,6 +20,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { getCurrencyLabel } from '@/lib/currency'
+import { cn } from '@/lib/utils'
 import { useSystemConfigStore } from '@/stores/system-config-store'
 
 import { DEFAULT_TOKEN_UNIT } from '../constants'
@@ -48,6 +49,7 @@ export function ModelPriceCell(props: {
   model: PricingModel
   options?: ModelPriceCellOptions
   showExpression?: boolean
+  layout?: 'stacked'
 }) {
   const { t, i18n } = useTranslation()
   const model = useMemo(() => withBasePricing(props.model), [props.model])
@@ -57,6 +59,7 @@ export function ModelPriceCell(props: {
   const options = props.options ?? {}
   const tokenUnit = options.tokenUnit ?? DEFAULT_TOKEN_UNIT
   const tokenUnitLabel = tokenUnit === 'K' ? '1K' : '1M'
+  const stacked = props.layout === 'stacked'
   const billingTime = useBillingTime(model.billing_expr)
   const dynamic = useMemo(
     () =>
@@ -101,7 +104,12 @@ export function ModelPriceCell(props: {
     if (dynamic.isSpecialExpression) {
       return (
         <span className='block max-w-full min-w-0'>
-          <span className='text-muted-foreground block truncate text-sm'>
+          <span
+            className={cn(
+              'text-muted-foreground block text-sm',
+              stacked ? 'wrap-anywhere whitespace-normal' : 'truncate'
+            )}
+          >
             {t('Special billing expression')}
           </span>
           {providerCaption && (
@@ -232,23 +240,46 @@ export function ModelPriceCell(props: {
     }
   }
   return (
-    <span className='block w-full max-w-full min-w-0 space-y-1.5'>
+    <span
+      className={cn(
+        'w-full max-w-full min-w-0',
+        stacked ? 'flex flex-col gap-1.5' : 'block space-y-1.5'
+      )}
+    >
       <span
-        className={metrics.length > 1 ? 'grid grid-cols-2 gap-x-4' : 'grid'}
+        className={cn(
+          'grid',
+          metrics.length > 1 && 'grid-cols-2 gap-x-4',
+          stacked &&
+            'grid-cols-[repeat(auto-fit,minmax(min(100%,4.5rem),1fr))] gap-x-2 gap-y-1'
+        )}
       >
         {metrics.map((metric) => (
           <span
             key={metric.label}
-            className='flex min-w-0 flex-col items-start gap-y-0.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-1.5'
+            className={cn(
+              'flex min-w-0 flex-col items-start gap-y-0.5',
+              !stacked &&
+                'sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-1.5'
+            )}
           >
             <span
-              className='text-muted-foreground min-w-0 truncate text-xs font-normal'
+              className={cn(
+                'text-muted-foreground min-w-0 text-xs font-normal',
+                stacked ? 'wrap-anywhere whitespace-normal' : 'truncate'
+              )}
+              data-table-text={stacked ? 'secondary' : undefined}
               title={metric.label}
             >
               {metric.label}
             </span>
             <span
-              className='min-w-0 font-mono text-sm break-words whitespace-normal tabular-nums'
+              className={cn(
+                'min-w-0 text-sm whitespace-normal tabular-nums',
+                stacked
+                  ? 'text-foreground font-semibold wrap-anywhere'
+                  : 'font-mono break-words'
+              )}
               title={metric.value}
             >
               {metric.value}
@@ -257,7 +288,11 @@ export function ModelPriceCell(props: {
         ))}
       </span>
       <span
-        className='text-muted-foreground block text-xs font-normal break-words whitespace-normal sm:truncate'
+        className={cn(
+          'text-muted-foreground block text-xs font-normal whitespace-normal',
+          stacked ? 'wrap-anywhere' : 'break-words sm:truncate'
+        )}
+        data-table-text={stacked ? 'secondary' : undefined}
         title={caption}
       >
         {caption}

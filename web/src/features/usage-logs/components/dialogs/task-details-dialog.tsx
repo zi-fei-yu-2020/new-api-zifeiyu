@@ -22,57 +22,14 @@ import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
 import { StatusBadge } from '@/components/status-badge'
-import { Label } from '@/components/ui/label'
 import { formatLogQuota, formatTimestampToDate } from '@/lib/format'
 import { translateServerText } from '@/lib/server-error-message'
-import { cn } from '@/lib/utils'
 
 import { taskActionMapper, taskStatusMapper } from '../../lib/mappers'
 import { resolveTaskDetailAccess } from '../../lib/task-details'
 import type { TaskLog } from '../../types'
 import { PluginAuthorLink } from '../plugin-author-link'
-
-function DetailRow(props: {
-  label: React.ReactNode
-  value: React.ReactNode
-  mono?: boolean
-}) {
-  return (
-    <div className='grid min-w-0 grid-cols-[6rem_minmax(0,1fr)] gap-2 text-sm sm:grid-cols-[8rem_minmax(0,1fr)]'>
-      <span className='text-muted-foreground text-xs'>{props.label}</span>
-      <span
-        className={cn(
-          'min-w-0 text-xs break-all sm:wrap-break-word',
-          props.mono && 'font-mono'
-        )}
-      >
-        {props.value}
-      </span>
-    </div>
-  )
-}
-
-function DetailSection(props: {
-  label: string
-  icon?: React.ReactNode
-  children: React.ReactNode
-}) {
-  return (
-    <section className='min-w-0 space-y-1.5'>
-      <Label className='flex items-center gap-1.5 text-xs font-semibold'>
-        {props.icon}
-        {props.label}
-      </Label>
-      <div className='bg-muted/30 min-w-0 space-y-1.5 rounded-md border p-2.5'>
-        {props.children}
-      </div>
-    </section>
-  )
-}
-
-function formatTaskTimestamp(value?: number): string {
-  return value ? formatTimestampToDate(value, 'seconds') : '-'
-}
+import { DetailRow, DetailSection } from './log-detail-layout'
 
 interface TaskDetailsDialogProps {
   log: TaskLog
@@ -80,6 +37,7 @@ interface TaskDetailsDialogProps {
   isRoot: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
+  trigger?: React.ReactElement
 }
 
 export function TaskDetailsDialog(props: TaskDetailsDialogProps) {
@@ -88,13 +46,19 @@ export function TaskDetailsDialog(props: TaskDetailsDialogProps) {
   const plugin = access.plugin
   const runtime = access.runtime
   const properties = props.log.properties
+  const timestamps = [
+    { label: t('Submit Time'), value: props.log.submit_time },
+    { label: t('Start Time'), value: props.log.start_time },
+    { label: t('Finish Time'), value: props.log.finish_time },
+  ]
 
   return (
     <Dialog
       open={props.open}
       onOpenChange={props.onOpenChange}
+      trigger={props.trigger}
       title={
-        <span className='flex items-center gap-2'>
+        <span className='flex flex-wrap items-center gap-2'>
           {t('Task Details')}
           <StatusBadge
             label={t(
@@ -110,11 +74,11 @@ export function TaskDetailsDialog(props: TaskDetailsDialogProps) {
         </span>
       }
       description={t('View the complete details for this task')}
-      contentClassName='min-w-0 overflow-hidden sm:max-w-2xl'
+      contentClassName='min-w-0 overflow-hidden max-sm:max-w-[calc(100vw-1.5rem)] sm:max-w-2xl'
       contentHeight='min(72dvh, 720px)'
       bodyClassName='pr-2 sm:pr-4'
     >
-      <div className='space-y-3'>
+      <div className='grid min-w-0 gap-4'>
         <DetailSection label={t('Basic Information')}>
           <DetailRow label={t('Task ID')} value={props.log.task_id} mono />
           <DetailRow label={t('Platform')} value={props.log.platform} mono />
@@ -127,21 +91,20 @@ export function TaskDetailsDialog(props: TaskDetailsDialogProps) {
             value={props.log.progress || '-'}
             mono
           />
-          <DetailRow
-            label={t('Submit Time')}
-            value={formatTaskTimestamp(props.log.submit_time)}
-            mono
-          />
-          <DetailRow
-            label={t('Start Time')}
-            value={formatTaskTimestamp(props.log.start_time)}
-            mono
-          />
-          <DetailRow
-            label={t('Finish Time')}
-            value={formatTaskTimestamp(props.log.finish_time)}
-            mono
-          />
+          <ol className='border-border mt-2 grid gap-2 border-s py-1 ps-4'>
+            {timestamps.map(({ label, value }) => (
+              <li
+                key={label}
+                className='before:border-background before:bg-primary/65 relative min-w-0 before:absolute before:start-[-1.3rem] before:top-1.5 before:size-2 before:rounded-full before:border'
+              >
+                <DetailRow
+                  label={label}
+                  value={value ? formatTimestampToDate(value, 'seconds') : '-'}
+                  mono
+                />
+              </li>
+            ))}
+          </ol>
           {properties?.origin_model_name ? (
             <DetailRow
               label={t('Original Model')}
@@ -156,13 +119,14 @@ export function TaskDetailsDialog(props: TaskDetailsDialogProps) {
               mono
             />
           ) : null}
-          {props.log.fail_reason ? (
-            <DetailRow
-              label={t('Fail Reason')}
-              value={translateServerText(t, props.log.fail_reason)}
-            />
-          ) : null}
         </DetailSection>
+        {props.log.fail_reason && (
+          <DetailSection label={t('Fail Reason')} variant='danger'>
+            <p className='text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap'>
+              {translateServerText(t, props.log.fail_reason)}
+            </p>
+          </DetailSection>
+        )}
 
         {props.isAdmin ? (
           <DetailSection
@@ -170,7 +134,7 @@ export function TaskDetailsDialog(props: TaskDetailsDialogProps) {
             icon={
               <HugeiconsIcon
                 icon={Shield01Icon}
-                className='size-3.5 text-blue-500'
+                className='size-3.5'
                 strokeWidth={2}
               />
             }
@@ -233,7 +197,7 @@ export function TaskDetailsDialog(props: TaskDetailsDialogProps) {
             icon={
               <HugeiconsIcon
                 icon={Wrench01Icon}
-                className='size-3.5 text-amber-500'
+                className='size-3.5'
                 strokeWidth={2}
               />
             }

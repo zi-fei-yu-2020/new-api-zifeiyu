@@ -29,14 +29,12 @@ function hashString(value: string): number {
 }
 
 export function getUserAvatarStyle(name: string): UserAvatarStyle {
-  const hash = hashString(name)
-  const hue = hash % 360
-  const saturation = 54 + (hash % 8)
-  const lightness = 52 + ((hash >> 4) % 8)
+  const hue = hashString(name) % 360
+  const tint = `hsl(${hue} 36% 44%)`
 
   return {
-    backgroundColor: `hsl(${hue} ${saturation}% ${lightness}%)`,
-    color: 'white',
+    backgroundColor: `color-mix(in oklab, var(--card) 78%, ${tint})`,
+    color: `color-mix(in oklab, var(--foreground) 67%, ${tint})`,
   }
 }
 

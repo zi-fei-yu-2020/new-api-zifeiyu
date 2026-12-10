@@ -1,0 +1,193 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+
+.career-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  border-block-end: 1px solid var(--border);
+  padding-block-end: 12px;
+  overflow-wrap: anywhere;
+}
+
+.career-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'tools' 'panel' 'settings';
+  gap: 16px;
+}
+
+.career-tool-list {
+  grid-area: tools;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 4px;
+  border-color: var(--border);
+  background: var(--card);
+}
+
+.career-tool-list svg {
+  display: none;
+}
+
+.career-tool-list [data-active] {
+  border-color: var(--border);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  box-shadow: none;
+}
+
+.career-tool-panel {
+  grid-area: panel;
+}
+
+.career-settings {
+  grid-area: settings;
+}
+
+.career-work-sheet,
+.career-question-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.career-question-card[hidden] {
+  display: none;
+}
+
+.career-question-picker {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  align-items: stretch;
+  gap: 4px;
+}
+
+.career-question-picker [aria-pressed='true'] {
+  border-color: var(--input);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.career-question-feedback {
+  border-inline-start: 2px solid
+    color-mix(in oklab, var(--primary) 35%, var(--border));
+  background: color-mix(in oklab, var(--secondary) 40%, var(--card));
+}
+
+.career-review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.career-review-history {
+  display: grid;
+  min-width: 0;
+  align-self: start;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--card-foreground);
+  padding: 12px;
+}
+
+.career-plan-heading {
+  border-block-end: 1px solid var(--border);
+}
+
+.career-plan-progress [data-slot='progress-track'] {
+  height: 0.375rem;
+  border: 0;
+  background: var(--secondary);
+}
+
+.career-plan-progress [data-slot='progress-indicator'][data-complete] {
+  background: var(--success);
+}
+
+.career-settings [data-slot='input-group'],
+.career-settings [data-slot='select-trigger'][data-size='default'] {
+  min-height: 2.75rem;
+}
+
+.career-voice-engine [aria-pressed='true'] {
+  border-color: var(--input);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.career-voice-trigger {
+  height: auto;
+}
+
+.career-voice-trigger [data-slot='select-value'],
+.career-voice-options [data-slot='select-item-text'] {
+  display: block;
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.career-voice-trigger [data-slot='select-value'] {
+  -webkit-line-clamp: unset;
+}
+
+@container career (min-width: 23rem) {
+  .career-tool-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container career (min-width: 48rem) {
+  .career-workbench {
+    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(16rem, 26cqi, 20rem));
+    grid-template-areas: 'tools tools' 'panel settings';
+  }
+  .career-tool-list {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .career-settings [data-slot='input-group'],
+  .career-settings [data-slot='select-trigger'][data-size='default'] {
+    min-height: 2.5rem;
+  }
+}
+
+@container career (min-width: 60rem) {
+  .career-tool-list svg {
+    display: block;
+  }
+}
+
+@container review (min-width: 36rem) {
+  .career-review-layout:has(.career-review-history) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(12rem, 33cqi, 15rem));
+  }
+}

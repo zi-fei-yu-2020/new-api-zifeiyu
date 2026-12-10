@@ -26,7 +26,6 @@ import { GroupBadge } from '@/components/group-badge'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Combobox } from '@/components/ui/combobox'
-import { Separator } from '@/components/ui/separator'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { formatQuota } from '@/lib/format'
 import { handleServerError } from '@/lib/handle-server-error'
@@ -230,64 +229,82 @@ export function SubscriptionPurchaseDialog(props: Props) {
       onOpenChange={props.onOpenChange}
       title={
         <>
-          <Crown className='h-5 w-5' />
+          <Crown aria-hidden='true' className='text-primary size-5 shrink-0' />
           {t('Purchase Subscription')}
         </>
       }
       contentClassName='max-sm:w-[calc(100vw-1.5rem)] sm:max-w-md'
-      titleClassName='flex items-center gap-2'
+      titleClassName='flex items-start gap-2 text-lg font-semibold wrap-anywhere'
       contentHeight='auto'
-      bodyClassName='space-y-4'
     >
-      <div className='space-y-3 sm:space-y-4'>
-        <div className='bg-muted/50 space-y-2.5 rounded-lg border p-3 sm:space-y-3 sm:p-4'>
-          <div className='flex justify-between'>
-            <span className='text-muted-foreground text-sm'>
-              {t('Plan Name')}
-            </span>
-            <span className='max-w-[200px] truncate text-sm font-medium'>
-              {plan.title}
-            </span>
-          </div>
-          <div className='flex items-center justify-between'>
-            <span className='text-muted-foreground text-sm'>
-              {t('Validity Period')}
-            </span>
-            <span className='flex items-center gap-1 text-sm'>
-              <CalendarClock className='h-3.5 w-3.5' />
-              {formatDuration(plan, t)}
-            </span>
-          </div>
-          {formatResetPeriod(plan, t) !== t('No Reset') && (
-            <div className='flex justify-between'>
-              <span className='text-muted-foreground text-sm'>
-                {t('Reset Period')}
-              </span>
-              <span className='text-sm'>{formatResetPeriod(plan, t)}</span>
+      <div className='flex min-w-0 flex-col gap-4'>
+        <div className='bg-card overflow-hidden rounded-xl border'>
+          <dl className='border-border bg-primary/8 grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-baseline gap-3 border-b p-3 sm:p-4'>
+            <div className='min-w-0'>
+              <dt className='text-muted-foreground text-xs wrap-anywhere'>
+                {t('Plan Name')}
+              </dt>
+              <dd className='text-foreground mt-1 text-lg leading-tight font-semibold wrap-anywhere'>
+                {plan.title}
+              </dd>
             </div>
-          )}
-          <div className='flex items-center justify-between'>
-            <span className='text-muted-foreground text-sm'>
-              {t('Plan Quota')}
-            </span>
-            <span className='flex items-center gap-1 text-sm'>
-              <Package className='h-3.5 w-3.5' />
-              {totalAmount > 0 ? formatQuota(totalAmount) : t('Unlimited')}
-            </span>
-          </div>
-          {plan.upgrade_group && (
-            <div className='flex items-center justify-between'>
-              <span className='text-muted-foreground text-sm'>
-                {t('Upgrade Group')}
-              </span>
-              <GroupBadge group={plan.upgrade_group} />
+            <div className='min-w-0 text-end'>
+              <dt className='text-muted-foreground text-xs wrap-anywhere'>
+                {t('Amount Due')}
+              </dt>
+              <dd className='text-foreground mt-1 text-2xl leading-tight font-semibold tracking-tight wrap-anywhere tabular-nums'>
+                ${price}
+              </dd>
             </div>
-          )}
-          <Separator />
-          <div className='flex items-center justify-between'>
-            <span className='text-sm font-medium'>{t('Amount Due')}</span>
-            <span className='text-primary text-lg font-bold'>${price}</span>
-          </div>
+          </dl>
+          <dl className='grid grid-cols-2 gap-x-4 gap-y-3 p-3 wrap-anywhere sm:p-4'>
+            <div className='min-w-0'>
+              <dt className='text-muted-foreground text-xs'>
+                {t('Validity Period')}
+              </dt>
+              <dd className='mt-1 flex min-w-0 items-start gap-1.5 font-medium'>
+                <CalendarClock
+                  aria-hidden='true'
+                  className='text-muted-foreground mt-0.5 size-3.5 shrink-0'
+                />
+                <span className='min-w-0'>{formatDuration(plan, t)}</span>
+              </dd>
+            </div>
+            <div className='min-w-0'>
+              <dt className='text-muted-foreground text-xs'>
+                {t('Plan Quota')}
+              </dt>
+              <dd className='mt-1 flex min-w-0 items-start gap-1.5 font-medium tabular-nums'>
+                <Package
+                  aria-hidden='true'
+                  className='text-muted-foreground mt-0.5 size-3.5 shrink-0'
+                />
+                <span className='min-w-0'>
+                  {totalAmount > 0 ? formatQuota(totalAmount) : t('Unlimited')}
+                </span>
+              </dd>
+            </div>
+            {formatResetPeriod(plan, t) !== t('No Reset') && (
+              <div className='min-w-0'>
+                <dt className='text-muted-foreground text-xs'>
+                  {t('Reset Period')}
+                </dt>
+                <dd className='mt-1 wrap-anywhere'>
+                  {formatResetPeriod(plan, t)}
+                </dd>
+              </div>
+            )}
+            {plan.upgrade_group && (
+              <div className='min-w-0'>
+                <dt className='text-muted-foreground text-xs'>
+                  {t('Upgrade Group')}
+                </dt>
+                <dd className='mt-1 min-w-0'>
+                  <GroupBadge group={plan.upgrade_group} />
+                </dd>
+              </div>
+            )}
+          </dl>
         </div>
 
         {limitReached && (
@@ -299,15 +316,21 @@ export function SubscriptionPurchaseDialog(props: Props) {
           </Alert>
         )}
 
-        <div className='flex flex-col gap-2 rounded-md border p-3'>
-          <div className='flex items-center justify-between gap-2 text-xs'>
-            <span className='text-muted-foreground'>{t('Required')}</span>
-            <span>{formatQuota(balanceCost)}</span>
-          </div>
-          <div className='flex items-center justify-between gap-2 text-xs'>
-            <span className='text-muted-foreground'>{t('Available')}</span>
-            <span>{formatQuota(userQuota)}</span>
-          </div>
+        <div className='flex min-w-0 flex-col gap-2'>
+          <dl className='divide-border divide-y'>
+            <div className='grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-baseline gap-x-3 px-3 py-2 text-sm wrap-anywhere'>
+              <dt className='text-muted-foreground'>{t('Required')}</dt>
+              <dd className='min-w-0 text-end font-medium tabular-nums'>
+                {formatQuota(balanceCost)}
+              </dd>
+            </div>
+            <div className='grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-baseline gap-x-3 px-3 py-2 text-sm wrap-anywhere'>
+              <dt className='text-muted-foreground'>{t('Available')}</dt>
+              <dd className='min-w-0 text-end font-medium tabular-nums'>
+                {formatQuota(userQuota)}
+              </dd>
+            </div>
+          </dl>
           {!allowBalancePay ? (
             <Alert variant='destructive'>
               <AlertDescription>
@@ -322,7 +345,8 @@ export function SubscriptionPurchaseDialog(props: Props) {
             )
           )}
           <Button
-            variant='outline'
+            variant={hasAnyPayment ? 'outline' : 'default'}
+            className='h-auto min-h-9 max-w-full py-1 whitespace-normal'
             onClick={handlePayBalance}
             disabled={
               paying || limitReached || !allowBalancePay || insufficientBalance
@@ -333,16 +357,16 @@ export function SubscriptionPurchaseDialog(props: Props) {
         </div>
 
         {hasAnyPayment && (
-          <div className='space-y-3'>
-            <p className='text-muted-foreground text-xs'>
+          <div className='border-border flex min-w-0 flex-col gap-3 border-t pt-4'>
+            <h3 className='text-sm font-semibold'>
               {t('Select payment method')}
-            </p>
+            </h3>
             {(hasStripe || hasCreem || hasWaffoPancake) && (
-              <div className='grid grid-cols-2 gap-2 sm:flex'>
+              <div className='grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.5rem),1fr))] gap-2'>
                 {hasStripe && (
                   <Button
                     variant='outline'
-                    className='flex-1'
+                    className='h-auto min-h-9 min-w-0 py-1 wrap-anywhere whitespace-normal'
                     onClick={handlePayStripe}
                     disabled={paying || limitReached}
                   >
@@ -352,7 +376,7 @@ export function SubscriptionPurchaseDialog(props: Props) {
                 {hasCreem && (
                   <Button
                     variant='outline'
-                    className='flex-1'
+                    className='h-auto min-h-9 min-w-0 py-1 wrap-anywhere whitespace-normal'
                     onClick={handlePayCreem}
                     disabled={paying || limitReached}
                   >
@@ -362,7 +386,7 @@ export function SubscriptionPurchaseDialog(props: Props) {
                 {hasWaffoPancake && (
                   <Button
                     variant='outline'
-                    className='flex-1'
+                    className='h-auto min-h-9 min-w-0 py-1 wrap-anywhere whitespace-normal'
                     onClick={handlePayWaffoPancake}
                     disabled={paying || limitReached}
                   >
@@ -372,7 +396,7 @@ export function SubscriptionPurchaseDialog(props: Props) {
               </div>
             )}
             {hasEpay && (
-              <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-2'>
+              <div className='flex min-w-0 flex-wrap items-stretch gap-2'>
                 <Combobox
                   options={(props.epayMethods || []).map((m) => ({
                     value: m.type,
@@ -381,9 +405,11 @@ export function SubscriptionPurchaseDialog(props: Props) {
                   value={selectedEpayMethod}
                   onValueChange={(v) => v !== null && setSelectedEpayMethod(v)}
                   disabled={limitReached}
-                  className='flex-1'
+                  aria-label={t('Payment Method')}
+                  className='min-w-0 flex-1 basis-44'
                 />
                 <Button
+                  className='h-auto min-h-9 max-w-full py-1 whitespace-normal'
                   onClick={handlePayEpay}
                   disabled={paying || !selectedEpayMethod || limitReached}
                 >

@@ -40,12 +40,12 @@ export function SettingsAccordion({
 }: SettingsAccordionProps) {
   return (
     <AccordionItem value={value} className={cn(className)}>
-      <AccordionTrigger className='hover:no-underline'>
-        <div className='flex flex-col gap-1 text-left'>
-          <div className='text-base font-semibold'>{title}</div>
-        </div>
+      <AccordionTrigger className='hover:bg-muted/60 items-center gap-2 px-3 hover:no-underline'>
+        <span className='min-w-0 text-sm font-semibold wrap-anywhere'>
+          {title}
+        </span>
       </AccordionTrigger>
-      <AccordionContent className='pt-4' keepMounted={keepMounted}>
+      <AccordionContent className='px-3 pt-3' keepMounted={keepMounted}>
         {children}
       </AccordionContent>
     </AccordionItem>

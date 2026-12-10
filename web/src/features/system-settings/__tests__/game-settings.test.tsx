@@ -17,7 +17,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -97,6 +103,11 @@ it('saves the PvP duel switch and stake bounds', async () => {
   const pvpSwitch = await screen.findByRole('switch', {
     name: 'Enable PvP duels',
   })
+  const outline = screen.getByRole('navigation', { name: 'Game Center' })
+  await userEvent.click(
+    within(outline).getByRole('button', { name: 'PvP duels' })
+  )
+  expect(screen.getByRole('heading', { name: 'PvP duels' })).toHaveFocus()
   const min = screen.getByRole('spinbutton', {
     name: /Minimum duel stake/,
   })

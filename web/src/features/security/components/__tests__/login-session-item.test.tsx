@@ -17,8 +17,9 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 
 import type { LoginSession } from '@/stores/auth-store'
 
@@ -61,4 +62,24 @@ test('renders last-active relative time in zhCN and fr instead of English ago', 
   rerender(<LoginSessionItem session={session} onRevoke={() => undefined} />)
   const french = screen.getByText(/heure/).textContent ?? ''
   expect(french).not.toMatch(/ago/i)
+})
+
+test('long session metadata can wrap while the row action stays keyboard operable', async () => {
+  const user = userEvent.setup()
+  const onRevoke = vi.fn()
+  const longSession = {
+    ...session,
+    ip: '2001:0db8:0000:0000:0000:ff00:0042:8329',
+    login_method: 'enterprise_identity_provider_with_a_long_name',
+  }
+  render(<LoginSessionItem session={longSession} onRevoke={onRevoke} />)
+
+  expect(screen.getByText(new RegExp(longSession.ip))).toHaveClass(
+    'wrap-anywhere'
+  )
+
+  await user.tab()
+  expect(screen.getByRole('button', { name: 'Revoke' })).toHaveFocus()
+  await user.keyboard('{Enter}')
+  expect(onRevoke).toHaveBeenCalledExactlyOnceWith(longSession)
 })

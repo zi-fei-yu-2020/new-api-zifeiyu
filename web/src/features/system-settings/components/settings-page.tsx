@@ -25,6 +25,7 @@ import { SectionPageLayout } from '@/components/layout'
 
 import { useSystemOptions, getOptionValue } from '../hooks/use-system-options'
 import type { SystemOption } from '../types'
+import { SettingsDirectory } from './settings-directory'
 import { SettingsPageProvider } from './settings-page-context'
 
 type SettingsPageProps<
@@ -52,39 +53,34 @@ type SettingsPageProps<
 }
 
 type SettingsPageFrameProps = {
+  section: string
   title: ReactNode
   children: ReactNode
 }
 
 function SettingsPageFrame(props: SettingsPageFrameProps) {
-  const [actionsContainer, setActionsContainer] =
-    useState<HTMLDivElement | null>(null)
   const [titleStatusContainer, setTitleStatusContainer] =
-    useState<HTMLSpanElement | null>(null)
+    useState<HTMLDivElement | null>(null)
 
   return (
     <SettingsPageProvider
-      actionsContainer={actionsContainer}
+      actionsInFooter
       titleStatusContainer={titleStatusContainer}
     >
-      <SectionPageLayout>
-        <SectionPageLayout.Title>
-          <span className='inline-flex max-w-full min-w-0 items-center gap-2 align-middle'>
-            <span className='truncate'>{props.title}</span>
-            <span
-              ref={setTitleStatusContainer}
-              className='inline-flex min-w-0 shrink-0 items-center'
-            />
-          </span>
-        </SectionPageLayout.Title>
+      <SectionPageLayout
+        contentKey={props.section}
+        titleContainerClassName='max-sm:basis-auto'
+      >
+        <SectionPageLayout.Title>{props.title}</SectionPageLayout.Title>
         <SectionPageLayout.Actions>
-          <div
-            ref={setActionsContainer}
-            className='flex flex-wrap items-center justify-end gap-2'
-          />
+          <div ref={setTitleStatusContainer} className='min-w-0 empty:hidden' />
+          <SettingsDirectory />
         </SectionPageLayout.Actions>
         <SectionPageLayout.Content>
-          <div className='flex h-full min-h-0 w-full flex-col gap-4'>
+          <div
+            data-settings-body
+            className='@container/settings flex h-full min-h-0 w-full min-w-0 flex-col gap-5 sm:gap-6'
+          >
             {props.children}
           </div>
         </SectionPageLayout.Content>
@@ -130,7 +126,10 @@ export function SettingsPage<
 
   if (isLoading) {
     return (
-      <SettingsPageFrame title={t(sectionMeta.titleKey)}>
+      <SettingsPageFrame
+        section={activeSection}
+        title={t(sectionMeta.titleKey)}
+      >
         <div className='text-muted-foreground flex min-h-40 items-center justify-center text-sm'>
           {t(loadingMessage)}
         </div>
@@ -140,7 +139,10 @@ export function SettingsPage<
 
   if (isError && !data) {
     return (
-      <SettingsPageFrame title={t(sectionMeta.titleKey)}>
+      <SettingsPageFrame
+        section={activeSection}
+        title={t(sectionMeta.titleKey)}
+      >
         <ErrorState
           title={t('Failed to load settings')}
           onRetry={() => void refetch()}
@@ -156,7 +158,7 @@ export function SettingsPage<
   )
 
   return (
-    <SettingsPageFrame title={t(sectionMeta.titleKey)}>
+    <SettingsPageFrame section={activeSection} title={t(sectionMeta.titleKey)}>
       {sectionContent}
     </SettingsPageFrame>
   )

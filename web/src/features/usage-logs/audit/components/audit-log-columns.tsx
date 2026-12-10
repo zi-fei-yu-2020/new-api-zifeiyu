@@ -39,7 +39,7 @@ export function useAuditLogColumns(
         header: t('Time'),
         size: 180,
         cell: ({ row }) => (
-          <span className='font-mono tabular-nums'>
+          <span className='text-muted-foreground text-xs tabular-nums'>
             {dayjs.unix(row.original.created_at).format('YYYY-MM-DD HH:mm:ss')}
           </span>
         ),
@@ -68,22 +68,23 @@ export function useAuditLogColumns(
             const operation = buildAuditDetails(row.original, t).operation
             if (!operation) {
               return (
-                <TruncatedCell className='max-w-64'>
+                <TruncatedCell contentClassName='line-clamp-2 whitespace-normal wrap-anywhere'>
                   {getValue<string>()}
                 </TruncatedCell>
               )
             }
             return (
-              <div className='min-w-0 space-y-1'>
+              <div className='grid min-w-0 gap-1'>
                 <div className='flex min-w-0 items-baseline gap-1'>
                   <TruncatedCell
                     className='min-w-0 font-medium'
+                    contentClassName='line-clamp-2 whitespace-normal wrap-anywhere'
                     tooltipContent={operation.summary}
                   >
                     {operation.headline}
                   </TruncatedCell>
                   {operation.identifier && (
-                    <span className='shrink-0 whitespace-nowrap'>
+                    <span className='text-muted-foreground shrink-0 text-xs whitespace-nowrap tabular-nums'>
                       {operation.identifier}
                     </span>
                   )}
@@ -91,7 +92,7 @@ export function useAuditLogColumns(
                 {operation.description && (
                   <TruncatedCell
                     className='text-muted-foreground'
-                    contentClassName='line-clamp-2 whitespace-normal break-words'
+                    contentClassName='line-clamp-2 whitespace-normal wrap-anywhere'
                     tooltipContent={operation.description}
                   >
                     {operation.description}
@@ -141,7 +142,10 @@ export function useAuditLogColumns(
         header: t('Route'),
         size: 220,
         cell: ({ row }) => (
-          <TruncatedCell className='max-w-60 font-mono'>
+          <TruncatedCell
+            className='max-w-60 font-mono'
+            contentClassName='line-clamp-2 whitespace-normal wrap-anywhere'
+          >
             {row.original.route || '—'}
           </TruncatedCell>
         ),
@@ -152,7 +156,7 @@ export function useAuditLogColumns(
         header: 'HTTP',
         size: 60,
         cell: ({ row }) => (
-          <span className='font-mono tabular-nums'>
+          <span className='font-medium tabular-nums'>
             {row.original.status || '—'}
           </span>
         ),
@@ -167,6 +171,7 @@ export function useAuditLogColumns(
             label={row.original.success ? t('Success') : t('Failed')}
             variant={row.original.success ? 'success' : 'danger'}
             copyable={false}
+            showDot
           />
         ),
         meta: { label: t('Result'), mobileBadge: true },

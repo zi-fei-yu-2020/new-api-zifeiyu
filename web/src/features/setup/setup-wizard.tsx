@@ -283,7 +283,7 @@ export function SetupWizard() {
   }
 
   return (
-    <div className='bg-muted/40 relative min-h-svh py-10'>
+    <div className='bg-background relative min-h-svh py-10'>
       <div className='absolute top-4 right-4 sm:top-6 sm:right-6'>
         <LanguageSwitcher />
       </div>
@@ -314,7 +314,7 @@ export function SetupWizard() {
           </p>
         </div>
 
-        <Card className='shadow-lg'>
+        <Card className='border-border rounded-2xl shadow-none'>
           <CardHeader className='space-y-2'>
             <CardTitle className='text-xl font-semibold'>
               {t('System setup wizard')}
@@ -333,7 +333,8 @@ export function SetupWizard() {
                   <li
                     key={step.titleKey}
                     className={cn('rounded-xl border p-3', {
-                      'border-primary ring-primary/20 ring-2': isActive,
+                      'border-primary bg-accent/60 ring-primary/20 ring-2':
+                        isActive,
                       'border-primary/40 bg-primary/5':
                         !isActive && isCompleted,
                       'border-muted bg-card': !isActive && !isCompleted,

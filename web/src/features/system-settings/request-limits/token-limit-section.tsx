@@ -92,7 +92,7 @@ export function TokenLimitSection({ defaultValues }: TokenLimitSectionProps) {
   }
 
   return (
-    <SettingsSection title={t('Token Limits')}>
+    <SettingsSection title={t('Token Limits')} className='max-w-3xl'>
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)}>
           <SettingsPageFormActions

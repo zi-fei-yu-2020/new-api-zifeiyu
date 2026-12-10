@@ -18,10 +18,12 @@ For commercial licensing, please contact support@quantumnous.com
 */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Aperture } from 'lucide-react'
+import { Aperture, Maximize2, Minimize2, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Button } from '@/components/ui/button'
+import { Toggle } from '@/components/ui/toggle'
 import { getUserModels } from '@/features/playground/api'
 import { getSelf } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth-store'
@@ -29,6 +31,7 @@ import { useAuthStore } from '@/stores/auth-store'
 import { generateStudioImages, type GenerateImageInput } from './api'
 import { StudioCanvas } from './components/studio-canvas'
 import { StudioControls } from './components/studio-controls'
+import { StudioRatioPicker } from './components/studio-ratio-picker'
 import { StudioResults } from './components/studio-results'
 import type {
   ReferenceImage,
@@ -60,6 +63,8 @@ function ImageStudioWorkspace() {
   const [protocolOverride, setProtocolOverride] =
     useState<StudioProtocol | null>(null)
   const [images, setImages] = useState<StudioImage[]>([])
+  const [previewFocused, setPreviewFocused] = useState(false)
+  const promptInput = useRef<HTMLTextAreaElement>(null)
   const activeRequest = useRef<AbortController | null>(null)
   const queryClient = useQueryClient()
   useEffect(
@@ -169,22 +174,79 @@ function ImageStudioWorkspace() {
   return (
     <div className='image-studio'>
       <header className='studio-heading'>
-        <div>
-          <div className='mb-3 flex items-center gap-2 text-xs font-medium text-neutral-500'>
-            <Aperture size={16} strokeWidth={1.5} aria-hidden='true' />
-            <span>{t('A workspace for visual ideas')}</span>
+        <div className='flex min-w-0 items-center gap-3'>
+          <div className='bg-secondary text-secondary-foreground flex size-10 shrink-0 items-center justify-center rounded-lg'>
+            <Aperture size={22} strokeWidth={1.5} aria-hidden='true' />
           </div>
-          <h1 className='font-serif text-4xl font-medium tracking-tight sm:text-5xl'>
+          <h1 className='text-2xl leading-tight font-semibold tracking-tight sm:text-3xl'>
             {t('Image Studio')}
           </h1>
-          <p className='mt-3 text-sm leading-relaxed text-neutral-500'>
-            {t('From a few words to a new perspective.')}
-          </p>
         </div>
-        <span className='studio-preview-badge'>{t('Image creation')}</span>
+        <div className='studio-view-tools'>
+          <Toggle
+            variant='outline'
+            className='studio-focus-toggle h-auto min-h-11 max-w-full whitespace-normal'
+            pressed={previewFocused}
+            onPressedChange={setPreviewFocused}
+            aria-controls='studio-preview studio-settings'
+          >
+            {previewFocused ? (
+              <Minimize2 aria-hidden='true' />
+            ) : (
+              <Maximize2 aria-hidden='true' />
+            )}
+            {t('Focus preview')}
+          </Toggle>
+          {!previewFocused && (
+            <Button
+              variant='ghost'
+              className='studio-settings-jump h-auto min-h-11 max-w-full whitespace-normal'
+              aria-controls='studio-settings'
+              onClick={() => promptInput.current?.focus()}
+              disabled={generation.isPending}
+            >
+              <SlidersHorizontal aria-hidden='true' />
+              {t('Creation settings')}
+            </Button>
+          )}
+        </div>
       </header>
-      <div className='studio-workspace'>
+      <div className='studio-workspace' data-preview-focused={previewFocused}>
+        <div className='studio-preview' id='studio-preview'>
+          <StudioRatioPicker
+            ratio={effectiveRatio}
+            generating={generation.isPending}
+            protocol={protocol}
+            model={model}
+            onRatioChange={setRatio}
+          />
+          {generation.isPending || generation.isError || images.length > 0 ? (
+            <StudioResults
+              images={images}
+              generating={generation.isPending}
+              error={generation.isError ? generation.error : null}
+            />
+          ) : (
+            <StudioCanvas
+              ratio={effectiveRatio}
+              count={effectiveCount}
+              reference={mode === 'image' ? reference : null}
+              onImageError={() => {
+                setReference(null)
+                setUploadError(
+                  'This image could not be opened. Please choose another file.'
+                )
+              }}
+              onInspiration={(value) => {
+                setPrompt(value)
+                promptInput.current?.focus()
+              }}
+            />
+          )}
+        </div>
         <StudioControls
+          hidden={previewFocused}
+          promptInput={promptInput}
           protocol={protocol}
           onProtocolChange={setProtocolOverride}
           generating={generation.isPending}
@@ -206,8 +268,6 @@ function ImageStudioWorkspace() {
           onModeChange={setMode}
           prompt={prompt}
           onPromptChange={setPrompt}
-          ratio={effectiveRatio}
-          onRatioChange={setRatio}
           count={effectiveCount}
           onCountChange={setCount}
           reference={reference}
@@ -218,31 +278,6 @@ function ImageStudioWorkspace() {
             setUploadError(null)
           }}
         />
-        {generation.isPending || generation.isError || images.length > 0 ? (
-          <StudioResults
-            images={images}
-            generating={generation.isPending}
-            error={generation.isError ? generation.error : null}
-          />
-        ) : (
-          <StudioCanvas
-            ratio={effectiveRatio}
-            count={effectiveCount}
-            reference={mode === 'image' ? reference : null}
-            onImageError={() => {
-              setReference(null)
-              setUploadError(
-                'This image could not be opened. Please choose another file.'
-              )
-            }}
-            onInspiration={(value) => {
-              setPrompt(value)
-              document
-                .querySelector<HTMLTextAreaElement>('#studio-prompt')
-                ?.focus()
-            }}
-          />
-        )}
       </div>
     </div>
   )
