@@ -447,6 +447,7 @@ it('keeps the current subscription allowance and a reached purchase limit visibl
   const plan = {
     id: 5,
     title: 'Research plan',
+    subtitle: 'Monthly allowance for reviewing large collections',
     price_amount: 12,
     duration_unit: 'month',
     duration_value: 1,
@@ -464,13 +465,23 @@ it('keeps the current subscription allowance and a reached purchase limit visibl
       amount_used: 250_000,
     },
   }
+  const expired = {
+    subscription: {
+      ...subscribed.subscription,
+      id: 3,
+      end_time: Date.UTC(2025, 2, 1) / 1000,
+    },
+  }
   vi.spyOn(api, 'get').mockImplementation(async (url) => ({
     data: {
       success: true,
       data:
         url === '/api/subscription/plans'
           ? [{ plan }]
-          : { subscriptions: [subscribed], all_subscriptions: [subscribed] },
+          : {
+              subscriptions: [subscribed],
+              all_subscriptions: [subscribed, expired],
+            },
     },
   }))
   const client = new QueryClient({ defaultOptions: { queries: { gcTime: 0 } } })
@@ -486,7 +497,21 @@ it('keeps the current subscription allowance and a reached purchase limit visibl
     const owned = within(
       await screen.findByRole('list', { name: 'My Subscriptions' })
     )
-    expect(owned.getByRole('heading', { name: /Research plan/ })).toBeVisible()
+    expect(
+      owned.getByRole('heading', { name: /Research plan.*#4/ })
+    ).toBeVisible()
+    expect(
+      owned
+        .getByText('Active')
+        .closest('[data-slot="status-badge"]')
+        ?.querySelector('[aria-hidden="true"]')
+    ).toHaveClass('bg-success')
+    expect(
+      owned
+        .getByText('Expired')
+        .closest('[data-slot="status-badge"]')
+        ?.querySelector('[aria-hidden="true"]')
+    ).toHaveClass('bg-warning')
     expect(owned.getByRole('progressbar', { name: 'Used' })).toHaveAttribute(
       'aria-valuenow',
       '25'
@@ -497,6 +522,8 @@ it('keeps the current subscription allowance and a reached purchase limit visibl
     const offers = within(
       screen.getByRole('region', { name: 'Subscription Plans' })
     )
+    expect(offers.getByText(plan.subtitle)).toBeVisible()
+    expect(offers.getByText('$12.00')).toBeVisible()
     expect(offers.getByRole('button', { name: 'Limit Reached' })).toBeDisabled()
   } finally {
     unmount()

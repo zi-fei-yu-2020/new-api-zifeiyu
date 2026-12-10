@@ -64,17 +64,17 @@ For commercial licensing, please contact support@quantumnous.com
   --color-info-foreground: var(--info-foreground);
   --color-success-emphasis: color-mix(
     in oklab,
-    var(--success) 65%,
+    var(--success) 85%,
     var(--foreground)
   );
   --color-warning-emphasis: color-mix(
     in oklab,
-    var(--warning) 55%,
+    var(--warning) 82%,
     var(--foreground)
   );
   --color-destructive-emphasis: color-mix(
     in oklab,
-    var(--destructive) 70%,
+    var(--destructive) 85%,
     var(--foreground)
   );
   --color-neutral: var(--neutral);
@@ -119,60 +119,62 @@ For commercial licensing, please contact support@quantumnous.com
   --font-ui-sans: system-ui, 'Segoe UI', sans-serif;
   --font-body: var(--font-ui-sans);
   --background: #f3f8fe;
-  --foreground: #192d47;
+  --foreground: #202a35;
   --card: #fff;
   --card-foreground: var(--foreground);
   --popover: #fff;
   --popover-foreground: var(--foreground);
-  --primary: #245db0;
+  --primary: #245ab7;
   --primary-foreground: #fff;
   --secondary: #e5eefb;
-  --secondary-foreground: #284d7a;
+  --secondary-foreground: #334253;
   --muted: #edf3f9;
-  --muted-foreground: #51657c;
+  --muted-foreground: #465362;
   --accent: #dfeefa;
-  --accent-foreground: #204e77;
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: #267153;
-  --success-foreground: oklch(0.985 0 0);
-  --warning: #825819;
+  --accent-foreground: var(--foreground);
+  --destructive: #bb2943;
+  --destructive-foreground: #fff;
+  --success: #007347;
+  --success-foreground: #fff;
+  --warning: #935400;
   --warning-foreground: #fff;
-  --info: #246699;
-  --info-foreground: oklch(0.985 0 0);
-  --neutral: #58697d;
+  --info: #0868ab;
+  --info-foreground: #fff;
+  --neutral: #5f6467;
   --neutral-foreground: #fff;
   --border: #d4dfed;
   --input: #778ba2;
   --ring: var(--primary);
-  --chart-1: #2968b8;
-  --chart-2: #147c88;
-  --chart-3: #6153a2;
-  --chart-4: #8a5b34;
-  --chart-5: #9a4871;
+  --chart-1: #255bd0;
+  --chart-2: #007669;
+  --chart-3: #783bc2;
+  --chart-4: #ac4b08;
+  --chart-5: #b42972;
   --overview-accent-1: var(--chart-1);
   --overview-accent-2: var(--chart-2);
   --overview-accent-3: var(--chart-3);
   --sidebar: #eaf2fc;
-  --sidebar-foreground: #304966;
+  --sidebar-foreground: #30445a;
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: #fff;
   --sidebar-accent: #d6e6fa;
-  --sidebar-accent-foreground: #19467d;
+  --sidebar-accent-foreground: #2e5076;
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
   --skeleton-base: #e5eef8;
   --skeleton-highlight: #f5f9ff;
+}
+
+/* Presets are applied to the body. Resolve table surfaces there as well so
+   opaque sticky cells match the rest of the row when the preset changes. */
+:root,
+[data-theme-preset] {
   --table-row: var(--card);
-  --table-header: color-mix(
-    in oklch,
-    var(--foreground) 1.5%,
-    var(--background)
-  );
+  --table-header: var(--muted);
   --table-header-hover: color-mix(
     in oklch,
     var(--foreground) 3%,
-    var(--background)
+    var(--table-header)
   );
   /* Disabled rows: kept subtle so they read as "quiet", not as a colored
      alert state. */

@@ -24,6 +24,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { IconBadge } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatNumber, formatQuota } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 import type { UserWalletData } from '../types'
 
@@ -57,22 +58,24 @@ export function WalletStatsCard(props: WalletStatsCardProps) {
         <div className='border-border grid min-w-0 gap-4 border-b p-4 sm:p-5'>
           <div className='min-w-0'>
             <div className='flex min-w-0 items-center gap-2 font-medium'>
-              <IconBadge
-                size='sm'
-                className='border-primary/20 bg-primary/10 text-foreground'
-              >
+              <IconBadge size='sm'>
                 <WalletCards />
               </IconBadge>
               <span className='wrap-anywhere'>{t('Current Balance')}</span>
             </div>
-            <div className='text-foreground mt-3 text-4xl leading-none font-semibold tracking-tight wrap-anywhere tabular-nums @sm/wallet:text-5xl'>
+            <div
+              className={cn(
+                'mt-3 text-4xl leading-none font-semibold tracking-tight wrap-anywhere tabular-nums @sm/wallet:text-5xl',
+                user && !props.loading ? 'text-info' : 'text-foreground'
+              )}
+            >
               {props.loading ? (
                 <Skeleton className='h-[1em] w-36 max-w-full' />
               ) : (
                 balance
               )}
             </div>
-            <p className='text-muted-foreground mt-2 text-xs sm:text-sm'>
+            <p className='text-muted-foreground mt-2 text-sm'>
               {t('Remaining quota')}
             </p>
           </div>
@@ -85,10 +88,8 @@ export function WalletStatsCard(props: WalletStatsCardProps) {
               className='grid min-w-0 grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-baseline gap-x-4 py-2.5'
             >
               <dt className='min-w-0 wrap-anywhere'>
-                <span className='block text-xs font-medium sm:text-sm'>
-                  {item.label}
-                </span>
-                <span className='text-muted-foreground block text-xs'>
+                <span className='block text-sm font-medium'>{item.label}</span>
+                <span className='text-muted-foreground block text-sm leading-normal'>
                   {item.description}
                 </span>
               </dt>

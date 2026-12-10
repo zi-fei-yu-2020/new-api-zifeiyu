@@ -26,13 +26,35 @@ export const CHART_COLOR_TOKENS = [
   '--chart-5',
 ] as const
 
-// Fallbacks for charts rendered without resolved CSS tokens.
+export type ChartTone = 'chart-1' | 'chart-2' | 'chart-3' | 'chart-4' | 'chart-5'
+
+export const DASHBOARD_METRIC_TONES = {
+  requests: 'chart-1',
+  quota: 'chart-2',
+  tokens: 'chart-3',
+} as const
+
+// Keep small values readable on both the card and the tinted table footer.
+export const CHART_VALUE_CLASSES: Record<ChartTone, string> = {
+  'chart-1':
+    'text-[color:color-mix(in_oklab,var(--chart-1)_85%,var(--foreground))]',
+  'chart-2':
+    'text-[color:color-mix(in_oklab,var(--chart-2)_85%,var(--foreground))]',
+  'chart-3':
+    'text-[color:color-mix(in_oklab,var(--chart-3)_85%,var(--foreground))]',
+  'chart-4':
+    'text-[color:color-mix(in_oklab,var(--chart-4)_85%,var(--foreground))]',
+  'chart-5':
+    'text-[color:color-mix(in_oklab,var(--chart-5)_85%,var(--foreground))]',
+}
+
+// Match the default theme when CSS tokens are unavailable.
 const DEFAULT_SWATCHES: readonly Rgb[] = [
-  [41, 104, 184],
-  [20, 124, 136],
-  [97, 83, 162],
-  [138, 91, 52],
-  [154, 72, 113],
+  [37, 91, 208],
+  [0, 118, 105],
+  [120, 59, 194],
+  [172, 75, 8],
+  [180, 41, 114],
 ]
 
 function readRgb(color: string | undefined): Rgb | undefined {
@@ -62,7 +84,7 @@ export function buildChartPalette(
   foreground: string | undefined
 ): string[] {
   const surfaceLight = luminance(readRgb(surface) ?? [255, 255, 255])
-  const ink = readRgb(foreground) ?? [25, 45, 71]
+  const ink = readRgb(foreground) ?? [32, 42, 53]
   // Build additional shades from the contrast-adjusted colors. A pastel
   // preset can otherwise produce the same color at several shade levels.
   const readableSwatches = DEFAULT_SWATCHES.map((fallback, index) => {

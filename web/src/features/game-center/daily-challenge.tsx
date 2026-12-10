@@ -23,7 +23,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { Badge } from '@/components/ui/badge'
+import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import { getSelf } from '@/lib/api'
 import { formatNumber, formatQuota } from '@/lib/format'
@@ -310,8 +310,13 @@ export function DailyChallenge(props: { visible?: boolean }) {
         </dl>
       </header>
       {status.isError ? (
-        <div role='alert' className='bg-card mb-5 rounded-xl border p-5'>
-          <p>{t('Unable to load the daily challenge')}</p>
+        <div
+          role='alert'
+          className='border-destructive/30 bg-card mb-5 rounded-xl border p-5'
+        >
+          <p className='text-destructive-emphasis'>
+            {t('Unable to load the daily challenge')}
+          </p>
           <Button
             variant='outline'
             onClick={() => void status.refetch()}
@@ -329,16 +334,14 @@ export function DailyChallenge(props: { visible?: boolean }) {
         >
           {active && (
             <>
-              <Badge
-                variant='secondary'
-                className='h-auto max-w-full self-start whitespace-normal'
+              <StatusBadge
+                variant='success'
+                showDot
+                copyable={false}
+                className='text-success-emphasis h-auto self-start px-2 py-0.5 leading-normal wrap-anywhere whitespace-normal'
               >
-                <span
-                  aria-hidden='true'
-                  className='bg-success size-1.5 rounded-full'
-                />
                 {t('Challenge in progress')}
-              </Badge>
+              </StatusBadge>
               <dl className='divide-border grid grid-cols-3 divide-x overflow-hidden rounded-lg border'>
                 <ArenaStat label={t('Score')}>
                   {formatNumber(display.score)}
@@ -396,7 +399,7 @@ export function DailyChallenge(props: { visible?: boolean }) {
                   <>
                     <Trophy
                       aria-hidden='true'
-                      className='text-primary size-6'
+                      className='text-muted-foreground size-6'
                     />
                     <h3 className='text-lg font-semibold tracking-tight'>
                       {runTitle}
@@ -421,7 +424,7 @@ export function DailyChallenge(props: { visible?: boolean }) {
                     <p className='text-foreground flex items-center gap-2 text-sm font-semibold'>
                       <Crosshair
                         aria-hidden='true'
-                        className='text-primary size-4 shrink-0'
+                        className='text-muted-foreground size-4 shrink-0'
                       />
                       {t('One run per day')}
                     </p>
@@ -531,24 +534,24 @@ export function DailyChallenge(props: { visible?: boolean }) {
             aria-label={t('How to play')}
           >
             <h3 className='pt-1 text-sm font-semibold'>{t('How to play')}</h3>
-            <ul className='divide-border min-w-0 divide-y'>
-              <li className='text-muted-foreground flex items-start gap-2.5 py-2 text-xs leading-relaxed first:pt-1'>
+            <ul className='divide-border text-card-foreground min-w-0 divide-y text-sm leading-relaxed'>
+              <li className='flex items-start gap-2.5 py-2 first:pt-1'>
                 <Move
                   aria-hidden='true'
-                  className='text-primary mt-0.5 size-4 shrink-0'
+                  className='text-muted-foreground mt-0.5 size-4 shrink-0'
                 />
                 {t(
                   'WASD or arrow keys to move. Space to dash. On mobile, use the joystick and dash button.'
                 )}
               </li>
-              <li className='text-muted-foreground flex items-start gap-2.5 py-2 text-xs leading-relaxed'>
+              <li className='flex items-start gap-2.5 py-2'>
                 <Timer
                   aria-hidden='true'
-                  className='text-primary mt-0.5 size-4 shrink-0'
+                  className='text-muted-foreground mt-0.5 size-4 shrink-0'
                 />
                 {upgradeRules}
               </li>
-              <li className='text-muted-foreground flex items-start gap-2.5 py-2 text-xs leading-relaxed last:pb-0'>
+              <li className='flex items-start gap-2.5 py-2 last:pb-0'>
                 <Trophy
                   aria-hidden='true'
                   className='text-warning mt-0.5 size-4 shrink-0'

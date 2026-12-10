@@ -35,9 +35,9 @@ it('keeps long endpoints readable when a terminal example is selected by keyboar
   render(<HeroTerminalDemo heading='Docs' />)
   const demo = within(screen.getByRole('region', { name: 'Docs' }))
 
-  expect(
-    demo.getByRole('button', { name: 'Chat', pressed: true })
-  ).toBeVisible()
+  const chat = demo.getByRole('button', { name: 'Chat', pressed: true })
+  expect(chat).toBeVisible()
+  expect(chat).toHaveClass('border-primary')
 
   const gemini = demo.getByRole('button', { name: 'Gemini', pressed: false })
   for (const name of ['Chat', 'Responses', 'Claude', 'Gemini']) {
@@ -52,6 +52,9 @@ it('keeps long endpoints readable when a terminal example is selected by keyboar
   )
 
   expect(gemini).toHaveAttribute('aria-pressed', 'true')
+  expect(gemini).toHaveClass('border-primary')
+  expect(chat).toHaveAttribute('aria-pressed', 'false')
+  expect(chat).not.toHaveClass('border-primary')
   expect(endpoint).toHaveClass('wrap-anywhere')
   expect(endpoint).not.toHaveClass('truncate')
   expect(demo.getByRole('heading', { name: 'Request' })).toBeVisible()

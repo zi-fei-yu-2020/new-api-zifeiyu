@@ -83,7 +83,7 @@ export function PaymentConfirmDialog({
           <dl>
             <div
               aria-busy={calculating}
-              className='bg-primary/8 grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-start gap-3 rounded-lg p-3'
+              className='bg-muted/60 grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-start gap-3 rounded-lg p-3'
             >
               <dt className='font-medium wrap-anywhere'>{t('You Pay')}</dt>
               <dd className='flex min-w-0 flex-col items-end gap-0.5 text-end tabular-nums'>

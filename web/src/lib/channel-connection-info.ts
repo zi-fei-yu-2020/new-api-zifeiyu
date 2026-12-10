@@ -16,7 +16,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { isHttpUrl } from './content-format'
+
 export const CHANNEL_CONNECTION_INFO_TYPE = 'newapi_channel_conn'
+
+const BASE_URL_LABEL = 'Base URL:'
+const API_KEY_LABEL = 'API Key:'
 
 export type ChannelConnectionInfo = {
   key: string
@@ -27,21 +32,52 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-export function encodeChannelConnectionInfo(key: string, url: string): string {
-  return JSON.stringify({
-    _type: CHANNEL_CONNECTION_INFO_TYPE,
-    key,
-    url,
-  })
+function isPlainTextConnectionInfo(key: string, url: string): boolean {
+  return (
+    key.length > 0 &&
+    key === key.trim() &&
+    !/[\p{Cc}\u2028\u2029]/u.test(key) &&
+    /^https?:\/\/[^/?#]/i.test(url) &&
+    !/[\s\\\p{Cc}]/u.test(url) &&
+    isHttpUrl(url)
+  )
+}
+
+export function encodeChannelConnectionInfo(
+  key: string,
+  url: string
+): string | null {
+  if (!isPlainTextConnectionInfo(key, url)) return null
+  return `${BASE_URL_LABEL} ${url}\n${API_KEY_LABEL} ${key}`
 }
 
 export function parseChannelConnectionInfo(
   text: string | null | undefined
 ): ChannelConnectionInfo | null {
-  if (!text || typeof text !== 'string') return null
+  if (typeof text !== 'string') return null
+  const content = text.trim()
+
+  if (!content.startsWith('{')) {
+    const lines = content.split(/\r\n?|\n/)
+    if (lines.length !== 2) return null
+
+    const urlLine = lines[0]
+    const keyLine = lines[1].trimStart()
+    if (
+      !urlLine.startsWith(BASE_URL_LABEL) ||
+      !keyLine.startsWith(API_KEY_LABEL)
+    ) {
+      return null
+    }
+
+    const url = urlLine.slice(BASE_URL_LABEL.length).trim()
+    const key = keyLine.slice(API_KEY_LABEL.length).trim()
+    if (!isPlainTextConnectionInfo(key, url)) return null
+    return { key, url }
+  }
 
   try {
-    const parsed: unknown = JSON.parse(text.trim())
+    const parsed: unknown = JSON.parse(content)
     if (
       isRecord(parsed) &&
       parsed._type === CHANNEL_CONNECTION_INFO_TYPE &&

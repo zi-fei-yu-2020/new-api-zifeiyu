@@ -169,7 +169,7 @@ function MarketplaceInstallContent(
   const sourcePreview = sourceQuery.data ? (
     <JavaScriptViewer
       value={sourceQuery.data.text}
-      className='bg-muted/30 h-[min(22rem,35vh)] min-w-0 overflow-hidden rounded-lg border text-xs'
+      className='bg-muted/30 text-foreground h-[min(22rem,35vh)] min-w-0 overflow-hidden rounded-lg border text-sm'
     />
   ) : null
 
@@ -197,7 +197,7 @@ function MarketplaceInstallContent(
       contentClassName='sm:max-w-3xl'
       headerClassName='gap-1.5 pr-6'
       bodyClassName='space-y-3'
-      descriptionClassName='pl-12 text-xs break-words'
+      descriptionClassName='pl-12 leading-relaxed break-words'
       title={
         <span className='flex min-w-0 items-center gap-3'>
           <PluginIcon

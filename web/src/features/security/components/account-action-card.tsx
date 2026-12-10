@@ -73,7 +73,7 @@ export function AccountActionCard(props: AccountActionCardProps) {
           </IconBadge>
           <div className='min-w-0 space-y-0.5 wrap-anywhere'>
             <p className='text-sm font-medium'>{action.title}</p>
-            <p className='text-muted-foreground text-xs'>
+            <p className='text-card-foreground text-sm leading-relaxed'>
               {action.description}
             </p>
           </div>

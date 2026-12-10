@@ -97,7 +97,7 @@ export function useDrawingLogsColumns(
 
           return (
             <div className='flex min-w-0 flex-col gap-0.5'>
-              <span className='text-muted-foreground text-xs tabular-nums'>
+              <span className='text-foreground text-sm leading-tight font-medium tabular-nums'>
                 {formatTimestampToDate(submitTime, 'milliseconds')}
               </span>
               <StatusBadge
@@ -129,11 +129,11 @@ export function useDrawingLogsColumns(
         return (
           <StatusBadge
             label={t(mjTaskTypeMapper.getLabel(action))}
-            variant={mjTaskTypeMapper.getVariant(action)}
+            type='text'
             icon={getDrawingTypeIcon(action)}
             size='sm'
             copyable={false}
-            className='px-0'
+            className='text-foreground'
           />
         )
       },

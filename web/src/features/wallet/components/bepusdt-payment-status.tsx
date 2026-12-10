@@ -17,11 +17,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
+import { CircleAlert, CircleCheck, Clock } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { IconBadge, type IconBadgeTone } from '@/components/ui/icon-badge'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -64,21 +66,41 @@ export function BepusdtPaymentStatus({
     }
   }, [orderID, query.data?.status, onPaid])
   if (!orderID) return null
+
+  const status = query.data?.status
+  let StatusIcon = Clock
+  let statusTone: IconBadgeTone = 'warning'
   let message = t('Waiting for BEpusdt payment confirmation.')
-  if (query.data?.status === 'success') {
+  if (query.isError || status === 'expired' || status === 'failed') {
+    StatusIcon = CircleAlert
+    statusTone = 'destructive'
+    message = query.isError
+      ? t('Unable to load BEpusdt payment status.')
+      : t(
+          'BEpusdt order expired. If you already paid, refresh later or contact the administrator.'
+        )
+  } else if (status === 'success') {
+    StatusIcon = CircleCheck
+    statusTone = 'success'
     message = t('BEpusdt payment credited. Your balance has been updated.')
   }
-  if (query.data?.status === 'expired' || query.data?.status === 'failed') {
-    message = t(
-      'BEpusdt order expired. If you already paid, refresh later or contact the administrator.'
-    )
-  }
-  if (query.isError) message = t('Unable to load BEpusdt payment status.')
+
+  const notice = (
+    <span className='inline-flex min-w-0 items-start gap-2 text-start'>
+      <IconBadge size='xs' tone={statusTone}>
+        <StatusIcon />
+      </IconBadge>
+      <span className='text-foreground min-w-0 font-medium wrap-anywhere'>
+        {message}
+      </span>
+    </span>
+  )
+
   return (
     <>
       <Alert>
         <AlertDescription className='flex flex-wrap items-center justify-between gap-2'>
-          <span className='min-w-0 wrap-anywhere'>{message}</span>
+          {notice}
           {query.data?.status !== 'success' && (
             <div className='flex max-w-full min-w-0 flex-wrap gap-2'>
               {checkoutURL &&
@@ -114,8 +136,8 @@ export function BepusdtPaymentStatus({
           onOpenChange={onCheckoutOpenChange}
           orderID={orderID}
           paymentURL={checkoutURL}
-          status={query.data?.status}
-          message={message}
+          status={status}
+          message={notice}
           refreshing={query.isFetching}
           onRefresh={() => void query.refetch()}
         />

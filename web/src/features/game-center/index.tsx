@@ -57,7 +57,7 @@ export function GameCenter() {
         >
           <header className='grid min-w-0 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] sm:gap-5'>
             <div className='flex min-w-0 items-center gap-2.5'>
-              <IconBadge size='title' className='bg-secondary text-primary'>
+              <IconBadge size='title'>
                 <Gamepad2 />
               </IconBadge>
               <h1 className='text-2xl font-semibold tracking-tight wrap-anywhere sm:text-3xl'>

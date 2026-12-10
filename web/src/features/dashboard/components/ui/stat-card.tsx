@@ -24,7 +24,8 @@ import type { IconBadgeTone } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
-type StatCardTone = 'accent-1' | 'accent-2' | 'accent-3'
+import { CHART_VALUE_CLASSES, type ChartTone } from '../../lib/chart-colors'
+
 type StatCardSparklineVariant = 'bars' | 'line'
 type StatCardDetailTone =
   | 'default'
@@ -47,22 +48,13 @@ interface StatCardProps {
   sparkline?: number[]
   sparklineVariant?: StatCardSparklineVariant
   details?: StatCardDetail[]
-  tone?: StatCardTone
+  tone?: ChartTone
   loading?: boolean
   error?: boolean
   action?: ReactNode
   iconTone?: IconBadgeTone
   prominent?: boolean
   compactMobile?: boolean
-}
-
-const TONE_CLASSES: Record<StatCardTone, string> = {
-  'accent-1':
-    'text-[color:color-mix(in_oklab,var(--overview-accent-1)_62%,var(--foreground))]',
-  'accent-2':
-    'text-[color:color-mix(in_oklab,var(--overview-accent-2)_62%,var(--foreground))]',
-  'accent-3':
-    'text-[color:color-mix(in_oklab,var(--overview-accent-3)_62%,var(--foreground))]',
 }
 
 const DETAIL_TONE_CLASSES: Record<StatCardDetailTone, string> = {
@@ -136,7 +128,7 @@ function buildLineSparkline(values?: number[]) {
 
 function LineSparkline(props: {
   values?: number[]
-  tone: StatCardTone
+  tone: ChartTone
   prominent?: boolean
 }) {
   const rawGradientId = useId()
@@ -150,7 +142,7 @@ function LineSparkline(props: {
       className={cn(
         'h-full overflow-hidden',
         props.prominent && 'border-border border-b pb-1',
-        TONE_CLASSES[props.tone]
+        CHART_VALUE_CLASSES[props.tone]
       )}
       aria-hidden='true'
     >
@@ -193,12 +185,12 @@ function LineSparkline(props: {
   )
 }
 
-function BarSparkline(props: { values?: number[]; tone: StatCardTone }) {
+function BarSparkline(props: { values?: number[]; tone: ChartTone }) {
   const sparkline = normalizeSparkline(props.values)
 
   return (
     <div
-      className={cn('flex h-8 items-end gap-1', TONE_CLASSES[props.tone])}
+      className={cn('flex h-8 items-end gap-1', CHART_VALUE_CLASSES[props.tone])}
       aria-hidden='true'
     >
       {sparkline.map((bucket) => (
@@ -244,7 +236,7 @@ function StatCardDetails(props: { details: StatCardDetail[] }) {
 export function StatCard(props: StatCardProps) {
   const { t } = useTranslation()
   const Icon = props.icon
-  const tone = props.tone ?? 'accent-3'
+  const tone = props.tone ?? 'chart-3'
   const sparklineVariant = props.sparklineVariant ?? 'bars'
   const plotHeight = props.prominent ? 'h-28 sm:h-40' : 'h-8'
   let valueContent: ReactNode
@@ -265,7 +257,10 @@ export function StatCard(props: StatCardProps) {
       <div className='flex min-w-0 flex-col gap-1'>
         <div
           className={cn(
-            'text-foreground leading-tight font-semibold tracking-tight wrap-anywhere tabular-nums',
+            'leading-tight font-semibold tracking-tight wrap-anywhere tabular-nums',
+            props.tone && !props.error
+              ? CHART_VALUE_CLASSES[props.tone]
+              : 'text-foreground',
             props.prominent ? 'text-3xl sm:text-4xl' : 'text-lg sm:text-xl'
           )}
         >
@@ -322,7 +317,7 @@ export function StatCard(props: StatCardProps) {
         <div className='flex items-start justify-between gap-2'>
           <div className='text-muted-foreground flex min-w-0 items-center gap-2 text-sm font-medium'>
             <Icon className='size-3.5 shrink-0' aria-hidden='true' />
-            <span className='min-w-0 leading-snug wrap-anywhere'>
+            <span className='text-foreground min-w-0 leading-snug wrap-anywhere'>
               {props.title}
             </span>
           </div>

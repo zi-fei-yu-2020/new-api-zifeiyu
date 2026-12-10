@@ -19,7 +19,16 @@ For commercial licensing, please contact support@quantumnous.com
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { compile } from 'tailwindcss'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest'
 
 import { Combobox } from '../combobox'
 import {
@@ -115,14 +124,30 @@ it('keeps a long selected label within its trigger and preserves keyboard select
   )
 
   const trigger = screen.getByRole('combobox', { name: 'Provider' })
+  const styles = await compile(
+    '@theme inline { --color-card: #fff; --color-muted: #eee; --color-ring: #315c92; } @tailwind utilities;'
+  )
+  const style = document.createElement('style')
+  style.textContent = styles.build([...trigger.classList])
+  document.head.append(style)
+  onTestFinished(() => style.remove())
+
   expect(within(trigger).getByText(providers[0].label)).toHaveClass('min-w-0')
   expect(trigger).toHaveClass('min-w-0')
+  expect(trigger).toHaveStyle({ backgroundColor: '#fff' })
   trigger.focus()
   await user.keyboard('{Enter}')
   await screen.findByRole('option', { name: 'Backup provider' })
+  expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  expect(trigger).toHaveStyle({
+    backgroundColor: '#eee',
+    borderColor: '#315c92',
+  })
   await user.keyboard('{End}{Enter}')
   expect(onValueChange).toHaveBeenCalledWith('backup', expect.anything())
   expect(trigger).toHaveTextContent('Backup provider')
+  expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  expect(trigger).toHaveStyle({ backgroundColor: '#fff' })
 })
 
 // JSDOM does not implement the pointer-capture API used by the drawer.

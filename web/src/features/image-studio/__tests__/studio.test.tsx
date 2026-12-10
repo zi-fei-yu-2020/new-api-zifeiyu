@@ -157,12 +157,18 @@ describe('image studio generation', () => {
       }),
       expect.objectContaining({ skipAuthRefresh: true })
     )
+    const revisedPrompt = 'A quiet landscape with soft light over the hills.'
     await act(async () =>
-      finish({ data: { data: [{ b64_json: 'aGVsbG8=' }] } })
+      finish({
+        data: {
+          data: [{ b64_json: 'aGVsbG8=', revised_prompt: revisedPrompt }],
+        },
+      })
     )
     expect(
       await screen.findByRole('img', { name: 'Generated image 1' })
     ).toHaveAttribute('src', 'data:image/png;base64,aGVsbG8=')
+    expect(screen.getByText(revisedPrompt)).toBeVisible()
     const download = screen.getByRole('button', { name: 'Download image' })
     expect(download).toBeEnabled()
     expect(download.parentElement).toHaveClass('ms-auto', 'justify-end')
@@ -850,10 +856,12 @@ describe('image studio preview', () => {
     const ratios = screen.getByRole('group', { name: 'Aspect ratio' })
     within(ratios).getByRole('button', { name: '1:1' }).focus()
     await userEvent.keyboard('{ArrowRight} ')
-    expect(within(ratios).getByRole('button', { name: '3:2' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    )
+    expect(
+      within(ratios).getByRole('button', { name: '3:2', pressed: true })
+    ).toHaveFocus()
+    expect(
+      within(ratios).getByRole('button', { name: '1:1', pressed: false })
+    ).toBeVisible()
     expect(
       within(screen.getByRole('region', { name: 'Canvas preview' })).getByText(
         '3:2'

@@ -61,7 +61,8 @@ function SelectTrigger({
       data-slot='select-trigger'
       data-size={size}
       className={cn(
-        "border-muted-foreground/75 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring data-placeholder:text-muted-foreground flex w-full min-w-0 items-center justify-between gap-1.5 rounded-md border bg-card text-card-foreground py-1.5 pr-2 pl-2.5 text-xs whitespace-nowrap transition-none outline-none select-none disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-8 data-[size=sm]:h-7 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+        "border-muted-foreground/75 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring data-placeholder:text-muted-foreground flex w-full min-w-0 items-center justify-between gap-1.5 rounded-md border bg-card text-card-foreground py-1.5 pr-2 pl-2.5 text-xs whitespace-nowrap transition-none outline-hidden select-none disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-8 data-[size=sm]:h-7 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+        'enabled:hover:bg-muted data-popup-open:bg-muted data-popup-open:border-ring',
         className
       )}
       {...props}

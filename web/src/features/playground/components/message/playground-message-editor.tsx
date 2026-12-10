@@ -155,15 +155,15 @@ export function PlaygroundMessageEditor({
       <CodeBlockEditor
         actions={editorActions}
         ariaLabel={t('Edit')}
-        className='my-0 group-[.is-assistant]:w-full group-[.is-assistant]:max-w-[78ch] group-[.is-user]:max-w-[85%] sm:group-[.is-user]:max-w-[62ch] md:group-[.is-user]:max-w-[68ch] lg:group-[.is-user]:max-w-[72ch]'
+        className='bg-card focus-within:border-ring focus-within:ring-ring my-0 group-[.is-assistant]:w-full group-[.is-assistant]:max-w-[78ch] group-[.is-user]:max-w-[85%] focus-within:ring-1 sm:group-[.is-user]:max-w-[62ch] md:group-[.is-user]:max-w-[68ch] lg:group-[.is-user]:max-w-[72ch] [&_.cm-content]:text-base/[1.5rem] [&_.cm-lineNumbers]:text-sm/[1.5rem]'
         language='markdown'
         onChange={onEditTextChange}
         onKeyDown={handleKeyDown}
         rows={8}
         title={
-          <span className='inline-flex items-center gap-2'>
-            <span>{t('Edit')}</span>
-            <span className='text-muted-foreground/80 normal-case'>
+          <span className='inline-flex max-w-full flex-wrap items-baseline gap-x-2 text-xs/normal wrap-anywhere whitespace-normal'>
+            <span className='text-card-foreground'>{t('Edit')}</span>
+            <span className='normal-case'>
               {hasChanged ? t('Unsaved changes') : t('No changes')}
             </span>
           </span>

@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getUserQuotaDates } from '@/features/dashboard/api'
 import { useModelStatCardsConfig } from '@/features/dashboard/hooks/use-dashboard-config'
+import { CHART_VALUE_CLASSES } from '@/features/dashboard/lib/chart-colors'
 import {
   buildQueryParams,
   calculateDashboardStats,
@@ -138,7 +139,7 @@ export function LogStatCards(props: LogStatCardsProps) {
       fullValue: formatted.fullValue,
       desc: config.description,
       icon: config.icon,
-      iconTone: config.iconTone,
+      tone: config.tone,
     }
   })
 
@@ -173,7 +174,9 @@ export function LogStatCards(props: LogStatCardsProps) {
                 <div
                   className={cn(
                     valueClassName,
-                    error ? 'text-muted-foreground' : 'text-foreground'
+                    error
+                      ? 'text-muted-foreground'
+                      : CHART_VALUE_CLASSES[it.tone]
                   )}
                   title={error ? undefined : it.fullValue}
                 >
@@ -200,12 +203,9 @@ export function LogStatCards(props: LogStatCardsProps) {
               )}
             >
               <div className='text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5'>
-                <Icon
-                  className={cn('size-3.5 shrink-0', isTotal && 'text-primary')}
-                  aria-hidden='true'
-                />
+                <Icon className='size-3.5 shrink-0' aria-hidden='true' />
                 <div
-                  className='min-w-0 text-xs leading-snug font-medium wrap-anywhere'
+                  className='text-foreground min-w-0 text-sm leading-snug font-medium wrap-anywhere'
                   title={it.title}
                 >
                   {it.title}

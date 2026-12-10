@@ -251,8 +251,9 @@ describe('Career Studio', () => {
     first.focus()
     await actor.keyboard('{ArrowRight} ')
     expect(
-      within(picker).getByRole('button', { name: topics[1] })
-    ).toHaveAttribute('aria-pressed', 'true')
+      within(picker).getByRole('button', { name: topics[1], pressed: true })
+    ).toHaveFocus()
+    expect(first).toHaveAttribute('aria-pressed', 'false')
     const answer = screen.getByRole('textbox', { name: 'Your answer' })
     expect(answer).toHaveValue('')
     await actor.type(answer, 'I checked error rates.')
@@ -289,10 +290,12 @@ describe('Career Studio', () => {
     renderStudio()
     screen.getByRole('tab', { name: 'Today' }).focus()
     await actor.keyboard('{ArrowRight>4/}{Enter}')
-    expect(screen.getByRole('tab', { name: 'Debrief' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    )
+    expect(
+      screen.getByRole('tab', { name: 'Debrief', selected: true })
+    ).toHaveFocus()
+    expect(
+      screen.getByRole('tab', { name: 'Today', selected: false })
+    ).toBeVisible()
     const draft = screen.getByRole('textbox', { name: 'What happened' })
     await actor.type(draft, 'Another interview just finished.')
     const history = screen.getByRole('region', { name: 'Past debriefs' })
@@ -360,8 +363,15 @@ describe('Career Studio', () => {
 
     const list = await screen.findByRole('list', { name: 'Applications' })
     expect(within(list).getByText('Acme')).toBeInTheDocument()
+    const status = within(list).getByRole('combobox', {
+      name: 'Status of Acme',
+    })
+    expect(status).toHaveTextContent('Applied')
+    await userEvent.click(status)
+    await userEvent.click(screen.getByRole('option', { name: 'Offer' }))
+    expect(status).toHaveTextContent('Offer')
     expect(
       useCareerStudioStore.getState().workspaces[String(user.id)].applications
-    ).toHaveLength(1)
+    ).toEqual([expect.objectContaining({ company: 'Acme', status: 'offer' })])
   })
 })

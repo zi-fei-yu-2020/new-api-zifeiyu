@@ -104,7 +104,7 @@ export function CareerVoiceField(props: VoiceFieldProps) {
         {engineHelp.length > 0 && (
           <p
             id='career-voice-engine-help'
-            className='text-muted-foreground text-[0.8125rem] leading-relaxed'
+            className='text-card-foreground text-sm/relaxed'
           >
             {engineHelp.join(' ')}
           </p>
@@ -163,7 +163,7 @@ export function CareerVoiceField(props: VoiceFieldProps) {
           {noBrowserVoice && (
             <p
               id='career-voice-help'
-              className='text-muted-foreground text-[0.8125rem] leading-relaxed'
+              className='text-muted-foreground text-sm/relaxed'
             >
               {t('No Chinese voice was found in this browser.')}
             </p>
@@ -191,10 +191,7 @@ export function CareerVoiceField(props: VoiceFieldProps) {
         </div>
       </div>
       {tts.notice && (
-        <p
-          role='status'
-          className='text-muted-foreground text-[0.8125rem] leading-relaxed'
-        >
+        <p role='status' className='text-muted-foreground text-sm/relaxed'>
           {t(tts.notice)}
         </p>
       )}

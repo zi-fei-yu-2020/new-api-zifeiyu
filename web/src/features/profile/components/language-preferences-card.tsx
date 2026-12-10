@@ -107,7 +107,7 @@ export function LanguagePreferencesCard(props: LanguagePreferencesCardProps) {
           <h2 className='text-base font-semibold tracking-tight sm:text-lg'>
             {t('Language Preferences')}
           </h2>
-          <p className='text-muted-foreground text-xs sm:text-sm'>
+          <p className='text-card-foreground text-sm leading-relaxed'>
             {t(
               'Language preferences sync across your signed-in devices and affect API error messages.'
             )}

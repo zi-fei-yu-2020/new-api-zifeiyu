@@ -19,14 +19,18 @@ For commercial licensing, please contact support@quantumnous.com
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import { render, screen } from '@testing-library/react'
-import { expect, test } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { expect, onTestFinished, test } from 'vitest'
+
+import { textColorMap } from '@/components/status-badge'
 
 import { channelSchema } from '../../types'
 import { ChannelCard } from '../channel-card'
 import { useChannelsColumns } from '../channels-columns'
-import { ChannelsProvider } from '../channels-provider'
+import { ChannelsProvider, useChannels } from '../channels-provider'
 
 function StatusCard({ status }: { status: number }) {
+  const { sensitiveVisible, setSensitiveVisible } = useChannels()
   const columns = useChannelsColumns({ enableSelection: false }).filter(
     (column) => 'accessorKey' in column && column.accessorKey === 'status'
   )
@@ -37,6 +41,7 @@ function StatusCard({ status }: { status: number }) {
         type: 1,
         name: 'Preview channel',
         key: '',
+        group: 'standard',
         status,
         created_time: 1,
         test_time: 0,
@@ -48,16 +53,26 @@ function StatusCard({ status }: { status: number }) {
     getCoreRowModel: getCoreRowModel(),
   })
 
-  return <ChannelCard row={table.getRowModel().rows[0]} isSelected={false} />
+  return (
+    <>
+      <button
+        type='button'
+        onClick={() => setSensitiveVisible(!sensitiveVisible)}
+      >
+        {sensitiveVisible ? 'Hide' : 'Show'}
+      </button>
+      <ChannelCard row={table.getRowModel().rows[0]} isSelected={false} />
+    </>
+  )
 }
 
 test.each([
-  [1, 'Enabled'],
-  [2, 'Disabled'],
-  [3, 'Auto Disabled'],
+  [1, 'Enabled', 'border-s-success'],
+  [2, 'Disabled', 'border-border'],
+  [3, 'Auto Disabled', 'border-s-warning'],
 ] as const)(
-  'shows the current status %s on a channel card as %s',
-  (status, label) => {
+  'pairs current status %s with its diagnostic accent',
+  (status, label, accent) => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     })
@@ -70,8 +85,35 @@ test.each([
     )
 
     expect(screen.getByText(label, { exact: true })).toBeVisible()
+    const diagnostics = screen.getByRole('group', { name: 'Response' })
+    expect(diagnostics).toHaveClass(accent)
+    if (status !== 1) expect(diagnostics).not.toHaveClass('border-s-success')
+    if (status !== 3) expect(diagnostics).not.toHaveClass('border-s-warning')
 
     view.unmount()
     client.clear()
   }
 )
+
+test('masks the group label and its accent when sensitive values are hidden', async () => {
+  const user = userEvent.setup()
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  onTestFinished(() => client.clear())
+  render(
+    <QueryClientProvider client={client}>
+      <ChannelsProvider>
+        <StatusCard status={1} />
+      </ChannelsProvider>
+    </QueryClientProvider>
+  )
+
+  const group = screen.getByText('standard')
+  expect(group.parentElement).not.toHaveClass(textColorMap.neutral)
+  await user.click(screen.getByRole('button', { name: 'Hide' }))
+  expect(screen.queryByText('standard')).not.toBeInTheDocument()
+  expect(screen.getByText('••••', { exact: true }).parentElement).toHaveClass(
+    textColorMap.neutral
+  )
+})

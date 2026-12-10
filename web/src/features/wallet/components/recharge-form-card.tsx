@@ -205,8 +205,8 @@ export function RechargeFormCard({
     <TitledCard
       title={t('Add Funds')}
       description={t('Choose an amount and payment method')}
+      descriptionClassName='text-sm leading-relaxed'
       icon={<WalletCards className='h-4 w-4' />}
-      iconClassName='bg-primary/10 text-foreground'
       className='@container/recharge'
       disableHoverEffect
       contentClassName='space-y-4 sm:space-y-6'
@@ -269,7 +269,7 @@ export function RechargeFormCard({
                           {!topupInfo?.enable_bepusdt_topup && (
                             <>
                               {' '}
-                              <span className='text-muted-foreground mt-0.5 w-full text-xs wrap-anywhere'>
+                              <span className='text-foreground mt-0.5 w-full text-sm leading-normal wrap-anywhere tabular-nums'>
                                 {hasDiscount && savedAmount > 0 ? (
                                   <Trans
                                     t={t}
@@ -324,9 +324,9 @@ export function RechargeFormCard({
                   </h3>
                   <dl
                     aria-busy={calculating}
-                    className='bg-primary/8 grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-baseline gap-x-3 rounded-lg px-3 py-2.5'
+                    className='bg-muted/60 grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-baseline gap-x-3 rounded-lg px-3 py-2.5'
                   >
-                    <dt className='text-muted-foreground text-xs wrap-anywhere'>
+                    <dt className='text-foreground text-sm font-medium wrap-anywhere'>
                       {t('Amount to pay:')}
                     </dt>
                     <dd className='min-w-0 justify-self-end text-end text-lg leading-tight font-semibold wrap-anywhere tabular-nums'>

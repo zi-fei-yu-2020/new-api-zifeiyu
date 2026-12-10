@@ -93,7 +93,7 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
       data-slot='table-row'
       className={cn(
         'group border-b bg-[color:var(--table-row-bg,transparent)] transition-colors',
-        'hover:bg-[color:var(--table-row-hover-bg,color-mix(in_oklch,var(--muted)_60%,var(--card)))] has-aria-expanded:bg-[color:var(--table-row-hover-bg,color-mix(in_oklch,var(--muted)_60%,var(--card)))]',
+        'hover:bg-[color:var(--table-row-hover-bg,color-mix(in_oklab,var(--muted)_60%,var(--card)))] has-aria-expanded:bg-[color:var(--table-row-hover-bg,color-mix(in_oklab,var(--muted)_60%,var(--card)))]',
         'data-[state=selected]:bg-[color:var(--table-row-selected-bg,color-mix(in_oklch,var(--primary)_9%,var(--card)))] data-[state=selected]:hover:bg-[color:var(--table-row-hover-bg,color-mix(in_oklch,var(--primary)_12%,var(--card)))]',
         className
       )}

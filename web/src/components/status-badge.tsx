@@ -30,7 +30,7 @@ export const dotColorMap = {
   danger: 'bg-destructive',
   info: 'bg-info',
   neutral: 'bg-muted-foreground',
-  purple: 'bg-chart-4',
+  purple: 'bg-chart-3',
   amber: 'bg-warning',
   blue: 'bg-chart-1',
   cyan: 'bg-chart-2',
@@ -39,37 +39,57 @@ export const dotColorMap = {
   indigo: 'bg-chart-1',
   'light-blue': 'bg-info',
   'light-green': 'bg-success',
-  lime: 'bg-chart-3',
-  orange: 'bg-warning',
+  lime: 'bg-success',
+  orange: 'bg-chart-4',
   pink: 'bg-chart-5',
   red: 'bg-destructive',
   teal: 'bg-chart-2',
-  violet: 'bg-chart-4',
+  violet: 'bg-chart-3',
   yellow: 'bg-warning',
 } as const
 
-export const textColorMap = {
-  success: 'text-success',
-  warning: 'text-warning',
-  danger: 'text-destructive',
-  info: 'text-info',
+// The dot uses the full series color. Mix a little text ink into small
+// labels so they stay legible on tinted surfaces.
+const labelColors = {
+  success: 'text-success-emphasis',
+  warning: 'text-warning-emphasis',
+  danger: 'text-destructive-emphasis',
+  info: 'text-[color:color-mix(in_oklab,var(--info)_85%,var(--foreground))]',
   neutral: 'text-muted-foreground',
-  purple: 'text-chart-4',
-  amber: 'text-warning',
-  blue: 'text-chart-1',
-  cyan: 'text-chart-2',
-  green: 'text-success',
-  grey: 'text-muted-foreground',
-  indigo: 'text-chart-1',
-  'light-blue': 'text-info',
-  'light-green': 'text-success',
-  lime: 'text-chart-3',
-  orange: 'text-warning',
-  pink: 'text-chart-5',
-  red: 'text-destructive',
-  teal: 'text-chart-2',
-  violet: 'text-chart-4',
-  yellow: 'text-warning',
+  chart1:
+    'text-[color:color-mix(in_oklab,var(--chart-1)_85%,var(--foreground))]',
+  chart2:
+    'text-[color:color-mix(in_oklab,var(--chart-2)_85%,var(--foreground))]',
+  chart3:
+    'text-[color:color-mix(in_oklab,var(--chart-3)_85%,var(--foreground))]',
+  chart4:
+    'text-[color:color-mix(in_oklab,var(--chart-4)_85%,var(--foreground))]',
+  chart5:
+    'text-[color:color-mix(in_oklab,var(--chart-5)_85%,var(--foreground))]',
+} as const
+
+export const textColorMap = {
+  success: labelColors.success,
+  warning: labelColors.warning,
+  danger: labelColors.danger,
+  info: labelColors.info,
+  neutral: labelColors.neutral,
+  purple: labelColors.chart3,
+  amber: labelColors.warning,
+  blue: labelColors.chart1,
+  cyan: labelColors.chart2,
+  green: labelColors.success,
+  grey: labelColors.neutral,
+  indigo: labelColors.chart1,
+  'light-blue': labelColors.info,
+  'light-green': labelColors.success,
+  lime: labelColors.success,
+  orange: labelColors.chart4,
+  pink: labelColors.chart5,
+  red: labelColors.danger,
+  teal: labelColors.chart2,
+  violet: labelColors.chart3,
+  yellow: labelColors.warning,
 } as const
 
 export type StatusVariant = keyof typeof dotColorMap
@@ -167,7 +187,10 @@ export function StatusBadge({
         'inline-flex w-fit max-w-full min-w-0 shrink items-center font-medium tracking-normal whitespace-nowrap transition-none',
         isBadge
           ? cn(
-              'rounded-full border border-border bg-muted text-foreground',
+              'rounded-full border',
+              computedVariant === 'neutral' || computedVariant === 'grey'
+                ? 'border-border bg-muted/50'
+                : 'border-[color-mix(in_oklab,currentColor_22%,var(--card))] bg-[color-mix(in_oklab,currentColor_7%,var(--card))]',
               sizeMap[size ?? 'sm']
             )
           : cn(
@@ -177,7 +200,7 @@ export function StatusBadge({
         textColorMap[computedVariant],
         pulse && 'animate-pulse',
         copyable &&
-          'cursor-copy hover:border-primary hover:bg-accent active:translate-y-px',
+          'cursor-copy hover:border-primary/55 hover:bg-muted active:translate-y-px',
         className
       )}
       onClick={handleClick}

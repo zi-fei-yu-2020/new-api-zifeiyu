@@ -25,6 +25,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { getUserQuotaDates } from '@/features/dashboard/api'
 import { useSummaryCardsConfig } from '@/features/dashboard/hooks/use-dashboard-config'
+import { CHART_VALUE_CLASSES } from '@/features/dashboard/lib/chart-colors'
 import { useStatus } from '@/hooks/use-status'
 import { getCurrencyLabel, isCurrencyDisplayEnabled } from '@/lib/currency'
 import { formatNumber, formatQuota } from '@/lib/format'
@@ -170,7 +171,7 @@ export function SummaryCards() {
         <aside className='border-border @container grid min-w-0 content-start border-t @4xl/summary:border-s @4xl/summary:border-t-0'>
           <div className='text-foreground grid min-w-0 gap-3 px-3 py-4 sm:px-4'>
             <div className='flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1'>
-              <span className='text-muted-foreground text-sm font-medium'>
+              <span className='text-sm font-medium'>
                 {t('Credit remaining')}
               </span>
               <span className='text-muted-foreground inline-flex min-w-0 items-center gap-1.5 text-xs font-medium'>
@@ -186,7 +187,10 @@ export function SummaryCards() {
             </div>
 
             <div
-              className='max-w-full text-[length:clamp(1rem,var(--balance-font-size),2.75rem)] leading-none font-semibold tracking-tight wrap-anywhere text-[color:color-mix(in_oklab,var(--primary)_70%,var(--foreground))] tabular-nums'
+              className={cn(
+                'max-w-full text-[length:clamp(1rem,var(--balance-font-size),2.75rem)] leading-none font-semibold tracking-tight wrap-anywhere tabular-nums',
+                CHART_VALUE_CLASSES['chart-3']
+              )}
               // Size against the card, not the viewport. Keep the complete value;
               // exceptionally long currency labels can wrap at the readable minimum.
               style={
@@ -199,7 +203,7 @@ export function SummaryCards() {
             </div>
 
             <div className='flex min-w-0 flex-wrap items-center justify-between gap-2'>
-              <dl className='grid min-w-0 gap-0.5 text-xs'>
+              <dl className='grid min-w-0 gap-0.5 text-sm'>
                 <dt className='text-muted-foreground flex items-center gap-1.5'>
                   {runwayDays !== null && runwayDays < 3 ? (
                     <TrendingDown
@@ -246,6 +250,7 @@ export function SummaryCards() {
               value={item.value}
               description={item.description}
               icon={item.icon}
+              tone={item.tone}
               loading={loading}
               compactMobile
             />

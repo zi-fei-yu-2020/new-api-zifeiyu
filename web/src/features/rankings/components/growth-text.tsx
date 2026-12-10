@@ -46,8 +46,8 @@ export function GrowthText(props: GrowthTextProps) {
   return (
     <span
       className={cn(
-        'font-mono tabular-nums',
-        isUp ? 'text-foreground' : 'text-muted-foreground',
+        'font-mono font-semibold tabular-nums',
+        isUp ? 'text-success-emphasis' : 'text-destructive-emphasis',
         props.className
       )}
     >

@@ -434,9 +434,9 @@ describe('account pages', () => {
 
     await user.keyboard('{Enter}')
     expect(disclosure).toHaveAttribute('aria-expanded', 'true')
-    expect(
-      within(checkin).getByRole('button', { current: 'date' })
-    ).toBeVisible()
+    const today = within(checkin).getByRole('button', { current: 'date' })
+    expect(today).toBeVisible()
+    expect(today).toHaveClass('text-primary')
     expect(within(checkin).getByText('Total check-ins')).toBeVisible()
     expect(
       within(checkin).getByRole('button', { name: 'Check in now' })

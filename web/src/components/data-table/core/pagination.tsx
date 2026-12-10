@@ -64,7 +64,7 @@ export function DataTablePagination<TData>({
   const totals = (
     <div
       aria-live='polite'
-      className='text-muted-foreground flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 text-xs'
+      className='text-muted-foreground flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 text-sm leading-normal'
     >
       {showVisibleRows && (
         <span className='whitespace-nowrap'>
@@ -106,7 +106,10 @@ export function DataTablePagination<TData>({
           >
             <ChevronLeftIcon />
           </Button>
-          <span className='tabular-nums' aria-live='polite'>
+          <span
+            className='text-foreground font-medium tabular-nums'
+            aria-live='polite'
+          >
             {formatNumber(currentPage, locale)} /{' '}
             {formatNumber(Math.max(1, totalPages), locale)}
           </span>
@@ -133,7 +136,7 @@ export function DataTablePagination<TData>({
       {totals}
       <div className='ms-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-2'>
         <div className='flex shrink-0 items-center gap-1.5 @lg/pagination:gap-2'>
-          <span className='text-muted-foreground hidden text-xs font-medium @2xl/pagination:inline'>
+          <span className='text-muted-foreground hidden text-sm leading-normal font-medium @2xl/pagination:inline'>
             {t('Rows per page')}
           </span>
           <Select
@@ -202,7 +205,7 @@ export function DataTablePagination<TData>({
                     'h-8 min-w-8 px-2 tabular-nums',
                     currentPage === pageNumber
                       ? 'font-semibold'
-                      : 'text-muted-foreground hover:text-foreground'
+                      : 'text-foreground'
                   )}
                   onClick={() => table.setPageIndex(pageNumber - 1)}
                 >

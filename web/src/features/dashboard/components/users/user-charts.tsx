@@ -29,6 +29,7 @@ import {
   TIME_RANGE_PRESETS,
 } from '@/features/dashboard/constants'
 import { useDashboardChartTheme } from '@/features/dashboard/hooks/use-dashboard-chart-theme'
+import { DASHBOARD_METRIC_TONES } from '@/features/dashboard/lib/chart-colors'
 import {
   getDefaultDays,
   saveGranularity,
@@ -53,7 +54,9 @@ interface UserChartsProps {
 export function UserCharts(props: UserChartsProps) {
   const { t } = useTranslation()
   const headingId = useId()
-  const { chartTheme, palette, themeReady } = useDashboardChartTheme()
+  const { chartTheme, palette, themeReady } = useDashboardChartTheme({
+    emphasizeAxisLabels: true,
+  })
 
   // The selection is owned by the dashboard parent so it persists across
   // sub-section switches; the rolling window is derived from the chosen range.
@@ -247,6 +250,7 @@ export function UserCharts(props: UserChartsProps) {
               metricLabel={t('Quota')}
               rows={chartData.ranking.rows}
               totalDisplay={chartData.ranking.totalDisplay}
+              metricTone={DASHBOARD_METRIC_TONES.quota}
               scrollable={chartData.ranking.rows.length > 8}
             />
           )}

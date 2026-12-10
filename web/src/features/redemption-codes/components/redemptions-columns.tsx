@@ -29,10 +29,9 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { formatQuota, formatTimestampToDate } from '@/lib/format'
-import { cn } from '@/lib/utils'
 
 import { REDEMPTION_FILTER_EXPIRED, REDEMPTION_STATUSES } from '../constants'
-import { isRedemptionExpired, isTimestampExpired } from '../lib'
+import { isRedemptionExpired } from '../lib'
 import type { Redemption } from '../types'
 import { DataTableRowActions } from './data-table-row-actions'
 
@@ -99,7 +98,6 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
               type='text'
               showDot
               copyable={false}
-              className='text-muted-foreground'
             />
           )
         }
@@ -117,7 +115,6 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
             type='text'
             showDot
             copyable={false}
-            className='text-muted-foreground'
           />
         )
       },
@@ -178,7 +175,7 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
       meta: { mobileHidden: true },
       cell: ({ row }) => {
         return (
-          <div className='text-muted-foreground font-mono text-xs tabular-nums'>
+          <div className='text-foreground font-mono text-sm wrap-anywhere whitespace-normal tabular-nums'>
             {formatTimestampToDate(row.getValue('created_time'))}
           </div>
         )
@@ -201,14 +198,8 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
             />
           )
         }
-        const isExpired = isTimestampExpired(expiredTime)
         return (
-          <div
-            className={cn(
-              'font-mono text-xs tabular-nums',
-              isExpired && 'text-destructive-emphasis'
-            )}
-          >
+          <div className='font-mono text-sm wrap-anywhere whitespace-normal tabular-nums'>
             {formatTimestampToDate(expiredTime)}
           </div>
         )

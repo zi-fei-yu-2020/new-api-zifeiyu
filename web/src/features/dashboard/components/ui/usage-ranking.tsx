@@ -27,6 +27,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import {
+  CHART_VALUE_CLASSES,
+  type ChartTone,
+} from '@/features/dashboard/lib/chart-colors'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -34,6 +38,7 @@ import { cn } from '@/lib/utils'
 export function UsageShare(props: {
   fraction: number | null
   locale?: Intl.LocalesArgument
+  color?: string
 }) {
   const fraction = props.fraction
   if (
@@ -47,8 +52,8 @@ export function UsageShare(props: {
 
   const percent = fraction * 100
   return (
-    <span className='grid min-w-0 justify-items-end gap-1 text-xs font-medium tabular-nums'>
-      <span>
+    <span className='grid min-w-0 justify-items-end gap-1 font-medium tabular-nums'>
+      <span className='wrap-anywhere whitespace-normal'>
         {percent > 0 && percent < 0.01
           ? `<${formatNumber(0.01, props.locale)}`
           : formatNumber(percent, props.locale)}
@@ -59,8 +64,8 @@ export function UsageShare(props: {
         aria-hidden='true'
       >
         <span
-          className='bg-primary block h-full rounded-full'
-          style={{ width: `${percent}%` }}
+          className='bg-muted-foreground block h-full rounded-full'
+          style={{ width: `${percent}%`, backgroundColor: props.color }}
         />
       </span>
     </span>
@@ -79,12 +84,14 @@ type UsageRankingProps = {
     color?: string
   }[]
   totalDisplay: string
+  metricTone?: ChartTone
   scrollable?: boolean
 }
 
 export function UsageRanking(props: UsageRankingProps) {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
+  const metricColor = props.metricTone && `var(--${props.metricTone})`
 
   return (
     <div
@@ -100,25 +107,25 @@ export function UsageRanking(props: UsageRankingProps) {
       <Table
         aria-label={props.label}
         withContainer={false}
-        className='table-fixed text-xs sm:text-sm'
+        className='table-fixed'
       >
         <TableHeader className={cn(props.scrollable && 'sticky top-0 z-10')}>
           <TableRow>
             <TableHead
               scope='col'
-              className='w-1/2 px-3 wrap-anywhere whitespace-normal sm:px-4'
+              className='text-foreground w-1/2 px-3 wrap-anywhere whitespace-normal sm:px-4'
             >
               {props.entityLabel}
             </TableHead>
             <TableHead
               scope='col'
-              className='text-end wrap-anywhere whitespace-normal'
+              className='text-foreground text-end wrap-anywhere whitespace-normal'
             >
               {props.metricLabel}
             </TableHead>
             <TableHead
               scope='col'
-              className='w-[23%] pe-3 text-end wrap-anywhere whitespace-normal sm:pe-4'
+              className='text-foreground w-[23%] pe-3 text-end wrap-anywhere whitespace-normal sm:pe-4'
             >
               {t('Share')}
             </TableHead>
@@ -146,7 +153,11 @@ export function UsageRanking(props: UsageRankingProps) {
                 {row.amount}
               </TableCell>
               <TableCell className='pe-3 text-end sm:pe-4'>
-                <UsageShare fraction={row.fraction} locale={locale} />
+                <UsageShare
+                  fraction={row.fraction}
+                  locale={locale}
+                  color={row.color ?? metricColor}
+                />
               </TableCell>
             </TableRow>
           ))}
@@ -163,7 +174,10 @@ export function UsageRanking(props: UsageRankingProps) {
             </th>
             <TableCell
               colSpan={2}
-              className='pe-3 text-end font-semibold wrap-anywhere whitespace-normal sm:pe-4'
+              className={cn(
+                'pe-3 text-end font-semibold wrap-anywhere whitespace-normal sm:pe-4',
+                props.metricTone && CHART_VALUE_CLASSES[props.metricTone]
+              )}
             >
               {props.totalDisplay}
             </TableCell>

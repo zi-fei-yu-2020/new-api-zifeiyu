@@ -19,7 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { useTranslation } from 'react-i18next'
 
 import { QuotaDetailsPopover } from '@/components/quota-details-popover'
-import { StatusBadge } from '@/components/status-badge'
+import { StatusBadge, textColorMap } from '@/components/status-badge'
 import { formatQuotaWithCurrency, getCurrencyDisplay } from '@/lib/currency'
 import { cn } from '@/lib/utils'
 import { useSystemConfigStore } from '@/stores/system-config-store'
@@ -60,6 +60,8 @@ export function UserQuotaCell(props: UserQuotaCellProps) {
         <span className='grid min-w-0 grid-cols-1 gap-y-1 text-sm tabular-nums'>
           <span
             className={cn(
+              'font-medium',
+              props.remaining > 0 && textColorMap.info,
               props.remaining < 0 && 'text-destructive',
               props.remaining === 0 && 'text-muted-foreground'
             )}
@@ -68,10 +70,10 @@ export function UserQuotaCell(props: UserQuotaCellProps) {
           </span>
           <span
             data-table-text='secondary'
-            className='text-muted-foreground flex items-baseline gap-1 text-xs font-normal'
+            className='text-muted-foreground flex flex-wrap items-baseline gap-x-1 text-xs font-normal'
           >
             <span>{t('Used amount')}</span>
-            <span>{formattedUsed}</span>
+            <span className='text-foreground text-sm'>{formattedUsed}</span>
           </span>
         </span>
       ) : (

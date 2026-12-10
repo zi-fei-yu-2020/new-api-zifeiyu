@@ -24,6 +24,7 @@ import { TruncatedCell } from '@/components/data-table'
 import { StatusBadge } from '@/components/status-badge'
 import dayjs from '@/lib/dayjs'
 
+import { LogUserBadge } from '../../components/log-identity'
 import type { AuditLog } from '../api'
 import { buildAuditDetails } from '../lib/audit-details'
 import { AuditLogDetailsDialog } from './audit-log-details-dialog'
@@ -39,7 +40,7 @@ export function useAuditLogColumns(
         header: t('Time'),
         size: 180,
         cell: ({ row }) => (
-          <span className='text-muted-foreground text-xs tabular-nums'>
+          <span className='text-foreground text-xs leading-normal font-medium tabular-nums'>
             {dayjs.unix(row.original.created_at).format('YYYY-MM-DD HH:mm:ss')}
           </span>
         ),
@@ -52,6 +53,10 @@ export function useAuditLogColumns(
           accessorKey: 'username',
           header: t('Username'),
           size: 100,
+          cell: ({ row }) => {
+            const username = row.original.username
+            return username ? <LogUserBadge username={username} /> : null
+          },
           meta: { label: t('Username') },
         },
         {
@@ -91,7 +96,7 @@ export function useAuditLogColumns(
                 </div>
                 {operation.description && (
                   <TruncatedCell
-                    className='text-muted-foreground'
+                    className='text-foreground leading-normal font-normal'
                     contentClassName='line-clamp-2 whitespace-normal wrap-anywhere'
                     tooltipContent={operation.description}
                   >
@@ -170,6 +175,7 @@ export function useAuditLogColumns(
           <StatusBadge
             label={row.original.success ? t('Success') : t('Failed')}
             variant={row.original.success ? 'success' : 'danger'}
+            type='text'
             copyable={false}
             showDot
           />

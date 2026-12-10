@@ -24,12 +24,11 @@ import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/components/copy-button'
 import { Dialog } from '@/components/dialog'
 import { GroupBadge } from '@/components/group-badge'
-import { StatusBadge, type StatusVariant } from '@/components/status-badge'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { StatusBadge, textColorMap } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
-import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
 import dayjs from '@/lib/dayjs'
 import { formatLogQuota, formatTimestampToDate } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 import type { UsageLog } from '../data/schema'
 import { formatModelName, logTokenName, parseLogOther } from '../lib/format'
@@ -38,6 +37,7 @@ import {
   isDisplayableLogType,
   isTimingLogType,
 } from '../lib/utils'
+import { LogChannelBadge, LogUserAvatar, LogUserBadge } from './log-identity'
 import { ModelBadge, ResponseModelDetails } from './model-badge'
 import { StreamTpsCell, TimingMetricsCell } from './timing-metrics-cell'
 import { useUsageLogsContext } from './usage-logs-provider'
@@ -72,6 +72,7 @@ export function CommonLogMobileCard<TData>(props: {
   const model = formatModelName(log)
   const config = getLogTypeConfig(log.type)
   const group = log.group || other?.group || ''
+  const groupName = group.trim()
   const groupRatio =
     other?.user_group_ratio != null && other.user_group_ratio !== -1
       ? other.user_group_ratio
@@ -177,17 +178,18 @@ export function CommonLogMobileCard<TData>(props: {
           <div className='flex min-w-0 flex-col items-start justify-between gap-1'>
             <StatusBadge
               label={t(config.label)}
-              variant={config.color as StatusVariant}
+              variant={config.color}
+              type='text'
               copyable={false}
-              showDot
-              className='h-5 px-0 text-xs'
+              showDot={config.color !== 'neutral'}
+              className='h-5'
             />
             <Button
               variant='ghost'
               aria-label={`${t('Time')}: ${fields.time.value}`}
               aria-haspopup='dialog'
               onClick={() => setSelectedField('time')}
-              className='text-muted-foreground h-auto min-h-6 px-0 py-0 text-xs font-normal whitespace-normal tabular-nums'
+              className='text-foreground h-auto min-h-6 px-0 py-0 text-sm leading-normal font-medium whitespace-normal tabular-nums'
             >
               {dayjs.unix(log.created_at).format('MM-DD HH:mm:ss')}
             </Button>
@@ -217,9 +219,8 @@ export function CommonLogMobileCard<TData>(props: {
                   completionTokens={log.completion_tokens}
                   frtMs={other?.frt}
                   isStream={log.is_stream}
-                  indicator='dot'
                   compact
-                  className='min-h-6 max-w-full min-w-0 items-center justify-end [&>div]:justify-end'
+                  className='min-h-6 max-w-full min-w-0 justify-end'
                 />
               )}
             </div>
@@ -234,17 +235,32 @@ export function CommonLogMobileCard<TData>(props: {
               fieldContent = (
                 <GroupBadge
                   group={field.value}
+                  showDot={groupName !== '' && groupName !== 'auto'}
                   type='text'
-                  className='max-w-full text-sm'
+                  className='text-foreground max-w-full text-sm'
                 />
               )
+            } else if (id === 'channel') {
+              fieldContent = (
+                <>
+                  <LogChannelBadge channelId={log.channel} copyable={false} />
+                  {log.channel_name && (
+                    <span className='min-w-0 flex-1 truncate'>
+                      {log.channel_name}
+                    </span>
+                  )}
+                </>
+              )
+            } else if (id === 'user') {
+              fieldContent = <LogUserBadge username={field.value} />
             } else if (id === 'token') {
               fieldContent = (
                 <StatusBadge
                   label={field.value}
                   copyable={false}
                   icon={KeyRound}
-                  className='border-border/60 bg-muted/30 text-foreground max-w-full rounded-md border px-1.5 py-0.5 text-sm'
+                  type='text'
+                  className='text-foreground max-w-full text-sm'
                 />
               )
             }
@@ -252,20 +268,10 @@ export function CommonLogMobileCard<TData>(props: {
               <div key={id} className='flex min-w-0 items-center gap-2'>
                 <span className='text-muted-foreground max-w-[40%] shrink-0 text-xs [overflow-wrap:anywhere]'>
                   {id === 'user' ? (
-                    <Avatar className='ring-border/60 size-6 shrink-0 ring-1'>
-                      <AvatarFallback
-                        className='text-[11px] font-semibold'
-                        style={
-                          context.sensitiveVisible
-                            ? getUserAvatarStyle(log.username)
-                            : undefined
-                        }
-                      >
-                        {context.sensitiveVisible
-                          ? getUserAvatarFallback(log.username)
-                          : '•'}
-                      </AvatarFallback>
-                    </Avatar>
+                    <LogUserAvatar
+                      username={log.username}
+                      masked={!context.sensitiveVisible}
+                    />
                   ) : (
                     field.label
                   )}
@@ -291,33 +297,47 @@ export function CommonLogMobileCard<TData>(props: {
             Number.isFinite(groupRatio) &&
             props.cells.has('token_name') && (
               <div className='text-muted-foreground col-span-2 [overflow-wrap:anywhere]'>
-                {t('Group Ratio')}: {groupRatio}×
+                {t('Group Ratio')}:{' '}
+                <span className='text-foreground tabular-nums'>
+                  {groupRatio}×
+                </span>
               </div>
             )}
         </div>
       )}
       {showTokens && (
-        <div className='border-border text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 border-t pt-2 text-xs [overflow-wrap:anywhere]'>
+        <div className='border-border text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 border-t pt-2 text-xs leading-normal [overflow-wrap:anywhere] tabular-nums'>
           <span>
             {t('Input')}{' '}
-            <span className='text-foreground tabular-nums'>
+            <span className='text-foreground text-sm leading-tight font-medium'>
               {log.prompt_tokens.toLocaleString()}
             </span>
           </span>
           <span>
             {t('Output')}{' '}
-            <span className='text-foreground tabular-nums'>
+            <span
+              className={cn(
+                'text-sm leading-tight font-medium',
+                textColorMap.purple
+              )}
+            >
               {log.completion_tokens.toLocaleString()}
             </span>
           </span>
           {cacheRead > 0 && (
             <span>
-              {t('Cache')} ↓ {cacheRead.toLocaleString()}
+              {t('Cache')} ↓{' '}
+              <span className={textColorMap.cyan}>
+                {cacheRead.toLocaleString()}
+              </span>
             </span>
           )}
           {cacheWrite > 0 && (
             <span>
-              {t('Cache')} ↑ {cacheWrite.toLocaleString()}
+              {t('Cache')} ↑{' '}
+              <span className={textColorMap.cyan}>
+                {cacheWrite.toLocaleString()}
+              </span>
             </span>
           )}
         </div>

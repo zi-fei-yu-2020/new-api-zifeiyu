@@ -29,6 +29,10 @@ import {
 } from '@/features/dashboard/constants'
 import { useDashboardChartTheme } from '@/features/dashboard/hooks/use-dashboard-chart-theme'
 import { processChartData } from '@/features/dashboard/lib'
+import {
+  CHART_VALUE_CLASSES,
+  DASHBOARD_METRIC_TONES,
+} from '@/features/dashboard/lib/chart-colors'
 import type {
   ConsumptionDistributionChartType,
   QuotaDataItem,
@@ -56,7 +60,9 @@ export function ConsumptionDistributionChart(
   props: ConsumptionDistributionChartProps
 ) {
   const { t } = useTranslation()
-  const { chartTheme, palette, themeReady } = useDashboardChartTheme()
+  const { chartTheme, palette, themeReady } = useDashboardChartTheme({
+    emphasizeAxisLabels: true,
+  })
   const { customization } = useThemeCustomization()
   const [chartType, setChartType] = useState<ConsumptionDistributionChartType>(
     props.defaultChartType ?? 'bar'
@@ -93,15 +99,20 @@ export function ConsumptionDistributionChart(
       <div className='border-border flex w-full min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-3 py-3 sm:px-5'>
         <div className='flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1'>
           <WalletCards
-            className='text-primary size-4 shrink-0'
+            className='text-muted-foreground size-4 shrink-0'
             aria-hidden='true'
           />
           <div className='text-foreground text-sm font-semibold'>
             {t('Quota Distribution')}
           </div>
-          <span className='text-muted-foreground text-xs wrap-anywhere'>
+          <span className='text-muted-foreground text-sm wrap-anywhere'>
             {t('Total:')}{' '}
-            <span className='text-foreground font-semibold tabular-nums'>
+            <span
+              className={cn(
+                'font-semibold tabular-nums',
+                CHART_VALUE_CLASSES[DASHBOARD_METRIC_TONES.quota]
+              )}
+            >
               {chartData.totalQuotaDisplay}
             </span>
           </span>
@@ -122,7 +133,7 @@ export function ConsumptionDistributionChart(
                 className={cn(
                   'h-auto min-h-8 max-w-full min-w-0 shrink-0 gap-1.5 px-2.5 py-1 text-xs leading-tight wrap-anywhere whitespace-normal focus-visible:ring-inset',
                   isActive
-                    ? 'border-primary/35 bg-accent text-accent-foreground font-semibold'
+                    ? 'border-primary/70 bg-primary/10 text-accent-foreground font-semibold hover:bg-primary/10 hover:text-accent-foreground'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 )}
               >

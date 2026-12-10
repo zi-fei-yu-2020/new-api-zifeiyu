@@ -169,8 +169,8 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
                       {label}
                     </span>
                   )}
-                  <span className='text-foreground flex min-w-0 flex-wrap items-baseline gap-x-1 text-base leading-tight font-semibold tabular-nums'>
-                    <span className='[overflow-wrap:anywhere]'>
+                  <span className='flex min-w-0 flex-wrap items-baseline gap-x-1 text-base leading-tight font-semibold tabular-nums'>
+                    <span className='text-primary wrap-anywhere'>
                       {entry.formattedRange ?? entry.formatted}
                     </span>
                     <span className='text-muted-foreground text-xs font-normal wrap-anywhere'>
@@ -236,7 +236,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
         <span className='text-muted-foreground text-xs leading-snug wrap-anywhere'>
           {price.label}
         </span>
-        <span className='text-foreground text-base leading-tight font-semibold wrap-anywhere tabular-nums'>
+        <span className='text-primary text-base leading-tight font-semibold wrap-anywhere tabular-nums'>
           {formatPrice(
             model,
             price.type,
@@ -256,7 +256,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   } else {
     priceSummary = (
       <div className='col-span-full flex min-w-0 flex-col gap-1'>
-        <span className='text-foreground text-base leading-tight font-semibold wrap-anywhere tabular-nums'>
+        <span className='text-primary text-base leading-tight font-semibold wrap-anywhere tabular-nums'>
           {formatRequestPrice(
             model,
             showRechargePrice,
@@ -311,7 +311,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
         <div
           role='group'
           aria-label={t('Pricing')}
-          className='border-border/75 flex min-w-0 flex-col gap-2 border-y py-2.5 sm:py-3'
+          className='border-border bg-muted/60 flex min-w-0 flex-col gap-2 rounded-lg border p-2.5 sm:p-3'
         >
           <ModelBillingModeBadge model={props.model} appearance='caption' />
           {dynamicSummary?.providerCount && (

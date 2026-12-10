@@ -204,11 +204,13 @@ export function getModelChannelState(model: Model) {
     if (model.name_rule !== 0) {
       return {
         label: 'No matching channels',
+        variant: 'neutral' as const,
         description: 'No configured channel models match this metadata rule.',
       }
     }
     return {
       label: 'Metadata only',
+      variant: 'neutral' as const,
       description:
         'No channel is configured. This model will not appear in the model square.',
     }
@@ -216,12 +218,14 @@ export function getModelChannelState(model: Model) {
   if (available === 0) {
     return {
       label: 'No available channels',
+      variant: 'warning' as const,
       description:
         'No channel is currently available. This model will not appear in the model square.',
     }
   }
   return {
     label: 'Available channels: {{count}}',
+    variant: 'info' as const,
     description:
       'Listing also depends on metadata visibility and the user’s group access.',
   }

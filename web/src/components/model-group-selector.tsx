@@ -587,6 +587,7 @@ export const ModelGroupSelector: React.FC<ModelGroupSelectorProps> = ({
     () => groups.find((group) => group.value === selectedGroup),
     [groups, selectedGroup]
   )
+  const currentModelLabel = currentModel?.label || t('Model')
   const filteredModels = useMemo(() => {
     const query = searchQuery.trim().toLowerCase()
     if (!query) {
@@ -645,25 +646,30 @@ export const ModelGroupSelector: React.FC<ModelGroupSelectorProps> = ({
     }
   }, [open, selectedGroup, selectedModel])
 
+  // The native title supplies a fallback name when no label is associated.
   const renderTrigger = () => (
     <Button
       aria-expanded={open}
       className={cn(
         'h-8 max-w-[15rem] justify-start gap-2 border px-2.5 font-medium shadow-none',
-        'bg-background/80 hover:bg-accent/70 text-foreground',
-        'focus:!ring-0 focus:!outline-none',
         className
       )}
       disabled={disabled}
       role='combobox'
       size='sm'
+      title={currentModelLabel}
       variant='outline'
     >
       <CpuIcon className='text-muted-foreground size-4 shrink-0' />
-      <span className='min-w-0 truncate text-xs'>
-        {currentModel?.label || t('Model')}
-      </span>
-      <span className='bg-muted text-muted-foreground hidden max-w-20 shrink-0 rounded px-1.5 py-0.5 text-[10px] sm:inline-flex'>
+      <span className='min-w-0 truncate text-xs'>{currentModelLabel}</span>
+      <span
+        className={cn(
+          'hidden max-w-20 shrink-0 rounded px-1.5 py-0.5 text-[10px] sm:inline-flex',
+          currentGroup && !disabled
+            ? 'bg-primary/10 text-primary'
+            : 'bg-muted text-muted-foreground'
+        )}
+      >
         {currentGroup?.label || t('Group')}
       </span>
       <ChevronsUpDown className='text-muted-foreground ml-auto size-3.5 shrink-0 opacity-60' />
@@ -691,29 +697,25 @@ export const ModelGroupSelector: React.FC<ModelGroupSelectorProps> = ({
           const isSelected = selectedGroup === group.value
 
           return (
-            <button
-              className={cn(
-                'flex min-w-0 items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-[12px] leading-4 transition-colors',
-                isSelected
-                  ? 'bg-primary/10 text-foreground'
-                  : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-              )}
+            <Button
+              aria-pressed={isSelected}
+              className='text-muted-foreground focus-visible:ring-ring aria-pressed:bg-primary/15 aria-pressed:text-primary aria-pressed:hover:bg-primary/20 aria-pressed:hover:text-primary flex h-auto min-w-0 justify-between gap-2 border-0 px-2.5 py-2 text-left text-[12px] leading-4 transition-colors focus-visible:ring-inset'
               disabled={disabled}
               key={group.value}
               onClick={() => handleGroupChange(group.value)}
               ref={isSelected ? selectedGroupOptionRef : undefined}
+              size='sm'
               type='button'
+              variant='ghost'
             >
               <span className='min-w-0 truncate font-medium'>
                 {group.label}
               </span>
               <Check
-                className={cn(
-                  'size-3.5 shrink-0',
-                  isSelected ? 'opacity-100' : 'opacity-0'
-                )}
+                aria-hidden='true'
+                className='text-primary size-3.5 shrink-0 opacity-0 group-aria-pressed/button:opacity-100'
               />
-            </button>
+            </Button>
           )
         })}
       </div>
@@ -746,41 +748,23 @@ export const ModelGroupSelector: React.FC<ModelGroupSelectorProps> = ({
           </div>
         ) : (
           <CommandGroup className='p-1'>
-            {filteredModels.map((model) => (
-              <CommandItem
-                className={cn(
-                  modelGroupSelectorLayoutClasses.modelItem,
-                  selectedModel === model.value
-                    ? modelGroupSelectorLayoutClasses.selectedModelItem
-                    : modelGroupSelectorLayoutClasses.unselectedModelItem
-                )}
-                key={model.value}
-                onSelect={handleModelChange}
-                ref={
-                  selectedModel === model.value
-                    ? selectedModelOptionRef
-                    : undefined
-                }
-                value={model.value}
-              >
-                <span
-                  className={cn(
-                    'min-w-0 truncate',
-                    selectedModel === model.value
-                      ? modelGroupSelectorLayoutClasses.selectedModelText
-                      : modelGroupSelectorLayoutClasses.unselectedModelText
-                  )}
+            {filteredModels.map((model) => {
+              const isCurrent = selectedModel === model.value
+
+              return (
+                <CommandItem
+                  aria-current={isCurrent || undefined}
+                  className={modelGroupSelectorLayoutClasses.modelItem}
+                  data-checked={isCurrent}
+                  key={model.value}
+                  onSelect={handleModelChange}
+                  ref={isCurrent ? selectedModelOptionRef : undefined}
+                  value={model.value}
                 >
-                  {model.label}
-                </span>
-                <Check
-                  className={cn(
-                    'size-3.5 shrink-0',
-                    selectedModel === model.value ? 'opacity-100' : 'opacity-0'
-                  )}
-                />
-              </CommandItem>
-            ))}
+                  <span className='min-w-0 truncate'>{model.label}</span>
+                </CommandItem>
+              )
+            })}
           </CommandGroup>
         )}
       </CommandList>

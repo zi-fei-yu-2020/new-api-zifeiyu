@@ -177,7 +177,7 @@ export function ModelPricingPanel(props: {
             >
               <header className='bg-muted/40 flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b px-3 py-2.5 sm:px-4'>
                 <div className='min-w-0 flex-1 basis-44'>
-                  <h3 className='text-foreground text-base font-semibold tracking-tight wrap-anywhere'>
+                  <h3 className='text-info text-base font-semibold tracking-tight wrap-anywhere'>
                     {!effectivePricing.billing_usage_schema &&
                     entry.plugin_variants?.length ? (
                       <>{t('Default price')} · </>

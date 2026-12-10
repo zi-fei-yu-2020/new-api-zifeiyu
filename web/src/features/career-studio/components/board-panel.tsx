@@ -26,6 +26,7 @@ import * as z from 'zod'
 
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState } from '@/components/empty-state'
+import { StatusBadge, type StatusVariant } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -54,6 +55,16 @@ import {
   type CareerApplication,
 } from '../types'
 import { ConversionTable, Insights, StatTiles } from './stats-view'
+
+const applicationStatusTones: Record<ApplicationStatus, StatusVariant> = {
+  wishlist: 'neutral',
+  applied: 'info',
+  test: 'info',
+  interview: 'info',
+  offer: 'success',
+  rejected: 'danger',
+  ghosted: 'warning',
+}
 
 const statusValues = APPLICATION_STATUSES.map((item) => item.value) as [
   ApplicationStatus,
@@ -273,7 +284,17 @@ export function BoardPanel(props: BoardPanelProps) {
                     company: application.company,
                   })}
                 >
-                  <SelectValue />
+                  <SelectValue>
+                    <StatusBadge
+                      variant={applicationStatusTones[application.status]}
+                      label={
+                        statusItems[application.status] ?? application.status
+                      }
+                      type='text'
+                      showDot
+                      copyable={false}
+                    />
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {APPLICATION_STATUSES.map((item) => (

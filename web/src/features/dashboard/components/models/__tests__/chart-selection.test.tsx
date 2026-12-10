@@ -36,7 +36,12 @@ vi.mock('@visactor/react-vchart', () => ({
         | string
         | {
             colorScheme: {
-              default: { palette: { axisLabelFontColor: string } }
+              default: {
+                palette: {
+                  axisLabelFontColor: string
+                  disableFontColor?: string
+                }
+              }
             }
           }
     }
@@ -47,6 +52,11 @@ vi.mock('@visactor/react-vchart', () => ({
       data-axis-color={
         typeof spec.theme === 'object'
           ? spec.theme.colorScheme.default.palette.axisLabelFontColor
+          : undefined
+      }
+      data-unselected-legend-color={
+        typeof spec.theme === 'object'
+          ? spec.theme.colorScheme.default.palette.disableFontColor
           : undefined
       }
       data-series-color={spec.color?.range?.[0]}
@@ -100,6 +110,7 @@ test.each([
     expect(targetButton).toHaveFocus()
     await user.keyboard('{Enter}')
 
+    expect(targetButton).toHaveFocus()
     expect(targetButton).toHaveAttribute('aria-pressed', 'true')
     expect(initialButton).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByTestId('dashboard-chart')).toHaveAttribute(
@@ -109,11 +120,13 @@ test.each([
   }
 )
 
-test('keeps the selected model chart while its canvas colors follow the preset and surface', async () => {
+test('keeps the selected model chart while its canvas colors follow the preset and recover missing tokens', async () => {
   const getComputedStyle = window.getComputedStyle.bind(window)
   const root = document.documentElement
+  const bodyStyle = document.body.style
   const originalClass = root.className
   const originalPreset = document.body.getAttribute('data-theme-preset')
+  const originalSwatch = bodyStyle.getPropertyValue('--chart-1')
   vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
     if (
       !(element instanceof HTMLElement) ||
@@ -130,38 +143,52 @@ test('keeps the selected model chart while its canvas colors follow the preset a
         : 'rgb(77, 96, 118)',
       'var(--card)': dark ? 'rgb(29, 34, 47)' : 'rgb(255, 255, 255)',
       'var(--border)': dark ? 'rgb(64, 71, 87)' : 'rgb(216, 227, 240)',
-      'var(--chart-1)':
-        document.body.dataset.themePreset === 'preset-test'
-          ? 'rgb(20, 124, 136)'
-          : 'rgb(41, 104, 184)',
+      'var(--chart-1)': bodyStyle.getPropertyValue('--chart-1'),
     }
-    return { color: colors[element.style.color] } as CSSStyleDeclaration
+    return {
+      color: colors[element.style.color] || colors['var(--foreground)'],
+    } as CSSStyleDeclaration
   })
   root.classList.remove('dark')
   document.body.removeAttribute('data-theme-preset')
+  bodyStyle.setProperty('--chart-1', 'rgb(41, 104, 184)')
   const view = render(
     <ModelCharts
       data={[{ created_at: 1, model_name: 'chat', count: 3 }]}
-      defaultChartTab='proportion'
+      defaultChartTab='top'
     />
   )
   try {
     const chart = await screen.findByTestId('dashboard-chart')
     expect(chart).toHaveAttribute('data-series-color', '#2968b8')
-    expect(chart).toHaveAttribute('data-axis-color', 'rgb(77, 96, 118)')
+    expect(chart).toHaveAttribute('data-axis-color', 'rgb(25, 45, 71)')
+    expect(chart).toHaveAttribute(
+      'data-unselected-legend-color',
+      'rgb(77, 96, 118)'
+    )
     await act(async () => {
+      bodyStyle.setProperty('--chart-1', 'rgb(20, 124, 136)')
       document.body.dataset.themePreset = 'preset-test'
     })
-    expect(chart).toHaveAttribute('data-chart-type', 'pie')
+    expect(chart).toHaveAttribute('data-chart-type', 'bar')
     expect(chart).toHaveAttribute('data-series-color', '#147c88')
-    await act(async () => document.body.removeAttribute('data-theme-preset'))
+    await act(async () => {
+      bodyStyle.removeProperty('--chart-1')
+      document.body.removeAttribute('data-theme-preset')
+    })
+    expect(chart).toHaveAttribute('data-series-color', '#255bd0')
     await act(async () => root.classList.add('dark'))
-    expect(chart).toHaveAttribute('data-chart-type', 'pie')
-    expect(chart).toHaveAttribute('data-axis-color', 'rgb(181, 190, 207)')
+    expect(chart).toHaveAttribute('data-chart-type', 'bar')
+    expect(chart).toHaveAttribute('data-axis-color', 'rgb(237, 240, 249)')
+    expect(chart).toHaveAttribute(
+      'data-unselected-legend-color',
+      'rgb(181, 190, 207)'
+    )
     expect(chart).not.toHaveAttribute('data-series-color', '#2968b8')
   } finally {
     view.unmount()
     root.className = originalClass
+    bodyStyle.setProperty('--chart-1', originalSwatch)
     if (originalPreset === null) {
       document.body.removeAttribute('data-theme-preset')
     } else {
@@ -187,6 +214,12 @@ test('changes the table order and share denominator when comparing tokens with t
     within(leadingRow()).getByRole('rowheader', { name: 'chat' })
   ).toBeVisible()
   expect(within(leadingRow()).getByText('75%')).toBeVisible()
+  expect(
+    within(leadingRow())
+      .getByRole('cell', { name: '75%' })
+      .querySelector<HTMLElement>('[style*="background-color"]')?.style
+      .backgroundColor
+  ).toBe('var(--chart-1)')
 
   const tokens = screen.getByRole('button', { name: 'By tokens' })
   tokens.focus()
@@ -201,5 +234,11 @@ test('changes the table order and share denominator when comparing tokens with t
     within(leadingRow()).getByRole('rowheader', { name: 'vision' })
   ).toBeVisible()
   expect(within(leadingRow()).getByText('80%')).toBeVisible()
+  expect(
+    within(leadingRow())
+      .getByRole('cell', { name: '80%' })
+      .querySelector<HTMLElement>('[style*="background-color"]')?.style
+      .backgroundColor
+  ).toBe('var(--chart-3)')
   expect(within(table).getByText('10,000')).toBeVisible()
 })

@@ -84,7 +84,7 @@ export function CareerModelField(props: ModelFieldProps) {
       />
       <p
         id='career-model-help'
-        className='text-muted-foreground text-[0.8125rem] leading-relaxed'
+        className='text-card-foreground text-sm/relaxed'
       >
         {help}
       </p>

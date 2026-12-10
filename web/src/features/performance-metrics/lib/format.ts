@@ -60,33 +60,31 @@ export function getSuccessRateLevel(rate: number): SuccessRateLevel {
   return 'critical'
 }
 
-// Presets can supply very light success and warning colors. Blend toward the
-// foreground so small KPI values remain readable on the theme surfaces.
+// Keep perfect success distinct from good while sharing the theme's status hues.
 const SUCCESS_RATE_TEXT_CLASS: Record<SuccessRateLevel, string> = {
-  excellent:
-    'text-[color:color-mix(in_oklab,var(--success)_32%,var(--foreground))]',
-  good: 'text-[color:color-mix(in_oklab,var(--success)_42%,var(--foreground))]',
-  warning:
-    'text-[color:color-mix(in_oklab,var(--warning)_42%,var(--foreground))]',
+  excellent: 'text-success-emphasis',
+  good: 'text-[color:color-mix(in_oklab,var(--success)_85%,var(--foreground))]',
+  warning: 'text-warning-emphasis',
   critical: 'text-destructive-emphasis',
   unknown: 'text-muted-foreground',
 }
 
 const SUCCESS_RATE_DOT_CLASS: Record<SuccessRateLevel, string> = {
-  excellent: 'bg-emerald-500',
-  good: 'bg-emerald-400',
-  warning: 'bg-amber-500',
-  critical: 'bg-red-500',
+  excellent:
+    'bg-[color:color-mix(in_oklab,var(--success)_75%,var(--foreground))]',
+  good: 'bg-success',
+  warning: 'bg-warning',
+  critical: 'bg-destructive',
   unknown: 'bg-muted-foreground',
 }
 
-// Hex colors for non-CSS contexts (e.g. chart libraries that need raw values).
+// Standalone chart marks use the default status colors outside the CSS cascade.
 const SUCCESS_RATE_HEX_COLOR: Record<SuccessRateLevel, string> = {
-  excellent: '#10b981', // emerald-500 (full green)
-  good: '#34d399', // emerald-400 (slightly lighter green)
-  warning: '#f59e0b', // amber-500
-  critical: '#ef4444', // red-500
-  unknown: '#9ca3af', // gray-400
+  excellent: '#0a6143',
+  good: '#007347',
+  warning: '#935400',
+  critical: '#bb2943',
+  unknown: '#465362',
 }
 
 export function getSuccessRateTextClass(rate: number): string {

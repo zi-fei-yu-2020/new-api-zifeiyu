@@ -55,7 +55,14 @@ describe('channel health layout', () => {
     const options = within(checks).getByRole('group', {
       name: 'Scheduled test options',
     })
-    expect(within(options).getByRole('combobox')).toBeVisible()
+    const mode = within(options).getByRole('combobox')
+    expect(mode).toBeVisible()
+    expect(mode).toHaveAccessibleDescription(
+      'Periodically checks all channels except manually disabled ones to detect failures and recover channels automatically.'
+    )
+    expect(
+      within(options).getByText(/Periodically checks all channels/)
+    ).toHaveClass('text-secondary-foreground')
     expect(
       within(options).getByRole('spinbutton', {
         name: 'Test interval (minutes)',

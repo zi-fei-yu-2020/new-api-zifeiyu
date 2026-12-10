@@ -48,7 +48,7 @@ export function useSubscriptionsColumns(): ColumnDef<PlanRecord>[] {
                 {plan.title}
               </div>
               {plan.subtitle && (
-                <div className='text-muted-foreground mt-0.5 text-xs wrap-anywhere'>
+                <div className='text-foreground mt-0.5 text-sm leading-relaxed wrap-anywhere'>
                   {plan.subtitle}
                 </div>
               )}
@@ -78,9 +78,11 @@ export function useSubscriptionsColumns(): ColumnDef<PlanRecord>[] {
             <span className='font-medium'>
               {formatDuration(row.original.plan, t)}
             </span>
-            <dl className='text-muted-foreground flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-xs'>
-              <dt>{t('Quota Reset')}</dt>
-              <dd>{formatResetPeriod(row.original.plan, t)}</dd>
+            <dl className='flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-sm leading-normal'>
+              <dt className='text-muted-foreground'>{t('Quota Reset')}</dt>
+              <dd className='text-foreground'>
+                {formatResetPeriod(row.original.plan, t)}
+              </dd>
             </dl>
           </div>
         ),

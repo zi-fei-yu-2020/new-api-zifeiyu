@@ -106,17 +106,17 @@ function RedemptionBatchTotal(props: {
 
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   return (
-    <div className='border-primary/25 bg-primary/5 grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-end gap-x-4 rounded-lg border border-dashed px-4 py-3'>
+    <div className='border-border bg-muted/60 grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-end gap-x-4 rounded-lg border border-dashed px-4 py-3'>
       <div className='min-w-0'>
         <p className='text-sm font-medium'>{t('Total Quota')}</p>
-        <p className='text-muted-foreground text-xs wrap-anywhere tabular-nums'>
+        <p className='text-foreground text-sm leading-normal wrap-anywhere tabular-nums'>
           {formatNumber(count, locale)} ×{' '}
           {formatQuotaWithCurrency(unitQuota, { abbreviate: false })}
         </p>
       </div>
       <output
         aria-label={t('Total Quota')}
-        className='text-primary max-w-full text-end text-lg font-semibold tracking-tight wrap-anywhere tabular-nums'
+        className='text-info max-w-full text-end text-lg font-semibold tracking-tight wrap-anywhere tabular-nums'
       >
         {formatQuotaWithCurrency(total, { abbreviate: false })}
       </output>

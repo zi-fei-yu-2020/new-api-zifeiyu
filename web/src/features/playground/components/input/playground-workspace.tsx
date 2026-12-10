@@ -29,6 +29,7 @@ import {
 import { ModelGroupSelector } from '@/components/model-group-selector'
 import { IconBadge } from '@/components/ui/icon-badge'
 import { Label } from '@/components/ui/label'
+import { cn } from '@/lib/utils'
 
 import { getInputControlState, getSubmittableInputText } from '../../lib'
 import type {
@@ -119,7 +120,7 @@ export function PlaygroundWorkspace({
       >
         <header className='border-border flex shrink-0 flex-col gap-1.5 border-b px-3 py-2 @xl/playground:flex-row @xl/playground:items-center @xl/playground:justify-between @xl/playground:gap-4 @xl/playground:px-6 @xl/playground:py-3'>
           <div className='flex min-w-0 items-center gap-2.5'>
-            <IconBadge className='bg-secondary text-primary'>
+            <IconBadge>
               <FlaskConical />
             </IconBadge>
             <h1
@@ -133,7 +134,11 @@ export function PlaygroundWorkspace({
             <Label className='has-[:focus-visible]:ring-ring/55 block min-w-0 rounded-lg has-[:focus-visible]:ring-2'>
               <span className='sr-only'>{t('Model')}</span>
               <ModelGroupSelector
-                className='bg-card focus-visible:border-ring min-h-10 w-full max-w-full rounded-lg @xl/playground:max-w-64'
+                className={cn(
+                  'bg-card focus-visible:border-ring min-h-10 w-full max-w-full rounded-lg @xl/playground:max-w-64',
+                  models.some((model) => model.value === modelValue) &&
+                    'enabled:border-primary/40 enabled:bg-primary/6 enabled:text-primary enabled:hover:bg-primary/10 enabled:hover:text-primary'
+                )}
                 selectedModel={modelValue}
                 models={models}
                 onModelChange={onModelChange}

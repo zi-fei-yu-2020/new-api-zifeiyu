@@ -98,6 +98,7 @@ export function usePricingColumns(
           model={row.original}
           options={options}
           layout='stacked'
+          valueClassName='text-primary'
         />
       ),
       size: 248,

@@ -175,6 +175,9 @@ describe('administrator update entry', () => {
     buttons[0].focus()
     await user.keyboard('{Enter}')
     const dialog = await screen.findByRole('dialog', { name: 'System updates' })
+    expect(
+      within(dialog).getByText('Latest version').parentElement
+    ).toHaveClass('bg-info/10')
     const releaseNotes = await within(dialog).findByText(release.body)
     const checkAgain = within(dialog).getByRole('button', {
       name: 'Check again',
@@ -298,6 +301,9 @@ describe('administrator update entry', () => {
     const triggers = await screen.findAllByRole('button', {
       name: /New version available: v1\.0\.0-rc\.36/,
     })
+    expect(within(triggers[0]).getByText('Update available')).toHaveClass(
+      'bg-info/10'
+    )
     await user.click(triggers[0])
     const dialog = screen.getByRole('dialog')
     within(dialog).getByRole('button', { name: 'Ignore this version' }).focus()
@@ -306,6 +312,9 @@ describe('administrator update entry', () => {
     expect(
       within(dialog).getByText('This version is ignored')
     ).toBeInTheDocument()
+    expect(
+      within(dialog).getByText('Latest version').parentElement
+    ).not.toHaveClass('bg-info/10')
     for (const trigger of triggers) {
       expect(
         within(trigger).queryByText('Update available')
@@ -333,6 +342,9 @@ describe('administrator update entry', () => {
     expect(
       screen.queryByText('This version is ignored')
     ).not.toBeInTheDocument()
+    expect(screen.getByText('Latest version').parentElement).toHaveClass(
+      'bg-info/10'
+    )
     for (const trigger of triggers) {
       expect(within(trigger).getByText('Update available')).toBeInTheDocument()
       expect(

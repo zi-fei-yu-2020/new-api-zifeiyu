@@ -119,6 +119,10 @@ test('the page shows the log modules in order, each with its own controls', asyn
   expect(
     await within(server).findByRole('button', { name: 'Clean Up Log Files' })
   ).toBeVisible()
+  expect(within(server).getByText('/var/log/new-api')).toHaveClass(
+    'text-sm',
+    'wrap-anywhere'
+  )
   const outline = screen.getByRole('navigation', { name: 'Log Maintenance' })
   await userEvent.click(
     within(outline).getByRole('button', { name: 'Server Log Management' })

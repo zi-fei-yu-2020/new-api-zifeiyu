@@ -20,6 +20,7 @@ import { Check, RefreshCw } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
@@ -108,7 +109,7 @@ export function TodayPanel(props: TodayPanelProps) {
             <div className='grid w-full max-w-24 shrink-0 gap-1.5 sm:max-w-28'>
               {total > 0 && (
                 <Progress
-                  className='career-plan-progress'
+                  className='career-plan-progress group/plan'
                   aria-labelledby='career-today-title'
                   value={done}
                   max={total}
@@ -116,7 +117,7 @@ export function TodayPanel(props: TodayPanelProps) {
                 >
                   <span
                     aria-hidden='true'
-                    className='text-foreground text-lg leading-none font-semibold tabular-nums'
+                    className='text-info group-data-complete/plan:text-success-emphasis text-lg leading-none font-semibold tabular-nums'
                   >
                     <bdi>{progressText}</bdi>
                   </span>
@@ -143,7 +144,7 @@ export function TodayPanel(props: TodayPanelProps) {
                 >
                   <span
                     aria-hidden='true'
-                    className='border-input bg-card group-aria-pressed/button:bg-success/10 group-aria-pressed/button:text-success flex size-5 shrink-0 items-center justify-center rounded-sm border'
+                    className='border-input bg-card group-aria-pressed/button:border-success group-aria-pressed/button:bg-success/15 group-aria-pressed/button:text-success-emphasis flex size-5 shrink-0 items-center justify-center rounded-sm border'
                   >
                     {task.done && <Check className='size-3.5' />}
                   </span>
@@ -155,9 +156,16 @@ export function TodayPanel(props: TodayPanelProps) {
             ))}
           </ul>
           {daily && done === total && (
-            <p role='status' className='text-success text-sm font-medium'>
+            <StatusBadge
+              role='status'
+              variant='success'
+              showDot
+              copyable={false}
+              size='lg'
+              className='h-auto py-1 leading-normal whitespace-normal'
+            >
               {t('All three done. Well played today.')}
-            </p>
+            </StatusBadge>
           )}
           <CoachRun
             action={action}

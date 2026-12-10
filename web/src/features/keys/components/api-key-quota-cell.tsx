@@ -139,10 +139,10 @@ export function ApiKeyQuotaCell(props: ApiKeyQuotaCellProps) {
         )}
         <span
           className={cn(
-            'min-w-0 truncate',
+            'min-w-0 truncate font-medium',
             props.variant === 'card'
-              ? 'text-right text-sm leading-5 font-normal'
-              : 'text-left font-medium',
+              ? 'text-right text-sm leading-normal'
+              : 'text-left',
             !props.apiKey.unlimited_quota && 'font-mono tabular-nums',
             !props.apiKey.unlimited_quota &&
               remaining < 0 &&
@@ -159,8 +159,8 @@ export function ApiKeyQuotaCell(props: ApiKeyQuotaCellProps) {
         )}
         <span
           className={cn(
-            'text-muted-foreground min-w-0 truncate text-right font-mono tabular-nums',
-            props.variant === 'card' && 'text-sm leading-5 font-normal'
+            'text-foreground min-w-0 truncate text-right font-mono tabular-nums',
+            props.variant === 'card' && 'text-sm leading-normal font-normal'
           )}
         >
           {formattedUsed}

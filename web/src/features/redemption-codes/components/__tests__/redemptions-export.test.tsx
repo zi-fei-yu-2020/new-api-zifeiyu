@@ -213,9 +213,11 @@ test('successful batch creation opens export with returned codes and the configu
   const exportDialog = await screen.findByRole('dialog', {
     name: 'Redemption codes created',
   })
-  expect(exportDialog).toHaveTextContent(
+  const creationResult = within(exportDialog).getByText(
     'Successfully created 2 redemption codes'
   )
+  expect(creationResult).toBeVisible()
+  expect(creationResult).toHaveClass('text-success-emphasis')
   await waitFor(() =>
     expect(
       screen.queryByRole('dialog', { name: 'Create Redemption Code' })

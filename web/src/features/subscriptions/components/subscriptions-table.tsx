@@ -64,11 +64,11 @@ export function SubscriptionsTable() {
       )}
       skeletonKeyPrefix='subscriptions-skeleton'
       applyHeaderSize
+      tableHeaderClassName='[&_th]:text-foreground'
       pinnedColumns={[
         { columnId: 'title', side: 'left' },
         { columnId: 'actions', side: 'right' },
       ]}
-      tableHeaderClassName='bg-primary/7'
       getColumnClassName={(columnId) =>
         columnId === 'price' ||
         columnId === 'total_amount' ||

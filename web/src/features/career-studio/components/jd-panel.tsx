@@ -89,7 +89,7 @@ export function JdPanel(props: JdPanelProps) {
           className='border-border bg-card space-y-4 rounded-xl border p-4'
           aria-label={t('Match result')}
         >
-          <p className='text-4xl font-semibold tabular-nums'>
+          <p className='text-primary text-4xl font-semibold tabular-nums'>
             {result.score}
             <span className='text-muted-foreground text-sm'> / 100</span>
           </p>

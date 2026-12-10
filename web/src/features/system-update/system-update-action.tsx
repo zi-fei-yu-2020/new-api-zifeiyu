@@ -100,7 +100,7 @@ function AdminSystemUpdateAction(props: SystemUpdateActionProps) {
           icon={update.shouldNotify ? ArrowUp01Icon : InformationCircleIcon}
           className={cn(
             '@min-[22rem]/system-brand:hidden',
-            update.shouldNotify && 'text-primary'
+            update.shouldNotify && 'text-foreground'
           )}
           aria-hidden='true'
         />
@@ -110,7 +110,7 @@ function AdminSystemUpdateAction(props: SystemUpdateActionProps) {
         {update.shouldNotify && (
           <Badge
             variant='secondary'
-            className='bg-primary/10 text-primary hidden h-5 px-1.5 text-[10px] @min-[22rem]/system-brand:inline-flex'
+            className='bg-info/10 text-foreground hidden h-5 px-1.5 text-[10px] @min-[22rem]/system-brand:inline-flex'
           >
             {t('Update available')}
           </Badge>
@@ -142,15 +142,16 @@ function AdminSystemUpdateAction(props: SystemUpdateActionProps) {
               'size-8 px-0 lg:w-auto lg:gap-1.5 lg:px-2.5',
             !versionPresentation &&
               update.shouldNotify &&
-              'border-primary/40 bg-primary/10 text-primary'
+              'border-info/30 bg-info/10'
           )}
         >
           {triggerContent}
           {update.shouldNotify && (versionPresentation || compact) && (
             <Badge
               aria-hidden='true'
+              variant='secondary'
               className={cn(
-                'absolute -end-0.5 -top-0.5 size-1.5 min-w-0 p-0',
+                'bg-info absolute -end-0.5 -top-0.5 size-1.5 min-w-0 p-0',
                 versionPresentation
                   ? '@min-[22rem]/system-brand:hidden'
                   : 'lg:hidden'

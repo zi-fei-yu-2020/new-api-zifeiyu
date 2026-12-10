@@ -23,7 +23,6 @@ import {
   CodeBlock,
   CodeBlockCopyButton,
 } from '@/components/ai-elements/code-block'
-import { Loader } from '@/components/ai-elements/loader'
 import { MessageContent } from '@/components/ai-elements/message'
 import {
   Reasoning,
@@ -31,13 +30,14 @@ import {
   ReasoningTrigger,
 } from '@/components/ai-elements/reasoning'
 import { Response } from '@/components/ai-elements/response'
-import { Shimmer } from '@/components/ai-elements/shimmer'
 import {
   Source,
   Sources,
   SourcesContent,
   SourcesTrigger,
 } from '@/components/ai-elements/sources'
+import { StatusBadge } from '@/components/status-badge'
+import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
 
 import { MESSAGE_STATUS } from '../../constants'
@@ -114,7 +114,13 @@ export function PlaygroundMessageContent({
           duration={message.reasoning?.duration}
           isStreaming={message.isReasoningStreaming}
         >
-          <ReasoningTrigger />
+          <ReasoningTrigger
+            className={
+              message.isReasoningStreaming
+                ? 'text-info hover:text-info'
+                : undefined
+            }
+          />
           <ReasoningContent className='wrap-anywhere'>
             {reasoningContent}
           </ReasoningContent>
@@ -122,12 +128,19 @@ export function PlaygroundMessageContent({
       )}
 
       {showLoader && (
-        <div className='flex items-center gap-2 py-2'>
-          <Loader />
-          <Shimmer className='text-sm' duration={1}>
-            {t('Responding...')}
-          </Shimmer>
-        </div>
+        <StatusBadge
+          role='status'
+          variant='info'
+          size='lg'
+          copyable={false}
+          className='my-2 h-auto gap-2 py-1 leading-normal whitespace-normal'
+        >
+          <Spinner
+            aria-hidden='true'
+            className='text-info shrink-0 motion-reduce:animate-none'
+          />
+          {t('Responding...')}
+        </StatusBadge>
       )}
 
       {isError && (

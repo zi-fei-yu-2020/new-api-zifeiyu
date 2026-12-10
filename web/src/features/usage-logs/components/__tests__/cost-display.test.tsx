@@ -129,7 +129,7 @@ describe('log cost display', () => {
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
   })
 
-  test('keeps a large amount unabridged in a single-line cost bubble', () => {
+  test('keeps a large amount unabridged and on one line beside its source', () => {
     const rendered = renderCost({
       quota: 2147483647,
       other: { billing_source: 'subscription' },
@@ -140,8 +140,6 @@ describe('log cost display', () => {
     expect(amount).toBeVisible()
     expect(amount).toHaveClass('whitespace-nowrap')
     expect(amount.closest('[data-slot="status-badge"]')).toHaveClass(
-      'border',
-      'rounded-md',
       'tabular-nums'
     )
     expect(rendered.container.firstElementChild).toHaveClass('inline-flex')
@@ -198,7 +196,8 @@ describe('log cost display', () => {
     }
   )
 
-  test('keeps the regular cost visible and adds an accessible surcharge marker', () => {
+  test('keeps the regular cost visible when the surcharge tooltip opens from the keyboard', async () => {
+    const user = userEvent.setup()
     renderCost({
       quota: 12500,
       other: {
@@ -211,7 +210,12 @@ describe('log cost display', () => {
       name: 'Includes tool-call surcharge',
     })
     expect(marker).toHaveAttribute('data-tool-surcharge-indicator', 'true')
-    expect(marker).toHaveAttribute('tabindex', '0')
+    await user.tab()
+    expect(marker).toHaveFocus()
+    expect(
+      await screen.findByText('Includes tool-call surcharge')
+    ).toBeVisible()
+    expect(screen.getByText('$0.025')).toBeVisible()
   })
 
   test('shows subscription cost and source alongside the legacy surcharge marker', () => {

@@ -114,7 +114,14 @@ describe('Translation Studio', () => {
   it('keeps the source and translated text through keyboard changes to the reading view', async () => {
     renderStudio()
     const actor = userEvent.setup()
-    await actor.click(screen.getByRole('button', { name: 'Text' }))
+    const inputType = screen.getByRole('group', {
+      name: 'Translation input type',
+    })
+    const textMode = within(inputType).getByRole('button', { name: 'Text' })
+    textMode.focus()
+    await actor.keyboard(' ')
+    expect(textMode).toHaveAttribute('aria-pressed', 'true')
+    expect(textMode).toHaveFocus()
     const reader = screen.getByRole('group', { name: 'View mode' })
     const sourceView = within(reader).getByRole('button', {
       name: 'Source content',
@@ -142,11 +149,18 @@ describe('Translation Studio', () => {
     resultView.focus()
     await actor.keyboard('{Home} ')
     expect(
-      within(reader).getByRole('button', { name: 'Compare' })
-    ).toHaveAttribute('aria-pressed', 'true')
+      within(reader).getByRole('button', { name: 'Compare', pressed: true })
+    ).toHaveFocus()
+    expect(resultView).toHaveAttribute('aria-pressed', 'false')
     expect(source).toBeVisible()
     expect(source).toHaveValue('Invoice 42')
     expect(result).toBeVisible()
+    const resultPanel = screen.getByRole('region', {
+      name: 'Translation result',
+    })
+    expect(within(resultPanel).getByRole('status')).toHaveTextContent(
+      'Translation complete'
+    )
     expect(screen.getByRole('button', { name: 'Download TXT' })).toBeEnabled()
     expect(api.post).toHaveBeenCalledTimes(1)
   })
@@ -397,11 +411,17 @@ describe('Translation Studio', () => {
     await actor.type(screen.getByLabelText('Text to translate'), 'Hello')
     await actor.click(screen.getByRole('button', { name: 'Translate' }))
     await screen.findByRole('button', { name: 'Stop translation' })
+    const resultStatus = within(
+      screen.getByRole('region', { name: 'Translation result' })
+    ).getByRole('status')
+    expect(resultStatus).toHaveTextContent(/Translating/)
     await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1))
     await actor.click(screen.getByRole('button', { name: 'Stop translation' }))
-    expect(
-      await screen.findByText('Stopped. Completed sections are retained.')
-    ).toBeVisible()
+    await waitFor(() =>
+      expect(resultStatus).toHaveTextContent(
+        'Stopped. Completed sections are retained.'
+      )
+    )
     expect(api.post).toHaveBeenCalledTimes(1)
   })
 

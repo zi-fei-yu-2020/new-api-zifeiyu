@@ -16,14 +16,22 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Download, Expand, ExternalLink, Loader2 } from 'lucide-react'
+import {
+  Download,
+  Expand,
+  ExternalLink,
+  Loader2,
+  TriangleAlert,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
 import { Dialog } from '@/components/dialog'
+import { StatusBadge } from '@/components/status-badge'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { IconBadge } from '@/components/ui/icon-badge'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { handleServerError } from '@/lib/handle-server-error'
 import { getServerErrorMessage } from '@/lib/server-error-message'
@@ -129,15 +137,14 @@ export function StudioResults(props: StudioResultsProps) {
       {props.generating && (
         <div
           role='status'
-          className='border-border mb-4 flex items-start gap-3 border-b pb-3 text-sm'
+          className='border-info/30 bg-info/8 mb-4 flex items-start gap-3 rounded-lg border p-3 text-sm'
         >
-          <Loader2
-            className='text-primary size-5 shrink-0 animate-spin motion-reduce:animate-none'
-            aria-hidden='true'
-          />
+          <IconBadge tone='info' size='sm'>
+            <Loader2 className='animate-spin motion-reduce:animate-none' />
+          </IconBadge>
           <div>
-            {t('Generating images…')}
-            <p className='text-muted-foreground mt-2 text-xs'>
+            <p className='font-semibold'>{t('Generating images…')}</p>
+            <p className='text-muted-foreground mt-1 text-sm/relaxed'>
               {t('This may take several minutes. Please do not submit again.')}
             </p>
           </div>
@@ -160,7 +167,7 @@ export function StudioResults(props: StudioResultsProps) {
                   aria-label={t('Model reply (excerpt)')}
                   className='min-w-0 [&_[data-slot=scroll-area-viewport]]:max-h-60'
                 >
-                  <p className='pr-3 [overflow-wrap:anywhere] whitespace-pre-wrap'>
+                  <p className='text-card-foreground pr-3 [overflow-wrap:anywhere] whitespace-pre-wrap'>
                     {diagnostic.reply}
                   </p>
                 </ScrollArea>
@@ -170,7 +177,7 @@ export function StudioResults(props: StudioResultsProps) {
               <div className='border-border flex min-w-0 items-center gap-2 border-t pt-3'>
                 <div className='min-w-0 flex-1'>
                   <span className='text-xs'>{t('Request ID')}</span>
-                  <p className='font-mono text-xs [overflow-wrap:anywhere]'>
+                  <p className='text-card-foreground font-mono text-sm [overflow-wrap:anywhere]'>
                     {diagnostic.requestId}
                   </p>
                 </div>
@@ -196,7 +203,11 @@ export function StudioResults(props: StudioResultsProps) {
           >
             <div className='studio-output-preview'>
               {failedImages.has(image.src) ? (
-                <p className='p-6 text-sm'>
+                <p className='flex items-center gap-2 p-6 text-sm'>
+                  <TriangleAlert
+                    className='text-warning size-4 shrink-0'
+                    aria-hidden='true'
+                  />
                   {t(
                     'Image preview unavailable. Try opening the original image.'
                   )}
@@ -216,9 +227,16 @@ export function StudioResults(props: StudioResultsProps) {
               )}
             </div>
             <div className='border-border flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t px-3 py-1.5'>
-              <span className='text-muted-foreground text-xs'>
+              <StatusBadge
+                variant={failedImages.has(image.src) ? 'neutral' : 'success'}
+                showDot={!failedImages.has(image.src)}
+                copyable={false}
+                type='text'
+                size='lg'
+                className='leading-normal whitespace-normal'
+              >
                 {t('Generated image {{number}}', { number: index + 1 })}
-              </span>
+              </StatusBadge>
               <div className='ms-auto flex max-w-full flex-wrap justify-end gap-1'>
                 <Button
                   variant='ghost'
@@ -258,7 +276,7 @@ export function StudioResults(props: StudioResultsProps) {
               </div>
             </div>
             {image.revisedPrompt && (
-              <p className='border-border text-muted-foreground border-t px-3 py-2.5 text-xs leading-relaxed wrap-anywhere'>
+              <p className='border-border text-card-foreground border-t px-3 py-2.5 text-sm/relaxed wrap-anywhere'>
                 {image.revisedPrompt}
               </p>
             )}

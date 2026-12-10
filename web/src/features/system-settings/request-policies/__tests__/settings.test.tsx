@@ -206,8 +206,11 @@ describe('request policy settings', () => {
       await screen.findByRole('dialog', { name: 'System Settings' })
     )
     expect(
-      directory.getByRole('link', { name: 'Sessions and retries' })
-    ).toHaveAttribute('aria-current', 'page')
+      directory.getByRole('link', {
+        name: 'Sessions and retries',
+        current: 'page',
+      })
+    ).toHaveClass('aria-[current=page]:bg-sidebar-accent')
 
     const search = directory.getByRole('textbox', { name: 'Search settings' })
     await user.type(search, 'site system')

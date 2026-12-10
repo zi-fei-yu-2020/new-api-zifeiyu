@@ -196,6 +196,7 @@ it('keeps the same arena as the opening instructions give way to live controls',
   expect(
     stage.queryByRole('progressbar', { name: 'Integrity' })
   ).not.toBeInTheDocument()
+  expect(stage.queryByText('Challenge in progress')).not.toBeInTheDocument()
 
   sessionRun = {
     ...finishedRun(),
@@ -208,6 +209,7 @@ it('keeps the same arena as the opening instructions give way to live controls',
   expect(
     await stage.findByRole('progressbar', { name: 'Integrity' })
   ).toBeVisible()
+  expect(stage.getByText('Challenge in progress')).toBeVisible()
   expect(stage.getByLabelText(/Game arena/)).toBe(board)
   expect(start).not.toBeInTheDocument()
   expect(

@@ -30,12 +30,14 @@ type ErrorPageProps = {
 }
 
 export function ErrorPage(props: ErrorPageProps) {
-  const Title = props.status === undefined ? 'h1' : 'h2'
+  const { status } = props
+  const Title = status === undefined ? 'h1' : 'h2'
+  const isTemporary = status === 429 || status === 503
 
   return (
     <div
       className={cn(
-        'bg-background text-foreground grid min-h-svh w-full place-items-center px-3 py-8 sm:px-6 [[data-theme-preset=anthropic]_&]:[--primary-foreground:var(--foreground)] [[data-theme-preset=anthropic]_&]:[--ring:var(--foreground)]',
+        'bg-background text-foreground grid min-h-svh w-full place-items-center px-3 py-8 sm:px-6 [[data-theme-preset=anthropic]_&]:[--ring:var(--foreground)]',
         props.className
       )}
     >
@@ -43,9 +45,18 @@ export function ErrorPage(props: ErrorPageProps) {
         data-card-hover='false'
         className='w-full max-w-[40rem] min-w-0 flex-col items-start gap-4 rounded-2xl p-5 sm:flex-row sm:gap-7 sm:p-8'
       >
-        {props.status !== undefined && (
-          <h1 className='border-border text-foreground max-w-full rounded-lg border px-3 py-2 font-mono text-xl leading-none font-medium wrap-anywhere tabular-nums sm:px-4 sm:py-3 sm:text-2xl'>
-            {props.status}
+        {status !== undefined && (
+          <h1
+            className={cn(
+              'border-border text-foreground max-w-full rounded-lg border px-3 py-2 font-mono text-xl leading-none font-medium wrap-anywhere tabular-nums sm:px-4 sm:py-3 sm:text-2xl',
+              isTemporary &&
+                'border-warning/40 bg-warning/10 text-warning-emphasis',
+              !isTemporary &&
+                status >= 500 &&
+                'border-destructive/40 bg-destructive/10 text-destructive-emphasis'
+            )}
+          >
+            {status}
           </h1>
         )}
         <div className='grid w-full min-w-0 gap-2.5 wrap-anywhere'>

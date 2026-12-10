@@ -86,12 +86,15 @@ describe('PlaygroundMessageEditor leave warning', () => {
     const onCancelEdit = vi.fn()
 
     renderEditor({ editText: 'changed', onCancelEdit })
+    const editor = screen.getByRole('textbox', { name: 'Edit' })
+    expect(editor.contains(document.activeElement)).toBe(true)
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     await user.click(screen.getByRole('button', { name: 'Stay' }))
 
     expect(onCancelEdit).not.toHaveBeenCalled()
     expect(screen.queryByText(leavePrompt)).not.toBeInTheDocument()
+    expect(screen.getByText('Unsaved changes')).toBeVisible()
   })
 })
 

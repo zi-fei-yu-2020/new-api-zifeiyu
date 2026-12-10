@@ -56,12 +56,14 @@ export function RedemptionTicket(props: { row: Row<Redemption> }) {
             </span>
           )}
         </div>
-        <dl className='text-muted-foreground grid gap-x-3 gap-y-1.5 text-xs empty:hidden @[16rem]/ticket:grid-cols-2'>
+        <dl className='grid gap-x-3 gap-y-2 text-sm leading-normal empty:hidden @[16rem]/ticket:grid-cols-2'>
           {dates.map(
             (field) =>
               field && (
                 <div key={field.label} className='min-w-0'>
-                  <dt className='mb-0.5'>{field.label}</dt>
+                  <dt className='text-muted-foreground mb-0.5 wrap-anywhere'>
+                    {field.label}
+                  </dt>
                   <dd className='text-foreground min-w-0 wrap-anywhere tabular-nums'>
                     {field.content}
                   </dd>

@@ -21,6 +21,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
+import { StatusBadge } from '@/components/status-badge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -141,7 +142,7 @@ export function HeroTerminalDemo(props: HeroTerminalDemoProps) {
         props.className
       )}
     >
-      <div className='home-terminal-toolbar flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 px-3 py-2 sm:px-6'>
+      <div className='border-border bg-muted/60 flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 border-b px-3 py-2 sm:px-6'>
         <h2 className='flex min-w-0 items-center gap-2 text-sm font-semibold'>
           <Terminal className='size-4 shrink-0 opacity-80' aria-hidden='true' />
           {props.heading}
@@ -153,10 +154,13 @@ export function HeroTerminalDemo(props: HeroTerminalDemoProps) {
               <Button
                 key={item.id}
                 type='button'
-                variant={isActive ? 'secondary' : 'ghost'}
+                variant={isActive ? 'outline' : 'ghost'}
                 aria-pressed={isActive}
                 onClick={() => setActiveIndex(index)}
-                className='h-auto min-h-9 min-w-0 px-1.5 py-1.5 text-xs wrap-anywhere whitespace-normal sm:px-3'
+                className={cn(
+                  'h-auto min-h-9 min-w-0 px-1.5 py-1.5 text-xs wrap-anywhere whitespace-normal sm:px-3',
+                  isActive ? 'border-primary' : 'text-muted-foreground'
+                )}
               >
                 {item.label}
               </Button>
@@ -228,12 +232,17 @@ function ResponseBlock({ demo }: { demo: ApiDemoConfig }) {
   const { t } = useTranslation()
 
   return (
-    <div className='border-border bg-secondary/35 min-w-0 border-t px-4 py-4 sm:px-6 sm:py-5 @min-[42rem]/terminal:border-s @min-[42rem]/terminal:border-t-0'>
+    <div className='border-border bg-muted/40 min-w-0 border-t px-4 py-4 sm:px-6 sm:py-5 @min-[42rem]/terminal:border-s @min-[42rem]/terminal:border-t-0'>
       <div className='flex items-center justify-between gap-3'>
         <SectionLabel>{t('Response')}</SectionLabel>
-        <span className='text-success-emphasis text-xs font-medium tabular-nums'>
+        <StatusBadge
+          variant='success'
+          showDot
+          copyable={false}
+          className='tabular-nums'
+        >
           200 OK
-        </span>
+        </StatusBadge>
       </div>
       <div className='mt-3 font-mono'>
         {demo.response.map((line, i) => (
@@ -389,7 +398,7 @@ function StringText(props: { children: ReactNode }) {
 }
 
 function NumberText(props: { children: ReactNode }) {
-  return <span className='font-semibold'>{props.children}</span>
+  return <span className='text-primary font-semibold'>{props.children}</span>
 }
 
 function Muted(props: { children: ReactNode }) {

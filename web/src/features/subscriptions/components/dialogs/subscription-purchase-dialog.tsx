@@ -229,7 +229,10 @@ export function SubscriptionPurchaseDialog(props: Props) {
       onOpenChange={props.onOpenChange}
       title={
         <>
-          <Crown aria-hidden='true' className='text-primary size-5 shrink-0' />
+          <Crown
+            aria-hidden='true'
+            className='text-muted-foreground size-5 shrink-0'
+          />
           {t('Purchase Subscription')}
         </>
       }
@@ -239,7 +242,7 @@ export function SubscriptionPurchaseDialog(props: Props) {
     >
       <div className='flex min-w-0 flex-col gap-4'>
         <div className='bg-card overflow-hidden rounded-xl border'>
-          <dl className='border-border bg-primary/8 grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-baseline gap-3 border-b p-3 sm:p-4'>
+          <dl className='border-border bg-muted/60 grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-baseline gap-3 border-b p-3 sm:p-4'>
             <div className='min-w-0'>
               <dt className='text-muted-foreground text-xs wrap-anywhere'>
                 {t('Plan Name')}
@@ -252,7 +255,7 @@ export function SubscriptionPurchaseDialog(props: Props) {
               <dt className='text-muted-foreground text-xs wrap-anywhere'>
                 {t('Amount Due')}
               </dt>
-              <dd className='text-foreground mt-1 text-2xl leading-tight font-semibold tracking-tight wrap-anywhere tabular-nums'>
+              <dd className='text-info mt-1 text-2xl leading-tight font-semibold tracking-tight wrap-anywhere tabular-nums'>
                 ${price}
               </dd>
             </div>

@@ -20,7 +20,7 @@ import { LaptopIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useTranslation } from 'react-i18next'
 
-import { Badge } from '@/components/ui/badge'
+import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import { IconBadge } from '@/components/ui/icon-badge'
 import { toIntlLocale } from '@/i18n/languages'
@@ -59,12 +59,14 @@ export function LoginSessionItem({ session, onRevoke }: LoginSessionItemProps) {
             )}
           </p>
           {session.current && (
-            <Badge
-              variant='secondary'
-              className='h-auto min-h-5 max-w-full min-w-0 wrap-anywhere whitespace-normal'
+            <StatusBadge
+              variant='info'
+              showDot
+              copyable={false}
+              className='h-auto min-h-5 leading-normal wrap-anywhere whitespace-normal'
             >
               {t('Current')}
-            </Badge>
+            </StatusBadge>
           )}
         </div>
         <p className='text-muted-foreground mt-1 text-xs leading-relaxed wrap-anywhere'>

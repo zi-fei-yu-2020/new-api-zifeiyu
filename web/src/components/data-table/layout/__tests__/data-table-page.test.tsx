@@ -21,10 +21,11 @@ import {
   useReactTable,
   type ColumnDef,
 } from '@tanstack/react-table'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 
+import { StatusBadge } from '@/components/status-badge'
 import { Input } from '@/components/ui/input'
 
 import { DISABLED_ROW_DESKTOP, DISABLED_ROW_MOBILE } from '../../index'
@@ -36,24 +37,41 @@ const rows = [
   { name: 'Suspended', disabled: true },
 ]
 const columns: ColumnDef<(typeof rows)[number], unknown>[] = [
-  { accessorKey: 'name', header: 'Name' },
+  {
+    accessorKey: 'name',
+    header: 'Name',
+    cell: ({ row }) =>
+      row.original.disabled ? (
+        <StatusBadge
+          label={row.original.name}
+          variant='danger'
+          copyable={false}
+        />
+      ) : (
+        row.original.name
+      ),
+  },
 ]
 
 function Fixture(props: {
   cardView?: boolean
+  heading?: string
   toolbar?: React.ReactNode
   integrated?: boolean
 }) {
+  const tableColumns = props.heading
+    ? [{ ...columns[0], header: props.heading }]
+    : columns
   const table = useReactTable({
     data: rows,
-    columns,
+    columns: tableColumns,
     getCoreRowModel: getCoreRowModel(),
   })
 
   return (
     <DataTablePage
       table={table}
-      columns={columns}
+      columns={tableColumns}
       integrated={props.integrated}
       showPagination={props.integrated ?? false}
       enableCardView={props.cardView}
@@ -105,6 +123,16 @@ it('keeps the pinned column on the custom header surface', () => {
   expect(heading).toHaveClass('sticky', 'bg-inherit')
   expect(heading.closest('tr')).toHaveClass('bg-inherit')
   expect(heading.closest('thead')).toHaveClass('bg-secondary')
+})
+
+it('uses the stronger destructive text token for a suspended status in the table', () => {
+  render(<Fixture />)
+
+  const cell = screen.getByRole('cell', { name: 'Suspended' })
+  const status = within(cell).getByText('Suspended')
+  expect(status.closest('[data-slot=status-badge]')).toHaveClass(
+    'text-destructive-emphasis'
+  )
 })
 
 it('preserves custom toolbars outside the desktop table surface', () => {
@@ -174,4 +202,20 @@ it('keeps mobile selection and its row indicator in sync', async () => {
   await user.click(screen.getByRole('button', { name: 'Clear selection' }))
   expect(checkbox).not.toBeChecked()
   expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()
+})
+
+it('lets long field labels wrap next to values in the mobile list', () => {
+  const matchMedia = window.matchMedia
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    ...matchMedia(query),
+    matches: query === '(max-width: 640px)',
+  }))
+  const heading = 'Production gateway deployment region'
+  render(<Fixture heading={heading} />)
+
+  for (const label of screen.getAllByText(heading)) {
+    expect(label).toBeVisible()
+    expect(label).toHaveClass('max-w-1/2', 'wrap-anywhere')
+  }
+  expect(screen.getByText('Primary')).toBeVisible()
 })

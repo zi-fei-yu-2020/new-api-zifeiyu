@@ -19,9 +19,10 @@ For commercial licensing, please contact support@quantumnous.com
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useForm } from 'react-hook-form'
-import { describe, expect, it } from 'vitest'
+import { compile } from 'tailwindcss'
+import { describe, expect, it, onTestFinished } from 'vitest'
 
-import { FieldLabel } from '../field'
+import { Field, FieldDescription, FieldLabel } from '../field'
 import { Form, FormControl, FormField, FormItem, FormLabel } from '../form'
 import { Input } from '../input'
 import { Label } from '../label'
@@ -85,4 +86,33 @@ describe('required field labels', () => {
     await user.type(input, 'Example')
     expect(input).toHaveValue('Example')
   })
+})
+
+it('keeps multiline help readable when a second field description follows it', async () => {
+  render(
+    <Field>
+      <FieldLabel htmlFor='retry-delay'>Retry delay</FieldLabel>
+      <Input id='retry-delay' aria-describedby='retry-help retry-range' />
+      <FieldDescription id='retry-help'>
+        Enter the number of seconds to wait before another request.
+      </FieldDescription>
+      <FieldDescription id='retry-range'>From 1 to 60 seconds.</FieldDescription>
+    </Field>
+  )
+
+  const input = screen.getByRole('textbox', { name: 'Retry delay' })
+  expect(input).toHaveAccessibleDescription(
+    'Enter the number of seconds to wait before another request. From 1 to 60 seconds.'
+  )
+
+  const help = screen.getByText(/Enter the number of seconds/)
+  const styles = await compile(
+    '@theme inline { --spacing-1: 4px; --leading-normal: 1.5; --leading-relaxed: 1.625; } p { margin: 0; } @tailwind utilities;'
+  )
+  const style = document.createElement('style')
+  style.textContent = styles.build([...help.classList])
+  document.head.append(style)
+  onTestFinished(() => style.remove())
+
+  expect(help).toHaveStyle({ lineHeight: '1.625', marginTop: '0px' })
 })

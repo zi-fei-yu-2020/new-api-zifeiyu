@@ -16,9 +16,9 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { CheckCircle2, ExternalLink } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 /* eslint-disable react/iframe-missing-sandbox -- The cross-origin checkout needs its own origin for API access. Same-origin checkout URLs are never embedded; top-level navigation remains sandboxed. */
-import { useRef, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
@@ -30,7 +30,7 @@ interface BepusdtCheckoutDialogProps {
   orderID: string
   paymentURL: string
   status?: string
-  message: string
+  message: ReactNode
   refreshing: boolean
   onRefresh: () => void
 }
@@ -117,12 +117,6 @@ export function BepusdtCheckoutDialog(props: BepusdtCheckoutDialogProps) {
       <div className='flex min-w-0 flex-col gap-3'>
         {finished || returned || !canEmbed ? (
           <div className='flex min-h-32 min-w-0 flex-col items-center justify-center gap-3 px-3 text-center wrap-anywhere'>
-            {props.status === 'success' && (
-              <CheckCircle2
-                aria-hidden='true'
-                className='text-success size-7'
-              />
-            )}
             <p role='status'>{props.message}</p>
           </div>
         ) : (

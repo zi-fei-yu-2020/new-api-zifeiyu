@@ -116,6 +116,10 @@ test.each(['card', 'table'] as const)(
       'title',
       'Compile error'
     )
+    expect(screen.getByText('Compilation failed')).toHaveClass(
+      'border-destructive/40',
+      'bg-destructive/12'
+    )
     await user.click(screen.getByRole('button', { name: 'Example' }))
     expect(onDetails).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
@@ -123,6 +127,20 @@ test.each(['card', 'table'] as const)(
         runtime_status: 'compile_failed',
       })
     )
+  }
+)
+
+test.each([
+  [true, 'registered', 'Registered', 'bg-success/10'],
+  [false, 'disabled_fallback', 'Disabled; using built-in', 'bg-warning/15'],
+] as const)(
+  'runtime status %s/%s shows a distinct accent alongside the configured switch',
+  (enabled, runtime_status, label, accent) => {
+    const toggle = renderPlugins(enabled, 'table', 'override_over_factory', {
+      runtime_status,
+    })
+    expect(toggle).toHaveAttribute('aria-checked', String(enabled))
+    expect(screen.getByText(label)).toHaveClass(accent)
   }
 )
 

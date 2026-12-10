@@ -230,7 +230,9 @@ it('keeps mobile search and channel actions available when switching views', asy
   assert(card, 'Expected the channel name to be inside its mobile card')
   const diagnostics = within(card).getByRole('group', { name: 'Response' })
   expect(within(diagnostics).getByText('325ms')).toBeVisible()
-  expect(within(diagnostics).getByText('Last Tested')).toBeVisible()
+  const lastTestedLabel = within(diagnostics).getByText('Last Tested')
+  expect(lastTestedLabel).toBeVisible()
+  expect(lastTestedLabel).toHaveClass('text-xs', 'leading-normal')
   expect(within(diagnostics).getByText('Enabled')).toBeVisible()
   expect(
     within(diagnostics).getByText('OpenAI', { selector: 'span' })

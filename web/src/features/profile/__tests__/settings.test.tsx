@@ -16,7 +16,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { api } from '@/lib/api'
@@ -282,6 +289,23 @@ describe('notifications a user receives', () => {
       screen.getByRole('switch', { name: 'Channel notifications' })
     ).toBeInTheDocument()
     expect(screen.getByText('Notification Method')).toBeInTheDocument()
+  })
+
+  it('marks only the new notification method as selected after keyboard activation', async () => {
+    const user = userEvent.setup()
+    renderNotificationTab(ROLE.USER, { notify_type: 'email' })
+    const methods = within(
+      screen.getByRole('group', { name: 'Notification Method' })
+    )
+    const email = methods.getByRole('button', { name: 'Email', pressed: true })
+    const webhook = methods.getByRole('button', { name: 'Webhook' })
+
+    email.focus()
+    await user.keyboard('{ArrowRight} ')
+
+    expect(webhook).toHaveFocus()
+    expect(methods.getAllByRole('button', { pressed: true })).toEqual([webhook])
+    expect(screen.getByLabelText('Webhook URL')).toBeVisible()
   })
 
   it('an empty threshold shows the site default and saves as the site default', async () => {

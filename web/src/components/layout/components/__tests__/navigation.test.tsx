@@ -29,7 +29,8 @@ import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { BookOpen } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { compile } from 'tailwindcss'
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 
 import { Sidebar, SidebarProvider } from '@/components/ui/sidebar'
 import { STATUS_QUERY_KEY } from '@/lib/status-query'
@@ -55,15 +56,19 @@ async function renderReferencePage(header: ReactNode) {
     getParentRoute: () => rootRoute,
     path: '/docs/reference',
   })
+  const docsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/docs',
+  })
   const router = createRouter({
-    routeTree: rootRoute.addChildren([referenceRoute]),
+    routeTree: rootRoute.addChildren([docsRoute, referenceRoute]),
     history: createMemoryHistory({ initialEntries: ['/docs/reference'] }),
   })
   await router.load()
   return render(<RouterProvider router={router} />)
 }
 
-test('the console navigation keeps focus and all links as the link row switches modes', async () => {
+test('the console navigation keeps its current page and focus as the link row switches modes', async () => {
   const observed: Element[] = []
   let resize: () => void = () => {}
   vi.stubGlobal(
@@ -86,6 +91,7 @@ test('the console navigation keeps focus and all links as the link row switches 
     { title: 'Console', href: '/dashboard' },
     { title: 'Catalogue des modèles disponibles', href: '/pricing' },
     { title: 'Classements', href: '/rankings' },
+    { title: 'Documentation', href: '/docs' },
     { title: 'Référence', href: '/docs/reference' },
     {
       title: 'Documentation du fournisseur',
@@ -121,7 +127,9 @@ test('the console navigation keeps focus and all links as the link row switches 
   })
   expect(within(inlineNav).getAllByRole('link')).toHaveLength(links.length)
   const current = within(inlineNav).getByRole('link', { name: 'Référence' })
-  expect(current).toHaveAttribute('aria-current', 'page')
+  expect(within(inlineNav).getAllByRole('link', { current: 'page' })).toEqual([
+    current,
+  ])
   expect(
     screen.queryByRole('button', { name: 'Toggle navigation menu' })
   ).toBeNull()
@@ -138,6 +146,9 @@ test('the console navigation keeps focus and all links as the link row switches 
   await user.keyboard('{Enter}')
   const menu = await screen.findByRole('menu')
   expect(within(menu).getAllByRole('menuitem')).toHaveLength(links.length)
+  expect(
+    within(menu).getByRole('menuitem', { current: 'page' })
+  ).toHaveTextContent('Référence')
   const external = within(menu).getByRole('menuitem', {
     name: 'Documentation du fournisseur',
   })
@@ -154,6 +165,28 @@ test('the console navigation keeps focus and all links as the link row switches 
   ).toBeVisible()
   expect(current).toHaveFocus()
   expect(screen.getByRole('button', { name: 'Search' })).toBeVisible()
+})
+
+test('the compact console navigation shows the current section on a subpage', async () => {
+  const user = userEvent.setup()
+  await renderReferencePage(
+    <TopNav
+      links={[
+        { title: 'Home', href: '/' },
+        { title: 'Docs', href: '/docs' },
+        { title: 'Readme', href: '/docs/readme' },
+      ]}
+    />
+  )
+
+  const trigger = screen.getByRole('button', { name: 'Toggle navigation menu' })
+  expect(trigger).toHaveTextContent('Docs')
+  trigger.focus()
+  await user.keyboard('{Enter}')
+  const menu = await screen.findByRole('menu')
+  expect(
+    within(menu).getByRole('menuitem', { current: 'page' })
+  ).toHaveTextContent('Docs')
 })
 
 test('the public menu exposes the current section only while the mobile menu is open', async () => {
@@ -265,6 +298,25 @@ test('the icon-only sidebar retains a named keyboard trigger and marks its curre
   const overviewItem = screen.getByRole('menuitem', { name: 'Overview' })
   expect(overviewItem).not.toHaveAttribute('aria-current')
 
+  await user.keyboard('{End}')
+  expect(item).toHaveFocus()
+  await user.keyboard('{Home}')
+  expect(overviewItem).toHaveFocus()
+  expect(item).toHaveAttribute('aria-current', 'page')
+  const utilities = await compile('@tailwind utilities;')
+  const style = document.createElement('style')
+  style.textContent = utilities.build([
+    ...overviewItem.classList,
+    ...trigger.classList,
+  ])
+  document.head.append(style)
+  onTestFinished(() => style.remove())
+  expect(overviewItem).toHaveStyle({
+    outlineStyle: 'solid',
+    outlineWidth: '2px',
+  })
+
   await user.keyboard('{Escape}')
   expect(trigger).toHaveFocus()
+  expect(trigger).toHaveStyle({ outlineStyle: 'solid', outlineWidth: '2px' })
 })

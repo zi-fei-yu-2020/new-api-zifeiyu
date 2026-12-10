@@ -32,7 +32,7 @@ export function getMessageContentStyles() {
     'group-[.is-user]:rounded-br-md',
     'group-[.is-user]:border',
     'group-[.is-user]:border-border/70',
-    'group-[.is-user]:bg-secondary/55',
+    'group-[.is-user]:bg-muted',
     'group-[.is-user]:text-card-foreground',
     'group-[.is-user]:px-4',
     'group-[.is-user]:py-2.5',

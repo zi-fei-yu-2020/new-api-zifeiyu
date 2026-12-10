@@ -46,7 +46,7 @@ export function AuditLogRecord(props: {
   return (
     <article className='grid min-w-0 gap-2.5 @min-[44rem]/audit:grid-cols-[9rem_minmax(0,1fr)_auto] @min-[44rem]/audit:items-start @min-[44rem]/audit:gap-5'>
       <div className='col-start-1 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 @min-[44rem]/audit:flex-col @min-[44rem]/audit:items-start'>
-        <LogRecordValue cell={time} className='text-muted-foreground text-xs' />
+        <LogRecordValue cell={time} />
         <LogRecordValue cell={outcome} />
       </div>
       {hasSummary && (

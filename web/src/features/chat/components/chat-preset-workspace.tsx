@@ -37,7 +37,7 @@ export function ChatPresetWorkspace(props: ChatPresetWorkspaceProps) {
         className='bg-card border-border mx-auto grid min-h-0 w-full max-w-[88rem] min-w-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-lg border sm:rounded-xl'
       >
         <header className='border-border flex min-w-0 items-center gap-2.5 border-b px-2.5 py-2 sm:px-4'>
-          <IconBadge className='bg-secondary text-primary'>
+          <IconBadge tone={'src' in props ? 'primary' : 'neutral'}>
             <MessageSquare />
           </IconBadge>
           <h1

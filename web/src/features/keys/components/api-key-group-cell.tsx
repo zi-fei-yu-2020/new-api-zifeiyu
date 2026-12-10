@@ -58,7 +58,7 @@ export function ApiKeyGroupCell(props: ApiKeyGroupCellProps) {
           ratio={ratio}
           ratioLabel={group ? undefined : t('Inherited')}
           type='text'
-          className='px-0'
+          className='text-muted-foreground px-0'
           containerClassName={cn('gap-3', isMobile && 'w-full justify-between')}
         />
       </TruncatedCell>

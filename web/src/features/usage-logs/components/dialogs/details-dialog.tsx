@@ -54,7 +54,7 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
-import { StatusBadge, type StatusBadgeProps } from '@/components/status-badge'
+import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { DynamicPricingBreakdown } from '@/features/pricing/components/dynamic-pricing-breakdown'
@@ -694,7 +694,7 @@ export function DetailsDialog(props: DetailsDialogProps) {
           {t('Log Details')}
           <StatusBadge
             label={t(typeConfig.label)}
-            variant={typeConfig.color as StatusBadgeProps['variant']}
+            variant={typeConfig.color}
             size='sm'
             copyable={false}
           />

@@ -21,7 +21,11 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
 
-import { StatusBadge, type StatusBadgeProps } from './status-badge'
+import {
+  StatusBadge,
+  textColorMap,
+  type StatusBadgeProps,
+} from './status-badge'
 import { Badge } from './ui/badge'
 
 export function GroupMultiplierBadge(props: {
@@ -33,9 +37,9 @@ export function GroupMultiplierBadge(props: {
   let colorClassName =
     'border-muted-foreground/30 bg-muted text-muted-foreground'
   if (props.ratio != null && props.ratio > 1) {
-    colorClassName = 'border-warning/30 bg-warning/10 text-warning'
+    colorClassName = cn('border-warning/30 bg-warning/10', textColorMap.warning)
   } else if (props.ratio != null && props.ratio < 1) {
-    colorClassName = 'border-info/30 bg-info/10 text-info'
+    colorClassName = cn('border-info/30 bg-info/10', textColorMap.info)
   }
 
   return (

@@ -96,9 +96,27 @@ it('preserves multiline input, sends with Enter and stops generation without sub
   )
   expect(draft).toHaveValue('')
 
-  rerender(<PlaygroundWorkspace {...props} disabled isGenerating />)
+  rerender(
+    <PlaygroundWorkspace {...props} disabled isGenerating>
+      <PlaygroundChat
+        isGenerating
+        messages={[
+          {
+            key: 'answer',
+            from: 'assistant',
+            status: 'loading',
+            versions: [{ id: 'answer', content: '' }],
+          },
+        ]}
+      />
+    </PlaygroundWorkspace>
+  )
   expect(draft).toBeDisabled()
   expect(screen.getByRole('combobox', { name: 'Model' })).toBeDisabled()
+  const conversation = screen.getByRole('log', { name: 'Conversation' })
+  expect(within(conversation).getByRole('status')).toHaveTextContent(
+    'Responding...'
+  )
   await user.click(screen.getByRole('button', { name: 'Stop' }))
   expect(props.onStop).toHaveBeenCalledOnce()
   expect(props.onSubmit).toHaveBeenCalledOnce()
@@ -116,6 +134,7 @@ it('keeps the draft and long conversation in place while changing a parameter', 
             key: 'answer',
             from: 'assistant',
             status: 'complete',
+            durationMs: 1200,
             versions: [{ id: 'answer', content: answer }],
           },
         ]}
@@ -144,6 +163,7 @@ it('keeps the draft and long conversation in place while changing a parameter', 
   expect(settings).toHaveAttribute('aria-expanded', 'false')
   expect(draft).toHaveValue('Compare these responses')
   expect(within(conversation).getByText(answer)).toBeVisible()
+  expect(within(conversation).getByText('Response time: 1.20s')).toBeVisible()
   expect(props.onSubmit).not.toHaveBeenCalled()
 })
 

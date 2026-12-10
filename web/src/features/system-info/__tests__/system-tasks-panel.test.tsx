@@ -120,6 +120,8 @@ it('filters history on the server and resets pagination without hiding active ta
   )
   const active = panel.getByRole('region', { name: 'Active Tasks' })
   expect(within(active).getByText('active-runner')).toBeVisible()
+  expect(within(active).getByText('running')).toHaveClass('border-info/35')
+  expect(within(active).getByText('45%')).toHaveClass('font-semibold')
   expect(
     within(active).getByRole('progressbar', { name: 'Progress' })
   ).toHaveAttribute('aria-valuenow', '45')

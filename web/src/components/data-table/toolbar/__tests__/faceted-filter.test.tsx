@@ -18,11 +18,13 @@ For commercial licensing, please contact support@quantumnous.com.
 */
 import {
   getCoreRowModel,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
   getFilteredRowModel,
   useReactTable,
   type ColumnFiltersState,
 } from '@tanstack/react-table'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { expect, it } from 'vitest'
@@ -39,12 +41,23 @@ const options = [
   { value: '2', label: 'Disabled' },
 ]
 
-function Fixture(props: { title?: string; optionLabel?: string }) {
+function Fixture(props: {
+  title?: string
+  options?: { value: string; label: string; count?: number }[]
+}) {
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const table = useReactTable({
     data: rows,
-    columns: [{ accessorKey: 'name' }, { accessorKey: 'status' }],
+    columns: [
+      { accessorKey: 'name' },
+      {
+        accessorKey: 'status',
+        getUniqueValues: (row) => [String(row.status)],
+      },
+    ],
     getCoreRowModel: getCoreRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
     getFilteredRowModel: getFilteredRowModel(),
     state: { columnFilters },
     onColumnFiltersChange: setColumnFilters,
@@ -57,9 +70,7 @@ function Fixture(props: { title?: string; optionLabel?: string }) {
         {
           columnId: 'status',
           title: props.title ?? 'Status',
-          options: props.optionLabel
-            ? [{ value: '1', label: props.optionLabel }]
-            : options,
+          options: props.options ?? options,
         },
       ]}
     />
@@ -97,7 +108,12 @@ it('bounds the filter popup and lets long labels wrap without hiding the selecti
   const user = userEvent.setup()
   const title = 'Available deployment regions'
   const option = 'production-environment-with-a-long-group-name'
-  render(<Fixture title={title} optionLabel={option} />)
+  render(
+    <Fixture
+      title={title}
+      options={[{ value: '1', label: option, count: 12048 }]}
+    />
+  )
 
   await user.click(screen.getByRole('button', { name: title }))
   const search = screen.getByRole('combobox', { name: title })
@@ -106,7 +122,7 @@ it('bounds the filter popup and lets long labels wrap without hiding the selecti
     'focus-within:border-ring'
   )
   await user.type(search, 'long-group')
-  const entry = screen.getByRole('option', { name: option })
+  const entry = screen.getByRole('option', { name: new RegExp(option) })
   expect(entry.closest('[data-slot=popover-content]')).toHaveClass(
     'max-w-[min(var(--available-width,100dvw),calc(100dvw-1rem))]',
     'max-h-[min(var(--available-height,100dvh),24rem)]'
@@ -114,10 +130,24 @@ it('bounds the filter popup and lets long labels wrap without hiding the selecti
   expect(screen.getByText(option, { selector: '[title]' })).toHaveClass(
     'wrap-anywhere'
   )
+  expect(within(entry).getByText('12048')).toHaveClass(
+    'shrink-0',
+    'tabular-nums'
+  )
   await user.click(entry)
 
   expect(
     screen.getByRole('button', { name: `${title} ${option}` })
   ).toBeVisible()
   expect(entry).toHaveAttribute('data-filter-selected', 'true')
+})
+
+it('shows a supplied zero count and uses the faceted count when none is supplied', async () => {
+  const user = userEvent.setup()
+  render(<Fixture options={[{ ...options[0], count: 0 }, options[1]]} />)
+  await user.click(screen.getByRole('button', { name: /^Status/ }))
+  const enabled = screen.getByRole('option', { name: /^Enabled/ })
+  const disabled = screen.getByRole('option', { name: /^Disabled/ })
+  expect(within(enabled).getByText('0')).toBeVisible()
+  expect(within(disabled).getByText('1')).toBeVisible()
 })

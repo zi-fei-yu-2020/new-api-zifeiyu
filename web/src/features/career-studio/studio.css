@@ -41,19 +41,17 @@ For commercial licensing, please contact support@quantumnous.com
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
   gap: 4px;
-  border-color: var(--border);
-  background: var(--card);
 }
 
 .career-tool-list svg {
   display: none;
 }
 
-.career-tool-list [data-active] {
-  border-color: var(--border);
-  background: var(--secondary);
-  color: var(--secondary-foreground);
-  box-shadow: none;
+.career-tool-list [aria-selected='true'],
+:is(.career-question-picker, .career-voice-engine) [aria-pressed='true'] {
+  border-color: color-mix(in oklab, var(--primary) 60%, var(--foreground));
+  background: color-mix(in oklab, var(--primary) 15%, var(--card));
+  color: color-mix(in oklab, var(--primary) 65%, var(--card-foreground));
 }
 
 .career-tool-panel {
@@ -85,16 +83,10 @@ For commercial licensing, please contact support@quantumnous.com
   gap: 4px;
 }
 
-.career-question-picker [aria-pressed='true'] {
-  border-color: var(--input);
-  background: var(--secondary);
-  color: var(--secondary-foreground);
-}
-
 .career-question-feedback {
   border-inline-start: 2px solid
-    color-mix(in oklab, var(--primary) 35%, var(--border));
-  background: color-mix(in oklab, var(--secondary) 40%, var(--card));
+    color-mix(in oklab, var(--muted-foreground) 24%, var(--border));
+  background: var(--muted);
 }
 
 .career-review-layout {
@@ -122,7 +114,11 @@ For commercial licensing, please contact support@quantumnous.com
 .career-plan-progress [data-slot='progress-track'] {
   height: 0.375rem;
   border: 0;
-  background: var(--secondary);
+  background: var(--muted);
+}
+
+.career-plan-progress [data-slot='progress-indicator'] {
+  background: var(--info);
 }
 
 .career-plan-progress [data-slot='progress-indicator'][data-complete] {
@@ -134,10 +130,9 @@ For commercial licensing, please contact support@quantumnous.com
   min-height: 2.75rem;
 }
 
-.career-voice-engine [aria-pressed='true'] {
-  border-color: var(--input);
-  background: var(--secondary);
-  color: var(--secondary-foreground);
+.career-settings input[aria-expanded='false']:enabled:not(:placeholder-shown) {
+  color: var(--primary);
+  font-weight: 600;
 }
 
 .career-voice-trigger {

@@ -164,7 +164,7 @@ export function NotificationTab({
                   <ToggleGroupItem
                     key={method.value}
                     value={method.value}
-                    className='aria-pressed:border-primary/40 aria-pressed:bg-secondary aria-pressed:text-secondary-foreground aria-pressed:hover:bg-secondary h-auto min-h-11 w-full min-w-0 justify-start gap-2 px-2.5 py-2 whitespace-normal'
+                    className='aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-foreground aria-pressed:hover:bg-primary/15 h-auto min-h-11 w-full min-w-0 justify-start gap-2 px-2.5 py-2 whitespace-normal'
                   >
                     <Icon aria-hidden className='size-4 shrink-0' />
                     <span className='min-w-0 text-start text-xs font-medium wrap-anywhere sm:text-sm'>
@@ -236,7 +236,7 @@ export function NotificationTab({
                   'https://api.day.app/yourkey/{{title}}/{{content}}'
                 )}
               />
-              <p className='text-muted-foreground text-xs'>
+              <p className='text-card-foreground text-sm leading-relaxed'>
                 {t('Template variables:')} {'{{title}}'}, {'{{content}}'}
               </p>
             </div>
@@ -255,7 +255,7 @@ export function NotificationTab({
                   onChange={(e) => updateField('gotify_url', e.target.value)}
                   placeholder={t('https://gotify.example.com')}
                 />
-                <p className='text-muted-foreground text-xs'>
+                <p className='text-card-foreground text-sm leading-relaxed'>
                   {t('Enter the full URL of your Gotify server')}
                 </p>
               </div>
@@ -270,7 +270,7 @@ export function NotificationTab({
                   onChange={(e) => updateField('gotify_token', e.target.value)}
                   placeholder={t('Enter application token')}
                 />
-                <p className='text-muted-foreground text-xs'>
+                <p className='text-card-foreground text-sm leading-relaxed'>
                   {t('Token obtained from your Gotify application')}
                 </p>
               </div>
@@ -288,7 +288,7 @@ export function NotificationTab({
                   }
                   placeholder='5'
                 />
-                <p className='text-muted-foreground text-xs'>
+                <p className='text-card-foreground text-sm leading-relaxed'>
                   {t(
                     'Priority level from 0 (lowest) to 10 (highest), default is 5'
                   )}
@@ -298,14 +298,14 @@ export function NotificationTab({
                 <h5 className='mb-1.5 text-sm font-medium sm:mb-2'>
                   {t('Setup Instructions')}
                 </h5>
-                <ol className='text-muted-foreground space-y-1 text-xs'>
+                <ol className='text-card-foreground space-y-1 text-sm leading-relaxed'>
                   <li>{t('1. Create an application in your Gotify server')}</li>
                   <li>{t('2. Copy the application token')}</li>
                   <li>
                     {t('3. Enter your Gotify server URL and token above')}
                   </li>
                 </ol>
-                <p className='text-muted-foreground mt-3 text-xs'>
+                <p className='text-muted-foreground mt-3 text-sm leading-relaxed'>
                   {t('Learn more:')}{' '}
                   <a
                     href='https://gotify.net/'
@@ -365,7 +365,7 @@ export function NotificationTab({
                           quotaUnitsToDollars(quotaRemindThreshold)
                         )}
                       />
-                      <p className='text-muted-foreground text-xs'>
+                      <p className='text-card-foreground text-sm leading-relaxed'>
                         {t('Leave empty to use the site default ({{amount}})', {
                           amount: formatQuota(quotaRemindThreshold),
                         })}

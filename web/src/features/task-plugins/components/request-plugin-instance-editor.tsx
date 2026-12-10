@@ -163,7 +163,7 @@ function ScopeCards<Value extends string>(props: {
         <FieldLabel
           key={item.value}
           htmlFor={`${props.id}-${item.value}`}
-          className='border-border bg-card hover:bg-muted/55 has-data-checked:border-ring/50 has-data-checked:bg-secondary has-data-checked:text-secondary-foreground has-data-checked:hover:bg-secondary min-w-0'
+          className='border-border bg-card not-has-data-checked:hover:bg-muted/55 has-data-checked:border-primary/50 has-data-checked:bg-primary/8 min-w-0'
         >
           <Field orientation='horizontal' className='items-start'>
             <div className='min-w-0 flex-1 space-y-1'>
@@ -174,7 +174,7 @@ function ScopeCards<Value extends string>(props: {
                 />
                 <span className='min-w-0 wrap-anywhere'>{t(item.title)}</span>
               </span>
-              <FieldDescription className='text-xs'>
+              <FieldDescription className='leading-relaxed'>
                 {t(item.hint)}
               </FieldDescription>
             </div>

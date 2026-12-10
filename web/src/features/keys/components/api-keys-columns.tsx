@@ -31,10 +31,10 @@ import { getCurrencyDisplay } from '@/lib/currency'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { useSystemConfigStore } from '@/stores/system-config-store'
 
-import { API_KEY_STATUSES } from '../constants'
 import type { ApiKey } from '../types'
 import { ApiKeyGroupCell } from './api-key-group-cell'
 import { ApiKeyQuotaCell } from './api-key-quota-cell'
+import { ApiKeyStatusBadge } from './api-key-status'
 import {
   ApiKeyActivityCell,
   ApiKeyTimestampCell,
@@ -120,26 +120,12 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
       {
         accessorKey: 'status',
         header: t('Status'),
-        cell: ({ row }) => {
-          const statusConfig =
-            API_KEY_STATUSES[row.getValue('status') as number]
-          if (!statusConfig) return null
-          return (
-            <StatusBadge
-              label={t(statusConfig.label)}
-              variant={statusConfig.variant}
-              type='text'
-              showDot
-              copyable={false}
-              className='text-foreground'
-            />
-          )
-        },
+        cell: ({ row }) => <ApiKeyStatusBadge status={row.original.status} />,
         filterFn: (row, id, value) => {
           if (!Array.isArray(value) || value.length === 0) return true
           return value.includes(String(row.getValue(id)))
         },
-        size: 88,
+        size: 112,
         meta: { mobileBadge: true },
       },
       {

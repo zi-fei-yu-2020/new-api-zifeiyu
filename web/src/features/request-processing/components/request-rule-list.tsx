@@ -24,6 +24,7 @@ import {
   Pencil,
   Plug,
   Trash2,
+  TriangleAlert,
   Users,
 } from 'lucide-react'
 import { useId } from 'react'
@@ -66,8 +67,8 @@ export function RequestRuleList(props: {
       className='@container min-w-0 space-y-4'
       aria-label={t('Request processing')}
     >
-      <div className='bg-card border-border rounded-xl border p-3.5 @lg:p-4'>
-        <h3 className='text-sm font-semibold' id={titleId}>
+      <div className='bg-muted/45 border-border rounded-xl border p-3.5 @lg:p-4'>
+        <h3 className='text-base font-semibold' id={titleId}>
           {t('When it runs')}
         </h3>
         <ol
@@ -76,7 +77,7 @@ export function RequestRuleList(props: {
           className='mt-3 flex min-w-0 flex-col gap-3 @2xl:flex-row @2xl:items-stretch'
         >
           <li className='flex min-w-0 flex-1 items-center gap-2.5'>
-            <span className='text-primary grid size-6 shrink-0 place-items-center'>
+            <span className='text-muted-foreground grid size-6 shrink-0 place-items-center'>
               <Globe aria-hidden='true' className='size-4' />
             </span>
             <span className='min-w-0 flex-1 text-sm leading-snug font-medium wrap-anywhere'>
@@ -91,7 +92,7 @@ export function RequestRuleList(props: {
             />
           </li>
           <li className='flex min-w-0 flex-1 items-center gap-2.5'>
-            <span className='text-primary grid size-6 shrink-0 place-items-center'>
+            <span className='text-muted-foreground grid size-6 shrink-0 place-items-center'>
               <Users aria-hidden='true' className='size-4' />
             </span>
             <span className='min-w-0 flex-1 text-sm leading-snug font-medium wrap-anywhere'>
@@ -103,7 +104,7 @@ export function RequestRuleList(props: {
             />
           </li>
           <li className='flex min-w-0 flex-1 items-center gap-2.5'>
-            <span className='text-primary grid size-6 shrink-0 place-items-center'>
+            <span className='text-muted-foreground grid size-6 shrink-0 place-items-center'>
               <Plug aria-hidden='true' className='size-4' />
             </span>
             <span className='min-w-0 text-sm leading-snug font-medium wrap-anywhere'>
@@ -111,7 +112,7 @@ export function RequestRuleList(props: {
             </span>
           </li>
         </ol>
-        <p className='text-muted-foreground mt-3 text-xs leading-relaxed'>
+        <p className='text-secondary-foreground mt-3 max-w-prose text-sm leading-relaxed'>
           {t(
             "Instances run from top to bottom. Those for all requests run first, then those for the request's group, then those a channel adds."
           )}
@@ -219,8 +220,9 @@ function RequestRuleRow(props: {
             {!plugin && props.pluginsLoaded && (
               <Badge
                 variant='warning'
-                className='h-auto max-w-full wrap-anywhere whitespace-normal'
+                className='bg-warning/15 h-auto max-w-full wrap-anywhere whitespace-normal'
               >
+                <TriangleAlert aria-hidden='true' className='shrink-0' />
                 {t('Plugin disabled')}
               </Badge>
             )}
@@ -235,7 +237,7 @@ function RequestRuleRow(props: {
           {!instance.global &&
             !instance.plugin_scope &&
             instance.groups.length > 0 && (
-              <dd className='text-muted-foreground font-mono text-xs wrap-anywhere'>
+              <dd className='font-mono text-sm leading-relaxed wrap-anywhere'>
                 {instance.groups.join(', ')}
               </dd>
             )}
@@ -243,10 +245,10 @@ function RequestRuleRow(props: {
         {instance.plugin_scope ? (
           <PluginScopeSummary
             scope={instance.plugin_scope}
-            className='text-xs'
+            className='leading-relaxed'
           />
         ) : (
-          <p className='text-muted-foreground text-xs wrap-anywhere'>
+          <p className='text-secondary-foreground text-sm leading-relaxed wrap-anywhere'>
             {instance.models?.length
               ? t('Models: {{models}}', { models: instance.models.join(', ') })
               : t('All models')}
@@ -256,7 +258,7 @@ function RequestRuleRow(props: {
           <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5'>
             <Badge
               variant='warning'
-              className='h-auto max-w-full wrap-anywhere whitespace-normal'
+              className='bg-warning/15 h-auto max-w-full wrap-anywhere whitespace-normal'
             >
               {t('Plugin changed where it runs')}
             </Badge>

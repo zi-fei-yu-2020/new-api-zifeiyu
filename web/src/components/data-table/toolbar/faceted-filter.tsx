@@ -88,7 +88,7 @@ function DataTableFacetedFilterInner<TData, TValue>({
           <Button
             variant='outline'
             size='sm'
-            className='h-auto min-h-10 max-w-full min-w-0 gap-1.5 px-2 py-1.5 text-start whitespace-normal sm:min-h-8'
+            className='h-auto min-h-10 max-w-full min-w-0 gap-1.5 px-2 py-1.5 text-start text-sm leading-normal whitespace-normal sm:min-h-8'
           />
         }
       >
@@ -122,19 +122,24 @@ function DataTableFacetedFilterInner<TData, TValue>({
           label={title}
           className='min-h-0 rounded-lg [&>[data-slot=command-input-wrapper]]:shrink-0'
         >
-          <CommandInput placeholder={title} />
+          <CommandInput
+            className='placeholder:text-muted-foreground leading-normal'
+            placeholder={title}
+          />
           <CommandList className='min-h-0 overscroll-contain'>
             <CommandEmpty>{t('No results found.')}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => {
                 const isSelected = selectedValues.has(option.value)
+                const count =
+                  option.count ?? (facets?.get(option.value) || undefined)
                 return (
                   <CommandItem
                     key={option.value}
                     onSelect={() => handleOptionSelect(option.value)}
                     aria-selected={isSelected}
                     data-filter-selected={isSelected}
-                    className='min-h-10 sm:min-h-8 [&>svg:last-child]:hidden'
+                    className='min-h-10 leading-normal sm:min-h-8 [&>svg:last-child]:hidden'
                   >
                     <div
                       className={cn(
@@ -160,17 +165,11 @@ function DataTableFacetedFilterInner<TData, TValue>({
                     >
                       {t(option.label)}
                     </span>
-                    {typeof option.count === 'number' ? (
-                      <span className='text-muted-foreground ms-auto flex h-4 min-w-4 items-center justify-center text-xs tabular-nums'>
-                        {option.count}
+                    {count !== undefined && (
+                      <span className='text-muted-foreground ms-auto shrink-0 tabular-nums'>
+                        {count}
                       </span>
-                    ) : null}
-                    {typeof option.count !== 'number' &&
-                    facets?.get(option.value) ? (
-                      <span className='ms-auto flex h-4 w-4 items-center justify-center text-xs tabular-nums'>
-                        {facets.get(option.value)}
-                      </span>
-                    ) : null}
+                    )}
                   </CommandItem>
                 )
               })}

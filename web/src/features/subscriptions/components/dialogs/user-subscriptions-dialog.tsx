@@ -83,6 +83,7 @@ function SubscriptionStatusBadge(props: {
       <StatusBadge
         label={props.t('Active')}
         variant='success'
+        showDot
         copyable={false}
       />
     )
@@ -99,7 +100,8 @@ function SubscriptionStatusBadge(props: {
   return (
     <StatusBadge
       label={props.t('Expired')}
-      variant='neutral'
+      variant='warning'
+      showDot
       copyable={false}
     />
   )

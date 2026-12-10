@@ -26,6 +26,7 @@ import {
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
+import { compile } from 'tailwindcss'
 import {
   afterAll,
   afterEach,
@@ -33,6 +34,7 @@ import {
   beforeEach,
   expect,
   it,
+  onTestFinished,
   vi,
 } from 'vitest'
 
@@ -63,6 +65,16 @@ function renderReader(children: ReactNode) {
   return render(
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   )
+}
+
+async function expectVisibleHeadingFocus(heading: HTMLElement) {
+  const utilities = await compile('@tailwind utilities;')
+  const style = document.createElement('style')
+  style.textContent = utilities.build([...heading.classList])
+  document.head.append(style)
+  onTestFinished(() => style.remove())
+  expect(heading).toHaveFocus()
+  expect(heading).toHaveStyle({ outlineStyle: 'solid', outlineWidth: '2px' })
 }
 
 // The overview scroll area uses the Web Animations API, which jsdom lacks.
@@ -120,6 +132,7 @@ it('opens a modal from the public bell, focuses its title and restores focus aft
     name: 'Announcement center',
   })
   await waitFor(() => expect(heading).toHaveFocus())
+  await expectVisibleHeadingFocus(heading)
   expect(
     within(dialog).getByRole('tab', { name: 'Site notice', selected: true })
   ).toBeVisible()
@@ -170,7 +183,7 @@ it('reads only the opened announcement in the same dialog and returns focus to i
   const detailTitle = within(dialog).getByRole('heading', {
     name: announcement.title,
   })
-  expect(detailTitle).toHaveFocus()
+  await expectVisibleHeadingFocus(detailTitle)
   const article = within(dialog).getByRole('article', {
     name: 'Announcement Details',
   })

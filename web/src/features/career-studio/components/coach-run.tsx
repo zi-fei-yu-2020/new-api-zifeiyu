@@ -57,7 +57,7 @@ export function CoachRun(props: CoachRunProps) {
         {props.action.busy && (
           <Button
             variant='outline'
-            className='min-h-11'
+            className='border-info/35 bg-info/10 text-info hover:bg-info/15 hover:text-info min-h-11'
             onClick={props.action.stop}
           >
             <Square aria-hidden='true' />
@@ -87,7 +87,7 @@ export function ListBlock(props: ListBlockProps) {
   return (
     <div className='space-y-1'>
       <h4 className='text-sm font-semibold'>{props.title}</h4>
-      <ul className='list-disc space-y-1 pl-5 text-sm'>
+      <ul className='list-disc space-y-1 pl-5 text-sm/relaxed'>
         {items.map((item) => (
           <li key={item}>{item}</li>
         ))}

@@ -106,7 +106,7 @@ export function useUsersColumns(): ColumnDef<User>[] {
           return (
             <div className='flex min-w-0 items-center gap-2.5'>
               <Avatar aria-hidden='true'>
-                <AvatarFallback className='bg-secondary text-secondary-foreground font-medium'>
+                <AvatarFallback className='font-medium'>
                   {getUserAvatarFallback(avatarName)}
                 </AvatarFallback>
               </Avatar>
@@ -115,10 +115,7 @@ export function useUsersColumns(): ColumnDef<User>[] {
                   {username}
                 </LongText>
                 {displayName && displayName !== username && (
-                  <LongText
-                    data-table-text='secondary'
-                    className='text-muted-foreground text-xs'
-                  >
+                  <LongText className='text-muted-foreground text-sm leading-normal'>
                     {displayName}
                   </LongText>
                 )}
@@ -126,7 +123,7 @@ export function useUsersColumns(): ColumnDef<User>[] {
                   <Tooltip>
                     <TooltipTrigger
                       render={
-                        <span className='text-muted-foreground block max-w-full truncate text-xs' />
+                        <span className='text-muted-foreground block max-w-full truncate text-sm leading-normal' />
                       }
                     >
                       {remark}
@@ -168,7 +165,6 @@ export function useUsersColumns(): ColumnDef<User>[] {
                   type='text'
                   showDot
                   copyable={false}
-                  className='text-muted-foreground'
                 />
               </TooltipTrigger>
               <TooltipContent>
@@ -205,7 +201,7 @@ export function useUsersColumns(): ColumnDef<User>[] {
           const group = row.getValue('group') as string
           return (
             <BadgeCell className='in-data-[slot=data-table-card]:ml-0'>
-              <GroupBadge group={group} className='font-normal' />
+              <GroupBadge group={group} />
             </BadgeCell>
           )
         },
@@ -231,7 +227,7 @@ export function useUsersColumns(): ColumnDef<User>[] {
           }
 
           return (
-            <span className='text-sm in-data-[slot=data-table-card]:text-xs'>
+            <span className='text-sm leading-normal'>
               {t(roleConfig.labelKey)}
             </span>
           )

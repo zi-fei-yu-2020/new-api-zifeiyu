@@ -40,11 +40,17 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
 import { createServerError } from '@/lib/server-error-message'
+import { cn } from '@/lib/utils'
 
 import { getApiKeys, searchApiKeys } from '../api'
-import { API_KEY_STATUS_OPTIONS, ERROR_MESSAGES } from '../constants'
+import {
+  API_KEY_STATUSES,
+  API_KEY_STATUS_OPTIONS,
+  ERROR_MESSAGES,
+} from '../constants'
 import type { ApiKey } from '../types'
 import { ApiKeyQuotaCell } from './api-key-quota-cell'
+import { ApiKeysStatusSummary } from './api-key-status'
 import { ApiKeyActivityCell } from './api-key-timestamp-cell'
 import {
   ApiKeyCell,
@@ -136,6 +142,7 @@ function ApiKeysMobileList({
     <div className='divide-border min-w-0 divide-y'>
       {rows.map((row) => {
         const apiKey = row.original
+        const status = API_KEY_STATUSES[apiKey.status]
         const cells = row.getAllCells()
         const selectCell = cells.find((cell) => cell.column.id === 'select')
         const statusCell = cells.find((cell) => cell.column.id === 'status')
@@ -148,7 +155,13 @@ function ApiKeysMobileList({
           <article
             key={row.id}
             data-state={row.getIsSelected() ? 'selected' : undefined}
-            className='data-[state=selected]:border-ring grid min-w-0 gap-2.5 border-s-2 border-transparent px-3 py-3.5 text-xs leading-4'
+            className={cn(
+              'grid min-w-0 gap-2.5 border-s-3 border-s-[color:var(--api-key-status-color,transparent)] px-3 py-3.5 text-sm leading-normal',
+              'data-[state=selected]:bg-primary/10 data-[state=selected]:ring-ring data-[state=selected]:ring-1 data-[state=selected]:ring-inset',
+              status?.accentClassName,
+              status &&
+                'bg-[color:color-mix(in_oklab,var(--api-key-status-color)_5%,var(--card))]'
+            )}
           >
             <header className='grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5'>
               {selectCell && (
@@ -159,10 +172,10 @@ function ApiKeysMobileList({
                   )}
                 </div>
               )}
-              <h3 className='col-span-2 min-w-0 text-base leading-tight font-semibold tracking-tight wrap-anywhere'>
+              <h3 className='col-span-2 min-w-0 text-base leading-snug font-semibold tracking-tight wrap-anywhere'>
                 {apiKey.name}
               </h3>
-              <div className='col-start-2 min-w-0 [&_[data-slot=status-badge]>span:last-child]:wrap-anywhere [&_[data-slot=status-badge]>span:last-child]:whitespace-normal'>
+              <div className='col-start-2 min-w-0'>
                 {statusCell &&
                   flexRender(
                     statusCell.column.columnDef.cell,
@@ -189,7 +202,7 @@ function ApiKeysMobileList({
               <IpRestrictionsCell apiKey={apiKey} detailsTrigger='click' />
             </dl>
 
-            <div className='border-border grid grid-cols-3 items-start gap-2 border-t pt-2.5'>
+            <div className='border-border grid grid-cols-3 items-start gap-2 border-t pt-2.5 text-xs leading-normal'>
               <div className='col-span-2 min-w-0'>
                 <ApiKeyActivityCell
                   apiKey={apiKey}
@@ -363,6 +376,17 @@ export function ApiKeysTable() {
       skeletonKeyPrefix='api-keys-skeleton'
       applyHeaderSize
       getColumnClassName={getCredentialColumnClassName}
+      getRowClassName={(row) => {
+        const status = API_KEY_STATUSES[row.original.status]
+        if (!status) return
+
+        return cn(
+          status.accentClassName,
+          '[--table-row-bg:color-mix(in_oklab,var(--api-key-status-color)_5%,var(--card))]',
+          'not-data-[state=selected]:[--table-row-hover-bg:color-mix(in_oklab,var(--api-key-status-color)_9%,var(--card))]',
+          '[&>td:first-child]:border-s-3 [&>td:first-child]:border-s-(color:--api-key-status-color)'
+        )
+      }}
       toolbarProps={{
         className: 'max-sm:gap-1.5',
         searchPlaceholder: t('Filter by name...'),
@@ -387,6 +411,9 @@ export function ApiKeysTable() {
       }}
       mobile={
         <ApiKeysMobileList table={table} isLoading={isLoading} now={now} />
+      }
+      afterTable={
+        !isLoading && <ApiKeysStatusSummary rows={table.getRowModel().rows} />
       }
       showMobileBulkActions
       bulkActions={<DataTableBulkActions table={table} />}

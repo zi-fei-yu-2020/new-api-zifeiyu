@@ -121,7 +121,7 @@ function PluginCardComponent({
         <RevokedPluginWarning entry={revoked} />
 
         {description && (
-          <p className='text-muted-foreground line-clamp-2 text-sm leading-snug wrap-anywhere'>
+          <p className='text-secondary-foreground line-clamp-2 text-sm leading-relaxed wrap-anywhere'>
             {description}
           </p>
         )}

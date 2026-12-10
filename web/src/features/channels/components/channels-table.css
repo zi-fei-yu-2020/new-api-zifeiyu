@@ -16,15 +16,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-.channel-table
-  th:is(
-    [data-column-id='status'],
-    [data-column-id='response_time'],
-    [data-column-id='test_time']
-  ) {
-  background-color: color-mix(in oklch, var(--secondary) 60%, var(--card));
-}
-
 .channel-table :is(th, td)[data-column-id='status'] {
   border-inline-start: 1px solid var(--border);
 }

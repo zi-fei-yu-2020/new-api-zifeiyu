@@ -28,16 +28,24 @@ function readChartColors() {
   const mutedColor = resolveThemeColor('--muted-foreground')
   const cardColor = resolveThemeColor('--card')
   const borderColor = resolveThemeColor('--border')
+  const bodyStyle = getComputedStyle(document.body)
   const palette = buildChartPalette(
-    CHART_COLOR_TOKENS.map(resolveThemeColor),
+    CHART_COLOR_TOKENS.map((token) =>
+      bodyStyle.getPropertyValue(token).trim()
+        ? resolveThemeColor(token)
+        : undefined
+    ),
     cardColor,
     textColor
   )
   return { textColor, mutedColor, cardColor, borderColor, palette }
 }
 
-export function useDashboardChartTheme() {
+export function useDashboardChartTheme(options?: {
+  emphasizeAxisLabels?: boolean
+}) {
   const { themeReady } = useChartTheme()
+  const emphasizeAxisLabels = options?.emphasizeAxisLabels
   const [colors, setColors] = useState<ReturnType<typeof readChartColors>>()
   const { textColor, mutedColor, cardColor, borderColor, palette } =
     colors ?? {}
@@ -63,6 +71,13 @@ export function useDashboardChartTheme() {
     }
 
     return {
+      type: 'light' as const,
+      component: {
+        axis: { grid: { style: { strokeOpacity: 0.6 } } },
+        discreteLegend: {
+          item: { label: { style: { fill: textColor } } },
+        },
+      },
       colorScheme: {
         default: {
           dataScheme: palette,
@@ -72,12 +87,14 @@ export function useDashboardChartTheme() {
             primaryFontColor: textColor,
             secondaryFontColor: mutedColor,
             tertiaryFontColor: mutedColor,
-            axisLabelFontColor: mutedColor,
+            disableFontColor: mutedColor,
+            axisLabelFontColor: emphasizeAxisLabels ? textColor : mutedColor,
             axisGridColor: borderColor,
             axisDomainColor: borderColor,
             axisMarkerBackgroundColor: textColor,
             axisMarkerFontColor: cardColor,
             markLabelBackgroundColor: cardColor,
+            markLineStrokeColor: mutedColor,
             hoverBackgroundColor: borderColor,
             borderColor,
             discreteLegendPagerTextColor: mutedColor,
@@ -86,7 +103,14 @@ export function useDashboardChartTheme() {
         },
       },
     }
-  }, [borderColor, cardColor, mutedColor, palette, textColor])
+  }, [
+    borderColor,
+    cardColor,
+    emphasizeAxisLabels,
+    mutedColor,
+    palette,
+    textColor,
+  ])
 
   return { chartTheme, palette, textColor, mutedColor, borderColor, themeReady }
 }

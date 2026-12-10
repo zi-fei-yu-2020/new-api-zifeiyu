@@ -85,6 +85,15 @@ it('wraps a long workspace name and keeps the home link before the form in keybo
   ).toHaveFocus()
 })
 
+it('fits the entire desktop login illustration inside its 3:2 frame', async () => {
+  renderSignIn({}, '/gateway.webp')
+  const main = await screen.findByRole('main')
+  const picture = main.querySelector('picture')
+
+  expect(picture).toHaveClass('aspect-3/2')
+  expect(picture?.querySelector('img')).toHaveClass('object-contain')
+})
+
 it('keeps the optional login artwork out of the mobile request and focus order', async () => {
   const { default: artwork } = await import('@/assets/gateway-still.webp')
   renderSignIn({}, artwork)

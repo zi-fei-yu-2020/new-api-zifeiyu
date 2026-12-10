@@ -101,8 +101,8 @@ const DEFAULT_FLOW_SANKEY_LABELS: FlowSankeyLabels = {
 const DEFAULT_FLOW_CHART_COLOR = '#71717a'
 
 // Fallback when the caller does not pass the theme's text color.
-const DEFAULT_FLOW_LABEL_COLOR = '#3f3f46'
-const DEFAULT_FLOW_ACTIVE_STROKE = 'rgba(15, 23, 42, 0.7)'
+const DEFAULT_FLOW_LABEL_COLOR = '#292b2e'
+const DEFAULT_FLOW_BORDER_COLOR = '#dedfdb'
 
 const FLOW_NODE_KINDS: readonly FlowNodeKind[] = [
   'user',
@@ -1130,7 +1130,6 @@ export function buildFlowSankeySpec(
   borderColor?: string
 ): VChartSpec {
   const labelColor = textColor ?? DEFAULT_FLOW_LABEL_COLOR
-  const activeStroke = textColor ?? DEFAULT_FLOW_ACTIVE_STROKE
   return {
     type: 'sankey',
     data: [
@@ -1239,8 +1238,8 @@ export function buildFlowSankeySpec(
         },
         stroke: (datum: Record<string, unknown>) =>
           sankeyDatumFlag(datum, 'highlighted')
-            ? activeStroke
-            : (borderColor ?? 'rgba(148, 163, 184, 0.45)'),
+            ? labelColor
+            : (borderColor ?? DEFAULT_FLOW_BORDER_COLOR),
         lineWidth: (datum: Record<string, unknown>) =>
           sankeyDatumFlag(datum, 'highlighted') ? 1.5 : 1,
         cursor: 'pointer',
@@ -1249,12 +1248,12 @@ export function buildFlowSankeySpec(
       state: {
         hover: {
           fillOpacity: 1,
-          stroke: activeStroke,
+          stroke: labelColor,
           lineWidth: 1.5,
         },
         selected: {
           fillOpacity: 1,
-          stroke: activeStroke,
+          stroke: labelColor,
           lineWidth: 1.5,
         },
         blur: {
@@ -1265,12 +1264,11 @@ export function buildFlowSankeySpec(
     link: {
       interactive: true,
       style: {
-        fill: (datum: Record<string, unknown>) =>
-          String(
-            sankeyDatumValue(datum, 'linkColor') ??
-              sankeyDatumValue(datum, 'color') ??
-              colorAt(0)
-          ),
+        fill: (datum: Record<string, unknown>) => {
+          const color = sankeyDatumValue(datum, 'color') ?? colorAt(0)
+          if (sankeyDatumFlag(datum, 'highlighted')) return String(color)
+          return String(sankeyDatumValue(datum, 'linkColor') ?? color)
+        },
         fillOpacity: (datum: Record<string, unknown>) => {
           if (sankeyDatumFlag(datum, 'dimmed')) return 0.08
           if (sankeyDatumFlag(datum, 'highlighted')) return 0.86

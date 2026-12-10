@@ -77,7 +77,7 @@ function QuestionCard(props: QuestionCardProps) {
       </Label>
       <Textarea
         id={id}
-        className='min-h-28 resize-y leading-relaxed'
+        className='min-h-28 resize-y text-base/relaxed md:text-base/relaxed'
         rows={4}
         placeholder={t('Answer as you would in the real interview')}
         value={answer}
@@ -103,8 +103,8 @@ function QuestionCard(props: QuestionCardProps) {
         }
       />
       {feedback && (
-        <div className='career-question-feedback grid gap-3 px-3 py-2.5 text-sm leading-relaxed'>
-          <p className='font-semibold'>
+        <div className='career-question-feedback grid gap-3 px-3 py-2.5 text-base/relaxed'>
+          <p className='text-primary font-semibold tabular-nums'>
             {t('Score {{score}} / 10', { score: feedback.score })}
           </p>
           <ListBlock title={t('What worked')} items={feedback.strengths} />
@@ -127,7 +127,7 @@ function QuestionCard(props: QuestionCardProps) {
             </div>
           )}
           {feedback.followUp && (
-            <p className='text-muted-foreground'>
+            <p>
               {t('Likely follow-up: {{question}}', {
                 question: feedback.followUp,
               })}

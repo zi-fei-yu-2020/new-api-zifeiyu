@@ -20,6 +20,7 @@ import { lazy, Suspense, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
+import { textColorMap } from '@/components/status-badge'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -57,6 +58,7 @@ export function SystemUpdateDialog(props: SystemUpdateDialogProps) {
     (release.prerelease ||
       (parseSystemVersion(release.tag_name)?.stage ?? 3) < 3)
   const canIgnore = release && (update.hasUpdate || update.comparison === null)
+  const highlightUpdate = update.hasUpdate && !update.isIgnored
   let statusText = t('Updates have not been checked yet.')
   if (update.checking) {
     statusText = t('Checking updates...')
@@ -136,14 +138,19 @@ export function SystemUpdateDialog(props: SystemUpdateDialogProps) {
         <div
           className={cn(
             'border-border min-w-0 border-t p-3.5 sm:border-s sm:border-t-0 sm:p-4',
-            update.hasUpdate && 'bg-secondary/35 text-secondary-foreground'
+            highlightUpdate && 'bg-info/10'
           )}
         >
           <dt className='text-muted-foreground text-xs'>
             {t('Latest version')}
           </dt>
           <dd className='mt-1.5 flex flex-wrap items-center gap-2 text-base font-semibold'>
-            <span className='min-w-0 font-mono wrap-anywhere'>
+            <span
+              className={cn(
+                'min-w-0 font-mono wrap-anywhere',
+                highlightUpdate && textColorMap.info
+              )}
+            >
               {release?.tag_name || t('Unknown')}
             </span>
             {isPrerelease && (
@@ -169,7 +176,12 @@ export function SystemUpdateDialog(props: SystemUpdateDialogProps) {
         <p
           role='status'
           aria-live='polite'
-          className='text-muted-foreground border-border border-s-2 ps-3 text-sm wrap-anywhere'
+          className={cn(
+            'border-s-2 ps-3 text-sm wrap-anywhere',
+            highlightUpdate && !update.checking
+              ? cn('border-info font-medium', textColorMap.info)
+              : 'text-muted-foreground border-border'
+          )}
         >
           {statusText}
         </p>

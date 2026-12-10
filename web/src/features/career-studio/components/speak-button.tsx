@@ -49,6 +49,7 @@ export function SpeakButton(props: SpeakButtonProps) {
       tooltip={label}
       label={label}
       aria-pressed={active}
+      className='aria-pressed:bg-info/15 aria-pressed:text-info aria-pressed:hover:text-info'
       disabled={!active && (unavailable || !props.text.trim())}
       onClick={() => {
         if (active) props.tts.stop()

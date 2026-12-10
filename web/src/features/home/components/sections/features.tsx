@@ -84,7 +84,7 @@ export function Features(props: { className?: string }) {
             >
               <span
                 aria-hidden='true'
-                className='text-primary mt-0.5 self-start [&_svg]:size-5'
+                className='text-muted-foreground mt-0.5 self-start [&_svg]:size-5'
               >
                 {feature.icon}
               </span>

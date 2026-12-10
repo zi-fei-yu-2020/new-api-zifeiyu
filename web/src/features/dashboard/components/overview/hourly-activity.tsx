@@ -22,8 +22,13 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import {
+  CHART_VALUE_CLASSES,
+  DASHBOARD_METRIC_TONES,
+} from '@/features/dashboard/lib/chart-colors'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatNumber, formatQuota } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 import {
   SECONDS_PER_HOUR,
@@ -114,7 +119,7 @@ export function HourlyActivity(props: HourlyActivityProps) {
           aria-atomic='true'
           className='grid min-w-0 flex-[1_1_15rem] gap-2.5'
         >
-          <p className='text-muted-foreground min-w-0 text-xs leading-relaxed wrap-anywhere tabular-nums'>
+          <p className='text-foreground min-w-0 text-sm leading-normal wrap-anywhere tabular-nums'>
             {selected && hasHours ? (
               formatHour(selected.start)
             ) : (
@@ -126,10 +131,16 @@ export function HourlyActivity(props: HourlyActivityProps) {
           </p>
           <dl className='grid min-w-0 grid-cols-2 gap-3 sm:gap-6'>
             <div className='grid min-w-0 gap-1'>
-              <dt className='text-muted-foreground text-xs font-medium wrap-anywhere'>
+              <dt className='text-foreground text-sm font-medium wrap-anywhere'>
                 {t('Requests')}
               </dt>
-              <dd className='text-foreground text-2xl leading-none font-semibold tracking-tight wrap-anywhere tabular-nums sm:text-4xl'>
+              <dd
+                className={cn(
+                  'text-2xl leading-none font-semibold tracking-tight wrap-anywhere tabular-nums sm:text-4xl',
+                  !props.unavailable &&
+                    CHART_VALUE_CLASSES[DASHBOARD_METRIC_TONES.requests]
+                )}
+              >
                 {props.loading ? (
                   <Skeleton className='h-6 w-16 max-w-full sm:h-9' />
                 ) : (
@@ -138,10 +149,16 @@ export function HourlyActivity(props: HourlyActivityProps) {
               </dd>
             </div>
             <div className='border-border grid min-w-0 gap-1 border-s ps-3 sm:ps-6'>
-              <dt className='text-muted-foreground text-xs font-medium wrap-anywhere'>
+              <dt className='text-foreground text-sm font-medium wrap-anywhere'>
                 {t('Usage')}
               </dt>
-              <dd className='text-foreground text-2xl leading-none font-semibold tracking-tight wrap-anywhere tabular-nums sm:text-4xl'>
+              <dd
+                className={cn(
+                  'text-2xl leading-none font-semibold tracking-tight wrap-anywhere tabular-nums sm:text-4xl',
+                  !props.unavailable &&
+                    CHART_VALUE_CLASSES[DASHBOARD_METRIC_TONES.quota]
+                )}
+              >
                 {props.loading ? (
                   <Skeleton className='h-6 w-16 max-w-full sm:h-9' />
                 ) : (

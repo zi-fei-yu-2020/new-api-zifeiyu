@@ -171,6 +171,7 @@ test('a passing dry run shows the body changes, header changes and reasoning eff
     await screen.findByText('The request passed every instance.')
   ).toBeVisible()
   const diff = screen.getByLabelText('Request body changes')
+  expect(diff).toHaveClass('text-sm', 'leading-relaxed', 'overflow-auto')
   expect(diff).toHaveTextContent('+ "content": "My email is [email]."')
   expect(diff).toHaveTextContent('- "role": "system",')
   expect(screen.getByText('Set X-Policy: redacted')).toBeVisible()

@@ -440,6 +440,7 @@ export function BalanceCell({ channel }: { channel: Channel }) {
   const remainingLabel = `${t('Remaining:')} ${remainingFull}`
   const maskedUsedLabel = `${t('Used:')} ${SENSITIVE_MASK}`
   const maskedRemainingLabel = `${t('Remaining:')} ${SENSITIVE_MASK}`
+  const usedVariant = sensitiveVisible && usedQuota > 0 ? 'info' : 'neutral'
 
   // Tag row: only show cumulative used quota
   if (isTagRow) {
@@ -454,7 +455,7 @@ export function BalanceCell({ channel }: { channel: Channel }) {
                     ? `${t('Used:')} ${usedDisplay}`
                     : maskedUsedLabel
                 }
-                variant='neutral'
+                variant={usedVariant}
                 size='sm'
                 copyable={false}
                 showDot={false}
@@ -563,7 +564,7 @@ export function BalanceCell({ channel }: { channel: Channel }) {
   const remainingBadge = (
     <StatusBadge
       label={remainingBadgeLabel}
-      variant={remainingBadgeVariant}
+      variant={sensitiveVisible ? remainingBadgeVariant : 'neutral'}
       icon={sensitiveVisible && detail?.error ? AlertTriangle : undefined}
       size='sm'
       copyable={false}
@@ -582,7 +583,7 @@ export function BalanceCell({ channel }: { channel: Channel }) {
             render={
               <StatusBadge
                 label={sensitiveVisible ? usedDisplay : SENSITIVE_MASK}
-                variant='neutral'
+                variant={usedVariant}
                 size='sm'
                 copyable={false}
                 showDot={false}
@@ -768,7 +769,7 @@ export function useChannelsColumns(
                   <span className='font-semibold'>Tag：{tag}</span>
                   <StatusBadge
                     label={`${childrenCount} channels`}
-                    variant='blue'
+                    variant='neutral'
                     size='sm'
                     copyable={false}
                   />
@@ -858,7 +859,7 @@ export function useChannelsColumns(
             return (
               <StatusBadge
                 label={t('Tag Aggregate')}
-                variant='blue'
+                variant='neutral'
                 size='sm'
                 copyable={false}
                 className='-ml-1.5'
@@ -893,7 +894,7 @@ export function useChannelsColumns(
                   <Tooltip>
                     <TooltipTrigger
                       render={
-                        <span className='border-border bg-muted text-primary inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border' />
+                        <span className='border-border bg-muted text-muted-foreground inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border' />
                       }
                     >
                       <MultiKeyModeIcon className='h-3 w-3' />
@@ -920,10 +921,7 @@ export function useChannelsColumns(
                     >
                       <ProviderBadge
                         iconNode={
-                          <IconBadge
-                            size='sm'
-                            className='bg-secondary/70 border-transparent'
-                          >
+                          <IconBadge size='sm' className='border-transparent'>
                             <ChannelTypeLogo type={type} size={16} />
                           </IconBadge>
                         }
@@ -1230,7 +1228,7 @@ export function useChannelsColumns(
                 <StatusBadge
                   key={model}
                   label={model}
-                  autoColor={model}
+                  variant='neutral'
                   size='sm'
                   className='font-mono'
                 />
@@ -1255,7 +1253,7 @@ export function useChannelsColumns(
               items={groupArray.map((g) => (
                 <GroupBadge
                   key={g}
-                  group={g}
+                  group={sensitiveVisible ? g : undefined}
                   label={sensitiveVisible ? undefined : SENSITIVE_MASK}
                   size='sm'
                 />
@@ -1289,7 +1287,7 @@ export function useChannelsColumns(
           return (
             <StatusBadge
               label={tag}
-              autoColor={tag}
+              variant='neutral'
               size='sm'
               className='-ml-1.5'
             />

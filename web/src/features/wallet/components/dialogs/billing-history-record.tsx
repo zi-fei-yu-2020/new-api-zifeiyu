@@ -84,7 +84,7 @@ export function BillingHistoryRecord(props: BillingHistoryRecordProps) {
 
       <dl className='border-border/70 grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-x-3 gap-y-1.5 border-t pt-2.5 sm:border-0 sm:pt-1'>
         <div className='row-span-2 min-w-0'>
-          <dt className='text-muted-foreground text-xs'>
+          <dt className='text-muted-foreground text-sm wrap-anywhere'>
             {t('Payment Method')}
           </dt>
           <dd className='mt-1 font-medium wrap-anywhere'>
@@ -92,15 +92,19 @@ export function BillingHistoryRecord(props: BillingHistoryRecordProps) {
           </dd>
         </div>
         <div className='min-w-0 text-end'>
-          <dt className='text-muted-foreground text-xs'>{t('Payment')}</dt>
+          <dt className='text-foreground text-sm font-medium wrap-anywhere'>
+            {t('Payment')}
+          </dt>
           <dd className='text-foreground mt-0.5 text-base leading-tight font-semibold wrap-anywhere tabular-nums'>
             {formatNumber(record.money)}
             {record.payment_provider === 'bepusdt' && ' USD'}
           </dd>
         </div>
-        <div className='col-start-2 min-w-0 text-end text-xs'>
-          <dt className='text-muted-foreground'>{t('Topup Amount')}</dt>
-          <dd className='mt-0.5 font-medium wrap-anywhere tabular-nums'>
+        <div className='col-start-2 min-w-0 text-end text-sm'>
+          <dt className='text-muted-foreground wrap-anywhere'>
+            {t('Topup Amount')}
+          </dt>
+          <dd className='text-foreground mt-0.5 font-medium wrap-anywhere tabular-nums'>
             {formatCurrencyFromUSD(record.amount, {
               digitsLarge: 2,
               digitsSmall: 2,

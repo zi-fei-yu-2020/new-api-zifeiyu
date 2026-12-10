@@ -125,11 +125,11 @@ function PlaygroundParameterContent({
                   >
                     {label}
                   </label>
-                  <span className='text-muted-foreground text-xs wrap-anywhere tabular-nums'>
+                  <span className='text-popover-foreground text-sm font-medium wrap-anywhere tabular-nums'>
                     {t(getParameterControlValueText(control.key, value))}
                   </span>
                 </div>
-                <p className='text-muted-foreground text-xs leading-4 wrap-anywhere'>
+                <p className='text-muted-foreground text-sm/relaxed wrap-anywhere'>
                   {t(control.descriptionKey)}
                 </p>
               </div>
@@ -228,7 +228,7 @@ export function PlaygroundParameterPanel(props: PlaygroundParameterPanelProps) {
         >
           <SheetHeader className='shrink-0 pe-14'>
             <SheetTitle>{title}</SheetTitle>
-            <SheetDescription className='text-xs'>
+            <SheetDescription className='text-sm/relaxed'>
               {description}
             </SheetDescription>
           </SheetHeader>
@@ -255,7 +255,7 @@ export function PlaygroundParameterPanel(props: PlaygroundParameterPanelProps) {
       >
         <PopoverHeader className='border-border shrink-0 gap-1 border-b px-4 py-3'>
           <PopoverTitle>{title}</PopoverTitle>
-          <PopoverDescription className='text-xs'>
+          <PopoverDescription className='text-sm/relaxed'>
             {description}
           </PopoverDescription>
         </PopoverHeader>

@@ -23,7 +23,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTableColumnHeader } from '@/components/data-table'
-import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import {
@@ -37,6 +36,8 @@ import { translateServerText } from '@/lib/server-error-message'
 
 import { formatDuration } from '../../lib/format'
 import { FailReasonDialog } from '../dialogs/fail-reason-dialog'
+import { LogChannelBadge } from '../log-identity'
+import { TimingValue } from '../timing-metrics-cell'
 
 /**
  * Cache tooltip component for token display
@@ -103,7 +104,7 @@ export function createTimestampColumn<T>(config: {
 }
 
 /**
- * Create a duration column - pill style matching common logs timing
+ * Create a duration column with the same warning marker as common log timing.
  */
 export function createDurationColumn<T>(config: {
   submitTimeKey: string
@@ -141,13 +142,10 @@ export function createDurationColumn<T>(config: {
         duration.durationSec > warningThresholdSec ? 'danger' : 'success'
 
       return (
-        <StatusBadge
-          label={`${duration.durationSec.toFixed(1)}s`}
+        <TimingValue
+          value={`${duration.durationSec.toFixed(1)}s`}
           variant={variant}
-          size='sm'
-          copyable={false}
-          showDot
-          className='bg-muted/50 rounded-md px-1.5 font-mono tabular-nums'
+          className='font-mono'
         />
       )
     },
@@ -156,7 +154,7 @@ export function createDurationColumn<T>(config: {
 }
 
 /**
- * Create a channel column (admin only) - #id badge matching common logs
+ * Create a channel column (admin only) with a copyable ID.
  */
 export function createChannelColumn<T>(config: {
   accessorKey?: string
@@ -174,16 +172,7 @@ export function createChannelColumn<T>(config: {
       if (!channelId) {
         return <span className='text-muted-foreground/60 text-xs'>-</span>
       }
-      return (
-        <StatusBadge
-          label={`#${channelId}`}
-          autoColor={String(channelId)}
-          copyText={String(channelId)}
-          size='sm'
-          showDot={false}
-          className='font-mono'
-        />
-      )
+      return <LogChannelBadge channelId={channelId} />
     },
     meta: { label: headerLabel },
   }
@@ -226,7 +215,7 @@ export function createFailReasonColumn<T>(config: {
             title={cellTitle}
             aria-haspopup='dialog'
           >
-            <span className='text-destructive min-w-0 truncate leading-snug group-hover:underline'>
+            <span className='text-destructive-emphasis min-w-0 truncate leading-snug group-hover:underline'>
               {failReason}
             </span>
           </Button>
@@ -281,7 +270,7 @@ export function createProgressColumn<T>(config: {
         )
       }
       return (
-        <span className='text-muted-foreground text-xs wrap-anywhere'>
+        <span className='text-foreground text-sm leading-normal wrap-anywhere'>
           {progress}
         </span>
       )

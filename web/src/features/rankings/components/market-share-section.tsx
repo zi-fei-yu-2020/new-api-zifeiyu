@@ -210,7 +210,7 @@ export function MarketShareSection(props: MarketShareSectionProps) {
       <header className='border-border border-b px-3 py-4 sm:px-6'>
         <h2 className='text-foreground inline-flex items-center gap-2 text-lg font-semibold tracking-tight'>
           <PieChart
-            className='text-primary size-4 shrink-0'
+            className='text-muted-foreground size-4 shrink-0'
             aria-hidden='true'
           />
           {t('Market Share')}

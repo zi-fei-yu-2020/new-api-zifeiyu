@@ -49,12 +49,6 @@ For commercial licensing, please contact support@quantumnous.com
   gap: 4px 6px;
 }
 
-.studio-focus-toggle[aria-pressed='true'] {
-  color: var(--secondary-foreground);
-  background: var(--secondary);
-  border-color: var(--input);
-}
-
 .studio-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -110,14 +104,21 @@ For commercial licensing, please contact support@quantumnous.com
   padding: clamp(12px, 2cqi, 20px);
   overflow-wrap: anywhere;
 }
-.studio-caption {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--studio-muted);
+.studio-caption,
+.studio-canvas-caption,
+.studio-canvas-bottom {
+  font-size: var(--text-sm, 0.875rem);
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--studio-ink) 32%, var(--studio-muted));
 }
 .studio-model-select [data-slot='input-group'],
 .studio-protocol[data-size='default'] {
   min-height: 44px;
+}
+.studio-model-select
+  input[aria-expanded='false']:enabled:not(:placeholder-shown) {
+  color: var(--primary);
+  font-weight: 600;
 }
 .studio-protocol[data-size='default'] {
   height: auto;
@@ -131,21 +132,19 @@ For commercial licensing, please contact support@quantumnous.com
 }
 .studio-prompt {
   field-sizing: fixed;
+  font-size: var(--text-base, 1rem);
 }
 .studio-modes [aria-pressed] {
   border-radius: var(--radius-md);
 }
-.studio-modes [aria-pressed='true'] {
-  color: var(--secondary-foreground);
-  background: var(--secondary);
-}
 .studio-modes [aria-pressed='false'] {
   color: var(--studio-muted);
 }
-.studio-ratios [aria-pressed='true'] {
-  color: var(--secondary-foreground);
-  background: var(--secondary);
-  border-color: var(--input);
+.studio-focus-toggle[aria-pressed='true'],
+:is(.studio-modes, .studio-ratios) [aria-pressed='true'] {
+  color: color-mix(in oklab, var(--primary) 65%, var(--card-foreground));
+  background: color-mix(in oklab, var(--primary) 15%, var(--studio-paper));
+  border-color: color-mix(in oklab, var(--primary) 60%, var(--foreground));
 }
 .image-studio button:focus-visible {
   outline: 2px solid var(--ring);
@@ -153,7 +152,11 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 .studio-canvas {
-  --studio-ruler: color-mix(in oklab, var(--primary) 26%, var(--studio-line));
+  --studio-ruler: color-mix(
+    in oklab,
+    var(--studio-muted) 20%,
+    var(--studio-line)
+  );
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
@@ -173,11 +176,11 @@ For commercial licensing, please contact support@quantumnous.com
     repeating-linear-gradient(var(--studio-ruler) 0 1px, transparent 1px 12px)
       left center / 5px calc(100% - 28px) no-repeat,
     radial-gradient(
-        color-mix(in oklab, var(--secondary-foreground) 18%, transparent) 0.5px,
+        color-mix(in oklab, var(--studio-muted) 18%, transparent) 0.5px,
         transparent 0.9px
       )
       center / 16px 16px,
-    color-mix(in oklab, var(--secondary) 66%, var(--studio-paper));
+    var(--muted);
 }
 
 .studio-canvas-caption,
@@ -187,9 +190,6 @@ For commercial licensing, please contact support@quantumnous.com
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  color: var(--studio-muted);
-  font-size: 12px;
-  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 .studio-canvas-bottom {
@@ -282,7 +282,7 @@ For commercial licensing, please contact support@quantumnous.com
   place-items: center;
   border-start-start-radius: inherit;
   border-start-end-radius: inherit;
-  background: color-mix(in oklab, var(--secondary) 46%, var(--studio-paper));
+  background: var(--muted);
 }
 
 @container results (min-width: 32rem) {

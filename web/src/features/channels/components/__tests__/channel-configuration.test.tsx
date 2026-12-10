@@ -34,6 +34,7 @@ import {
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import type { RequestPluginInstance } from '@/features/task-plugins/types'
@@ -264,6 +265,60 @@ test('changing built-in providers updates server-provided URL placeholders witho
     'placeholder',
     'Leave empty to use default'
   )
+})
+
+test('detects two-line connection info and waits for confirmation to fill both fields', async () => {
+  const user = userEvent.setup()
+  const url = 'https://gateway.example.test:8443/proxy/v1/'
+  const key = 'fixture-only:a=b'
+  await navigator.clipboard.writeText(`Base URL: ${url}\r\nAPI Key: ${key}`)
+  render(<ConfigurationHarness />)
+  await user.click(screen.getByRole('option', { name: /^New API / }))
+
+  const fill = await screen.findByRole('button', { name: 'Fill in' })
+  const addressField = screen.getByRole('textbox', { name: 'Base URL' })
+  const keyField = screen.getByRole('textbox', { name: /^API Key/ })
+  expect(addressField).toHaveValue('')
+  expect(keyField).toHaveValue('')
+
+  await user.click(fill)
+  expect(addressField).toHaveValue(url)
+  expect(keyField).toHaveValue(key)
+  expect(fill).not.toBeInTheDocument()
+})
+
+test('the explicit paste action preserves the draft for malformed text and accepts tagged JSON', async () => {
+  const user = userEvent.setup()
+  const info = vi.spyOn(toast, 'info')
+  await navigator.clipboard.writeText('')
+  render(<ConfigurationHarness />)
+  await user.click(screen.getByRole('option', { name: /^New API / }))
+
+  const addressField = screen.getByRole('textbox', { name: 'Base URL' })
+  const keyField = screen.getByRole('textbox', { name: /^API Key/ })
+  const paste = screen.getByRole('button', { name: 'Paste Connection Info' })
+  const draft = 'https://draft.example.test'
+  fireEvent.change(addressField, { target: { value: draft } })
+  await navigator.clipboard.writeText(
+    'Base URL: https://other.example.test\nAPI Key:'
+  )
+  await user.click(paste)
+  await waitFor(() =>
+    expect(info).toHaveBeenCalledWith('No connection info found in clipboard')
+  )
+  expect(addressField).toHaveValue(draft)
+  expect(keyField).toHaveValue('')
+
+  const url = 'https://legacy.example.test:8080/gateway/'
+  const key = 'legacy-fixture-only'
+  await navigator.clipboard.writeText(
+    JSON.stringify({ _type: 'newapi_channel_conn', url, key })
+  )
+  await user.click(paste)
+  await waitFor(() => {
+    expect(addressField).toHaveValue(url)
+    expect(keyField).toHaveValue(key)
+  })
 })
 
 test.each([

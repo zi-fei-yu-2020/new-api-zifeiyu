@@ -54,7 +54,7 @@ export function RetrySection(props: { headingId: string }) {
                   {...safeNumberFieldProps(field)}
                 />
               </FormControl>
-              <FormDescription>
+              <FormDescription className='text-secondary-foreground'>
                 {t('Excludes the first attempt. Counted per group.')}
               </FormDescription>
               <FormMessage />
@@ -73,7 +73,7 @@ export function RetrySection(props: { headingId: string }) {
                   placeholder={t('e.g. 401, 403, 429, 500-599')}
                 />
               </FormControl>
-              <FormDescription>
+              <FormDescription className='text-secondary-foreground'>
                 {t('2xx, 504 and 524 are always excluded.')}
               </FormDescription>
               <FormMessage />

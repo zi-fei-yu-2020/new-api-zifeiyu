@@ -40,6 +40,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
 import {
@@ -80,9 +81,16 @@ export function MessageError({
         : errorState.content
 
     return (
-      <Alert variant='default' className={className}>
-        <AlertTriangle className='text-orange-500' />
-        <AlertTitle>{t('Model Price Not Configured')}</AlertTitle>
+      <Alert
+        className={cn(
+          'border-warning/30 bg-warning/8 [&>svg]:text-warning',
+          className
+        )}
+      >
+        <AlertTriangle aria-hidden='true' />
+        <AlertTitle className='text-warning-emphasis'>
+          {t('Model Price Not Configured')}
+        </AlertTitle>
         <AlertDescription className='space-y-2'>
           <p>{content}</p>
           {errorState.showSettingsLink && (

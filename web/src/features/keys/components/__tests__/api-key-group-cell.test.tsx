@@ -20,6 +20,8 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 
+import { textColorMap } from '@/components/status-badge'
+
 const { createInstance } = await import('i18next')
 const { I18nextProvider, initReactI18next } = await import('react-i18next')
 const { TooltipProvider } = await import('@/components/ui/tooltip')
@@ -98,11 +100,11 @@ describe('API key group table cell', () => {
   })
 
   test.each([
-    [0.8, 'bg-info/10', 'text-info', 'border-info/30'],
+    [0.8, 'bg-info/10', textColorMap.info, 'border-info/30'],
     [1, 'bg-muted', 'text-muted-foreground', 'border-muted-foreground/30'],
-    [3, 'bg-warning/10', 'text-warning', 'border-warning/30'],
+    [3, 'bg-warning/10', textColorMap.warning, 'border-warning/30'],
   ])(
-    'preserves the original %s multiplier color in the compact layout',
+    'uses the semantic color for the %s multiplier in the compact layout',
     (ratio, background, color, border) => {
       const { container } = render(
         <CellHarness group='default' ratio={ratio} />

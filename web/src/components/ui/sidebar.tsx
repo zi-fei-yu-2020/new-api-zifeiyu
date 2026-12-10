@@ -520,7 +520,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<'li'>) {
 }
 
 const sidebarMenuStateClassName = cn(
-  'relative outline-hidden not-data-active:hover:bg-sidebar-foreground/7 not-data-active:active:bg-sidebar-foreground/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
+  'relative outline-hidden not-data-active:hover:bg-sidebar-foreground/7 not-data-active:active:bg-sidebar-foreground/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
   'data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground data-active:font-semibold data-active:before:pointer-events-none data-active:before:absolute data-active:before:inset-y-2 data-active:before:start-0.5 data-active:before:w-0.5 data-active:before:rounded-full data-active:before:bg-current'
 )
 

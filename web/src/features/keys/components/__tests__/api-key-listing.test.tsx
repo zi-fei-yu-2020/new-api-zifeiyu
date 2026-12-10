@@ -41,15 +41,17 @@ import userEvent from '@testing-library/user-event'
 import { createInstance } from 'i18next'
 import { I18nextProvider } from 'react-i18next'
 import { Toaster, toast } from 'sonner'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest'
 
 import zh from '@/i18n/locales/zh.json'
 import { api } from '@/lib/api'
+import { STATUS_QUERY_KEY } from '@/lib/status-query'
 import {
   DEFAULT_CURRENCY_CONFIG,
   useSystemConfigStore,
 } from '@/stores/system-config-store'
 
+import { API_KEY_STATUS } from '../../constants'
 import { apiKeySchema, type ApiKey } from '../../types'
 import { ApiKeyQuotaCell } from '../api-key-quota-cell'
 import { useApiKeysColumns } from '../api-keys-columns'
@@ -311,7 +313,8 @@ function KeysPage() {
 async function renderKeysPage(
   status = 1,
   overrides: Partial<ApiKey> = {},
-  additionalKeys: ApiKey[] = []
+  additionalKeys: ApiKey[] = [],
+  total = additionalKeys.length + 1
 ) {
   let currentKey = { ...key, status, ...overrides }
   vi.mocked(api.get).mockImplementation(async (url) => {
@@ -321,7 +324,7 @@ async function renderKeysPage(
           success: true,
           data: {
             items: [currentKey, ...additionalKeys],
-            total: 1 + additionalKeys.length,
+            total,
           },
         },
       }
@@ -339,7 +342,7 @@ async function renderKeysPage(
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
-  client.setQueryData(['status'], {})
+  client.setQueryData(STATUS_QUERY_KEY, {})
   client.setQueryData(['user-models-ccswitch'], { success: true, data: [] })
   clients.push(client)
   const root = createRootRoute()
@@ -362,8 +365,86 @@ async function renderKeysPage(
     </I18nextProvider>
   )
   await screen.findByText(currentKey.name)
-  return { post, put }
+  return { client, post, put }
 }
+
+it.each(['desktop', 'mobile'])(
+  'distinguishes all four key states with row accents, icons and labels on %s',
+  async (view) => {
+    if (view === 'mobile') {
+      const matchMedia = window.matchMedia
+      vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+        ...matchMedia(query),
+        matches: query.includes('max-width'),
+      }))
+    }
+    const states = [
+      [API_KEY_STATUS.ENABLED, 'Enabled', 'success'],
+      [API_KEY_STATUS.DISABLED, 'Disabled', 'neutral'],
+      [API_KEY_STATUS.EXPIRED, 'Expired', 'warning'],
+      [API_KEY_STATUS.EXHAUSTED, 'Exhausted', 'destructive'],
+    ] as const
+    await renderKeysPage(
+      API_KEY_STATUS.ENABLED,
+      { name: 'Example key 1' },
+      states.slice(1).map(([status]) => ({
+        ...key,
+        id: 10 + status,
+        name: `Example key ${status}`,
+        status,
+      }))
+    )
+
+    const icons = new Set<string>()
+    for (const [status, label, tone] of states) {
+      const name = `Example key ${status}`
+      const record =
+        view === 'mobile'
+          ? screen.getByRole('heading', { name }).closest('article')
+          : within(screen.getByRole('table')).getByRole('row', {
+              name: new RegExp(name),
+            })
+      assert(record)
+      expect(record).toHaveClass(`[--api-key-status-color:var(--${tone})]`)
+      expect(
+        within(record).getByRole('button', { name: 'Open menu' })
+      ).toBeEnabled()
+      const statusLabel = within(record).getByText(label, { exact: true })
+      expect(statusLabel).toBeVisible()
+      const icon = statusLabel
+        .closest('[data-slot=status-badge]')
+        ?.querySelector('svg[aria-hidden=true]')
+      assert(icon)
+      icons.add(icon.innerHTML)
+    }
+    expect(icons.size).toBe(states.length)
+  }
+)
+
+it('summarizes visible key statuses even when there are more results on other pages', async () => {
+  await renderKeysPage(
+    API_KEY_STATUS.ENABLED,
+    {},
+    [
+      { ...key, id: 8, name: 'Example enabled key' },
+      {
+        ...key,
+        id: 9,
+        name: 'Example exhausted key',
+        status: API_KEY_STATUS.EXHAUSTED,
+      },
+    ],
+    42
+  )
+
+  const summary = screen.getByRole('group', { name: 'Visible' })
+  const items = within(summary).getAllByRole('listitem')
+  expect(items).toHaveLength(4)
+  expect(items[0]).toHaveTextContent('Enabled 2')
+  expect(items[1]).toHaveTextContent('Disabled 0')
+  expect(items[2]).toHaveTextContent('Expired 0')
+  expect(items[3]).toHaveTextContent('Exhausted 1')
+})
 
 it('combines creation and last use while keeping expiry, models and IP restrictions separate', async () => {
   await renderKeysPage()
@@ -445,7 +526,12 @@ it.each([
         status: nextStatus,
       })
     )
-    await screen.findByText(nextLabel)
+    await within(screen.getByRole('table')).findByText(nextLabel)
+    expect(
+      within(screen.getByRole('group', { name: 'Visible' }))
+        .getByText(nextLabel, { exact: false })
+        .closest('li')
+    ).toHaveTextContent(`${nextLabel} 1`)
     expect(post).not.toHaveBeenCalled()
   }
 )
@@ -455,14 +541,19 @@ it('keeps expired status when the server refuses reactivation', async () => {
   put.mockResolvedValue({ data: { success: false, message: 'Token expired' } })
   await userEvent.click(screen.getByRole('button', { name: 'Enable' }))
   await screen.findByText('Token expired')
-  expect(screen.getByText('Expired')).toBeInTheDocument()
-  expect(screen.queryByText('Enabled')).not.toBeInTheDocument()
+  const table = within(screen.getByRole('table'))
+  expect(table.getByText('Expired')).toBeInTheDocument()
+  expect(table.queryByText('Enabled')).not.toBeInTheDocument()
   expect(post).not.toHaveBeenCalled()
 })
 
-it.each([true, false])(
-  'fetches a full key only on explicit copy and honors permission success=%s',
-  async (success) => {
+it.each([
+  { action: 'Copy Key', success: true },
+  { action: 'Copy Key', success: false },
+  { action: 'Copy Connection Info', success: false },
+])(
+  '$action fetches the full key only after a click and respects authorization (success=$success)',
+  async ({ action, success }) => {
     const user = userEvent.setup()
     const { post } = await renderKeysPage()
     post.mockResolvedValue(
@@ -473,7 +564,7 @@ it.each([true, false])(
     const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
     await user.click(screen.getByRole('button', { name: 'Open menu' }))
     expect(post).not.toHaveBeenCalled()
-    await user.click(screen.getByRole('menuitem', { name: 'Copy Key' }))
+    await user.click(screen.getByRole('menuitem', { name: action }))
     await waitFor(() => expect(post).toHaveBeenCalledWith('/api/token/7/key'))
     if (success) {
       await waitFor(() =>
@@ -545,12 +636,13 @@ it('keeps mobile quota readable and opens complete model and IP restrictions by 
   expect(within(quota).getByText('Unlimited')).toHaveClass(
     'text-right',
     'text-sm',
-    'font-normal'
+    'font-medium'
   )
   expect(within(quota).getByText('4,490.16')).toHaveClass(
     'tabular-nums',
     'text-sm',
     'font-normal',
+    'text-foreground',
     'text-right'
   )
   await userEvent.click(screen.getByRole('button', { name: /Models: 2 model/ }))
@@ -646,6 +738,29 @@ it('reveals the full mobile credential only after its masked value is activated'
     ).not.toBeInTheDocument()
   })
   expect(masked).toHaveFocus()
+})
+
+it('copies two lines with the original configured address after the explicit row action', async () => {
+  const user = userEvent.setup()
+  const address = 'https://gateway.example.test:8443/proxy/v1/'
+  const { client, post } = await renderKeysPage()
+  await act(() => {
+    client.setQueryData(STATUS_QUERY_KEY, { server_address: address })
+  })
+  const row = screen.getByRole('row', { name: /production/ })
+
+  await user.click(within(row).getByRole('button', { name: 'Open menu' }))
+  expect(post).not.toHaveBeenCalled()
+  await user.click(
+    await screen.findByRole('menuitem', { name: 'Copy Connection Info' })
+  )
+
+  await waitFor(async () => {
+    expect(await navigator.clipboard.readText()).toBe(
+      `Base URL: ${address}\nAPI Key: sk-fake-key-for-test-only`
+    )
+  })
+  expect(post).toHaveBeenCalledExactlyOnceWith('/api/token/7/key')
 })
 
 it('imports only the checked key and offers a direct Magpie action on each row', async () => {

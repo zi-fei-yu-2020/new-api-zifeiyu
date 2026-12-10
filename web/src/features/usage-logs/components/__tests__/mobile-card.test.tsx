@@ -26,6 +26,8 @@ import { render, screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 
+import { DataTableView } from '@/components/data-table'
+
 import { usageLogSchema, type UsageLog } from '../../data/schema'
 import { useCommonLogsColumns } from '../columns/common-logs-columns'
 import { UsageLogsMobileList } from '../usage-logs-mobile-card'
@@ -57,6 +59,7 @@ const log = usageLogSchema.parse({
 
 function Fixture(props: {
   admin?: boolean
+  desktop?: boolean
   visibility?: VisibilityState
   logs?: UsageLog[]
   loading?: boolean
@@ -74,11 +77,15 @@ function Fixture(props: {
       <button type='button' onClick={() => context.setSensitiveVisible(false)}>
         Hide sensitive data
       </button>
-      <UsageLogsMobileList
-        table={table}
-        logCategory='common'
-        isLoading={props.loading}
-      />
+      {props.desktop ? (
+        <DataTableView table={table} />
+      ) : (
+        <UsageLogsMobileList
+          table={table}
+          logCategory='common'
+          isLoading={props.loading}
+        />
+      )}
     </>
   )
 }
@@ -233,13 +240,26 @@ it('respects hidden columns and omits admin fields in the self view', () => {
   expect(screen.queryByText('enterprise-production')).not.toBeInTheDocument()
 })
 
-it('keeps input, output and cache quantities readable without empty metric cells', () => {
-  renderLogs()
-  expect(screen.getByText('Input')).toBeVisible()
-  expect(screen.getByText('Output')).toBeVisible()
-  expect(screen.getByText(/300/)).toBeVisible()
-  expect(screen.getByText('Cache ↑ 200')).toBeVisible()
-})
+it.each([false, true])(
+  'keeps input, output, and both cache quantities together (desktop=%s)',
+  (desktop) => {
+    renderLogs({ desktop })
+
+    if (desktop) {
+      const tokens = screen.getByRole('cell', { name: /1,200 \/ 800/ })
+      expect(tokens).toHaveTextContent('Cache↓ 300')
+      expect(tokens).toHaveTextContent('↑ 200')
+    } else {
+      const input = screen.getByText('Input').parentElement
+      expect(input).toHaveTextContent('Input 1,200')
+      expect(screen.getByText('Output').parentElement).toHaveTextContent(
+        'Output 800'
+      )
+      expect(input?.parentElement).toHaveTextContent('Cache ↓ 300')
+      expect(input?.parentElement).toHaveTextContent('Cache ↑ 200')
+    }
+  }
+)
 
 it('shows the established empty state when no logs exist', () => {
   renderLogs({ logs: [] })
@@ -266,13 +286,19 @@ it.each([false, true])(
     expect(
       screen.getByRole('button', { name: /^Time:/ }).parentElement
     ).toHaveClass('flex-col', 'justify-between')
-    expect(
-      within(row as HTMLElement)
-        .getByText('Duration')
-        .closest('.col-start-2')
-    ).not.toBeNull()
+    const duration = within(row as HTMLElement).getByText('Duration')
+    expect(duration.closest('.col-start-2')).not.toBeNull()
+    expect(duration.parentElement).toHaveClass('min-w-0', 'flex-wrap')
     if (streaming) {
+      expect(within(row as HTMLElement).getByText('Stream')).toHaveClass(
+        'bg-info/10'
+      )
       expect(within(row as HTMLElement).getByText('First token')).toBeVisible()
+    } else {
+      expect(
+        within(row as HTMLElement).getByText('Non-stream')
+      ).not.toHaveClass('bg-info/10')
+      expect(within(row as HTMLElement).queryByText('First token')).toBeNull()
     }
   }
 )
@@ -282,6 +308,143 @@ it('retains the user avatar and model badge in the mobile summary', () => {
   expect(screen.getByText('P')).toBeVisible()
   const modelButton = screen.getByRole('button', { name: `Model: ${longName}` })
   expect(modelButton.querySelector('[data-slot="status-badge"]')).not.toBeNull()
+})
+
+it.each([false, true])(
+  'uses the same severity for a timing value and its rail (desktop=%s)',
+  (desktop) => {
+    renderLogs({
+      desktop,
+      logs: [
+        { ...log, is_stream: true, use_time: 10, completion_tokens: 300 },
+        {
+          ...log,
+          id: 2,
+          is_stream: true,
+          use_time: 10,
+          completion_tokens: 10,
+          other: JSON.stringify({ frt: 5000 }),
+        },
+        {
+          ...log,
+          id: 3,
+          is_stream: true,
+          use_time: 30,
+          completion_tokens: 10,
+          other: JSON.stringify({ frt: 10000 }),
+        },
+      ],
+    })
+
+    const [normal, slow, verySlow] = screen
+      .getAllByRole(desktop ? 'row' : 'article')
+      .slice(desktop ? 1 : 0)
+      .map((record) => within(record))
+
+    expect(normal.getByText('First token').parentElement).toHaveClass(
+      'border-s-transparent'
+    )
+    expect(normal.getByText('N/A').parentElement).toHaveClass(
+      'text-muted-foreground'
+    )
+    expect(normal.getByText('Duration').parentElement).toHaveClass(
+      'border-s-success'
+    )
+    expect(normal.getByText('10.0s').parentElement).toHaveClass(
+      'text-success-emphasis'
+    )
+    expect(normal.queryByRole('img', { name: /Warning/ })).toBeNull()
+
+    for (const label of ['First token', 'Duration']) {
+      const warning = slow.getByText(label).parentElement
+      expect(warning).toHaveClass('border-s-warning')
+      expect(warning?.querySelector('svg')).toHaveAccessibleName('Warning')
+
+      const danger = verySlow.getByText(label).parentElement
+      expect(danger).toHaveClass('border-s-destructive')
+      expect(danger?.querySelector('svg')).toHaveAccessibleName(
+        'Warning (High)'
+      )
+    }
+    expect(slow.getByText('5.0s').parentElement).toHaveClass(
+      'text-warning-emphasis'
+    )
+    expect(verySlow.getByText('30.0s').parentElement).toHaveClass(
+      'text-destructive-emphasis'
+    )
+  }
+)
+
+it('uses the same identity colors in the table and mobile cards', () => {
+  const logs = [
+    log,
+    {
+      ...log,
+      id: 2,
+      channel: 19,
+      username: 'relay-operator',
+      group: 'default',
+    },
+  ]
+  const table = within(renderLogs({ desktop: true, logs }).container)
+  const mobile = within(renderLogs({ logs }).container)
+  const identityLabels = [
+    ['#372', '#19'],
+    ['production-admin', 'relay-operator'],
+    ['enterprise-production', 'default'],
+  ]
+
+  for (const [first, second] of identityLabels) {
+    const tableDots = [first, second].map((label) =>
+      table
+        .getByText(label)
+        .closest('[data-slot="status-badge"]')
+        ?.querySelector('span[aria-hidden="true"]')
+    )
+    const mobileDots = [first, second].map((label) =>
+      mobile
+        .getByText(label)
+        .closest('[data-slot="status-badge"]')
+        ?.querySelector('span[aria-hidden="true"]')
+    )
+    expect(tableDots[0]).toBeVisible()
+    expect(tableDots[1]).toBeVisible()
+    expect(tableDots[0]?.className).not.toBe(tableDots[1]?.className)
+    expect(mobileDots.map((dot) => dot?.className)).toEqual(
+      tableDots.map((dot) => dot?.className)
+    )
+  }
+})
+
+it('reveals the original stream error details from a named keyboard target', async () => {
+  const user = userEvent.setup()
+  renderLogs({
+    logs: [
+      {
+        ...log,
+        is_stream: true,
+        other: JSON.stringify({
+          stream_status: {
+            status: 'error',
+            end_reason: 'unexpected_eof',
+            error_count: 2,
+          },
+        }),
+      },
+    ],
+  })
+
+  const marker = screen.getByRole('img', { name: 'Stream Status: Error' })
+  expect(screen.getByText('Stream')).toHaveAttribute(
+    'data-variant',
+    'destructive'
+  )
+  screen.getByRole('button', { name: /^Time:/ }).focus()
+  await user.tab()
+  expect(marker).toHaveFocus()
+  expect(marker).toHaveAccessibleDescription('unexpected_eof. Soft Errors: 2')
+  expect(await screen.findByText('unexpected_eof')).toBeVisible()
+  expect(screen.getByText('Soft Errors: 2')).toBeVisible()
 })
 
 it('omits unused token and throughput placeholders for async jobs', () => {

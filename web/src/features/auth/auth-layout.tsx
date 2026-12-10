@@ -34,7 +34,7 @@ export function AuthLayout(props: AuthLayoutProps) {
   const { systemName, logo, loading } = useSystemConfig()
 
   return (
-    <div className='bg-background text-foreground flex min-h-svh flex-col px-2 py-4 sm:px-8 sm:py-6 [[data-theme-preset=anthropic]_&]:[--primary-foreground:var(--foreground)] [[data-theme-preset=anthropic]_&]:[--ring:var(--foreground)]'>
+    <div className='bg-background text-foreground flex min-h-svh flex-col px-2 py-4 sm:px-8 sm:py-6 [[data-theme-preset=anthropic]_&]:[--ring:var(--foreground)]'>
       <div
         className={cn(
           'mx-auto flex w-full max-w-md flex-1 flex-col',
@@ -75,12 +75,15 @@ export function AuthLayout(props: AuthLayoutProps) {
           )}
         >
           {props.desktopArtwork && (
-            <picture className='border-border bg-card relative hidden aspect-[5/4] min-w-0 overflow-hidden rounded-2xl border lg:block'>
+            <picture className='border-border bg-card relative hidden aspect-3/2 min-w-0 overflow-hidden rounded-2xl border lg:block'>
               <source
                 media='(min-width: 64rem)'
                 srcSet={props.desktopArtwork}
               />
-              <img alt='' className='absolute inset-0 size-full object-cover' />
+              <img
+                alt=''
+                className='absolute inset-0 size-full object-contain'
+              />
             </picture>
           )}
           <Card

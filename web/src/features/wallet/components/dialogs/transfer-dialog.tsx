@@ -116,7 +116,7 @@ export function TransferDialog({
       }
     >
       <div className='space-y-4 py-3 sm:space-y-6 sm:py-4'>
-        <dl className='bg-primary/8 grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] items-baseline gap-3 rounded-lg p-3 wrap-anywhere'>
+        <dl className='bg-muted/60 grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] items-baseline gap-3 rounded-lg p-3 wrap-anywhere'>
           <dt className='text-muted-foreground text-sm font-medium'>
             {t('Available Rewards')}
           </dt>

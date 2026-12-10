@@ -34,6 +34,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
 import { EmptyState } from '@/components/empty-state'
+import { StatusBadge, type StatusVariant } from '@/components/status-badge'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Combobox } from '@/components/ui/combobox'
@@ -302,13 +303,19 @@ function TranslationWorkspace() {
     TRANSLATION_LANGUAGES.map((language) => [language.value, t(language.label)])
   )
   let statusText = t('Ready when you are')
+  let statusTone: StatusVariant = 'neutral'
   if (busy) {
     statusText = t('Translating {{completed}} / {{total}} sections', progress)
-  } else if (runState === 'complete') statusText = t('Translation complete')
-  else if (runState === 'stopped') {
+    statusTone = 'info'
+  } else if (runState === 'complete') {
+    statusText = t('Translation complete')
+    statusTone = 'success'
+  } else if (runState === 'stopped') {
     statusText = t('Stopped. Completed sections are retained.')
+    statusTone = 'warning'
   } else if (runState === 'error' && progress.text) {
     statusText = t('Partial translation. Completed sections are retained.')
+    statusTone = 'warning'
   }
   let modelHelp: ReactNode = t(
     'Only models available to your account are listed.'
@@ -660,8 +667,20 @@ function TranslationWorkspace() {
           </div>
           {resultContent}
           <div className='translation-result-footer'>
-            <p role='status' aria-live='polite'>
-              {statusText}
+            <p role='status' aria-live='polite' className='min-w-0'>
+              {statusTone === 'neutral' ? (
+                statusText
+              ) : (
+                <StatusBadge
+                  variant={statusTone}
+                  showDot
+                  copyable={false}
+                  size='lg'
+                  className='h-auto py-1 leading-normal whitespace-normal'
+                >
+                  <span className='min-w-0 wrap-anywhere'>{statusText}</span>
+                </StatusBadge>
+              )}
             </p>
             {progress.completed > 0 && (
               <div className='flex max-w-full flex-wrap items-center gap-1'>

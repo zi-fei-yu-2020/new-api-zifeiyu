@@ -64,7 +64,7 @@ export function DataTableColumnHeader<TData, TValue>({
             <Button
               variant='ghost'
               size='sm'
-              className='data-popup-open:bg-muted -ms-2.5 h-8 gap-1.5 text-xs font-semibold'
+              className='data-popup-open:bg-muted -ms-2.5 h-8 gap-1.5 text-[length:inherit] leading-[inherit] font-semibold'
             />
           }
         >

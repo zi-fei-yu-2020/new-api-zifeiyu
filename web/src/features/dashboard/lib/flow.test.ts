@@ -794,6 +794,10 @@ describe('dashboard flow data', () => {
     expect(dimmedLink.dimmed).toBe(true)
     expect(nodeOpacity(aliceNode)).toBe(1)
     expect(nodeOpacity(bobNode)).toBe(0.18)
+    // Use the series color so the highlighted fill is not dimmed twice.
+    expect(flowSpec.link.style.fill(highlightedLink)).toBe(
+      highlightedLink.color
+    )
     expect(linkOpacity(highlightedLink)).toBe(0.86)
     expect(linkOpacity(dimmedLink)).toBe(0.08)
     expect(highlightedLink.zIndex > dimmedLink.zIndex).toBe(true)

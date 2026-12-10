@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 
 import { navigationLinkClassName } from '../lib/navigation-styles'
+import { findCurrentTopNavLink } from '../lib/url-utils'
 import type { TopNavLink } from '../types'
 
 type PublicNavigationProps = {
@@ -47,6 +48,7 @@ export function PublicNavigation({
 }: PublicNavigationProps) {
   const { t } = useTranslation()
   const vertical = orientation === 'vertical'
+  const currentLink = findCurrentTopNavLink(links, pathname)
   return (
     <nav
       aria-label={t('Primary navigation')}
@@ -58,7 +60,7 @@ export function PublicNavigation({
       )}
     >
       {links.map((link) => {
-        const isActive = pathname === link.href
+        const isActive = link === currentLink
         const linkClassName = cn(
           navigationLinkClassName,
           'relative inline-flex shrink-0 items-center',
@@ -82,7 +84,6 @@ export function PublicNavigation({
               target='_blank'
               rel='noopener noreferrer'
               aria-disabled={link.disabled}
-              aria-current={isActive ? 'page' : undefined}
               tabIndex={link.disabled ? -1 : undefined}
               onClick={(event) => onNavigate?.(link, event)}
               className={linkClassName}
@@ -97,6 +98,7 @@ export function PublicNavigation({
             key={`${link.title}:${link.href}`}
             to={link.href}
             disabled={link.disabled}
+            activeOptions={{ exact: true }}
             aria-current={isActive ? 'page' : undefined}
             onClick={(event) => onNavigate?.(link, event)}
             className={linkClassName}

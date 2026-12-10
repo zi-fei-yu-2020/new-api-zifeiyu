@@ -81,7 +81,7 @@ export function StaticDataTable<TData = unknown>(
       className={cn(staticDataTableClassNames.container, className)}
       {...containerProps}
     >
-      <Table className={tableClassName} {...tableProps}>
+      <Table className={cn('leading-normal', tableClassName)} {...tableProps}>
         {props.columns !== undefined ? (
           <StaticDataTableWithColumns {...props} />
         ) : (
@@ -120,7 +120,13 @@ function StaticDataTableWithColumns<TData>({
       <TableHeader>
         <TableRow className={headerRowClassName}>
           {columns.map((column) => (
-            <TableHead key={column.id} className={column.className}>
+            <TableHead
+              key={column.id}
+              className={cn(
+                'text-card-foreground text-sm leading-normal',
+                column.className
+              )}
+            >
               {column.header}
             </TableHead>
           ))}

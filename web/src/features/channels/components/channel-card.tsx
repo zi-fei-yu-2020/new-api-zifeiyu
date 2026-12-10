@@ -24,6 +24,7 @@ import { GroupBadge } from '@/components/group-badge'
 import { StatusBadgeTypeContext } from '@/components/status-badge'
 import { cn } from '@/lib/utils'
 
+import { CHANNEL_STATUS } from '../constants'
 import { isTagAggregateRow, parseGroupsList } from '../lib'
 import type { Channel } from '../types'
 import { ChannelPriorityContext } from './channel-priority-context'
@@ -77,13 +78,13 @@ function ChannelCardComponent({
   const responseCell = renderCell('response_time')
   const testCell = renderCell('test_time')
 
-  const labelClass = 'text-muted-foreground text-[11px] font-medium select-none'
+  const labelClass = 'text-muted-foreground text-xs leading-normal font-medium select-none'
   const routingControls = (
     <div
       key='routing-controls'
       className={cn(
         'grid grid-cols-2 gap-x-3 gap-y-1 px-1',
-        reorderEnabled && 'bg-secondary/55 rounded-md px-2.5 py-2'
+        reorderEnabled && 'bg-muted rounded-md px-2.5 py-2'
       )}
     >
       <div
@@ -130,11 +131,11 @@ function ChannelCardComponent({
           {!isTagRow && selectCell && (
             <span className='shrink-0 py-0.5'>{selectCell}</span>
           )}
-          <div className='channel-card-name min-w-0 flex-1 text-base leading-tight tracking-tight'>
+          <div className='channel-card-name min-w-0 flex-1 text-base leading-snug tracking-tight'>
             {nameCell}
           </div>
           {!isTagRow && (
-            <div className='text-muted-foreground pt-0.5 text-[11px] tabular-nums'>
+            <div className='text-muted-foreground pt-0.5 text-xs leading-normal tabular-nums'>
               #{sensitiveVisible ? row.original.id : SENSITIVE_MASK}
             </div>
           )}
@@ -147,10 +148,11 @@ function ChannelCardComponent({
             role='group'
             aria-label={t('Response')}
             className={cn(
-              'channel-card-metrics grid min-w-0 gap-2 rounded-lg border-s-2 px-2.5 py-2.5',
-              reorderEnabled
-                ? 'border-border bg-muted/35'
-                : 'border-primary/30 bg-secondary/50'
+              'channel-card-metrics border-border bg-muted/50 grid min-w-0 gap-2 rounded-lg border-s-2 px-2.5 py-2.5',
+              row.original.status === CHANNEL_STATUS.ENABLED &&
+                'border-s-success',
+              row.original.status === CHANNEL_STATUS.AUTO_DISABLED &&
+                'border-s-warning'
             )}
           >
             <div className='flex min-w-0 items-center justify-between gap-3'>
@@ -170,7 +172,7 @@ function ChannelCardComponent({
               </div>
               <div className='grid min-w-0 gap-0.5 pb-0.5 text-end'>
                 <dt className={labelClass}>{t('Last Tested')}</dt>
-                <dd className='min-w-0 leading-none [&_[data-slot=status-badge]>span]:wrap-anywhere [&_[data-slot=status-badge]>span]:whitespace-normal'>
+                <dd className='min-w-0 leading-normal [&_[data-slot=status-badge]>span]:wrap-anywhere [&_[data-slot=status-badge]>span]:whitespace-normal'>
                   {testCell ?? <span className='text-muted-foreground'>-</span>}
                 </dd>
               </div>
@@ -201,11 +203,10 @@ function ChannelCardComponent({
                   groups.map((group) => (
                     <GroupBadge
                       key={group}
-                      group={group}
+                      group={sensitiveVisible ? group : undefined}
                       label={sensitiveVisible ? undefined : SENSITIVE_MASK}
                       type='badge'
                       size='sm'
-                      className='text-muted-foreground'
                     />
                   ))
                 ) : (

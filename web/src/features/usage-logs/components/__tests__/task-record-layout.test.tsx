@@ -79,10 +79,13 @@ function TaskRecordFixture(props: { isAdmin: boolean; logs: TaskLog[] }) {
   return <UsageLogsMobileList table={table} logCategory='task' />
 }
 
-function DrawingRecordFixture(props: { visibility?: VisibilityState }) {
+function DrawingRecordFixture(props: {
+  log?: MidjourneyLog
+  visibility?: VisibilityState
+}) {
   const columns = useDrawingLogsColumns(true)
   const table = useReactTable({
-    data: [drawing],
+    data: [props.log ?? drawing],
     columns,
     state: { columnVisibility: props.visibility ?? {} },
     getCoreRowModel: getCoreRowModel(),
@@ -110,6 +113,9 @@ it('keeps progress and artifacts with their task and opens its chronological det
   expect(record.getByText('Success')).not.toHaveClass('truncate')
   expect(record.getByText('Alibaba Bailian')).toBeVisible()
   expect(record.getByText('#357')).toBeVisible()
+  expect(record.getByText('20.0s').parentElement).toHaveClass(
+    'text-success-emphasis'
+  )
   expect(record.getByRole('progressbar', { name: 'Progress' })).toHaveAttribute(
     'aria-valuetext',
     '100%'
@@ -149,6 +155,35 @@ it('shows provider progress messages without inventing a percentage or exposing 
   )
   expect(dialog.queryByText('Admin Only')).not.toBeInTheDocument()
   expect(dialog.queryByText('upstream-private')).not.toBeInTheDocument()
+})
+
+it('keeps a long task duration distinguishable from the successful outcome', () => {
+  renderRecord(
+    <TaskRecordFixture
+      isAdmin={false}
+      logs={[{ ...task, finish_time: task.submit_time + 301 }]}
+    />
+  )
+
+  const record = within(screen.getByRole('article'))
+  expect(record.getByText('Success')).toBeVisible()
+  expect(record.getByText('301.0s').parentElement).toContainElement(
+    record.getByRole('img', { name: 'Warning (High)' })
+  )
+})
+
+it('preserves the drawing action and identifies a drawing duration over one minute', () => {
+  renderRecord(
+    <DrawingRecordFixture
+      log={{ ...drawing, finish_time: drawing.submit_time + 61_000 }}
+    />
+  )
+
+  const record = within(screen.getByRole('article'))
+  expect(record.getByText('Draw')).toBeVisible()
+  expect(record.getByText('61.0s').parentElement).toContainElement(
+    record.getByRole('img', { name: 'Warning (High)' })
+  )
 })
 
 it('opens the full drawing prompt and its image on demand from the same record', async () => {

@@ -24,7 +24,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useTranslation } from 'react-i18next'
 
-import { StatusBadge } from '@/components/status-badge'
+import { StatusBadge, textColorMap } from '@/components/status-badge'
 import { Badge } from '@/components/ui/badge'
 import {
   Tooltip,
@@ -33,6 +33,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { formatLogQuota } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 import { hasToolSurcharge } from '../lib/format'
 import type { LogOtherData } from '../types'
@@ -52,8 +53,8 @@ function ToolSurchargeMarker() {
       <TooltipTrigger
         render={
           <Badge
-            variant='warning'
-            className='h-5 min-w-5 cursor-help gap-0 rounded-full px-1'
+            variant='ghost'
+            className='text-muted-foreground h-5 min-w-5 cursor-help gap-0 rounded-full px-1'
             role='img'
             aria-label={label}
             tabIndex={0}
@@ -104,18 +105,21 @@ export function LogCostDisplay(props: LogCostDisplayProps) {
     <TooltipProvider>
       <div className='inline-flex w-fit items-center gap-1.5'>
         <StatusBadge
-          type='badge'
-          variant='neutral'
+          type='text'
+          variant='info'
           size='lg'
           copyable={false}
-          className='border-border/80 bg-muted/60 text-foreground rounded-md border font-semibold tabular-nums'
+          className='leading-normal font-semibold tabular-nums'
         >
           {source ? (
             <Tooltip>
               <TooltipTrigger
                 render={
                   <span
-                    className='inline-flex shrink-0 cursor-help items-center'
+                    className={cn(
+                      'inline-flex shrink-0 cursor-help items-center',
+                      isSubscription ? textColorMap.purple : 'text-foreground'
+                    )}
                     role='img'
                     aria-label={source}
                     tabIndex={0}

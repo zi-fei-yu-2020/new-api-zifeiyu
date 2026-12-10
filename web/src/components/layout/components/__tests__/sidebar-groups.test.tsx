@@ -30,7 +30,8 @@ import userEvent from '@testing-library/user-event'
 import { createInstance } from 'i18next'
 import { MessageSquare, Settings, User } from 'lucide-react'
 import { I18nextProvider } from 'react-i18next'
-import { afterEach, expect, test, vi } from 'vitest'
+import { compile } from 'tailwindcss'
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 
 import {
   Sidebar,
@@ -118,11 +119,25 @@ test('a keyboard toggle folds only its own group and retains its expanded submen
   const user = await renderSidebar()
   const nav = within(screen.getByRole('navigation'))
   const group = nav.getByRole('button', { name: 'Management' })
+  const administration = nav.getByRole('button', { name: 'Administration' })
 
-  await user.click(nav.getByRole('button', { name: 'Administration' }))
+  await user.tab()
+  await user.tab()
+  expect(group).toHaveFocus()
+  const utilities = await compile('@tailwind utilities;')
+  const style = document.createElement('style')
+  style.textContent = utilities.build([...group.classList])
+  document.head.append(style)
+  onTestFinished(() => style.remove())
+  expect(group).toHaveStyle({ outlineStyle: 'solid', outlineWidth: '2px' })
+
+  await user.tab()
+  expect(administration).toHaveFocus()
+  await user.keyboard('{Enter}')
   expect(nav.getByRole('link', { name: 'Channels' })).toBeVisible()
 
-  group.focus()
+  await user.tab({ shift: true })
+  expect(group).toHaveFocus()
   await user.keyboard(' ')
   expect(group).toHaveAttribute('aria-expanded', 'false')
   expect(nav.queryByRole('button', { name: 'Administration' })).toBeNull()

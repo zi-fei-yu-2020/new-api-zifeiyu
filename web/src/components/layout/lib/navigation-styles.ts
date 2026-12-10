@@ -19,5 +19,8 @@ For commercial licensing, please contact support@quantumnous.com
 export const navigationLinkClassName =
   'text-muted-foreground focus-visible:outline-ring rounded-md font-medium transition-colors not-aria-[current=page]:hover:bg-muted not-aria-[current=page]:hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 motion-reduce:transition-none aria-[current=page]:font-semibold'
 
-export const navigationMenuItemClassName =
-  'focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground aria-[current=page]:font-semibold aria-[current=page]:focus:bg-sidebar-accent aria-[current=page]:focus:text-sidebar-accent-foreground'
+export const navigationMenuItemClassName = [
+  'focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid',
+  'aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground aria-[current=page]:font-semibold aria-[current=page]:focus:bg-sidebar-accent aria-[current=page]:focus:text-sidebar-accent-foreground',
+  'aria-[current=page]:before:pointer-events-none aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-2 aria-[current=page]:before:start-0.5 aria-[current=page]:before:w-0.5 aria-[current=page]:before:rounded-full aria-[current=page]:before:bg-current',
+].join(' ')

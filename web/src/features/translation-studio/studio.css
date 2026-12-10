@@ -50,11 +50,6 @@ For commercial licensing, please contact support@quantumnous.com
   flex-wrap: wrap;
   justify-content: flex-start;
   min-width: 0;
-  font-size: 12px;
-  color: var(--muted-foreground);
-}
-.translation-group svg {
-  color: var(--secondary-foreground);
 }
 .translation-settings {
   display: grid;
@@ -101,6 +96,11 @@ For commercial licensing, please contact support@quantumnous.com
   gap: 8px;
   min-width: 0;
 }
+.translation-model-field
+  input[aria-expanded='false']:enabled:not(:placeholder-shown) {
+  color: var(--primary);
+  font-weight: 600;
+}
 .translation-language-pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
@@ -111,10 +111,17 @@ For commercial licensing, please contact support@quantumnous.com
   width: 44px;
   height: 44px;
 }
-.translation-caption {
-  font-size: 12px;
+.translation-caption,
+.translation-group,
+.translation-panel-heading > span,
+.translation-dropzone > span,
+.translation-panel-footnote,
+.translation-result-footer,
+.translation-submit p,
+.translation-disclaimer {
+  font-size: var(--text-sm, 0.875rem);
   line-height: 1.6;
-  color: var(--muted-foreground);
+  color: color-mix(in oklab, var(--foreground) 32%, var(--muted-foreground));
 }
 .translation-caption button {
   padding: 0 4px;
@@ -155,12 +162,6 @@ For commercial licensing, please contact support@quantumnous.com
 .translation-reader-switcher svg {
   display: none;
 }
-.translation-reader-switcher button[aria-pressed='true'] {
-  border-color: var(--border);
-  background: var(--secondary);
-  color: var(--secondary-foreground);
-  box-shadow: none;
-}
 .translation-panel {
   display: flex;
   min-width: 0;
@@ -193,9 +194,11 @@ For commercial licensing, please contact support@quantumnous.com
   font-weight: 600;
 }
 .translation-panel-heading > span {
-  font-size: 12px;
-  color: var(--muted-foreground);
   text-align: end;
+}
+.translation-result .translation-panel-heading > span {
+  color: var(--primary);
+  font-weight: 600;
 }
 .translation-modes {
   width: fit-content;
@@ -218,11 +221,15 @@ For commercial licensing, please contact support@quantumnous.com
 .translation-modes button:not([data-pressed], :disabled):hover {
   background: var(--muted);
 }
-.translation-modes button[data-pressed] {
-  border-color: var(--border);
-  background: var(--secondary);
-  color: var(--secondary-foreground);
-  box-shadow: none;
+:is(.translation-modes, .translation-reader-switcher)
+  button[aria-pressed='true'] {
+  border-color: color-mix(in oklab, var(--primary) 60%, var(--foreground));
+  background: color-mix(in oklab, var(--primary) 15%, var(--card));
+  color: color-mix(in oklab, var(--primary) 65%, var(--card-foreground));
+}
+:is(.translation-modes, .translation-reader-switcher) button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 .translation-source-text {
   flex: 1 0 auto;
@@ -256,25 +263,20 @@ For commercial licensing, please contact support@quantumnous.com
   margin: 12px var(--translation-gutter);
   border: 1px dashed var(--input);
   border-radius: var(--radius-lg);
-  background: color-mix(in oklab, var(--secondary) 24%, var(--card));
+  background: color-mix(in oklab, var(--muted) 55%, var(--card));
   white-space: normal;
   text-align: center;
   padding: 16px;
 }
 .translation-dropzone:not(:disabled):hover {
-  background: var(--secondary);
+  background: var(--muted);
 }
 .translation-dropzone > svg {
-  color: var(--secondary-foreground);
+  color: var(--muted-foreground);
 }
 .translation-dropzone > strong {
   font-size: 14px;
   font-weight: 600;
-}
-.translation-dropzone > span {
-  font-size: 12px;
-  color: var(--muted-foreground);
-  line-height: 1.7;
 }
 .translation-file-heading {
   display: flex;
@@ -288,7 +290,7 @@ For commercial licensing, please contact support@quantumnous.com
 .translation-file-heading > svg {
   flex-shrink: 0;
   margin-block-start: 2px;
-  color: var(--secondary-foreground);
+  color: var(--muted-foreground);
 }
 .translation-image-preview {
   flex: 1 0 auto;
@@ -318,13 +320,7 @@ For commercial licensing, please contact support@quantumnous.com
   margin-top: auto;
   margin-inline: var(--translation-gutter);
   padding-block: 10px;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--muted-foreground);
   border-top: 1px solid var(--border);
-}
-.translation-result .translation-panel-heading > span {
-  color: var(--secondary-foreground);
 }
 .translation-empty {
   min-height: 200px;
@@ -342,7 +338,6 @@ For commercial licensing, please contact support@quantumnous.com
 }
 .translation-empty [data-slot='empty-description'] {
   max-width: 310px;
-  font-size: 13px;
   line-height: 1.6;
 }
 .translation-result-text {
@@ -359,7 +354,6 @@ For commercial licensing, please contact support@quantumnous.com
   min-height: clamp(13rem, 48dvh, 24rem);
   max-height: max(19rem, 63dvh);
   padding-inline: max(var(--translation-gutter), calc((100% - 67ch) / 2));
-  font-size: 1rem;
   line-height: 1.85;
 }
 .translation-workspace:not([data-reader-view='compare'])
@@ -378,7 +372,7 @@ For commercial licensing, please contact support@quantumnous.com
 .translation-result-text {
   padding: 18px max(var(--translation-gutter), calc((100% - 64ch) / 2));
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: var(--text-base, 1rem);
   line-height: 1.75;
 }
 .translation-image-preview,
@@ -404,6 +398,9 @@ For commercial licensing, please contact support@quantumnous.com
   font-size: 13px;
   color: var(--muted-foreground);
 }
+.translation-reading > svg {
+  color: var(--info);
+}
 .translation-result-footer {
   display: flex;
   flex-wrap: wrap;
@@ -415,20 +412,18 @@ For commercial licensing, please contact support@quantumnous.com
   padding-block: 6px;
   min-height: 54px;
   border-top: 1px solid var(--border);
-  font-size: 12px;
-  color: var(--muted-foreground);
   overflow-wrap: anywhere;
 }
 .translation-progress {
   width: 100%;
   height: 3px;
-  accent-color: var(--primary);
+  accent-color: var(--info);
 }
 .translation-progress::-webkit-progress-bar {
   background: var(--border);
 }
 .translation-progress::-webkit-progress-value {
-  background: var(--primary);
+  background: var(--info);
 }
 .translation-toolbar {
   display: flex;
@@ -465,7 +460,7 @@ For commercial licensing, please contact support@quantumnous.com
 .translation-preferences textarea {
   margin-block: 4px 8px;
   min-height: 92px;
-  font-size: 14px;
+  font-size: var(--text-sm, 0.875rem);
   line-height: 1.7;
 }
 .translation-submit {
@@ -478,9 +473,6 @@ For commercial licensing, please contact support@quantumnous.com
 }
 .translation-submit p {
   max-width: 24ch;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--muted-foreground);
 }
 .translation-run {
   min-height: 44px;
@@ -495,9 +487,7 @@ For commercial licensing, please contact support@quantumnous.com
   margin-top: 16px;
   border-top: 1px solid var(--border);
   padding-top: 14px;
-  font-size: 12px;
   line-height: 1.8;
-  color: var(--muted-foreground);
 }
 @container translation-studio (min-width: 36rem) {
   .translation-settings {

@@ -27,12 +27,6 @@
 }
 
 .home-terminal {
-  --terminal-toolbar-background: color-mix(
-    in oklab,
-    var(--foreground) 56%,
-    var(--primary)
-  );
-  --terminal-toolbar-foreground: var(--card);
   --terminal-code-accent: color-mix(
     in oklab,
     var(--primary) 72%,
@@ -45,20 +39,6 @@
   );
 }
 
-.home-terminal-toolbar {
-  --foreground: var(--terminal-toolbar-foreground);
-  --muted: color-mix(
-    in oklab,
-    var(--terminal-toolbar-background) 84%,
-    var(--terminal-toolbar-foreground)
-  );
-  --secondary: var(--terminal-toolbar-foreground);
-  --secondary-foreground: var(--terminal-toolbar-background);
-  --ring: var(--terminal-toolbar-foreground);
-  background-color: var(--terminal-toolbar-background);
-  color: var(--terminal-toolbar-foreground);
-}
-
 .home-terminal-code-accent {
   color: var(--terminal-code-accent);
 }
@@ -68,7 +48,7 @@
 }
 
 .gateway-cover {
-  background-color: color-mix(in oklab, var(--card) 46%, var(--secondary));
+  background-color: var(--card);
   border: 1px solid var(--border);
 }
 
@@ -84,9 +64,4 @@
   .gateway-cover-art:dir(rtl) {
     mask-image: linear-gradient(to left, transparent, black min(8%, 2rem));
   }
-}
-
-.gateway-invitation {
-  background-color: color-mix(in oklab, var(--foreground) 74%, var(--primary));
-  color: var(--card);
 }

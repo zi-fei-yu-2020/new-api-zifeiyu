@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
+import { TriangleAlert } from 'lucide-react'
 import { useEffect, useId, useMemo } from 'react'
 import { useForm, useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -170,8 +171,9 @@ function RoutingPolicyEditor(props: { config: PolicyConfig }) {
           ) : null}
           {Object.keys(dirtyFields).length > 0 &&
           !schema.safeParse(values).success ? (
-            <Alert>
-              <AlertDescription>
+            <Alert className='border-warning/30 bg-warning/10 text-warning-emphasis'>
+              <TriangleAlert aria-hidden='true' />
+              <AlertDescription className='text-foreground font-medium'>
                 {t('Correct the invalid settings before saving.')}
               </AlertDescription>
             </Alert>
@@ -223,11 +225,11 @@ function AffinitySettings(props: { headingId: string }) {
                 {(['off', 'prefer', 'strict'] as const).map((mode) => (
                   <div
                     key={mode}
-                    className='bg-card border-border/70 has-data-checked:bg-secondary has-data-checked:text-secondary-foreground has-data-checked:border-primary/30 rounded-lg border'
+                    className='bg-card border-border has-data-checked:border-primary/50 has-data-checked:bg-primary/8 rounded-lg border'
                   >
                     <Label
                       htmlFor={`global-session-${mode}`}
-                      className='hover:bg-muted/30 flex h-full cursor-pointer items-center gap-3 rounded-lg px-4 py-3 font-normal'
+                      className='not-has-data-checked:hover:bg-muted/30 flex h-full cursor-pointer items-center gap-3 rounded-lg px-4 py-3 font-normal'
                     >
                       <RadioGroupItem
                         id={`global-session-${mode}`}

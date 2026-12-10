@@ -146,9 +146,11 @@ describe('Career Studio preferences', () => {
     ).not.toBeInTheDocument()
     await userEvent.keyboard('{Escape}')
 
-    await userEvent.click(
-      screen.getByRole('button', { name: 'AI voice (billed)' })
-    )
+    const aiVoice = screen.getByRole('button', { name: 'AI voice (billed)' })
+    aiVoice.focus()
+    await userEvent.keyboard(' ')
+    expect(aiVoice).toHaveAttribute('aria-pressed', 'true')
+    expect(aiVoice).toHaveFocus()
     await userEvent.click(
       await screen.findByRole('combobox', { name: 'Voice model' })
     )

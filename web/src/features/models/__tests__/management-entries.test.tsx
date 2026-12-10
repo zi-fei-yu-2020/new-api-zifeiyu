@@ -31,12 +31,11 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { api } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth-store'
 
+import { Models } from '..'
 import { DeploymentsTable } from '../components/deployments-table'
 import { SyncWizardDialog } from '../components/dialogs/sync-wizard-dialog'
 import { ModelsPrimaryButtons } from '../components/models-primary-buttons'
 import { ModelsProvider, useModels } from '../components/models-provider'
-import { ModelsTable } from '../components/models-table'
-import { VendorsTable } from '../components/vendors-table'
 import type { Deployment, Vendor } from '../types'
 
 const clients: QueryClient[] = []
@@ -61,13 +60,14 @@ async function renderSection(section: 'vendors' | 'deployments') {
   const models = createRoute({
     getParentRoute: () => authenticated,
     path: 'models/$section',
-    component: () => {
-      const current = models.useParams().section
-      let content = <ModelsTable />
-      if (current === 'vendors') content = <VendorsTable />
-      if (current === 'deployments') content = <DeploymentsTable />
-      return <ModelsProvider>{content}</ModelsProvider>
-    },
+    component: () =>
+      section === 'vendors' ? (
+        <Models />
+      ) : (
+        <ModelsProvider>
+          <DeploymentsTable />
+        </ModelsProvider>
+      ),
   })
   const router = createRouter({
     routeTree: root.addChildren([authenticated.addChildren([models])]),
@@ -101,8 +101,15 @@ it('opens the vendor-filtered model directory from the linked-model count', asyn
     throw new Error(`Unexpected request: ${url}`)
   })
   await renderSection('vendors')
+  const tabs = within(screen.getByRole('tablist', { name: 'Model management' }))
+  expect(
+    tabs.getByRole('tab', { name: 'Vendors', selected: true })
+  ).toBeVisible()
   const vendorRow = await screen.findByRole('row', { name: /Custom provider/ })
   await userEvent.click(within(vendorRow).getByRole('button', { name: '2' }))
+  expect(
+    await tabs.findByRole('tab', { name: 'Models', selected: true })
+  ).toBeVisible()
   expect(
     await screen.findByRole('button', { name: /Vendor.*Custom provider/ })
   ).toBeVisible()

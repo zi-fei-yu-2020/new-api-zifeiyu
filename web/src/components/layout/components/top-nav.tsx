@@ -31,6 +31,7 @@ import {
 import { cn } from '@/lib/utils'
 
 import { navigationMenuItemClassName } from '../lib/navigation-styles'
+import { findCurrentTopNavLink } from '../lib/url-utils'
 import type { TopNavLink } from '../types'
 import { PublicNavigation } from './public-navigation'
 
@@ -45,7 +46,7 @@ type TopNavProps = {
 export function TopNav({ links, className }: TopNavProps) {
   const { t } = useTranslation()
   const pathname = useLocation({ select: (location) => location.pathname })
-  const currentLink = links.find((link) => link.href === pathname)
+  const currentLink = findCurrentTopNavLink(links, pathname)
   const availableSpace = useRef<HTMLDivElement>(null)
   const linkRow = useRef<HTMLDivElement>(null)
   const menuTrigger = useRef<HTMLButtonElement>(null)
@@ -158,11 +159,11 @@ export function TopNav({ links, className }: TopNavProps) {
                       href={link.href}
                       target='_blank'
                       rel='noopener noreferrer'
-                      aria-current={link === currentLink ? 'page' : undefined}
                     />
                   ) : (
                     <Link
                       to={link.href}
+                      activeOptions={{ exact: true }}
                       aria-current={link === currentLink ? 'page' : undefined}
                     />
                   )

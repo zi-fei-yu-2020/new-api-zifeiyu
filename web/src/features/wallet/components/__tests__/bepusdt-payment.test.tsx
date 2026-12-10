@@ -137,13 +137,72 @@ test('returning from checkout waits for server confirmation and refreshes the ba
   )
   await waitFor(() => expect(get).toHaveBeenCalledTimes(1))
   expect(onPaid).not.toHaveBeenCalled()
+  const alert = within(screen.getByRole('alert'))
+  const waiting = alert.getByText('Waiting for BEpusdt payment confirmation.')
+  expect(waiting).toBeVisible()
+  expect(
+    waiting.parentElement?.querySelector('[aria-hidden="true"]')
+  ).toHaveClass('bg-warning/10')
   await userEvent.setup().click(screen.getByRole('button', { name: 'Refresh' }))
-  await screen.findByText(
+  const credited = await alert.findByText(
     'BEpusdt payment credited. Your balance has been updated.'
   )
+  expect(credited).toBeVisible()
+  expect(
+    credited.parentElement?.querySelector('[aria-hidden="true"]')
+  ).toHaveClass('bg-success/10')
   await waitFor(() => expect(onPaid).toHaveBeenCalledTimes(1))
   await client.invalidateQueries({ queryKey: ['bepusdt-payment'] })
   expect(onPaid).toHaveBeenCalledTimes(1)
+})
+
+test('a failed BEpusdt order shows a failure cue in the wallet and the open checkout', async () => {
+  useAuthStore.getState().auth.setUser({ id: 1, username: 'buyer', role: 1 })
+  vi.spyOn(api, 'get').mockResolvedValue({
+    data: {
+      success: true,
+      data: { status: 'failed', order_id: 'BEP-order-1' },
+    },
+  })
+  const onPaid = vi.fn().mockResolvedValue(undefined)
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  })
+  const { unmount } = render(
+    <QueryClientProvider client={client}>
+      <BepusdtPaymentStatus
+        orderID='BEP-order-1'
+        onPaid={onPaid}
+        checkoutURL={`${window.location.origin}/pay/checkout/gateway-1`}
+        checkoutOpen
+        onCheckoutOpenChange={vi.fn()}
+      />
+    </QueryClientProvider>
+  )
+
+  try {
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'BEpusdt checkout' })
+    )
+    const failed = await within(dialog.getByRole('status')).findByText(
+      /BEpusdt order expired/
+    )
+    expect(failed).toHaveClass('text-foreground')
+    expect(
+      failed.parentElement?.querySelector('[aria-hidden="true"]')
+    ).toHaveClass('bg-destructive/10')
+    const alert = within(screen.getByRole('alert', { hidden: true }))
+    expect(
+      alert
+        .getByText(/BEpusdt order expired/)
+        .parentElement?.querySelector('[aria-hidden="true"]')
+    ).toHaveClass('bg-destructive/10')
+    expect(dialog.queryByRole('link', { name: 'Open in new tab' })).toBeNull()
+    expect(onPaid).not.toHaveBeenCalled()
+  } finally {
+    unmount()
+    client.clear()
+  }
 })
 
 test('a late quote from another gateway cannot replace the selected BEpusdt quote', async () => {

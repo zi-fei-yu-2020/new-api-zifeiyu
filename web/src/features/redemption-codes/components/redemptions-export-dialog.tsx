@@ -106,6 +106,7 @@ export function RedemptionsExportDialog(props: RedemptionsExportDialogProps) {
       description={t('Successfully created {{count}} redemption codes', {
         count: props.data.keys.length,
       })}
+      descriptionClassName='text-success-emphasis font-medium'
       contentClassName='sm:max-w-md'
       bodyClassName='space-y-5'
       footer={<Button onClick={handleComplete}>{t('Done')}</Button>}

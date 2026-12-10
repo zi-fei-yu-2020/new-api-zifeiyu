@@ -71,7 +71,7 @@ export function RankingsHero(props: RankingsHeroProps) {
             <TabsTrigger
               key={period.id}
               value={period.id}
-              className='data-active:text-primary h-auto min-h-11 min-w-0 px-1.5 py-2 text-center text-xs leading-snug wrap-anywhere whitespace-normal sm:min-h-9 sm:px-3 sm:text-sm'
+              className='h-auto min-h-11 min-w-0 px-1.5 py-2 text-center text-xs leading-snug wrap-anywhere whitespace-normal sm:min-h-9 sm:px-3 sm:text-sm'
             >
               {t(period.labelKey)}
             </TabsTrigger>

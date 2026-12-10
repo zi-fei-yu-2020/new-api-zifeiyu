@@ -51,7 +51,7 @@ function ReviewView(props: ReviewViewProps) {
     .filter(Boolean)
     .join('\n')
   return (
-    <div className='grid gap-3 text-sm leading-relaxed wrap-anywhere'>
+    <div className='grid gap-3 text-base/relaxed wrap-anywhere'>
       <div className='flex items-start justify-between gap-2'>
         <p className='min-w-0'>{props.result.empathy}</p>
         <SpeakButton tts={props.ttsState} id={props.id} text={spoken} />
@@ -69,9 +69,7 @@ function ReviewView(props: ReviewViewProps) {
         items={props.result.uncontrollable}
       />
       <ListBlock title={t('Next steps')} items={props.result.nextActions} />
-      {props.result.lesson && (
-        <p className='text-muted-foreground'>{props.result.lesson}</p>
-      )}
+      {props.result.lesson && <p>{props.result.lesson}</p>}
     </div>
   )
 }
@@ -142,7 +140,7 @@ export function ReviewPanel(props: ReviewPanelProps) {
               </Label>
               <Textarea
                 id='career-review-content'
-                className='min-h-32 resize-y leading-relaxed'
+                className='min-h-32 resize-y text-base/relaxed md:text-base/relaxed'
                 rows={6}
                 placeholder={t(
                   'What were you asked, where did you get stuck, and how do you feel now?'
@@ -233,7 +231,7 @@ export function ReviewPanel(props: ReviewPanelProps) {
                     </span>
                   </AccordionTrigger>
                   <AccordionContent className='px-1'>
-                    <p className='text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap'>
+                    <p className='text-card-foreground text-base/relaxed whitespace-pre-wrap'>
                       {review.content}
                     </p>
                     <ReviewView

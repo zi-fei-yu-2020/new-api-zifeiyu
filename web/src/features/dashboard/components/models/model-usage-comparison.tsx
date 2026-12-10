@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { DASHBOARD_METRIC_TONES } from '@/features/dashboard/lib/chart-colors'
 import type { FlowMetric, QuotaDataItem } from '@/features/dashboard/types'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatNumber, formatQuota } from '@/lib/format'
@@ -157,6 +158,7 @@ export function ModelUsageComparison(props: {
           metricLabel={metricLabels[metric]}
           rows={rows}
           totalDisplay={formatValue(total)}
+          metricTone={DASHBOARD_METRIC_TONES[metric]}
           scrollable={rows.length > 6}
         />
       )}

@@ -18,7 +18,11 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useTranslation } from 'react-i18next'
 
-import { Badge } from '@/components/ui/badge'
+import {
+  StatusBadge,
+  textColorMap,
+  type StatusVariant,
+} from '@/components/status-badge'
 import { Progress } from '@/components/ui/progress'
 import type {
   SystemTask,
@@ -30,33 +34,31 @@ import { cn } from '@/lib/utils'
 
 import { SYSTEM_TASK_TYPE_LABEL } from '../constants'
 
-const STATUS_VARIANT: Record<SystemTaskStatus, 'secondary' | 'destructive'> = {
-  pending: 'secondary',
-  running: 'secondary',
-  succeeded: 'secondary',
-  failed: 'destructive',
-}
-
-const STATUS_CLASS_NAME: Record<SystemTaskStatus, string> = {
-  pending: 'bg-warning/10 text-foreground',
-  running: 'bg-info/10 text-foreground',
-  succeeded: 'bg-success/10 text-foreground',
-  failed: '',
-}
-
-const STATUS_DOT_CLASS_NAME: Record<SystemTaskStatus, string> = {
-  pending: 'bg-warning',
-  running: 'bg-info',
-  succeeded: 'bg-success',
-  failed: 'bg-destructive',
-}
-
-const PROGRESS_BAR_CLASS_NAME: Record<SystemTaskStatus, string> = {
-  pending: '[&_[data-slot=progress-indicator]]:bg-warning',
-  running: '[&_[data-slot=progress-indicator]]:bg-info',
-  succeeded: '[&_[data-slot=progress-indicator]]:bg-success',
-  failed: '[&_[data-slot=progress-indicator]]:bg-destructive',
-}
+const TASK_STATUS_STYLE = {
+  pending: {
+    variant: 'warning',
+    badge: 'border-warning/35 bg-warning/12',
+    indicator: '[&_[data-slot=progress-indicator]]:bg-warning',
+  },
+  running: {
+    variant: 'info',
+    badge: 'border-info/35 bg-info/12',
+    indicator: '[&_[data-slot=progress-indicator]]:bg-info',
+  },
+  succeeded: {
+    variant: 'success',
+    badge: 'border-success/35 bg-success/10',
+    indicator: '[&_[data-slot=progress-indicator]]:bg-success',
+  },
+  failed: {
+    variant: 'danger',
+    badge: 'border-destructive/40 bg-destructive/12',
+    indicator: '[&_[data-slot=progress-indicator]]:bg-destructive',
+  },
+} satisfies Record<
+  SystemTaskStatus,
+  { variant: StatusVariant; badge: string; indicator: string }
+>
 
 const TYPE_DISPLAY_ID: Record<string, string> = {
   midjourney_poll: 'drawing_task_poll',
@@ -82,6 +84,11 @@ export function SystemTasksList(props: SystemTasksListProps) {
       <ul className='divide-border border-border bg-card @container divide-y rounded-xl border'>
         {props.tasks.map((task) => {
           const progress = getProgress(task)
+          const statusStyle = TASK_STATUS_STYLE[task.status] ?? {
+            variant: 'neutral' as const,
+            badge: '',
+            indicator: '',
+          }
           return (
             <li
               key={task.task_id}
@@ -94,22 +101,17 @@ export function SystemTasksList(props: SystemTasksListProps) {
                 <div className='text-muted-foreground font-mono text-xs wrap-anywhere'>
                   {TYPE_DISPLAY_ID[task.type] ?? task.type}
                 </div>
-                <Badge
-                  variant={STATUS_VARIANT[task.status]}
+                <StatusBadge
+                  variant={statusStyle.variant}
+                  copyable={false}
+                  showDot
                   className={cn(
-                    'h-auto max-w-full gap-1.5 wrap-anywhere whitespace-normal',
-                    STATUS_CLASS_NAME[task.status]
+                    'h-auto py-0.5 leading-normal wrap-anywhere whitespace-normal',
+                    statusStyle.badge
                   )}
                 >
-                  <span
-                    className={cn(
-                      'size-1.5 shrink-0 rounded-full',
-                      STATUS_DOT_CLASS_NAME[task.status]
-                    )}
-                    aria-hidden='true'
-                  />
                   {t(task.status)}
-                </Badge>
+                </StatusBadge>
               </div>
               <dl className='grid min-w-0 grid-cols-2 gap-x-4 gap-y-3 @lg:grid-cols-3 [&_dt]:wrap-anywhere'>
                 <div className='min-w-0'>
@@ -121,13 +123,20 @@ export function SystemTasksList(props: SystemTasksListProps) {
                       '-'
                     ) : (
                       <>
-                        <span>{progress}%</span>
+                        <span
+                          className={cn(
+                            'font-semibold',
+                            textColorMap[statusStyle.variant]
+                          )}
+                        >
+                          {progress}%
+                        </span>
                         <Progress
                           value={progress}
                           aria-label={t('Progress')}
                           className={cn(
                             'mt-1 max-w-32 [&_[data-slot=progress-track]]:h-1.5',
-                            PROGRESS_BAR_CLASS_NAME[task.status]
+                            statusStyle.indicator
                           )}
                         />
                       </>

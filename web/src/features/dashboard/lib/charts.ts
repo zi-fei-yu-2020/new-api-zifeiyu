@@ -47,7 +47,7 @@ const CHART_INTERACTION_STROKE = {
 } as const
 const CHART_LEGEND_ITEM = {
   shape: { space: 6, style: { size: 9 } },
-  label: { style: { fontSize: 11, fontWeight: 500 } },
+  label: { style: { fontWeight: 500 } },
 }
 const SINGLE_SELECT_CHART_LEGEND = {
   visible: true,

@@ -19,6 +19,10 @@ For commercial licensing, please contact support@quantumnous.com
 import { useTranslation } from 'react-i18next'
 
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import {
+  DASHBOARD_METRIC_TONES,
+  type ChartTone,
+} from '@/features/dashboard/lib/chart-colors'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatCompactNumber, formatNumber, formatQuota } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -46,7 +50,7 @@ function ScaleLabel(props: {
         {props.formatValue(props.scale.max)}
       </span>
       {props.scale.min !== props.scale.max && (
-        <span className='text-muted-foreground tabular-nums'>
+        <span className='text-foreground tabular-nums'>
           {props.formatValue(props.scale.min)}
         </span>
       )}
@@ -57,17 +61,15 @@ function ScaleLabel(props: {
 function ActivityMark(props: {
   value: number
   scale: PlotScale
-  color: string
+  tone: ChartTone
 }) {
   const span = props.scale.max - props.scale.min || 1
   return (
     <span className='relative block min-w-0'>
       <span
-        className={cn(
-          'absolute inset-x-[15%] min-h-px rounded-xs sm:inset-x-[23%]',
-          props.color
-        )}
+        className='absolute inset-x-[15%] min-h-px rounded-xs sm:inset-x-[23%]'
         style={{
+          backgroundColor: `var(--${props.tone})`,
           bottom: `${((Math.min(props.value, 0) - props.scale.min) / span) * 100}%`,
           height: `${(Math.abs(props.value) / span) * 100}%`,
         }}
@@ -175,12 +177,12 @@ export function HourlyActivityPlot(props: HourlyActivityPlotProps) {
                   <ActivityMark
                     value={hour.requests}
                     scale={requestsScale}
-                    color='bg-[color:color-mix(in_oklab,var(--chart-1)_60%,var(--foreground))]'
+                    tone={DASHBOARD_METRIC_TONES.requests}
                   />
                   <ActivityMark
                     value={hour.quota}
                     scale={quotaScale}
-                    color='bg-[color:color-mix(in_oklab,var(--chart-2)_60%,var(--foreground))]'
+                    tone={DASHBOARD_METRIC_TONES.quota}
                   />
                 </button>
               )}
@@ -190,7 +192,7 @@ export function HourlyActivityPlot(props: HourlyActivityPlotProps) {
       </RadioGroup>
       <div
         aria-hidden='true'
-        className='text-muted-foreground col-start-2 flex min-w-0 flex-wrap justify-between gap-x-1 pt-1.5 text-xs tabular-nums'
+        className='text-foreground col-start-2 flex min-w-0 flex-wrap justify-between gap-x-1 pt-1.5 text-xs tabular-nums'
       >
         <span>{tickFormat.format(axisStart * 1_000)}</span>
         <span>{tickFormat.format((axisEnd + SECONDS_PER_HOUR) * 1_000)}</span>

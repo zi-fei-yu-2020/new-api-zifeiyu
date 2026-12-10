@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatNumber, formatQuota } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 import { getRankings } from './api'
 
@@ -41,7 +42,7 @@ export function Leaderboard(props: { weeklyPrizes: number[] }) {
     <div className='py-8 text-center'>
       <Trophy className='text-muted-foreground/50 mx-auto mb-3 size-6' />
       <p className='text-sm'>{t('Be the first on the board')}</p>
-      <p className='text-muted-foreground mt-1 text-xs'>
+      <p className='text-muted-foreground mt-1 text-sm leading-relaxed'>
         {t('Finish a run to set today’s first score.')}
       </p>
     </div>
@@ -79,11 +80,17 @@ export function Leaderboard(props: { weeklyPrizes: number[] }) {
             <span className='min-w-0 flex-1 truncate text-xs' title={row.name}>
               {row.name}
               {row.is_me && (
-                <span className='text-muted-foreground ml-1'>({t('You')})</span>
+                <span className='text-primary ml-1'>({t('You')})</span>
               )}
             </span>
             <div className='shrink-0 text-right'>
-              <span className='font-mono text-sm tabular-nums'>
+              <span
+                className={cn(
+                  'font-mono text-sm tabular-nums',
+                  row.rank === 1 && 'text-warning-emphasis font-semibold',
+                  row.is_me && 'text-primary'
+                )}
+              >
                 {formatNumber(row.score)}
               </span>
               {period === 'week' && row.rank <= 3 && (
@@ -128,7 +135,7 @@ export function Leaderboard(props: { weeklyPrizes: number[] }) {
           </TabsTrigger>
         </TabsList>
       </Tabs>
-      <p className='text-muted-foreground px-3.5 pt-3 pb-2 text-xs sm:px-4'>
+      <p className='text-card-foreground px-3.5 pt-3 pb-2 text-sm leading-relaxed sm:px-4'>
         {period === 'day'
           ? t('One attempt. Highest score wins.')
           : t('Total score from this week’s daily runs.')}
@@ -138,7 +145,11 @@ export function Leaderboard(props: { weeklyPrizes: number[] }) {
       </div>
       <div className='bg-muted/35 mt-2 flex justify-between gap-2 rounded-b-xl border-t px-3.5 py-3 text-xs sm:px-4'>
         <span className='text-muted-foreground'>{t('Your rank')}</span>
-        <span className='font-mono'>{myRank ? `#${myRank.rank}` : '—'}</span>
+        <span
+          className={cn('font-mono', myRank && 'text-primary font-semibold')}
+        >
+          {myRank ? `#${myRank.rank}` : '—'}
+        </span>
       </div>
     </section>
   )

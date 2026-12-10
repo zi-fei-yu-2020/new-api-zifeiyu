@@ -126,7 +126,7 @@ export function NavGroup({
           render={<CollapsibleTrigger />}
           aria-current={containsCurrentPage && !showItems ? 'true' : undefined}
           className={cn(
-            'group/group-label text-muted-foreground relative h-auto min-h-7 w-full justify-between gap-2 rounded-md px-2 py-1 text-start text-xs leading-snug tracking-normal normal-case focus-visible:ring-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring in-data-[mobile=true]:min-h-10 not-aria-[current=true]:hover:bg-sidebar-foreground/7 not-aria-[current=true]:hover:text-sidebar-foreground',
+            'group/group-label text-muted-foreground relative h-auto min-h-7 w-full justify-between gap-2 rounded-md px-2 py-1 text-start text-xs leading-snug tracking-normal normal-case focus-visible:ring-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring focus-visible:outline-solid in-data-[mobile=true]:min-h-10 not-aria-[current=true]:hover:bg-sidebar-foreground/7 not-aria-[current=true]:hover:text-sidebar-foreground',
             'aria-[current=true]:bg-sidebar-accent aria-[current=true]:text-sidebar-accent-foreground aria-[current=true]:before:absolute aria-[current=true]:before:inset-y-2 aria-[current=true]:before:start-0.5 aria-[current=true]:before:w-0.5 aria-[current=true]:before:rounded-full aria-[current=true]:before:bg-current'
           )}
         >

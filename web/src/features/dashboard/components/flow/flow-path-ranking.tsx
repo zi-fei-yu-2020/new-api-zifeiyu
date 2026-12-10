@@ -90,7 +90,11 @@ export function FlowPathRanking(props: {
                     {props.metricLabel} · {props.formatValue(path.value)}
                   </span>
                 </span>
-                <UsageShare fraction={path.share} locale={locale} />
+                <UsageShare
+                  fraction={path.share}
+                  locale={locale}
+                  color={path.color}
+                />
               </Button>
             </li>
           )

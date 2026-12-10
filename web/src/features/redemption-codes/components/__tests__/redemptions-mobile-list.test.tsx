@@ -39,17 +39,17 @@ const redemptions: Redemption[] = [
     key: code,
     status: REDEMPTION_STATUS.ENABLED,
     quota: 0,
-    created_time: 0,
+    created_time: Date.UTC(2026, 2, 20, 12) / 1000,
     redeemed_time: 0,
     expired_time: 0,
     used_user_id: 0,
   },
 ]
 
-function MobileRedemptions() {
+function MobileRedemptions(props: { records?: Redemption[] }) {
   const columns = useRedemptionsColumns()
   const table = useReactTable({
-    data: redemptions,
+    data: props.records ?? redemptions,
     columns,
     getCoreRowModel: getCoreRowModel(),
   })
@@ -85,6 +85,9 @@ it('wraps a long mobile name and keeps the existing masked-code and row actions'
   expect(title.closest('header')).toContainElement(
     within(ticket).getByText('Unused')
   )
+  const created = within(ticket).getByText(/^2026-03-\d{2} \d{2}:\d{2}:\d{2}$/)
+  expect(created).toBeVisible()
+  expect(created).toHaveClass('wrap-anywhere', 'whitespace-normal')
   expect(within(ticket).getByText('Never')).toBeVisible()
   await user.click(within(ticket).getByRole('checkbox', { name: 'Select row' }))
   expect(
@@ -99,4 +102,48 @@ it('wraps a long mobile name and keeps the existing masked-code and row actions'
 
   await user.click(screen.getByRole('button', { name: 'Open menu' }))
   expect(await screen.findByRole('menuitem', { name: 'Disable' })).toBeVisible()
+})
+
+it('distinguishes redeemed and expired codes from unused and disabled codes', () => {
+  const cases = [
+    {
+      label: 'Unused',
+      status: REDEMPTION_STATUS.ENABLED,
+      tone: 'bg-muted-foreground',
+    },
+    {
+      label: 'Disabled',
+      status: REDEMPTION_STATUS.DISABLED,
+      tone: 'bg-muted-foreground',
+    },
+    { label: 'Used', status: REDEMPTION_STATUS.USED, tone: 'bg-success' },
+    {
+      label: 'Expired',
+      status: REDEMPTION_STATUS.ENABLED,
+      tone: 'bg-warning',
+    },
+  ]
+  const records = cases.map(({ label, status }, index) => ({
+    ...redemptions[0],
+    id: index + 1,
+    name: `Campaign ${index + 1}`,
+    status,
+    expired_time: label === 'Expired' ? Date.UTC(2020, 0, 1) / 1000 : 0,
+    used_user_id: label === 'Used' ? 2 : 0,
+  }))
+  render(
+    <RedemptionsProvider>
+      <MobileRedemptions records={records} />
+    </RedemptionsProvider>
+  )
+
+  for (const { label, tone } of cases) {
+    const status = screen.getByText(label)
+    expect(status).toBeVisible()
+    expect(
+      status
+        .closest('[data-slot="status-badge"]')
+        ?.querySelector('[aria-hidden="true"]')
+    ).toHaveClass(tone)
+  }
 })

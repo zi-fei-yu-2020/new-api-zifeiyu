@@ -32,6 +32,7 @@ it('keeps the current period selected while arrow keys move focus, then activate
   const week = tabs.getByRole('tab', { name: 'Week', selected: true })
   const month = tabs.getByRole('tab', { name: 'Month', selected: false })
   expect(week).toHaveClass('min-h-11', 'whitespace-normal')
+  expect(week).toHaveClass('data-active:text-card-foreground')
 
   await user.tab()
   expect(week).toHaveFocus()

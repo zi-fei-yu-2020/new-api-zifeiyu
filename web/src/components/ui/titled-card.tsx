@@ -86,7 +86,7 @@ export function TitledCard({
               </CardTitle>
               {description != null && (
                 <CardDescription
-                  className={cn('text-xs sm:text-sm', descriptionClassName)}
+                  className={cn('leading-relaxed', descriptionClassName)}
                 >
                   {description}
                 </CardDescription>

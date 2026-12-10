@@ -78,7 +78,7 @@ export function CreemConfirmDialog({
       }
     >
       <div className='flex min-w-0 flex-col gap-2'>
-        <dl className='bg-primary/8 grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-baseline gap-3 rounded-lg p-3'>
+        <dl className='bg-muted/60 grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-baseline gap-3 rounded-lg p-3'>
           <div className='min-w-0'>
             <dt className='text-muted-foreground text-xs wrap-anywhere'>
               {t('Product')}

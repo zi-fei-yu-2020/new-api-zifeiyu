@@ -80,9 +80,9 @@ test('sorts measured latency with the keyboard while retaining the weighted refe
       'long-context',
       'unknown-latency',
     ])
-    expect(
-      within(screen.getAllByRole('row')[1]).getByText('410ms')
-    ).toBeVisible()
+    const summary = within(screen.getAllByRole('row')[1])
+    expect(summary.getByRole('cell', { name: '410ms' })).toBeVisible()
+    expect(summary.getByRole('cell', { name: '15.0 t/s' })).toBeVisible()
 
     await user.keyboard('{Enter}')
     expect(headers()).toEqual([

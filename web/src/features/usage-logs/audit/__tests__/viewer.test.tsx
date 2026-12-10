@@ -170,6 +170,9 @@ it.each([
     )
     const record = await screen.findByRole('article')
     expect(record).toHaveTextContent(headline)
+    expect(
+      within(record).getByText(action === 'generic' ? 'Failed' : 'Success')
+    ).toBeVisible()
     if ('id' in params || 'target_user_id' in params) {
       expect(record).toHaveTextContent('(ID: 11)')
     }
@@ -233,6 +236,7 @@ it.each([false, true])(
       await user.click(screen.getByRole('button', { name: 'Table view' }))
       expect(screen.getByRole('table')).toBeVisible()
       expect(screen.getByText('(ID: 11)')).toBeVisible()
+      expect(screen.getByRole('cell', { name: 'Success' })).toBeVisible()
       await user.click(screen.getByRole('button', { name: 'Card view' }))
     }
     await user.click(screen.getByRole('button', { name: 'Details' }))

@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { DataTablePage, useDataTable } from '@/components/data-table'
+import { StatusBadge, type StatusVariant } from '@/components/status-badge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -84,36 +85,42 @@ function PluginRuntimeStatus(props: { plugin: TaskPluginListItem }) {
   const { t } = useTranslation()
   const status = props.plugin.runtime_status
   let label = t('Not registered')
-  let dot = 'bg-muted-foreground'
+  let variant: StatusVariant = 'neutral'
+  let emphasis = ''
   if (status === 'registered') {
     label = t('Registered')
-    dot = 'bg-success'
+    variant = 'success'
+    emphasis = 'border-success/35 bg-success/10'
   } else if (status === 'compile_failed') {
     label = t('Compilation failed')
-    dot = 'bg-destructive'
+    variant = 'danger'
+    emphasis = 'border-destructive/40 bg-destructive/12 font-semibold'
   } else if (status === 'disabled') {
     label = t('Disabled')
   } else if (status === 'disabled_fallback') {
     label = props.plugin.factory_meta
       ? t('Disabled; using built-in')
       : t('Disabled; platform unavailable')
-    dot = 'bg-warning'
+    variant = 'warning'
+    emphasis = 'border-warning/40 bg-warning/15'
   }
 
   return (
-    <Badge
-      variant={status === 'compile_failed' ? 'destructive' : 'outline'}
+    <StatusBadge
+      variant={variant}
+      type='badge'
+      copyable={false}
+      showDot
       title={
         status === 'compile_failed' ? props.plugin.runtime_error : undefined
       }
-      className='h-auto max-w-full gap-1.5 text-start wrap-anywhere whitespace-normal'
+      className={cn(
+        'h-auto py-0.5 text-start leading-normal wrap-anywhere whitespace-normal',
+        emphasis
+      )}
     >
-      <span
-        className={cn('size-1.5 shrink-0 rounded-full', dot)}
-        aria-hidden='true'
-      />
       {label}
-    </Badge>
+    </StatusBadge>
   )
 }
 

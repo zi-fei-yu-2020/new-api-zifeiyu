@@ -31,6 +31,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import {
+  CHART_VALUE_CLASSES,
+  DASHBOARD_METRIC_TONES,
+} from '@/features/dashboard/lib/chart-colors'
 import { getDashboardPerfMetricsSummary } from '@/features/performance-metrics/api'
 import {
   formatLatency,
@@ -115,12 +119,12 @@ export function PerformanceHealthPanel(props: { compactEmpty?: boolean } = {}) {
           className='text-foreground flex items-center gap-2 text-base font-semibold tracking-tight'
         >
           <HeartPulse
-            className='text-primary size-4 shrink-0'
+            className='text-muted-foreground size-4 shrink-0'
             aria-hidden='true'
           />
           {t('Performance health')}
         </h3>
-        <span className='text-muted-foreground text-xs'>
+        <span className='text-muted-foreground text-sm'>
           {t('Performance metrics for the last 24 hours')}
         </span>
       </div>
@@ -128,13 +132,13 @@ export function PerformanceHealthPanel(props: { compactEmpty?: boolean } = {}) {
       <Table
         aria-label={t('Top models by traffic')}
         withContainer={false}
-        className='table-fixed text-xs sm:text-sm'
+        className='table-fixed'
       >
         <TableHeader>
           <TableRow>
             <TableHead
               scope='col'
-              className='w-[34%] px-3 wrap-anywhere whitespace-normal sm:px-5'
+              className='text-foreground w-[34%] px-3 wrap-anywhere whitespace-normal sm:px-5'
             >
               {t('Top models by traffic')}
             </TableHead>
@@ -164,7 +168,7 @@ export function PerformanceHealthPanel(props: { compactEmpty?: boolean } = {}) {
                             : 'ascending',
                       })
                     }
-                    className='h-auto min-h-9 w-full min-w-0 justify-end gap-0.5 px-1 py-2 text-end text-xs leading-tight wrap-anywhere whitespace-normal disabled:opacity-100 sm:gap-1 sm:px-2'
+                    className='enabled:text-foreground h-auto min-h-9 w-full min-w-0 justify-end gap-0.5 px-1 py-2 text-end text-xs leading-snug wrap-anywhere whitespace-normal disabled:opacity-100 sm:gap-1 sm:px-2'
                   >
                     <span className='min-w-0'>{label}</span>
                     {topModels.length > 1 && (
@@ -180,14 +184,14 @@ export function PerformanceHealthPanel(props: { compactEmpty?: boolean } = {}) {
           </TableRow>
         </TableHeader>
         <TableBody className='[&>tr]:h-auto'>
-          <TableRow className='bg-accent/35 font-semibold'>
+          <TableRow className='font-semibold [--table-row-bg:var(--muted)] [--table-row-hover-bg:var(--muted)]'>
             <th
               scope='row'
               className='px-3 py-2.5 text-start wrap-anywhere sm:px-5'
             >
               {t('All models')}
             </th>
-            <PerformanceCells summary={summary} loading={loading} />
+            <PerformanceCells summary={summary} loading={loading} aggregate />
           </TableRow>
           {topModels.map((model) => (
             <TableRow key={model.model_name}>
@@ -209,6 +213,7 @@ export function PerformanceHealthPanel(props: { compactEmpty?: boolean } = {}) {
 function PerformanceCells(props: {
   summary?: PerformanceSummary | null
   loading?: boolean
+  aggregate?: boolean
 }) {
   if (props.loading) {
     return ['success', 'latency', 'throughput'].map((key) => (
@@ -218,6 +223,8 @@ function PerformanceCells(props: {
     ))
   }
   const rate = props.summary?.success_rate ?? Number.NaN
+  const latency = props.summary?.avg_latency_ms ?? 0
+  const throughput = props.summary?.avg_tps ?? 0
   return (
     <>
       <TableCell
@@ -228,11 +235,25 @@ function PerformanceCells(props: {
       >
         {formatUptimePct(rate)}
       </TableCell>
-      <TableCell className='text-end wrap-anywhere whitespace-normal'>
-        {formatLatency(props.summary?.avg_latency_ms ?? 0)}
+      <TableCell
+        className={cn(
+          'text-end wrap-anywhere whitespace-normal',
+          props.aggregate &&
+            hasMetricValue('avg_latency_ms', latency) &&
+            CHART_VALUE_CLASSES['chart-1']
+        )}
+      >
+        {formatLatency(latency)}
       </TableCell>
-      <TableCell className='pe-3 text-end wrap-anywhere whitespace-normal sm:pe-5'>
-        {formatThroughput(props.summary?.avg_tps ?? 0)}
+      <TableCell
+        className={cn(
+          'pe-3 text-end wrap-anywhere whitespace-normal sm:pe-5',
+          props.aggregate &&
+            hasMetricValue('avg_tps', throughput) &&
+            CHART_VALUE_CLASSES[DASHBOARD_METRIC_TONES.tokens]
+        )}
+      >
+        {formatThroughput(throughput)}
       </TableCell>
     </>
   )

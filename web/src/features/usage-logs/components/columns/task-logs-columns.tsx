@@ -24,16 +24,14 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { StatusBadge } from '@/components/status-badge'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
 import { formatTimestampToDate } from '@/lib/format'
 import { translateServerText } from '@/lib/server-error-message'
-import { cn } from '@/lib/utils'
 
 import { taskActionMapper, taskStatusMapper } from '../../lib/mappers'
 import type { TaskLog } from '../../types'
 import { TaskDetailsDialog } from '../dialogs/task-details-dialog'
+import { LogUserAvatar, LogUserBadge } from '../log-identity'
 import { PluginAuthorLink } from '../plugin-author-link'
 import { TaskArtifactsCell } from '../task-artifacts'
 import { useUsageLogsContext } from '../usage-logs-provider'
@@ -76,7 +74,7 @@ function TaskDetailsCell(props: {
         }
       />
       {props.log.fail_reason ? (
-        <span className='text-destructive line-clamp-2 max-w-full text-xs wrap-anywhere'>
+        <span className='text-destructive-emphasis line-clamp-2 max-w-full text-xs leading-normal wrap-anywhere'>
           {translateServerText(t, props.log.fail_reason)}
         </span>
       ) : null}
@@ -100,13 +98,13 @@ export function useTaskLogsColumns(
 
           return (
             <div className='flex min-w-0 flex-col gap-1'>
-              <span className='text-xs font-medium tabular-nums'>
+              <span className='text-foreground text-sm leading-tight font-medium tabular-nums'>
                 {formatTimestampToDate(submitTime, 'seconds')}
               </span>
               {log.finish_time ? (
-                <span className='text-muted-foreground grid gap-0.5 text-xs tabular-nums'>
+                <span className='text-muted-foreground grid gap-0.5 text-xs leading-normal tabular-nums'>
                   <span>{t('Finish Time')}</span>
-                  <span>
+                  <span className='text-foreground'>
                     {formatTimestampToDate(log.finish_time, 'seconds')}
                   </span>
                 </span>
@@ -144,26 +142,16 @@ export function useTaskLogsColumns(
                   setUserInfoDialogOpen(true)
                 }}
               >
-                <Avatar className='ring-border/60 size-6 ring-1 max-sm:hidden'>
-                  <AvatarFallback
-                    className={cn(
-                      'text-[11px] font-semibold',
-                      !sensitiveVisible && 'bg-muted text-muted-foreground'
-                    )}
-                    style={
-                      sensitiveVisible
-                        ? getUserAvatarStyle(displayName)
-                        : undefined
-                    }
-                  >
-                    {sensitiveVisible
-                      ? getUserAvatarFallback(displayName)
-                      : '•'}
-                  </AvatarFallback>
-                </Avatar>
-                <span className='text-muted-foreground truncate text-sm hover:underline'>
-                  {sensitiveVisible ? displayName : '••••'}
-                </span>
+                <LogUserAvatar
+                  username={displayName}
+                  masked={!sensitiveVisible}
+                  className='max-sm:hidden'
+                />
+                <LogUserBadge
+                  username={displayName}
+                  masked={!sensitiveVisible}
+                  className='hover:underline'
+                />
               </button>
             )
           },
@@ -182,7 +170,7 @@ export function useTaskLogsColumns(
                 <span className='truncate text-xs font-medium'>
                   {plugin.name || plugin.key}
                 </span>
-                <span className='text-muted-foreground truncate font-mono text-[11px]'>
+                <span className='text-muted-foreground truncate font-mono text-xs leading-normal'>
                   {plugin.key}
                   {plugin.version ? ` @ ${plugin.version}` : ''}
                 </span>
@@ -190,7 +178,7 @@ export function useTaskLogsColumns(
                   <PluginAuthorLink
                     author={plugin.author}
                     showUrl
-                    className='text-muted-foreground text-[11px]'
+                    className='text-muted-foreground text-xs leading-normal'
                   />
                 ) : null}
               </div>

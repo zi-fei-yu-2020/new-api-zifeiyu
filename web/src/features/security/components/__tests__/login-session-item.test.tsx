@@ -50,6 +50,23 @@ afterEach(async () => {
   await act(() => i18next.changeLanguage('en'))
 })
 
+test('identifies the current device when the session is marked current', () => {
+  const onRevoke = vi.fn()
+  const { rerender } = render(
+    <LoginSessionItem session={session} onRevoke={onRevoke} />
+  )
+  expect(screen.queryByText('Current')).not.toBeInTheDocument()
+
+  rerender(
+    <LoginSessionItem
+      session={{ ...session, current: true }}
+      onRevoke={onRevoke}
+    />
+  )
+  expect(screen.getByText('Current')).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled()
+})
+
 test('renders last-active relative time in zhCN and fr instead of English ago', async () => {
   await setInterfaceLanguage('zhCN')
   const { rerender } = render(

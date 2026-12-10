@@ -173,7 +173,7 @@ export function ModelsSection(props: ModelsSectionProps) {
         <div className='min-w-0'>
           <h2 className='text-foreground inline-flex items-center gap-2.5 text-xl font-semibold tracking-tight'>
             <BarChart3
-              className='text-primary size-4 shrink-0'
+              className='text-muted-foreground size-4 shrink-0'
               aria-hidden='true'
             />
             {t('Top Models')}

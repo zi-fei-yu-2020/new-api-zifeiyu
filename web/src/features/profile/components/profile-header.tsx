@@ -155,7 +155,7 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
               <dt className='text-muted-foreground text-sm wrap-anywhere'>
                 {item.label}
               </dt>
-              <dd className='text-foreground min-w-0 text-base leading-tight font-medium wrap-anywhere tabular-nums group-first/profile-metric:text-2xl group-first/profile-metric:font-semibold group-first/profile-metric:tracking-tight'>
+              <dd className='text-foreground group-first/profile-metric:text-primary min-w-0 text-base leading-tight font-medium wrap-anywhere tabular-nums group-first/profile-metric:text-2xl group-first/profile-metric:font-semibold group-first/profile-metric:tracking-tight'>
                 {item.value}
               </dd>
             </div>

@@ -23,7 +23,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
 import { BadgeListCell, TruncatedCell } from '@/components/data-table'
-import { StatusBadge } from '@/components/status-badge'
+import { StatusBadge, textColorMap } from '@/components/status-badge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -40,6 +40,7 @@ import { modelPricingDisplay } from '@/features/model-pricing/pricing'
 import { ModelIcon } from '@/features/pricing/components/model-icon'
 import { ModelPriceCell } from '@/features/pricing/components/model-price-cell'
 import { formatTimestampToDate } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 import { getNameRuleConfig } from '../constants'
 import { parseModelTags, formatEndpointsDisplay } from '../lib'
@@ -132,10 +133,7 @@ export function useModelsColumns(
                     className='size-6 shrink-0'
                   />
                 </div>
-                <div
-                  className='text-muted-foreground mt-0.5 flex min-w-0 items-center gap-x-2 text-xs'
-                  data-table-text='secondary'
-                >
+                <div className='text-muted-foreground mt-0.5 flex min-w-0 items-center gap-x-2 text-sm leading-normal'>
                   {model.id > 0 ? (
                     <span
                       className='min-w-0 shrink truncate'
@@ -156,7 +154,7 @@ export function useModelsColumns(
                     <Badge
                       variant='outline'
                       title={rule?.description}
-                      className='border-primary/20 bg-secondary text-secondary-foreground max-w-[60%] min-w-0 shrink-0 tabular-nums'
+                      className='text-muted-foreground max-w-[60%] min-w-0 shrink-0 tabular-nums'
                     >
                       <span className='min-w-0 truncate'>
                         {rule?.label} · {model.matched_count ?? 0}
@@ -256,7 +254,11 @@ export function useModelsColumns(
                       tabIndex={0}
                       title={t(state.description)}
                       aria-description={t(state.description)}
-                      className='focus-visible:outline-ring block rounded-xs whitespace-normal focus-visible:outline-2 sm:truncate'
+                      className={cn(
+                        'focus-visible:outline-ring block rounded-xs whitespace-normal tabular-nums focus-visible:outline-2 sm:truncate',
+                        textColorMap[state.variant],
+                        state.variant !== 'neutral' && 'font-semibold'
+                      )}
                     />
                   }
                 >

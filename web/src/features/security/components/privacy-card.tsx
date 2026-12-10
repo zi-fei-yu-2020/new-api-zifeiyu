@@ -67,6 +67,7 @@ export function PrivacyCard(props: PrivacyCardProps) {
     <TitledCard
       title={t('Record IP Address')}
       description={t('Log IP address for usage and error logs')}
+      descriptionClassName='text-card-foreground text-sm leading-relaxed'
       disableHoverEffect
     >
       <div className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-4'>

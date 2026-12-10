@@ -61,7 +61,7 @@ export function DataTableHeader<TData>({
               colSpan={header.colSpan}
               data-column-id={header.column.id}
               className={cn(
-                'relative',
+                'text-card-foreground relative text-sm leading-normal',
                 getColumnClassName?.(header.column.id, 'header')
               )}
               style={getHeaderSizeStyle(header, applyHeaderSize)}

@@ -16,7 +16,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { type StatusBadgeProps } from '@/components/status-badge'
+import {
+  BatteryEmptyIcon,
+  CheckmarkCircle01Icon,
+  Time01Icon,
+  UnavailableIcon,
+} from '@hugeicons/core-free-icons'
+import type { IconSvgElement } from '@hugeicons/react'
+
+import type { StatusBadgeProps } from '@/components/status-badge'
 
 // ============================================================================
 // API Key Status Configuration
@@ -33,26 +41,36 @@ export const API_KEY_STATUS = {
 export const API_KEY_STATUSES: Record<
   number,
   Pick<StatusBadgeProps, 'variant'> & {
+    accentClassName: string
+    icon: IconSvgElement
     label: string
     value: number
   }
 > = {
   [API_KEY_STATUS.ENABLED]: {
+    accentClassName: '[--api-key-status-color:var(--success)]',
+    icon: CheckmarkCircle01Icon,
     label: 'Enabled',
     variant: 'success',
     value: API_KEY_STATUS.ENABLED,
   },
   [API_KEY_STATUS.DISABLED]: {
+    accentClassName: '[--api-key-status-color:var(--neutral)]',
+    icon: UnavailableIcon,
     label: 'Disabled',
     variant: 'neutral',
     value: API_KEY_STATUS.DISABLED,
   },
   [API_KEY_STATUS.EXPIRED]: {
+    accentClassName: '[--api-key-status-color:var(--warning)]',
+    icon: Time01Icon,
     label: 'Expired',
     variant: 'warning',
     value: API_KEY_STATUS.EXPIRED,
   },
   [API_KEY_STATUS.EXHAUSTED]: {
+    accentClassName: '[--api-key-status-color:var(--destructive)]',
+    icon: BatteryEmptyIcon,
     label: 'Exhausted',
     variant: 'danger',
     value: API_KEY_STATUS.EXHAUSTED,

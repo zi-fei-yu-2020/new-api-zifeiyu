@@ -178,6 +178,29 @@ it('opens global affinity settings and the complete rules table without switchin
     screen.queryByRole('button', { name: 'Manage all session rules' })
   ).not.toBeInTheDocument()
 })
+
+it('arrow keys move the selected session setting to the next radio', async () => {
+  const user = userEvent.setup()
+  show()
+  const prefer = await screen.findByRole('radio', {
+    name: 'Prefer the original channel, allow switching',
+  })
+  const strict = screen.getByRole('radio', {
+    name: 'Require the original channel',
+  })
+  expect(prefer).toBeChecked()
+
+  prefer.focus()
+  await user.keyboard('{ArrowRight}')
+
+  expect(strict).toHaveFocus()
+  expect(strict).toBeChecked()
+  expect(prefer).not.toBeChecked()
+  expect(strict.closest('label')?.parentElement).toHaveClass(
+    'has-data-checked:bg-primary/8'
+  )
+})
+
 it('session rules sit between the session defaults and the retry budget', async () => {
   show()
   const table = await screen.findByRole('table')
@@ -621,6 +644,14 @@ it('invalid JSON stays editable and prevents saving', async () => {
   await userEvent.click(await screen.findByRole('tab', { name: 'JSON' }))
   const editor = await screen.findByRole('textbox', { name: 'Rules JSON' })
   fireEvent.input(editor, { target: { value: '[' } })
+  const validationNotice = screen.getByText(
+    'Correct the invalid settings before saving.'
+  )
+  expect(validationNotice).toBeVisible()
+  expect(validationNotice.closest('[role="alert"]')).toHaveClass(
+    'border-warning/30',
+    'bg-warning/10'
+  )
   expect(screen.getByRole('button', { name: 'Add Rule' })).toBeDisabled()
   expect(screen.getByRole('button', { name: 'Fill Templates' })).toBeDisabled()
   await userEvent.click(screen.getByRole('tab', { name: 'Visual' }))

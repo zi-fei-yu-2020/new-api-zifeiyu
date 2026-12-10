@@ -260,14 +260,13 @@ export function SubscriptionPlansCard({
       <TitledCard
         title={t('My Subscriptions')}
         icon={<Crown className='h-4 w-4' />}
-        iconClassName='bg-primary/10 text-foreground'
         disableHoverEffect
         contentClassName='flex min-w-0 flex-col gap-4'
       >
         {/* My subscriptions & billing preference */}
         <div className='min-w-0'>
           <div className='border-border flex min-w-0 flex-wrap items-center justify-between gap-2 border-b pb-3'>
-            <span className='min-w-0 text-xs font-semibold wrap-anywhere'>
+            <span className='min-w-0 text-sm font-semibold wrap-anywhere'>
               {t('Billing Source')}
             </span>
             <div className='flex min-w-0 grow basis-36 items-center gap-1.5'>
@@ -352,7 +351,7 @@ export function SubscriptionPlansCard({
           </div>
 
           {disablePref && isSubPref && (
-            <p className='text-muted-foreground mt-2 px-1 text-xs leading-relaxed'>
+            <p className='text-muted-foreground mt-2 px-1 text-sm leading-relaxed'>
               {billingPreference === 'subscription_only'
                 ? t(
                     'Preference saved as {{pref}}, but no active subscription. Requests will be rejected.',
@@ -388,7 +387,8 @@ export function SubscriptionPlansCard({
                 let statusBadge = (
                   <StatusBadge
                     label={t('Expired')}
-                    variant='neutral'
+                    variant='warning'
+                    showDot
                     copyable={false}
                   />
                 )
@@ -397,6 +397,7 @@ export function SubscriptionPlansCard({
                     <StatusBadge
                       label={t('Active')}
                       variant='success'
+                      showDot
                       copyable={false}
                     />
                   )
@@ -420,7 +421,7 @@ export function SubscriptionPlansCard({
                 return (
                   <li
                     key={subscription?.id}
-                    className='min-w-0 px-1 py-3 text-xs sm:px-2'
+                    className='min-w-0 px-1 py-3 text-sm sm:px-2'
                   >
                     <div className='flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1'>
                       <div className='flex min-w-0 flex-wrap items-center gap-1.5'>
@@ -530,7 +531,7 @@ export function SubscriptionPlansCard({
                           {plan.title || t('Subscription Plans')}
                         </h4>
                         {plan.subtitle && (
-                          <p className='text-muted-foreground mt-0.5 text-xs wrap-anywhere'>
+                          <p className='text-foreground mt-0.5 text-sm leading-relaxed wrap-anywhere'>
                             {plan.subtitle}
                           </p>
                         )}
@@ -540,7 +541,7 @@ export function SubscriptionPlansCard({
                       </span>
                     </div>
 
-                    <dl className='grid grid-cols-2 gap-x-3 gap-y-2 text-xs wrap-anywhere'>
+                    <dl className='grid grid-cols-2 gap-x-3 gap-y-2.5 text-sm leading-normal wrap-anywhere'>
                       <div className='min-w-0'>
                         <dt className='text-muted-foreground'>
                           {t('Validity Period')}

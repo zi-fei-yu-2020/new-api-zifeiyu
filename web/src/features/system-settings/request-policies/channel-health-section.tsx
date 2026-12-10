@@ -304,7 +304,7 @@ export function ChannelHealthSection({
         { id: disableId, title: disableTitle },
       ]}
     >
-      <div className='bg-muted/45 text-muted-foreground mb-5 space-y-1 rounded-lg px-4 py-3 text-sm leading-relaxed'>
+      <div className='bg-muted/45 text-secondary-foreground mb-5 space-y-1 rounded-lg px-4 py-3 text-sm leading-relaxed'>
         <p>{t('Source: global settings. Changes take effect after saving.')}</p>
         <p>
           {form.watch('AutomaticDisableChannelEnabled')
@@ -355,7 +355,7 @@ export function ChannelHealthSection({
                     <SettingsSwitchItem>
                       <SettingsSwitchContent>
                         <FormLabel>{t('Scheduled channel tests')}</FormLabel>
-                        <FormDescription>
+                        <FormDescription className='text-secondary-foreground'>
                           {t(
                             'Run background checks using the selected test mode'
                           )}
@@ -423,7 +423,7 @@ export function ChannelHealthSection({
                             </SelectGroup>
                           </SelectContent>
                         </Select>
-                        <FormDescription>
+                        <FormDescription className='text-secondary-foreground'>
                           {channelTestModeDescription}
                         </FormDescription>
                         <FormMessage />
@@ -445,7 +445,7 @@ export function ChannelHealthSection({
                             {...safeNumberFieldProps(field)}
                           />
                         </FormControl>
-                        <FormDescription>
+                        <FormDescription className='text-secondary-foreground'>
                           {channelTestMode === 'passive_recovery'
                             ? t(
                                 'How frequently the system checks auto-disabled channels for recovery'
@@ -491,7 +491,7 @@ export function ChannelHealthSection({
                   <SettingsSwitchItem>
                     <SettingsSwitchContent>
                       <FormLabel>{t('Re-enable on success')}</FormLabel>
-                      <FormDescription>
+                      <FormDescription className='text-secondary-foreground'>
                         {t(
                           'Successful scheduled or bulk checks can restore automatically disabled channels. Manually disabled channels stay disabled.'
                         )}
@@ -530,7 +530,7 @@ export function ChannelHealthSection({
                   <SettingsSwitchItem>
                     <SettingsSwitchContent>
                       <FormLabel>{t('Disable on failure')}</FormLabel>
-                      <FormDescription>
+                      <FormDescription className='text-secondary-foreground'>
                         {t(
                           'Apply disable rules to upstream request errors and scheduled or bulk health checks'
                         )}
@@ -563,7 +563,7 @@ export function ChannelHealthSection({
                         onChange={(event) => field.onChange(event.target.value)}
                       />
                     </FormControl>
-                    <FormDescription>
+                    <FormDescription className='text-secondary-foreground'>
                       {t(
                         'Scheduled or bulk health checks can disable a channel when this duration is exceeded, if both global and channel auto-disable are enabled.'
                       )}

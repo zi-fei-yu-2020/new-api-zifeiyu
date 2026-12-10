@@ -20,6 +20,7 @@ import { AlertTriangle, Server, Trash2 } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { StatusBadge, type StatusVariant } from '@/components/status-badge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -54,10 +55,13 @@ import {
 } from '../lib/node-sync'
 import type { NodeSync, SystemInstance, SystemInstanceStatus } from '../types'
 
-const STATUS_DOT_CLASS_NAME: Record<SystemInstanceStatus, string> = {
-  online: 'bg-success',
-  stale: 'bg-warning',
-}
+const INSTANCE_STATUS_STYLE = {
+  online: { variant: 'success', className: 'border-success/35 bg-success/10' },
+  stale: { variant: 'warning', className: 'border-warning/40 bg-warning/15' },
+} satisfies Record<
+  SystemInstanceStatus,
+  { variant: StatusVariant; className: string }
+>
 
 function formatStorageBytes(
   bytes: number | undefined,
@@ -86,11 +90,14 @@ function ResourceGauge(props: ResourceGaugeProps) {
       ? props.value
       : null
   const percent = reading === null ? null : Math.max(0, Math.min(100, reading))
-  let indicator = '[&_[data-slot=progress-indicator]]:bg-primary'
+  let indicator = '[&_[data-slot=progress-indicator]]:bg-neutral'
+  let valueStyle = ''
   if (percent !== null && percent >= 90) {
     indicator = '[&_[data-slot=progress-indicator]]:bg-destructive'
+    valueStyle = 'text-destructive-emphasis font-semibold'
   } else if (percent !== null && percent >= 70) {
     indicator = '[&_[data-slot=progress-indicator]]:bg-warning'
+    valueStyle = 'text-warning-emphasis font-semibold'
   }
 
   return (
@@ -112,7 +119,12 @@ function ResourceGauge(props: ResourceGaugeProps) {
       <dd className='mt-0.5 flex min-w-0 items-center gap-x-2 gap-y-1 @md:flex-wrap'>
         {reading !== null ? (
           <>
-            <span className='min-w-0 font-mono text-sm wrap-anywhere tabular-nums'>
+            <span
+              className={cn(
+                'min-w-0 font-mono text-sm wrap-anywhere tabular-nums',
+                valueStyle
+              )}
+            >
               {formatNumber(reading, props.locale, 1)}%
             </span>
             <Progress
@@ -133,9 +145,9 @@ function ResourceGauge(props: ResourceGaugeProps) {
 }
 
 const SYNC_BADGE_CLASS_NAME: Record<NodeSyncState, string> = {
-  synced: 'bg-success/10 text-foreground',
-  updating: '',
-  failed: 'bg-destructive/10 text-destructive-emphasis',
+  synced: 'border-success/35 bg-success/10 text-success-emphasis',
+  updating: 'border-info/35 bg-info/10 text-foreground [&>svg]:text-info',
+  failed: 'border-destructive/40 bg-destructive/12 text-destructive-emphasis',
 }
 
 type SyncCellProps = {
@@ -182,9 +194,7 @@ function SyncCell(props: SyncCellProps) {
               <span
                 className={cn(
                   'size-1.5 rounded-full',
-                  state === 'failed'
-                    ? 'bg-destructive'
-                    : STATUS_DOT_CLASS_NAME.online
+                  state === 'failed' ? 'bg-destructive' : 'bg-success'
                 )}
                 aria-hidden='true'
               />
@@ -205,10 +215,15 @@ function SyncCell(props: SyncCellProps) {
                     </span>
                   </div>
                   {entry?.error && (
-                    <div className='break-words opacity-70'>{entry.error}</div>
+                    <div className='mt-0.5 text-sm leading-relaxed wrap-anywhere'>
+                      {entry.error}
+                    </div>
                   )}
                   {Object.entries(entry?.errors ?? {}).map(([key, message]) => (
-                    <div key={key} className='break-words opacity-70'>
+                    <div
+                      key={key}
+                      className='mt-0.5 text-sm leading-relaxed wrap-anywhere'
+                    >
                       {key}: {message}
                     </div>
                   ))}
@@ -269,6 +284,10 @@ function SystemInstanceRow(props: {
   const titleId = useId()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const instance = props.instance
+  const statusStyle = INSTANCE_STATUS_STYLE[instance.status] ?? {
+    variant: 'neutral' as const,
+    className: '',
+  }
   const name = instance.info?.node?.name || instance.node_name
   const host = instance.info?.host?.hostname
   const runtime = instance.info?.runtime
@@ -284,7 +303,7 @@ function SystemInstanceRow(props: {
     >
       <header className='flex min-w-0 items-start justify-between gap-3 @4xl:col-span-2'>
         <div className='flex min-w-0 items-start gap-2.5'>
-          <span className='text-primary grid size-8 shrink-0 place-items-center'>
+          <span className='text-muted-foreground grid size-8 shrink-0 place-items-center'>
             <Server aria-hidden='true' className='size-4' />
           </span>
           <div className='min-w-0'>
@@ -332,16 +351,17 @@ function SystemInstanceRow(props: {
       </header>
       <dl className='grid min-w-0 grid-cols-2 content-start gap-x-4 gap-y-3 @2xl:grid-cols-3'>
         <InstanceFact label={t('Status')}>
-          <span className='inline-flex items-baseline gap-1.5 font-medium'>
-            <span
-              className={cn(
-                'size-1.5 shrink-0 self-center rounded-full',
-                STATUS_DOT_CLASS_NAME[instance.status]
-              )}
-              aria-hidden='true'
-            />
+          <StatusBadge
+            variant={statusStyle.variant}
+            copyable={false}
+            showDot
+            className={cn(
+              'h-auto py-0.5 leading-normal wrap-anywhere whitespace-normal',
+              statusStyle.className
+            )}
+          >
             {t(instance.status)}
-          </span>
+          </StatusBadge>
         </InstanceFact>
         <InstanceFact label={t('Sync status')}>
           <SyncCell instance={instance} sync={props.sync} />
@@ -428,7 +448,7 @@ function InstanceFact(props: { label: string; children: ReactNode }) {
       <dt className='text-muted-foreground text-xs wrap-anywhere'>
         {props.label}
       </dt>
-      <dd className='mt-0.5 text-sm leading-snug wrap-anywhere tabular-nums'>
+      <dd className='mt-0.5 text-sm leading-normal wrap-anywhere tabular-nums'>
         {props.children}
       </dd>
     </div>

@@ -42,6 +42,7 @@ import { createInstance } from 'i18next'
 import { I18nextProvider } from 'react-i18next'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
+import { textColorMap } from '@/components/status-badge'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import zh from '@/i18n/locales/zh.json'
 import { api } from '@/lib/api'
@@ -146,7 +147,7 @@ it('shows balance above secondary usage text and opens quota details on click', 
   ).toHaveAttribute('data-sortable', 'true')
   expect(screen.getAllByRole('columnheader')).toHaveLength(1)
   const cells = screen.getAllByRole('cell')
-  expect(within(cells[0]).getByText('0.0038')).toBeInTheDocument()
+  expect(within(cells[0]).getByText('0.0038')).toHaveClass(textColorMap.info)
   expect(cells).toHaveLength(1)
   expect(
     within(cells[0]).queryByText('Available Balance')
@@ -195,7 +196,7 @@ it.each([0, 500000])(
     expect(screen.queryByText('No Quota')).not.toBeInTheDocument()
     expect(
       within(screen.getAllByRole('cell')[0]).getByText('0')
-    ).toBeInTheDocument()
+    ).toHaveClass(textColorMap.neutral)
     expect(
       within(screen.getAllByRole('cell')[0]).getByText('1')
     ).toBeInTheDocument()
@@ -255,7 +256,7 @@ function UsersPage() {
   )
 }
 
-async function renderUsersList(emptyInvitation = false) {
+async function renderUsersList(emptyInvitation = false, status = 1) {
   useAuthStore.getState().auth.setUser({ id: 1, username: 'admin', role: 100 })
   const usersResponse = {
     data: {
@@ -267,7 +268,7 @@ async function renderUsersList(emptyInvitation = false) {
             username: 'long-user-name-for-table-layout',
             display_name: 'A display name',
             role: 1,
-            status: 1,
+            status,
             quota: 1900,
             used_quota: 1100,
             request_count: 0,
@@ -317,6 +318,25 @@ async function renderUsersList(emptyInvitation = false) {
   return get
 }
 
+it.each([
+  [1, 'Enabled', textColorMap.success],
+  [2, 'Disabled', textColorMap.neutral],
+] as const)(
+  'preserves the semantic color of the %s status',
+  async (status, label, color) => {
+    await renderUsersList(false, status)
+    await userEvent.click(screen.getByRole('button', { name: 'Table view' }))
+    const row = screen.getByRole('row', {
+      name: /long-user-name-for-table-layout/,
+    })
+    const badge = within(row)
+      .getByText(label)
+      .closest('[data-slot="status-badge"]')
+    expect(badge).toBeVisible()
+    expect(badge).toHaveClass(color)
+  }
+)
+
 it('sends balance sorting to the server and keeps invitation details on two lines', async () => {
   const get = await renderUsersList()
   await userEvent.click(screen.getByRole('button', { name: 'Table view' }))
@@ -352,7 +372,7 @@ it('shows balance above usage on mobile cards in Chinese', async () => {
     expect(screen.getByText('可用余额 ($)')).toBeInTheDocument()
     expect(screen.getByText('已用')).toBeInTheDocument()
     expect(screen.getByText('0.0038')).toBeInTheDocument()
-    expect(screen.getByText('0.0022')).toBeInTheDocument()
+    expect(screen.getByText('0.0022')).toHaveClass('text-sm', 'text-foreground')
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     await userEvent.click(
       screen.getByRole('button', { name: /可用余额 0.0038/ })

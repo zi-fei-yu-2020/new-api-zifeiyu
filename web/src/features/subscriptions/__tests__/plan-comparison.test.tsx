@@ -26,9 +26,11 @@ import { api } from '@/lib/api'
 import { Subscriptions } from '../index'
 import { subscriptionPlanSchema } from '../types'
 
+const subtitle = 'Weekly access for teams that review long transcripts'
 const plan = subscriptionPlanSchema.parse({
   id: 7,
   title: 'Studio-weekly-plan-with-a-long-name',
+  subtitle,
   price_amount: 12.5,
   duration_unit: 'day',
   duration_value: 7,
@@ -85,6 +87,7 @@ it('places validity and quota next to price and opens confirmation for the plan 
     expect(row.getByText('Daily')).toBeVisible()
     expect(row.getByText('Unlimited')).toBeVisible()
     expect(row.getByText('$12.50')).toBeVisible()
+    expect(row.getByText(subtitle)).toBeVisible()
     const disable = row.getByRole('button', { name: 'Disable' })
     disable.focus()
     await user.keyboard('{Enter}')
@@ -107,6 +110,7 @@ it('keeps cycle, quota and status readable in the mobile list when plan actions 
   try {
     expect(await screen.findByText(plan.title)).toHaveClass('wrap-anywhere')
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.getByText(subtitle)).toBeVisible()
     expect(screen.getByText('7 days')).toBeVisible()
     expect(screen.getByText('Daily')).toBeVisible()
     expect(screen.getByText('Unlimited')).toBeVisible()

@@ -332,11 +332,10 @@ export function SetupWizard() {
                 return (
                   <li
                     key={step.titleKey}
+                    aria-current={isActive ? 'step' : undefined}
                     className={cn('rounded-xl border p-3', {
-                      'border-primary bg-accent/60 ring-primary/20 ring-2':
-                        isActive,
-                      'border-primary/40 bg-primary/5':
-                        !isActive && isCompleted,
+                      'border-primary bg-primary/5': isActive,
+                      'border-border bg-muted/50': isCompleted,
                       'border-muted bg-card': !isActive && !isCompleted,
                     })}
                   >
@@ -344,9 +343,14 @@ export function SetupWizard() {
                       <span
                         className={cn(
                           'flex size-6 items-center justify-center rounded-md border text-xs font-semibold',
-                          isActive || isCompleted
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-muted-foreground/40 text-muted-foreground'
+                          {
+                            'border-primary bg-primary text-primary-foreground':
+                              isActive,
+                            'border-success/30 bg-success/10 text-success-emphasis':
+                              isCompleted,
+                            'border-muted-foreground/40 text-muted-foreground':
+                              !isActive && !isCompleted,
+                          }
                         )}
                       >
                         {index + 1}

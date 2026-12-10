@@ -157,7 +157,7 @@ function ModelsContent() {
                     <TabsTrigger
                       key={section}
                       value={section}
-                      className='data-active:border-primary/20 data-active:bg-secondary data-active:text-secondary-foreground data-active:hover:bg-secondary data-active:hover:text-secondary-foreground min-w-0 gap-1.5 px-1.5 text-xs wrap-anywhere whitespace-normal data-active:shadow-none sm:px-4 sm:text-sm'
+                      className='data-active:border-primary/25 data-active:bg-primary/10 data-active:hover:bg-primary/10 min-w-0 gap-1.5 px-1.5 text-xs wrap-anywhere whitespace-normal data-active:shadow-none sm:px-4 sm:text-sm'
                     >
                       <Icon aria-hidden='true' className='size-3.5' />
                       <span className='min-w-0'>

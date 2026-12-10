@@ -48,6 +48,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { MODEL_PRICING_ISSUES_QUERY_KEY } from '@/features/system-settings/models/pricing-issues'
 import { handleServerError } from '@/lib/handle-server-error'
 import { resolveLocalizedText } from '@/lib/localized-text'
+import { cn } from '@/lib/utils'
 
 import {
   activateTaskPlugin,
@@ -235,7 +236,12 @@ function PluginDetailContent(props: { plugin: TaskPluginListItem }) {
             />
           </div>
         )}
-        <SheetDescription className='text-xs leading-relaxed wrap-anywhere'>
+        <SheetDescription
+          className={cn(
+            'leading-relaxed wrap-anywhere',
+            description && 'text-secondary-foreground'
+          )}
+        >
           {description || t('Not declared')}
         </SheetDescription>
       </SheetHeader>

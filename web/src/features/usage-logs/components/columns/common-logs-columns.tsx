@@ -22,8 +22,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { GroupBadge } from '@/components/group-badge'
-import { StatusBadge, type StatusBadgeProps } from '@/components/status-badge'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { StatusBadge, textColorMap } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import {
   Popover,
@@ -48,7 +47,6 @@ import {
 import { pluginUsageSchema } from '@/features/pricing/lib/plugin-pricing'
 import { taskUsageUnitLabel } from '@/features/pricing/lib/task-price-display'
 import type { BillingUsageSchema } from '@/features/pricing/types'
-import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
 import { formatBillingCurrencyFromUSD } from '@/lib/currency'
 import { formatLogQuota, formatTimestampToDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -76,6 +74,7 @@ import {
 import type { LogOtherData } from '../../types'
 import { DetailsDialog } from '../dialogs/details-dialog'
 import { LogCostDisplay } from '../log-cost-display'
+import { LogChannelBadge, LogUserAvatar, LogUserBadge } from '../log-identity'
 import { ModelBadge } from '../model-badge'
 import { RequestPluginLogMarker } from '../request-plugin-record'
 import { TimingMetricsCell, StreamTpsCell } from '../timing-metrics-cell'
@@ -369,16 +368,16 @@ export function useCommonLogsColumns(
 
           return (
             <div className='flex min-w-0 flex-col gap-0.5'>
-              <span className='truncate text-xs font-medium tabular-nums'>
+              <span className='text-foreground truncate text-sm leading-tight font-medium tabular-nums'>
                 {formatTimestampToDate(timestamp)}
               </span>
               <StatusBadge
                 label={t(config.label)}
-                variant={config.color as StatusBadgeProps['variant']}
+                variant={config.color}
+                type='text'
                 size='sm'
                 copyable={false}
-                showDot
-                className='px-0 text-xs'
+                showDot={config.color !== 'neutral'}
               />
             </div>
           )
@@ -439,14 +438,7 @@ export function useCommonLogsColumns(
                     }
                   >
                     <div className='relative inline-flex w-fit items-center gap-1'>
-                      <StatusBadge
-                        label={channelIdDisplay}
-                        autoColor={String(log.channel)}
-                        copyText={String(log.channel)}
-                        size='sm'
-                        showDot={false}
-                        className='font-mono'
-                      />
+                      <LogChannelBadge channelId={log.channel} />
                       {showMultiKeyIndex && (
                         <StatusBadge
                           label={String(multiKeyIndex)}
@@ -512,7 +504,7 @@ export function useCommonLogsColumns(
                       )}
                     </div>
                     {log.channel_name && (
-                      <span className='text-muted-foreground truncate [font-family:var(--font-body)] !text-xs'>
+                      <span className='text-foreground truncate [font-family:var(--font-body)] text-xs'>
                         {channelName}
                       </span>
                     )}
@@ -523,12 +515,12 @@ export function useCommonLogsColumns(
                         {sensitiveVisible ? channelDisplay : channelIdDisplay}
                       </p>
                       {channelChain && (
-                        <p className='text-muted-foreground text-xs'>
+                        <p>
                           {t('Chain')}: {channelChain}
                         </p>
                       )}
                       {showMultiKeyIndex && (
-                        <p className='text-muted-foreground text-xs'>
+                        <p>
                           {t('Key')}: {multiKeyIndex}
                         </p>
                       )}
@@ -579,31 +571,19 @@ export function useCommonLogsColumns(
                   setUserInfoDialogOpen(true)
                 }}
               >
-                <Avatar className='ring-border/60 size-6 ring-1 max-sm:hidden'>
-                  <AvatarFallback
-                    className={cn(
-                      'text-[11px] font-semibold',
-                      !sensitiveVisible && 'bg-muted text-muted-foreground'
-                    )}
-                    style={
-                      sensitiveVisible
-                        ? getUserAvatarStyle(log.username)
-                        : undefined
-                    }
-                  >
-                    {sensitiveVisible
-                      ? getUserAvatarFallback(log.username)
-                      : '•'}
-                  </AvatarFallback>
-                </Avatar>
+                <LogUserAvatar
+                  username={log.username}
+                  masked={!sensitiveVisible}
+                  className='max-sm:hidden'
+                />
                 <TooltipProvider delay={300}>
                   <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <span className='text-muted-foreground max-w-[100px] truncate text-sm hover:underline' />
-                      }
-                    >
-                      {sensitiveVisible ? log.username : '••••'}
+                    <TooltipTrigger render={<span className='min-w-0' />}>
+                      <LogUserBadge
+                        username={log.username}
+                        masked={!sensitiveVisible}
+                        className='max-w-[100px] hover:underline'
+                      />
                     </TooltipTrigger>
                     {sensitiveVisible && log.username.length > 12 && (
                       <TooltipContent side='top'>{log.username}</TooltipContent>
@@ -632,20 +612,21 @@ export function useCommonLogsColumns(
         const displayName = sensitiveVisible ? tokenName : '••••'
         let group = log.group
         if (!group) group = other?.group || ''
+        const groupName = group.trim()
         const groupRatio = getGroupRatio(other)
 
         return (
           <div className='flex max-w-[200px] flex-col gap-0.5'>
             <TooltipProvider delay={300}>
               <Tooltip>
-                <TooltipTrigger render={<div className='max-w-full' />}>
+                <TooltipTrigger render={<div className='flex max-w-full' />}>
                   <StatusBadge
                     label={displayName}
                     icon={KeyRound}
                     copyText={sensitiveVisible ? log.token_name : undefined}
-                    size='sm'
-                    showDot={false}
-                    className='border-border/60 bg-muted/30 text-foreground h-6 max-w-full gap-1.5 overflow-hidden rounded-md border px-2 py-0.5 [font-family:var(--font-body)]'
+                    type='text'
+                    size='lg'
+                    className='text-foreground h-6 max-w-full gap-1.5 overflow-hidden [font-family:var(--font-body)]'
                   />
                 </TooltipTrigger>
                 {sensitiveVisible && tokenName.length > 16 && (
@@ -656,19 +637,21 @@ export function useCommonLogsColumns(
               </Tooltip>
             </TooltipProvider>
             {(group || groupRatio != null) && (
-              <span className='block max-w-full truncate text-xs leading-none'>
+              <span className='flex max-w-full min-w-0 items-baseline gap-1 text-xs leading-snug'>
                 {group ? (
                   <GroupBadge
-                    group={group}
+                    group={sensitiveVisible ? group : undefined}
                     label={sensitiveVisible ? undefined : '••••'}
+                    showDot={
+                      sensitiveVisible && !!groupName && groupName !== 'auto'
+                    }
                     type='text'
                     size='sm'
-                    className='inline align-baseline text-xs leading-none [&>span]:leading-none'
+                    className='text-muted-foreground leading-snug [&>span]:leading-snug'
                   />
                 ) : null}
-                {group && groupRatio != null ? ' ' : null}
                 {groupRatio != null ? (
-                  <span className='text-muted-foreground relative top-px align-baseline tabular-nums'>
+                  <span className='text-foreground shrink-0 tabular-nums'>
                     {formatRatioCompact(groupRatio)}x
                   </span>
                 ) : null}
@@ -756,19 +739,29 @@ export function useCommonLogsColumns(
 
           return (
             <div className='flex flex-col items-end gap-0.5'>
-              <span className='text-foreground text-xs font-medium tabular-nums'>
+              <span className='text-foreground text-sm leading-tight font-medium tabular-nums'>
                 {promptTokens.toLocaleString()} /{' '}
-                {completionTokens.toLocaleString()}
+                <span className={textColorMap.purple}>
+                  {completionTokens.toLocaleString()}
+                </span>
               </span>
               {(cacheReadTokens > 0 || cacheWriteTokens > 0) && (
-                <div className='text-muted-foreground flex items-center gap-1.5 text-xs tabular-nums'>
+                <div className='text-muted-foreground flex items-center gap-1.5 text-xs leading-normal tabular-nums'>
                   {cacheReadTokens > 0 && (
                     <span>
-                      {t('Cache')}↓ {cacheReadTokens.toLocaleString()}
+                      {t('Cache')}↓{' '}
+                      <span className={textColorMap.cyan}>
+                        {cacheReadTokens.toLocaleString()}
+                      </span>
                     </span>
                   )}
                   {cacheWriteTokens > 0 && (
-                    <span>↑ {cacheWriteTokens.toLocaleString()}</span>
+                    <span>
+                      ↑{' '}
+                      <span className={textColorMap.cyan}>
+                        {cacheWriteTokens.toLocaleString()}
+                      </span>
+                    </span>
                   )}
                 </div>
               )}
@@ -850,7 +843,7 @@ export function useCommonLogsColumns(
           if (primary?.muted) {
             primaryTextClass = 'text-muted-foreground'
           } else if (primary?.danger) {
-            primaryTextClass = 'text-destructive'
+            primaryTextClass = 'text-destructive-emphasis'
           }
           let detailPreview = (
             <span aria-hidden className='text-muted-foreground'>
@@ -859,12 +852,7 @@ export function useCommonLogsColumns(
           )
           if (primary) {
             detailPreview = (
-              <span
-                className={cn(
-                  'min-w-0 truncate leading-snug',
-                  primaryTextClass
-                )}
-              >
+              <span className={cn('min-w-0 truncate', primaryTextClass)}>
                 {primary.text}
                 {hasMore && (
                   <span className='text-muted-foreground ml-0.5'>
@@ -875,7 +863,7 @@ export function useCommonLogsColumns(
             )
           } else if (log.content) {
             detailPreview = (
-              <span className='text-muted-foreground min-w-0 truncate'>
+              <span className='text-foreground min-w-0 truncate'>
                 {renderLogContent(other, t) ?? log.content}
               </span>
             )
@@ -892,7 +880,7 @@ export function useCommonLogsColumns(
                 <Button
                   variant='ghost'
                   type='button'
-                  className='h-auto min-h-7 max-w-[15rem] justify-between gap-1.5 px-1.5 py-1 text-start text-xs font-normal'
+                  className='h-auto min-h-7 max-w-[15rem] justify-between gap-1.5 px-1.5 py-1 text-start text-sm leading-normal font-normal'
                   title={t('Click to view full details')}
                   aria-label={
                     primary || log.content

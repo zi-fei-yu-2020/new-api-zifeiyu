@@ -344,6 +344,7 @@ it('keeps an in-progress duel on screen when PvP is switched off', async () => {
   render(<PvpLobby />, { wrapper: Wrapper })
 
   const stage = await screen.findByRole('region', { name: 'PvP duel' })
+  expect(within(stage).getByText('Duel in progress')).toBeVisible()
   expect(within(stage).getByRole('button', { name: 'Resign' })).toBeVisible()
   expect(
     screen.queryByText('PvP duels are currently disabled')
@@ -379,6 +380,7 @@ it('keeps the invite code visible with an inline error when a status poll fails'
   const invite = await screen.findByRole('region', {
     name: 'Friendly duel invite',
   })
+  expect(within(invite).getByText('Waiting for your friend')).toBeVisible()
   expect(within(invite).getByText('abcd1234')).toBeVisible()
 
   getStatus.mockRejectedValue(new Error('offline'))
@@ -386,7 +388,9 @@ it('keeps the invite code visible with an inline error when a status poll fails'
     await client.invalidateQueries({ queryKey: ['pvp-status'] })
   })
 
-  expect(await screen.findByText(/Unable to refresh PvP status/)).toBeVisible()
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    /Unable to refresh PvP status/
+  )
   expect(
     screen.getByRole('region', { name: 'Friendly duel invite' })
   ).toBeVisible()
@@ -397,9 +401,54 @@ it('shows the settled score and zero clock for a reopened finished duel', async 
   render(<PvpLobby />, { wrapper: Wrapper })
   const stage = await screen.findByRole('region', { name: 'PvP duel' })
 
+  expect(within(stage).getByRole('heading', { name: 'Victory' })).toBeVisible()
   expect(within(stage).getByText('100')).toBeVisible()
   expect(within(stage).getByText('80')).toBeVisible()
   expect(within(stage).getByText('0:00')).toBeVisible()
+})
+
+it('marks only the newly chosen ranked stake as selected after keyboard activation', async () => {
+  currentMatch = null
+  const user = userEvent.setup()
+  render(<PvpLobby />, { wrapper: Wrapper })
+  const stakes = within(
+    await screen.findByRole('group', { name: 'Stake amount' })
+  )
+  const minimum = stakes.getByRole('button', { name: formatQuota(500000) })
+  const next = stakes.getByRole('button', { name: formatQuota(1000000) })
+
+  expect(stakes.getAllByRole('button', { pressed: true })).toEqual([minimum])
+
+  minimum.focus()
+  await user.tab()
+  await user.keyboard(' ')
+
+  expect(next).toHaveFocus()
+  expect(stakes.getAllByRole('button', { pressed: true })).toEqual([next])
+})
+
+it('keeps the waiting status and cancellation in the ranked panel while searching', async () => {
+  currentMatch = null
+  getStatus.mockResolvedValue({
+    enabled: true,
+    min_stake: 500000,
+    max_stake: 5000000,
+    queue: { waiting: true, waited_ms: 4000, stake: 500000 },
+    match: null,
+    server_time: Date.now(),
+  })
+  render(<PvpLobby />, { wrapper: Wrapper })
+  const ranked = within(
+    await screen.findByRole('region', { name: 'Ranked matchmaking' })
+  )
+
+  expect(ranked.getByText(/Searching for an opponent/)).toBeVisible()
+  expect(
+    ranked.getByRole('button', { name: 'Cancel matchmaking' })
+  ).toBeEnabled()
+  expect(
+    ranked.queryByRole('group', { name: 'Stake amount' })
+  ).not.toBeInTheDocument()
 })
 
 it('sends the invite code trimmed and lower-cased', async () => {

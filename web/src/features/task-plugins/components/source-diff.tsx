@@ -84,7 +84,7 @@ export function SourceDiff(props: SourceDiffProps) {
   return (
     <div
       className={cn(
-        'max-h-96 overflow-auto rounded-md border font-mono text-xs',
+        'text-foreground max-h-96 overflow-auto rounded-md border font-mono text-sm leading-relaxed',
         props.className
       )}
       aria-label={props.label ?? t('Source diff')}

@@ -50,6 +50,7 @@ export function ModelPriceCell(props: {
   options?: ModelPriceCellOptions
   showExpression?: boolean
   layout?: 'stacked'
+  valueClassName?: string
 }) {
   const { t, i18n } = useTranslation()
   const model = useMemo(() => withBasePricing(props.model), [props.model])
@@ -278,7 +279,8 @@ export function ModelPriceCell(props: {
                 'min-w-0 text-sm whitespace-normal tabular-nums',
                 stacked
                   ? 'text-foreground font-semibold wrap-anywhere'
-                  : 'font-mono break-words'
+                  : 'font-mono break-words',
+                props.valueClassName
               )}
               title={metric.value}
             >

@@ -110,11 +110,12 @@ describe('PluginCard layout', () => {
     expect(screen.getByLabelText('Active version 1.2.3')).toBeInTheDocument()
   })
 
-  test('given a description, it is clamped to two lines', () => {
+  test('given a description, the card keeps a readable two-line preview', () => {
     render(<PluginCardHarness item={makeItem()} />)
 
     expect(screen.getByText('Generate videos with Kling.')).toHaveClass(
-      'line-clamp-2'
+      'line-clamp-2',
+      'leading-relaxed'
     )
   })
 
@@ -358,4 +359,32 @@ describe('MarketplacePluginCard part tags', () => {
     expect(screen.queryByText('Channel')).toBeNull()
     expect(screen.getByText('Task Plugin')).toBeInTheDocument()
   })
+})
+
+test('an available plugin upgrade has an informational badge with both versions', () => {
+  render(
+    <MarketplacePluginCard
+      kind='task'
+      plugin={{
+        key: 'acme',
+        name: 'Acme',
+        latest: '2.0.0',
+        versions: [
+          { version: '1.0.0', path: 'v1/plugin.js' },
+          { version: '2.0.0', path: 'v2/plugin.js', sha256: 'a'.repeat(64) },
+        ],
+      }}
+      installState={{
+        status: 'upgradable',
+        installedVersion: '1.0.0',
+        latestVersion: '2.0.0',
+      }}
+      onInstall={() => undefined}
+    />
+  )
+
+  const notice = screen.getByLabelText('Upgrade available: v1.0.0 to v2.0.0')
+  expect(notice).toHaveTextContent(/v1\.0\.0.*v2\.0\.0/)
+  expect(notice).toHaveClass('bg-info/10')
+  expect(screen.getByRole('button', { name: 'Install' })).toBeEnabled()
 })

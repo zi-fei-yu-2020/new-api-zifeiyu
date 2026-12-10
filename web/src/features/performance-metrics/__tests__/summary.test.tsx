@@ -26,6 +26,8 @@ import { ModelDetailsPerformance } from '@/features/pricing/components/model-det
 import { UptimeSparkline } from '@/features/pricing/components/model-details-uptime-sparkline'
 import { api } from '@/lib/api'
 
+import { getSuccessRateColor } from '../lib/format'
+
 const chart = vi.hoisted(() =>
   vi.fn(
     (_props: {
@@ -41,6 +43,7 @@ vi.mock('@visactor/vchart', () => ({
 let client: QueryClient
 beforeEach(() => {
   chart.mockClear()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   })
@@ -212,3 +215,19 @@ describe('server performance summaries', () => {
     expect(screen.queryByText('0.00%')).not.toBeInTheDocument()
   })
 })
+
+it.each([100, 95, 80, 50, Number.NaN])(
+  'keeps the chart mark for a %s success rate visible on a light card',
+  (rate) => {
+    const hex = getSuccessRateColor(rate)
+    const linear = [1, 3, 5].map((offset) => {
+      const channel = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255
+      return channel <= 0.04045
+        ? channel / 12.92
+        : ((channel + 0.055) / 1.055) ** 2.4
+    })
+    const luminance =
+      0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    expect(1.05 / (luminance + 0.05)).toBeGreaterThanOrEqual(3)
+  }
+)

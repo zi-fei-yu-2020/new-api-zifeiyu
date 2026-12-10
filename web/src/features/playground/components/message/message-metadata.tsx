@@ -68,7 +68,7 @@ export function MessageMetadata(props: MessageMetadataProps) {
   return (
     <div
       className={cn(
-        'text-muted-foreground mt-1 flex min-h-4 items-center gap-1.5 text-[11px] leading-none',
+        'text-muted-foreground mt-1 flex min-h-4 items-center gap-1.5 text-xs/normal wrap-anywhere',
         props.alignment === 'right' && 'justify-end'
       )}
     >
@@ -76,7 +76,9 @@ export function MessageMetadata(props: MessageMetadataProps) {
       {duration && (
         <>
           {messageTime && <span aria-hidden='true'>·</span>}
-          <span>{t('Response time: {{duration}}', { duration })}</span>
+          <span className='text-info font-medium tabular-nums'>
+            {t('Response time: {{duration}}', { duration })}
+          </span>
         </>
       )}
     </div>

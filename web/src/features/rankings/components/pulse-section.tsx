@@ -24,8 +24,8 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { StatusBadge } from '@/components/status-badge'
 import { getLobeIcon } from '@/lib/lobe-icon'
-import { cn } from '@/lib/utils'
 
 import type { RankingMover } from '../types'
 import { ModelLink, VendorLink } from './entity-links'
@@ -46,7 +46,7 @@ export function PulseSection(props: PulseSectionProps) {
       <PulseCard
         title={t('Trending up')}
         description={t('Models climbing the leaderboard')}
-        icon={<TrendingUp className='text-foreground size-4' />}
+        icon={<TrendingUp aria-hidden='true' className='text-success size-4' />}
       >
         {props.movers.length === 0 ? (
           <PulseEmpty label={t('No notable climbers right now')} />
@@ -62,7 +62,12 @@ export function PulseSection(props: PulseSectionProps) {
       <PulseCard
         title={t('Trending down')}
         description={t('Models losing positions')}
-        icon={<TrendingDown className='text-foreground size-4' />}
+        icon={
+          <TrendingDown
+            aria-hidden='true'
+            className='text-destructive size-4'
+          />
+        }
       >
         {props.droppers.length === 0 ? (
           <PulseEmpty label={t('No notable drops right now')} />
@@ -109,6 +114,7 @@ function PulseEmpty(props: { label: string }) {
 }
 
 function MoverRow(props: { row: RankingMover; intent: 'up' | 'down' }) {
+  const rising = props.intent === 'up'
   return (
     <li className='flex items-center gap-2 py-2.5 sm:gap-3'>
       <span className='shrink-0'>{getLobeIcon(props.row.vendor_icon, 20)}</span>
@@ -126,21 +132,21 @@ function MoverRow(props: { row: RankingMover; intent: 'up' | 'down' }) {
           </VendorLink>
         </p>
       </div>
-      <span
-        className={cn(
-          'inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums',
-          props.intent === 'up'
-            ? 'bg-accent text-accent-foreground'
-            : 'text-muted-foreground'
-        )}
+      <StatusBadge
+        variant={rising ? 'success' : 'danger'}
+        copyable={false}
+        className='shrink-0 font-mono font-semibold tabular-nums'
       >
-        {props.intent === 'up' ? (
-          <ArrowUpRight className='size-3' />
+        {rising ? (
+          <ArrowUpRight aria-hidden='true' className='text-success size-3' />
         ) : (
-          <ArrowDownRight className='size-3' />
+          <ArrowDownRight
+            aria-hidden='true'
+            className='text-destructive size-3'
+          />
         )}
         {Math.abs(props.row.rank_delta)}
-      </span>
+      </StatusBadge>
     </li>
   )
 }

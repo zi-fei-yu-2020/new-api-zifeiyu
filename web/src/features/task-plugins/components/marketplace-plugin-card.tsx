@@ -72,7 +72,7 @@ export function MarketplacePluginCard(props: MarketplacePluginCardProps) {
     transform: props.kind !== 'transform' && parts.transform,
   }
   const latestEntry = findMarketplaceVersion(plugin, plugin.latest)
-  const labelClass = 'text-muted-foreground text-[11px] font-medium select-none'
+  const labelClass = 'text-muted-foreground text-xs font-medium select-none'
   const builtInVersion = marketplaceBuiltInVersion(props.installed)
   // Same-origin-as-index rule as the source itself: a logo is only ever
   // fetched from the repository the administrator chose to trust.
@@ -118,7 +118,7 @@ export function MarketplacePluginCard(props: MarketplacePluginCardProps) {
       )}
 
       {description ? (
-        <p className='text-muted-foreground line-clamp-2 text-sm leading-snug'>
+        <p className='text-secondary-foreground line-clamp-2 text-sm leading-relaxed'>
           {description}
         </p>
       ) : null}
@@ -265,7 +265,8 @@ function InstallStateBadge({ state }: { state: InstallState }) {
   if (state.status === 'upgradable') {
     return (
       <Badge
-        className={wrap}
+        variant='secondary'
+        className={`bg-info/10 text-foreground [&>svg]:text-info ${wrap}`}
         aria-label={t('Upgrade available: v{{installed}} to v{{latest}}', {
           installed: state.installedVersion,
           latest: state.latestVersion,

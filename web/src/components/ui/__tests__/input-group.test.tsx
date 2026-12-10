@@ -30,12 +30,12 @@ import {
 } from '../input-group'
 
 const utilities = await compile(
-  '@theme inline { --color-card: #fff; --color-muted: #eee; --color-input: #888; } @tailwind utilities;'
+  '@theme inline { --color-card: #fff; --color-muted: #eee; --color-input: #888; --color-ring: #315c92; --color-destructive: #b42318; } @tailwind utilities;'
 )
 
-function applyGroupStyles(group: HTMLElement) {
+function applyControlStyles(element: HTMLElement) {
   const style = document.createElement('style')
-  style.textContent = utilities.build([...group.classList])
+  style.textContent = utilities.build([...element.classList])
   document.head.append(style)
   onTestFinished(() => style.remove())
 }
@@ -56,7 +56,7 @@ it('keeps an empty editor visually enabled when only Send is disabled', async ()
   )
 
   const composer = screen.getByRole('group', { name: 'Composer' })
-  applyGroupStyles(composer)
+  applyControlStyles(composer)
   expect(composer).toHaveStyle({ backgroundColor: '#fff', opacity: '1' })
   expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
   await user.type(screen.getByRole('textbox', { name: 'Message' }), 'hello')
@@ -83,10 +83,38 @@ it.each([
     )
 
     const composer = screen.getByRole('group', { name: 'Composer' })
-    applyGroupStyles(composer)
+    applyControlStyles(composer)
     expect(composer).toHaveStyle({ backgroundColor: '#eee', opacity: '1' })
     expect(screen.getByRole('textbox', { name: 'Message' })).toBeDisabled()
     await user.click(screen.getByRole('button', { name: 'Stop' }))
     expect(onStop).toHaveBeenCalledOnce()
+  }
+)
+
+it.each([
+  { variant: 'default', name: 'Save', ring: '#315c92' },
+  { variant: 'destructive', name: 'Delete', ring: '#b42318' },
+] as const)(
+  'shows a solid focus ring when tabbing to $name',
+  async ({ variant, name, ring }) => {
+    const user = userEvent.setup()
+    render(
+      <InputGroup>
+        <InputGroupInput aria-label='Message' />
+        <InputGroupAddon align='block-end'>
+          <InputGroupButton variant={variant}>{name}</InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    )
+
+    const action = screen.getByRole('button', { name })
+    await user.tab()
+    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveFocus()
+    await user.tab()
+    expect(action).toHaveFocus()
+    applyControlStyles(action)
+    expect(getComputedStyle(action).getPropertyValue('--tw-ring-color')).toBe(
+      ring
+    )
   }
 )

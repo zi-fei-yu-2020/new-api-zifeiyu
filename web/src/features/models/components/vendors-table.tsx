@@ -156,10 +156,12 @@ export function VendorsTable() {
       size: 350,
       cell: ({ row }) => (
         <p
-          className='text-muted-foreground line-clamp-3 max-w-lg wrap-anywhere whitespace-normal sm:line-clamp-2'
+          className='text-foreground line-clamp-3 max-w-lg text-sm leading-relaxed wrap-anywhere whitespace-normal sm:line-clamp-2'
           title={row.original.description}
         >
-          {row.original.description || '—'}
+          {row.original.description || (
+            <span className='text-muted-foreground'>—</span>
+          )}
         </p>
       ),
     },

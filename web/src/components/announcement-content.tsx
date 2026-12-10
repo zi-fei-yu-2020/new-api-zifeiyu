@@ -65,7 +65,7 @@ export function AnnouncementDialog({
         'max-sm:top-auto max-sm:bottom-0 max-sm:max-h-[calc(100dvh-var(--dialog-inset-top,1rem))] max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-b-none',
         'max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:pl-[max(0.75rem,env(safe-area-inset-left))] max-sm:pr-[max(0.75rem,env(safe-area-inset-right))]'
       )}
-      titleClassName='flex min-w-0 items-center gap-2.5 rounded-md text-lg leading-tight font-semibold outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+      titleClassName='flex min-w-0 items-center gap-2.5 rounded-md text-lg leading-tight font-semibold outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
       headerClassName='border-border border-b pr-0 pb-2'
       footerClassName='border-border mx-0 mb-0 flex-row flex-wrap items-center justify-end border-t bg-transparent px-0 pt-2 pb-0 [&>button]:h-auto [&>button]:min-h-9 [&>button]:max-w-full [&>button]:py-1.5 [&>button]:wrap-anywhere [&>button]:whitespace-normal sm:mx-0 sm:mb-0 sm:px-0 sm:pt-2 sm:pb-0'
       footer={
@@ -198,7 +198,7 @@ export function AnnouncementDetails(props: {
             <h3
               ref={props.headingRef}
               tabIndex={props.headingRef ? -1 : undefined}
-              className='focus-visible:outline-ring rounded-md text-lg leading-snug font-semibold wrap-anywhere outline-none focus-visible:outline-2 focus-visible:outline-offset-2'
+              className='focus-visible:outline-ring rounded-md text-lg leading-snug font-semibold wrap-anywhere outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid'
             >
               {title || t('Announcement Details')}
             </h3>

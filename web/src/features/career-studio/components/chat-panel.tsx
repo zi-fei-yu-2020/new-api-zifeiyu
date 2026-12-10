@@ -71,19 +71,19 @@ export function ChatPanel(props: ChatPanelProps) {
 
   return (
     <div className='space-y-3'>
-      <p className='text-muted-foreground text-sm'>
+      <p className='text-muted-foreground text-sm/relaxed'>
         {t(
           'Resumes, interviews, choosing offers, further study or work, or just letting off steam. This chat is not saved.'
         )}
       </p>
       <div
-        className='border-border bg-card h-[50dvh] space-y-2 overflow-y-auto rounded-lg border p-3'
+        className='border-border bg-card text-card-foreground h-[50dvh] space-y-2 overflow-y-auto rounded-lg border p-3'
         role='log'
         aria-live='polite'
         aria-label={t('Conversation')}
       >
         {messages.length === 0 && (
-          <p className='text-muted-foreground text-sm'>
+          <p className='text-base/relaxed'>
             {t('Hi, I am your job-search buddy. How are you doing today?')}
           </p>
         )}
@@ -91,7 +91,7 @@ export function ChatPanel(props: ChatPanelProps) {
           message.role === 'user' ? (
             <p
               key={message.id}
-              className='border-border bg-secondary/50 text-foreground ml-auto max-w-[85%] rounded-xl border px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap'
+              className='border-border bg-secondary/50 ml-auto max-w-[85%] rounded-xl border px-3 py-2 text-base/relaxed whitespace-pre-wrap'
             >
               {message.content}
             </p>
@@ -100,7 +100,7 @@ export function ChatPanel(props: ChatPanelProps) {
               key={message.id}
               className='bg-muted/60 flex max-w-[85%] items-start gap-1 rounded-xl px-3 py-2'
             >
-              <p className='min-w-0 flex-1 text-sm leading-relaxed whitespace-pre-wrap'>
+              <p className='min-w-0 flex-1 text-base/relaxed whitespace-pre-wrap'>
                 {message.content}
               </p>
               <SpeakButton
@@ -117,6 +117,7 @@ export function ChatPanel(props: ChatPanelProps) {
       </Label>
       <Textarea
         id='career-chat-input'
+        className='text-base/relaxed md:text-base/relaxed'
         rows={2}
         value={draft}
         placeholder={t('Type a message (Ctrl+Enter to send)')}

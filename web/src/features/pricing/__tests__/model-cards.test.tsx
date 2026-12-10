@@ -29,6 +29,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createJSONStorage } from 'zustand/middleware'
 
+import { getSuccessRateDotClass } from '@/features/performance-metrics/lib/format'
 import { api } from '@/lib/api'
 import {
   DEFAULT_CURRENCY_CONFIG,
@@ -115,7 +116,9 @@ describe('model cards', () => {
     const { rerender } = render(
       <ModelCard model={model} onClick={vi.fn()} tokenUnit='K' />
     )
-    expect(screen.getByText('$0.01')).toBeVisible()
+    const price = screen.getByText('$0.01')
+    expect(price).toBeVisible()
+    expect(price).toHaveClass('text-primary')
     expect(screen.getByText('/ request')).toBeVisible()
     rerender(<ModelCard model={model} onClick={vi.fn()} tokenUnit='M' />)
     expect(screen.getByText('$0.01')).toBeVisible()
@@ -172,14 +175,19 @@ describe('model cards', () => {
     expect(onClick).toHaveBeenCalledWith(name)
   })
 
-  it('presents the input and output prices before the model description in a catalog card', () => {
+  it('groups the input, output, and cache prices in a bordered panel before the model description', () => {
     const description = 'A model with separate input and output rates.'
     render(
-      <ModelCard model={pricingModel({ description })} onClick={vi.fn()} />
+      <ModelCard
+        model={pricingModel({ description, cache_ratio: 0.5 })}
+        onClick={vi.fn()}
+      />
     )
     const price = screen.getByRole('group', { name: 'Pricing' })
+    expect(price).toHaveClass('rounded-lg', 'border')
     expect(within(price).getByText('Input')).toBeVisible()
     expect(within(price).getByText('Output')).toBeVisible()
+    expect(within(price).getByText('Cached')).toBeVisible()
     expect(
       price.compareDocumentPosition(screen.getByText(description)) &
         Node.DOCUMENT_POSITION_FOLLOWING
@@ -354,13 +362,13 @@ describe('model cards', () => {
     expect(within(active).getByText('1.20s')).toBeVisible()
     expect(
       within(active).getByRole('img', { name: 'Success rate' }).children[0]
-    ).toHaveClass('bg-emerald-500')
+    ).toHaveClass(getSuccessRateDotClass(100))
     const samples = within(idle).getByRole('img', {
       name: 'Success rate',
     }).children
     expect(samples).toHaveLength(2)
-    expect(samples[0]).toHaveClass('bg-red-500')
-    expect(samples[1]).toHaveClass('bg-emerald-500')
+    expect(samples[0]).toHaveClass(getSuccessRateDotClass(0))
+    expect(samples[1]).toHaveClass(getSuccessRateDotClass(100))
     expect(within(idle).getByText('—')).toBeVisible()
     expect(within(idle).getByText('—s')).toBeVisible()
     expect(within(idle).getByText('—t/s')).toBeVisible()
@@ -819,9 +827,9 @@ describe('model cards', () => {
       }).children,
     ]
     expect(spans).toHaveLength(3)
-    expect(spans[0]).toHaveClass('bg-amber-500')
-    expect(spans[1]).toHaveClass('bg-red-500')
-    expect(spans[2]).toHaveClass('bg-emerald-500')
+    expect(spans[0]).toHaveClass(getSuccessRateDotClass(80))
+    expect(spans[1]).toHaveClass(getSuccessRateDotClass(0))
+    expect(spans[2]).toHaveClass(getSuccessRateDotClass(100))
     vi.useRealTimers()
   })
 
@@ -858,8 +866,8 @@ describe('model cards', () => {
       }).children,
     ]
     expect(spans).toHaveLength(2)
-    expect(spans[0]).toHaveClass('bg-emerald-500')
-    expect(spans[1]).toHaveClass('bg-red-500')
+    expect(spans[0]).toHaveClass(getSuccessRateDotClass(100))
+    expect(spans[1]).toHaveClass(getSuccessRateDotClass(0))
   })
 
   it('shows the latest 24 valid samples without requiring hourly window metadata or mutating the series', () => {
@@ -892,7 +900,7 @@ describe('model cards', () => {
     ]
     expect(spans).toHaveLength(24)
     spans.forEach((sample) => {
-      expect(sample).toHaveClass('bg-emerald-500')
+      expect(sample).toHaveClass(getSuccessRateDotClass(100))
     })
     expect(recentSeries).toEqual(originalSeries)
   })
@@ -948,7 +956,7 @@ describe('model cards', () => {
       }).children,
     ]
     expect(spans).toHaveLength(1)
-    expect(spans[0]).toHaveClass('bg-amber-500')
+    expect(spans[0]).toHaveClass(getSuccessRateDotClass(80))
     vi.useRealTimers()
   })
 })

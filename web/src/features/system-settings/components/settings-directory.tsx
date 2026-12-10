@@ -23,7 +23,10 @@ import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
 import { SYSTEM_SETTINGS_VIEW } from '@/components/layout/config/system-settings.config'
-import { navigationLinkClassName } from '@/components/layout/lib/navigation-styles'
+import {
+  navigationLinkClassName,
+  navigationMenuItemClassName,
+} from '@/components/layout/lib/navigation-styles'
 import {
   Accordion,
   AccordionContent,
@@ -143,7 +146,8 @@ export function SettingsDirectory() {
                       activeOptions={{ exact: true, includeSearch: false }}
                       className={cn(
                         navigationLinkClassName,
-                        'flex min-h-9 min-w-0 items-center px-2 py-1.5 wrap-anywhere'
+                        navigationMenuItemClassName,
+                        'relative flex min-h-9 min-w-0 items-center px-2 py-1.5 wrap-anywhere'
                       )}
                       onClick={(event) => {
                         if (
@@ -178,7 +182,7 @@ export function SettingsDirectory() {
                 <AccordionTrigger className='hover:bg-muted/50 aria-expanded:text-foreground items-center gap-2 px-2 text-start wrap-anywhere hover:no-underline'>
                   {group.icon && (
                     <group.icon
-                      className='text-primary size-4 shrink-0'
+                      className='text-muted-foreground size-4 shrink-0'
                       aria-hidden='true'
                     />
                   )}

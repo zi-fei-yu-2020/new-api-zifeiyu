@@ -47,6 +47,9 @@ export type {
 export { DataTableRow } from './data-table-row'
 export { DataTableRowActionMenu } from './row-action-menu'
 
+const tableTypographyClassName =
+  'leading-normal [&_[data-table-text=secondary]]:text-[length:calc((var(--text-xs)_+_var(--text-sm))/2)] [&_[data-table-text=secondary]]:leading-normal'
+
 export function DataTableView<TData>(props: DataTableViewProps<TData>) {
   const rows = props.rows ?? props.table.getRowModel().rows
   const colSpan = React.useMemo(
@@ -101,7 +104,10 @@ function UnifiedTableView<TData>({
 
   return (
     <div className={props.tableContainerClassName}>
-      <Table className={props.tableClassName} style={tableSizing.style}>
+      <Table
+        className={cn(tableTypographyClassName, props.tableClassName)}
+        style={tableSizing.style}
+      >
         {tableSizing.colgroup}
         <DataTableHeader
           table={props.table}
@@ -145,7 +151,7 @@ function SplitHeaderTableView<TData>({
       >
         <Table
           withContainer={false}
-          className={props.tableClassName}
+          className={cn(tableTypographyClassName, props.tableClassName)}
           style={tableSizing.style}
         >
           {tableSizing.colgroup}

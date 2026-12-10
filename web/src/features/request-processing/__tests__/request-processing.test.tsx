@@ -230,6 +230,10 @@ test('the page shows scope precedence and keeps the saved rule order visible', a
   expect(stages[0]).toHaveTextContent('Where the plugin suggests')
   expect(stages[1]).toHaveTextContent('Chosen groups')
   expect(stages[2]).toHaveTextContent('Channels that add it')
+  expect(screen.getByText(/^Instances run from top to bottom/)).toHaveClass(
+    'text-sm',
+    'leading-relaxed'
+  )
 
   const rows = within(screen.getByRole('list', { name: 'Order' })).getAllByRole(
     'article'
@@ -241,6 +245,9 @@ test('the page shows scope precedence and keeps the saved rule order visible', a
   expect(rows[0]).toHaveTextContent('Request filter')
   expect(rows[1]).toHaveTextContent('vip, svip')
   expect(rows[1]).toHaveTextContent('Models: gpt-4o, claude-sonnet-4-5')
+  expect(
+    within(rows[1]).getByText('Models: gpt-4o, claude-sonnet-4-5')
+  ).toHaveClass('text-sm', 'wrap-anywhere')
   expect(rows[0]).toHaveTextContent('All models')
   expect(rows[2]).toHaveTextContent('Channels only')
   expect(
@@ -589,7 +596,9 @@ test('an instance whose plugin is disabled or removed is marked in the list', as
   await screen.findByText('Block secrets')
 
   const rows = screen.getAllByRole('article')
-  expect(await within(rows[2]).findByText('Plugin disabled')).toBeVisible()
+  const unavailable = await within(rows[2]).findByText('Plugin disabled')
+  expect(unavailable).toBeVisible()
+  expect(unavailable).toHaveClass('bg-warning/15')
   expect(within(rows[0]).queryByText('Plugin disabled')).toBeNull()
 })
 
@@ -670,7 +679,19 @@ test('choosing another place for a scoped plugin saves no plugin scope', async (
     within(picker).getByRole('button', { name: /Scoped filter/ })
   )
   const dialog = screen.getByRole('dialog')
-  await user.click(within(dialog).getByRole('radio', { name: /All requests/ }))
+  const suggested = within(dialog).getByRole('radio', {
+    name: /Where the plugin suggests/,
+  })
+  const allRequests = within(dialog).getByRole('radio', {
+    name: /All requests/,
+  })
+  expect(suggested).toBeChecked()
+  await user.click(allRequests)
+  expect(allRequests).toBeChecked()
+  expect(suggested).not.toBeChecked()
+  expect(allRequests.closest('label')).toHaveClass(
+    'has-data-checked:bg-primary/8'
+  )
   await user.click(within(dialog).getByRole('button', { name: 'Save' }))
 
   await waitFor(() => expect(put).toHaveBeenCalledOnce())
@@ -700,9 +721,9 @@ test('a plugin that changed its scope is marked and its review saves the new sco
 
   const rows = screen.getAllByRole('article')
   expect(rows[3]).toHaveTextContent('Where the plugin suggests')
-  expect(
-    within(rows[3]).getByText('Plugin changed where it runs')
-  ).toBeVisible()
+  expect(within(rows[3]).getByText('Plugin changed where it runs')).toHaveClass(
+    'bg-warning/15'
+  )
   // An instance whose plugin did not change shows no mark.
   expect(within(rows[0]).queryByText('Plugin changed where it runs')).toBeNull()
 

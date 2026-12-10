@@ -121,18 +121,25 @@ test('failed and repeated intent preloads keep the current page usable until nav
   await waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
 })
 
-test.each([undefined, 429, 500])(
-  'non-chunk errors preserve their actual HTTP status (%s) without reloading',
-  async (status) => {
+test.each([
+  { status: undefined, tone: undefined },
+  { status: 429, tone: 'text-warning-emphasis' },
+  { status: 503, tone: 'text-warning-emphasis' },
+  { status: 500, tone: 'text-destructive-emphasis' },
+])(
+  'non-chunk errors display their HTTP status ($status) with the matching emphasis',
+  async ({ status, tone }) => {
     const error = status ? { response: { status } } : new Error('Render failed')
     const router = createTestRouter(error)
     render(<RouterProvider router={router} />)
     await screen.findByText('Current page')
     await act(() => router.navigate({ to: '/wallet' }))
-    if (status) {
-      expect(
-        await screen.findByRole('heading', { name: String(status) })
-      ).toBeVisible()
+    if (status && tone) {
+      const statusCode = await screen.findByRole('heading', {
+        name: String(status),
+      })
+      expect(statusCode).toBeVisible()
+      expect(statusCode).toHaveClass(tone)
     } else {
       expect(screen.queryByText('500')).not.toBeInTheDocument()
     }

@@ -708,7 +708,7 @@ export function FlowCharts(props: FlowChartsProps) {
       <div className='min-w-0'>
         <div className='border-border bg-card flex w-full flex-col gap-2 border-b px-3 py-2 sm:px-5 sm:py-3 lg:flex-row lg:items-center lg:justify-between'>
           <div className='flex min-w-0 items-center gap-2'>
-            <div className='text-primary flex size-7 shrink-0 items-center justify-center [&>svg]:size-4'>
+            <div className='text-muted-foreground flex size-7 shrink-0 items-center justify-center [&>svg]:size-4'>
               <GitBranch />
             </div>
             <div className='text-foreground text-sm font-semibold'>

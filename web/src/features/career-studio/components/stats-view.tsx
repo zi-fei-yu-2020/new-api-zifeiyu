@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next'
 
 import { toIntlLocale } from '@/i18n/languages'
 import { formatNumber } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 import type { ApplicationStats, ConversionRow } from '../lib/stats'
 
@@ -40,8 +41,13 @@ export function StatTiles(props: StatsProps) {
     {
       label: t('Interviewing'),
       value: formatNumber(props.stats.interviewing, locale),
+      valueClassName: 'text-info',
     },
-    { label: t('Offers'), value: formatNumber(props.stats.offers, locale) },
+    {
+      label: t('Offers'),
+      value: formatNumber(props.stats.offers, locale),
+      valueClassName: 'text-success-emphasis',
+    },
     {
       label: t('Interview rate'),
       value: `${formatNumber(props.stats.interviewRate, locale)}%`,
@@ -57,7 +63,12 @@ export function StatTiles(props: StatsProps) {
           <dt className='text-muted-foreground text-xs leading-snug'>
             {tile.label}
           </dt>
-          <dd className='text-foreground mt-1 text-xl leading-none font-semibold tabular-nums'>
+          <dd
+            className={cn(
+              'text-foreground mt-1 text-xl leading-none font-semibold tabular-nums',
+              tile.valueClassName
+            )}
+          >
             {tile.value}
           </dd>
         </div>

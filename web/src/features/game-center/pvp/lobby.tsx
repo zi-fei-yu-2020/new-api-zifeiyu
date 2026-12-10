@@ -29,7 +29,7 @@ import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { CopyButton } from '@/components/copy-button'
-import { Badge } from '@/components/ui/badge'
+import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import { IconBadge } from '@/components/ui/icon-badge'
 import { Input } from '@/components/ui/input'
@@ -72,14 +72,9 @@ function opponentLabel(match: PvPMatchView, t: (key: string) => string) {
   return playerName(match.opponent.display_name || match.opponent.name, t)
 }
 
-function duelOutcomeLabel(
-  winnerSlot: number,
-  mySlot: number,
-  t: (key: string) => string
-) {
-  if (winnerSlot === 3) return t('Draw')
-  if (winnerSlot === mySlot) return t('Victory')
-  return t('Defeat')
+function duelResult(winnerSlot: number, mySlot: number) {
+  if (winnerSlot === 3) return 'draw'
+  return winnerSlot === mySlot ? 'win' : 'lose'
 }
 
 function upgradeLabel(choice: number, t: (key: string) => string) {
@@ -95,8 +90,8 @@ function matchResultLabel(result: string, t: (key: string) => string) {
 }
 
 function matchResultClass(result: string) {
-  if (result === 'win') return 'text-success'
-  if (result === 'lose') return 'text-destructive'
+  if (result === 'win') return 'text-success-emphasis'
+  if (result === 'lose') return 'text-destructive-emphasis'
   return 'text-muted-foreground'
 }
 
@@ -185,8 +180,13 @@ export function PvpLobby(props: { visible?: boolean }) {
 
   if (status.isError && !status.data) {
     return (
-      <div role='alert' className='bg-card mb-5 rounded-xl border p-5'>
-        <p>{t('Unable to load PvP status')}</p>
+      <div
+        role='alert'
+        className='border-destructive/30 bg-card mb-5 rounded-xl border p-5'
+      >
+        <p className='text-destructive-emphasis'>
+          {t('Unable to load PvP status')}
+        </p>
         <Button
           variant='outline'
           className='mt-3'
@@ -217,9 +217,9 @@ export function PvpLobby(props: { visible?: boolean }) {
       {status.isError ? (
         <div
           role='alert'
-          className='bg-card flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-sm'
+          className='border-warning/30 bg-card flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-sm'
         >
-          <p>
+          <p className='text-warning-emphasis'>
             {t('Unable to refresh PvP status. Showing the last known data.')}
           </p>
           <Button
@@ -302,6 +302,7 @@ function DuelStage({
     me.upgrades < Math.min(3, Math.floor(display.tick / 200))
   const [stick, setStick] = useState({ x: 0, y: 0 })
   const finished = match.status === 'finished'
+  const result = duelResult(match.winner_slot, mySlot)
   // A finished view carries the settled numbers; the local mirror may be a
   // fresh duel (reopened result) or a slightly different prediction.
   const myScore = finished ? match.you.score : me.score
@@ -329,16 +330,17 @@ function DuelStage({
     >
       <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5'>
         <div className='flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs'>
-          <Badge
-            variant={finished ? 'outline' : 'secondary'}
-            className='h-auto max-w-full [overflow-wrap:anywhere] whitespace-normal'
+          <StatusBadge
+            variant={finished ? 'neutral' : 'success'}
+            showDot
+            copyable={false}
+            className={cn(
+              'h-auto px-2 py-0.5 leading-normal wrap-anywhere whitespace-normal',
+              !finished && 'text-success-emphasis'
+            )}
           >
-            <span
-              aria-hidden='true'
-              className={`size-1.5 shrink-0 rounded-full ${finished ? 'bg-muted-foreground' : 'bg-success'}`}
-            />
-            <span>{finished ? t('Duel finished') : t('Duel in progress')}</span>
-          </Badge>
+            {finished ? t('Duel finished') : t('Duel in progress')}
+          </StatusBadge>
           <span className='text-muted-foreground min-w-0 [overflow-wrap:anywhere]'>
             {opponentLabel(match, t)}
           </span>
@@ -440,9 +442,14 @@ function DuelStage({
           {finished ? (
             <div className='bg-background/50 relative grid min-w-0 place-items-center p-2.5 sm:p-4'>
               <div className='bg-card w-full max-w-sm rounded-xl border p-3 text-center sm:p-5'>
-                <Trophy className='text-primary mx-auto mb-2 size-6 stroke-[1.5] sm:size-7' />
+                <Trophy
+                  className={cn(
+                    'mx-auto mb-2 size-6 stroke-[1.5] sm:size-7',
+                    matchResultClass(result)
+                  )}
+                />
                 <h3 className='text-base font-semibold tracking-tight sm:text-xl'>
-                  {duelOutcomeLabel(match.winner_slot, mySlot, t)}
+                  {matchResultLabel(result, t)}
                 </h3>
                 <p className='mt-1.5 text-sm tabular-nums'>
                   {t('Quota change')}: {formatQuota(match.you_delta_quota ?? 0)}
@@ -586,10 +593,12 @@ function InvitePanel({
       aria-label={t('Friendly duel invite')}
     >
       <div className='flex items-center justify-between text-sm font-medium'>
-        <span>{t('Waiting for your friend')}</span>
+        <span className='text-warning-emphasis'>
+          {t('Waiting for your friend')}
+        </span>
         <Users className='text-muted-foreground size-4' />
       </div>
-      <p className='text-muted-foreground mt-2 text-xs leading-relaxed'>
+      <p className='text-card-foreground mt-2 text-sm leading-relaxed'>
         {t(
           'Share this code. The duel starts as soon as your friend joins. Unclaimed invites are refunded after 10 minutes.'
         )}
@@ -623,22 +632,20 @@ function ResultBanner({
   onBack: () => void
 }) {
   const { t } = useTranslation()
-  const won = match.winner_slot === match.you.slot
-  const draw = match.winner_slot === 3
+  const result = duelResult(match.winner_slot, match.you.slot)
   return (
     <section className='bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl border p-5'>
       <div className='flex items-center gap-3'>
-        {draw ? (
-          <Timer className='size-5 stroke-[1.5]' />
+        {result === 'draw' ? (
+          <Timer className='text-muted-foreground size-5 stroke-[1.5]' />
         ) : (
           <Trophy
-            className={`size-5 stroke-[1.5] ${won ? 'text-emerald-600' : 'text-muted-foreground'}`}
+            className={cn('size-5 stroke-[1.5]', matchResultClass(result))}
           />
         )}
         <div>
           <p className='text-sm font-semibold'>
-            {duelOutcomeLabel(match.winner_slot, match.you.slot, t)} ·{' '}
-            {opponentLabel(match, t)}
+            {matchResultLabel(result, t)} · {opponentLabel(match, t)}
           </p>
           <p className='text-muted-foreground mt-1 text-xs'>
             {t('Quota change')}: {formatQuota(match.you_delta_quota ?? 0)}
@@ -694,11 +701,11 @@ function QueuePanel({
   const waited = queue ? Math.floor(queue.waited_ms / 1000) : 0
   return (
     <section
-      className='bg-card border-t-primary/65 min-w-0 rounded-2xl border border-t-2 p-4 sm:p-5'
+      className='bg-card min-w-0 rounded-2xl border p-4 sm:p-5'
       aria-label={t('Ranked matchmaking')}
     >
       <div className='flex items-center gap-2.5'>
-        <IconBadge className='bg-secondary text-primary'>
+        <IconBadge>
           <Swords />
         </IconBadge>
         <h3 className='text-lg font-semibold tracking-tight wrap-anywhere'>
@@ -707,7 +714,7 @@ function QueuePanel({
       </div>
       {queue?.waiting ? (
         <>
-          <p className='mt-4 text-sm'>
+          <p className='text-warning-emphasis mt-4 text-sm'>
             {t('Searching for an opponent… {{seconds}}s', { seconds: waited })}
           </p>
           <p className='text-muted-foreground mt-1 text-xs'>
@@ -726,7 +733,7 @@ function QueuePanel({
         </>
       ) : (
         <>
-          <p className='text-muted-foreground mt-2 text-xs leading-relaxed'>
+          <p className='text-card-foreground mt-2 text-sm leading-relaxed'>
             {t(
               'Both players stake the same amount; the winner takes the pot. Opponents are matched by token balance.'
             )}
@@ -739,9 +746,9 @@ function QueuePanel({
             {tiers.map((tier) => (
               <Button
                 key={tier}
-                variant={tier === stake ? 'secondary' : 'outline'}
+                variant='outline'
                 size='sm'
-                className='aria-pressed:border-primary/40 min-h-9'
+                className='aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:hover:bg-primary/15 min-h-9 aria-pressed:font-semibold'
                 aria-pressed={tier === stake}
                 onClick={() => setStake(tier)}
               >
@@ -812,7 +819,7 @@ function FriendlyPanel({
           {t('Friendly duel')}
         </h3>
       </div>
-      <p className='text-muted-foreground mt-2 text-xs leading-relaxed'>
+      <p className='text-card-foreground mt-2 text-sm leading-relaxed'>
         {t(
           'Play a friend with a custom stake. The stake cannot exceed either player’s balance.'
         )}
@@ -836,6 +843,7 @@ function FriendlyPanel({
             className='min-h-10 text-base'
           />
           <Button
+            variant='outline'
             className='mt-auto h-auto min-h-10 max-w-full self-start whitespace-normal'
             disabled={!valid || create.isPending}
             onClick={() => create.mutate()}
@@ -893,7 +901,7 @@ function HistoryPanel() {
   function matchList() {
     if (matches.isError) {
       return (
-        <p className='mt-4 text-sm' role='alert'>
+        <p className='text-destructive-emphasis mt-4 text-sm' role='alert'>
           {t('Unable to load PvP matches')}
         </p>
       )

@@ -143,7 +143,7 @@ export function ServerLogFiles(props: { headingId: string }) {
         >
           {t('Server Log Management')}
         </h3>
-        <p className='text-muted-foreground mt-1 text-xs'>
+        <p className='text-secondary-foreground mt-1 max-w-prose text-sm leading-relaxed'>
           {t(
             'Manage server log files. Log files accumulate over time; regular cleanup is recommended to free disk space.'
           )}
@@ -158,7 +158,7 @@ export function ServerLogFiles(props: { headingId: string }) {
                 <dt className='text-muted-foreground text-xs'>
                   {t('Log Directory')}
                 </dt>
-                <dd className='mt-0.5 font-mono text-xs wrap-anywhere'>
+                <dd className='mt-0.5 font-mono text-sm leading-relaxed wrap-anywhere'>
                   {serverLogInfo.log_dir}
                 </dd>
               </div>

@@ -22,6 +22,7 @@ import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
+import { textColorMap } from '@/components/status-badge'
 import { api } from '@/lib/api'
 import { ROLE } from '@/lib/roles'
 import { useAuthStore } from '@/stores/auth-store'
@@ -29,7 +30,7 @@ import { useAuthStore } from '@/stores/auth-store'
 import type { TaskPluginOption } from '../../api'
 import { channelSchema, type ChannelBalanceDetail } from '../../types'
 import { BalanceCell } from '../channels-columns'
-import { ChannelsProvider } from '../channels-provider'
+import { ChannelsProvider, useChannels } from '../channels-provider'
 
 const originalAuth = useAuthStore.getState().auth
 let client: QueryClient
@@ -58,11 +59,27 @@ function pluginChannel(
   })
 }
 
-function renderCell(channel: ReturnType<typeof pluginChannel>) {
+function BalanceVisibilityToggle() {
+  const { sensitiveVisible, setSensitiveVisible } = useChannels()
+  return (
+    <button
+      type='button'
+      onClick={() => setSensitiveVisible(!sensitiveVisible)}
+    >
+      {sensitiveVisible ? 'Hide' : 'Show'}
+    </button>
+  )
+}
+
+function renderCell(
+  channel: ReturnType<typeof pluginChannel>,
+  withVisibilityToggle = false
+) {
   return render(
     <QueryClientProvider client={client}>
       <ChannelsProvider>
         <BalanceCell channel={channel} />
+        {withVisibilityToggle && <BalanceVisibilityToggle />}
       </ChannelsProvider>
     </QueryClientProvider>
   )
@@ -140,6 +157,37 @@ test('an unlimited balance says so', async () => {
   expect(await screen.findByText('Unlimited')).toBeInTheDocument()
 })
 
+test('usage and balance accents are hidden with their values', async () => {
+  const user = userEvent.setup()
+  renderCell(
+    {
+      ...pluginChannel('with-balance', {
+        amount: null,
+        currency: 'USD',
+        unlimited: false,
+        windows: [{ name: 'Weekly', used: 45, limit: 50 }],
+      }),
+      used_quota: 500000,
+    },
+    true
+  )
+
+  const limit = await screen.findByText('90% used')
+  expect(limit.parentElement).toHaveClass(textColorMap.danger)
+  expect(screen.getByText('$1').parentElement).toHaveClass(textColorMap.info)
+
+  await user.click(screen.getByRole('button', { name: 'Hide' }))
+  const masks = screen.getAllByText('••••')
+  expect(masks).toHaveLength(2)
+  for (const mask of masks) {
+    expect(mask.parentElement).toHaveClass(textColorMap.neutral)
+    expect(mask.parentElement).not.toHaveClass(textColorMap.danger)
+    expect(mask.parentElement).not.toHaveClass(textColorMap.info)
+  }
+  expect(screen.queryByText('90% used')).not.toBeInTheDocument()
+  expect(screen.queryByText('$1')).not.toBeInTheDocument()
+})
+
 test('a balance of limits only shows its fullest limit, and the hover lists every limit, the update time and the last error', async () => {
   const user = userEvent.setup()
   renderCell(
@@ -156,7 +204,7 @@ test('a balance of limits only shows its fullest limit, and the hover lists ever
   )
 
   const badge = (await screen.findByText('90% used')).parentElement
-  expect(badge).toHaveClass('text-destructive')
+  expect(badge).toHaveClass('text-destructive-emphasis')
   expect(badge?.querySelector('svg')).not.toBeNull()
 
   await user.hover(screen.getByText('90% used'))

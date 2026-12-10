@@ -38,12 +38,12 @@ export function CTA(props: CTAProps) {
     <section
       className={cn('px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8', props.className)}
     >
-      <div className='gateway-invitation mx-auto grid max-w-7xl items-center gap-7 rounded-2xl px-5 py-7 sm:p-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10 lg:px-12'>
+      <div className='border-border bg-card text-card-foreground mx-auto grid max-w-7xl items-center gap-7 rounded-2xl border px-5 py-7 sm:p-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10 lg:px-12'>
         <div className='grid min-w-0 gap-3'>
           <h2 className='max-w-[23ch] text-[length:clamp(1.75rem,3vw,2.9rem)] leading-tight font-semibold tracking-tight text-balance wrap-anywhere'>
             {t('Ready to simplify')} {t('your AI integration?')}
           </h2>
-          <p className='max-w-xl text-sm leading-relaxed opacity-85 sm:text-base'>
+          <p className='text-muted-foreground max-w-xl text-sm leading-relaxed sm:text-base'>
             {t(
               'Deploy your own gateway and start routing requests through your configured upstream services.'
             )}
@@ -53,8 +53,8 @@ export function CTA(props: CTAProps) {
           <Link
             to='/sign-up'
             className={cn(
-              buttonVariants(),
-              'bg-card text-foreground hover:bg-card/90 hover:text-foreground h-auto min-h-11 max-w-full px-5 py-2 text-center whitespace-normal'
+              buttonVariants({ variant: 'outline' }),
+              'border-primary h-auto min-h-11 max-w-full px-5 py-2 text-center font-semibold whitespace-normal'
             )}
           >
             {t('Get Started')}
@@ -63,7 +63,7 @@ export function CTA(props: CTAProps) {
             to='/pricing'
             className={cn(
               buttonVariants({ variant: 'ghost' }),
-              'h-auto min-h-11 max-w-full px-4 py-2 text-center text-inherit whitespace-normal hover:bg-white/10 hover:text-inherit'
+              'text-muted-foreground h-auto min-h-11 max-w-full px-4 py-2 text-center whitespace-normal'
             )}
           >
             {t('View Pricing')}

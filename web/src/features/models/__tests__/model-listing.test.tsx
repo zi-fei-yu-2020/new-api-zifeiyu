@@ -41,6 +41,7 @@ import userEvent from '@testing-library/user-event'
 import i18n from 'i18next'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
+import { textColorMap } from '@/components/status-badge'
 import type {
   ModelPricingConfig,
   ModelPricingEntry,
@@ -227,11 +228,19 @@ it('requests channel models and distinguishes catalog policy from availability u
   const warning = screen
     .getAllByText('Unavailable')[0]
     .closest('[data-slot="status-badge"]')
-  expect(warning).toHaveClass('text-warning')
+  expect(warning).toHaveClass(textColorMap.warning)
   expect(warning?.querySelector('svg')).toBeInTheDocument()
-  expect(warning).not.toHaveClass('text-success')
+  expect(warning).not.toHaveClass(textColorMap.success)
   expect(screen.getAllByText('Missing metadata')).toHaveLength(2)
   expect(screen.getAllByText('Channels 0 · Groups 0')).toHaveLength(3)
+  const noConfiguredChannels = screen.getByRole('row', { name: /catalog-only/ })
+  const noAvailableChannels = screen.getByRole('row', { name: /channel-only/ })
+  expect(
+    within(noConfiguredChannels).getByText('Channels 0 · Groups 0')
+  ).toHaveClass(textColorMap.neutral)
+  expect(
+    within(noAvailableChannels).getByText('Channels 0 · Groups 0')
+  ).toHaveClass(textColorMap.warning)
   expect(
     screen.queryByText(
       'No channel is configured. This model will not appear in the model square.'
@@ -426,6 +435,7 @@ it('keeps mobile catalog results and the applied vendor when collapsing the filt
   expect(
     screen.getByRole('button', { name: 'provider/research-' })
   ).toBeVisible()
+  expect(screen.getByText(vendor.name, { exact: true })).toBeVisible()
   expect(screen.getByText('Prefix · 4')).toBeVisible()
   expect(screen.getByText('Per matched model')).toBeVisible()
   expect(
@@ -494,22 +504,22 @@ it('uses backend square states for success, warning, hidden, and partial rows in
   expect(screen.getByRole('button', { name: 'Display policy' })).toBeVisible()
   for (const label of ['Unavailable', 'Partly shown']) {
     const badge = screen.getByText(label).closest('[data-slot="status-badge"]')
-    expect(badge).toHaveClass('text-warning')
+    expect(badge).toHaveClass(textColorMap.warning)
     expect(badge?.querySelector('svg')).toBeInTheDocument()
-    expect(badge).not.toHaveClass('text-success')
+    expect(badge).not.toHaveClass(textColorMap.success)
   }
   const displayed = screen.getAllByText('Displayed')
   expect(displayed).toHaveLength(2)
   for (const label of displayed) {
     expect(label.closest('[data-slot="status-badge"]')).toHaveClass(
-      'text-success'
+      textColorMap.success
     )
   }
   const hidden = screen.getAllByText('Listing hidden')
   expect(hidden).toHaveLength(2)
   for (const label of hidden) {
     expect(label.closest('[data-slot="status-badge"]')).toHaveClass(
-      'text-muted-foreground'
+      textColorMap.neutral
     )
   }
   await act(async () => {
@@ -858,7 +868,9 @@ it('keeps all columns while collapsing tags and connection counts', async () => 
       enable_groups: ['default', 'premium'],
     },
   ])
-  expect(screen.getByText('Channels 1 · Groups 2')).toBeVisible()
+  const connectionCount = screen.getByText('Channels 1 · Groups 2')
+  expect(connectionCount).toBeVisible()
+  expect(connectionCount).toHaveClass(textColorMap.info)
   expect(
     screen.getByRole('columnheader', { name: 'Sync policy' })
   ).toBeVisible()

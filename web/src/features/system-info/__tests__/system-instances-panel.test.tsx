@@ -68,7 +68,17 @@ const instances = [
       resources: { cpu: { usage_percent: 12.5 }, memory: { usage_percent: 0 } },
     },
   },
-  instance('node-b', 'online'),
+  {
+    ...instance('node-b', 'online'),
+    info: {
+      sync: { options: applied },
+      resources: {
+        cpu: { usage_percent: 69 },
+        memory: { usage_percent: 70 },
+        storage: { used_percent: 90 },
+      },
+    },
+  },
   instance('node-c', 'online'),
   { ...instance('node-d', 'stale'), info: { node: { name: 'offline-edge' } } },
   instance('node-e', 'online', false),
@@ -157,12 +167,23 @@ test('the device ledger shows each online node as synced, updating or failed', a
 
   const nodeA = within(await screen.findByRole('article', { name: 'node-a' }))
   expect(await nodeA.findByRole('button', { name: 'Synced' })).toBeVisible()
+  expect(nodeA.getByText('online')).toHaveClass('bg-success/10')
+  expect(
+    within(screen.getByRole('article', { name: 'offline-edge' })).getByText(
+      'stale'
+    )
+  ).toHaveClass('bg-warning/15')
   expect(
     within(screen.getByRole('article', { name: 'node-b' })).getByRole(
       'button',
       { name: 'Updating' }
     )
   ).toBeVisible()
+  expect(
+    within(screen.getByRole('button', { name: 'Updating' })).getByText(
+      'Updating'
+    )
+  ).toHaveClass('bg-info/10')
   expect(
     within(screen.getByRole('article', { name: 'node-c' })).getByRole(
       'button',
@@ -214,6 +235,11 @@ test('hovering a node lists each topic with its state and failures', async () =>
     'PluginsUpdate failedincho: missing export',
     'search_indexUpdate failedindex busy',
   ])
+  expect(within(tooltip).getByText('incho: missing export')).toHaveClass(
+    'text-sm',
+    'leading-relaxed',
+    'wrap-anywhere'
+  )
 })
 
 test('known readings appear next to their own node, including genuine zero usage', async () => {
@@ -237,6 +263,31 @@ test('known readings appear next to their own node, including genuine zero usage
       'progressbar'
     )
   ).not.toBeInTheDocument()
+})
+
+test('resource bars reserve warning and critical colors for elevated readings', async () => {
+  renderPanel()
+  const node = within(await screen.findByRole('article', { name: 'node-b' }))
+
+  const readings = [
+    ['CPU', '69', '[&_[data-slot=progress-indicator]]:bg-neutral'],
+    ['Memory', '70', '[&_[data-slot=progress-indicator]]:bg-warning'],
+    ['Storage', '90', '[&_[data-slot=progress-indicator]]:bg-destructive'],
+  ]
+  for (const [name, value, indicatorTone] of readings) {
+    const progress = node.getByRole('progressbar', { name })
+    expect(progress).toHaveAttribute('aria-valuenow', value)
+    expect(progress).toHaveClass(indicatorTone)
+  }
+  expect(node.getByText('69%')).not.toHaveClass('font-semibold')
+  expect(node.getByText('70%')).toHaveClass(
+    'font-semibold',
+    'text-warning-emphasis'
+  )
+  expect(node.getByText('90%')).toHaveClass(
+    'font-semibold',
+    'text-destructive-emphasis'
+  )
 })
 
 test('deleting a stale device with a display alias uses its stored node name', async () => {

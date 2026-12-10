@@ -32,6 +32,7 @@ import {
   createInitialLaneState,
   pricingAdjustmentRows,
 } from '@/features/system-settings/models/model-pricing-core'
+import { cn } from '@/lib/utils'
 
 import { formatPricingAmount, type PricingCurrency } from './currency'
 import {
@@ -156,9 +157,9 @@ export function PricingConversionDialog(props: {
         </section>
         <section
           aria-label={t('After conversion')}
-          className='bg-card border-primary/25 min-w-0 overflow-hidden rounded-lg border'
+          className='bg-card min-w-0 overflow-hidden rounded-lg border'
         >
-          <h3 className='bg-secondary text-secondary-foreground border-b px-3 py-2.5 text-sm font-semibold sm:px-4'>
+          <h3 className='bg-muted text-foreground border-b px-3 py-2.5 text-sm font-semibold sm:px-4'>
             {t('After conversion')}
           </h3>
           <dl className='divide-border divide-y'>
@@ -172,7 +173,7 @@ export function PricingConversionDialog(props: {
                     {row.tierLabel && `${row.tierLabel} · `}
                     {t(row.label)}
                   </dt>
-                  <dd className={comparisonValueClassName}>
+                  <dd className={cn(comparisonValueClassName, 'text-info')}>
                     {formatPricingAmount(row.value, props.currency)} /{' '}
                     {unitLabel}
                   </dd>
