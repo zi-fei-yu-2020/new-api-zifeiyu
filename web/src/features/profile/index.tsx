@@ -113,8 +113,8 @@ export function Profile() {
   return (
     <Main>
       <div className='min-h-0 flex-1 overflow-auto px-3 py-4 sm:px-5 sm:py-6'>
-        <div className='@container/account-page mx-auto w-full max-w-6xl'>
-          <div className='grid min-w-0 items-start gap-4 @4xl/account-page:grid-cols-[12rem_minmax(0,1fr)] @4xl/account-page:gap-7'>
+        <div className='@container/account-page mx-auto w-full max-w-7xl'>
+          <div className='grid min-w-0 items-start gap-4 @xl/account-page:grid-cols-[12rem_minmax(0,1fr)] @xl/account-page:gap-7'>
             <AccountSectionLinks label={t('Profile')} sections={outline} />
             <div className='grid min-w-0 gap-5 pb-5 sm:gap-7'>
               {sections.map((section) => (

@@ -70,13 +70,16 @@ const API_KEYS_MOBILE_SKELETON_IDS = Array.from(
 )
 
 const getCredentialColumnClassName: DataTableColumnClassName = (id, kind) => {
-  if (id === 'actions') return 'px-3'
+  if (id === 'actions') return 'px-3 max-[1535px]:static'
   if (id === 'key') {
     return kind === 'header'
       ? 'bg-[color:color-mix(in_oklch,var(--secondary)_55%,var(--card))]'
       : 'py-2.5'
   }
-  if (id === 'quota' || id === 'model_limits' || id === 'activity_time') {
+  if (id === 'activity_time') {
+    return 'border-border/75 border-s ps-2 [&_[data-table-text=secondary]]:gap-x-1'
+  }
+  if (id === 'quota' || id === 'model_limits') {
     return 'border-border/75 border-s ps-3'
   }
 }
@@ -160,7 +163,7 @@ function ApiKeysMobileList({
               'data-[state=selected]:bg-primary/10 data-[state=selected]:ring-ring data-[state=selected]:ring-1 data-[state=selected]:ring-inset',
               status?.accentClassName,
               status &&
-                'bg-[color:color-mix(in_oklab,var(--api-key-status-color)_5%,var(--card))]'
+                'bg-[color:color-mix(in_oklab,var(--api-key-status-color)_2%,var(--card))]'
             )}
           >
             <header className='grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5'>
@@ -362,6 +365,17 @@ export function ApiKeysTable() {
     }
   }, [columnVisibility, table])
 
+  const activeStatus = API_KEY_STATUS_OPTIONS.find(
+    (option) => option.value === statusFilterValue
+  )
+  const mobileFilterSummary = [
+    globalFilter?.trim() ? `${t('Name')}: ${globalFilter.trim()}` : null,
+    tokenFilter.trim() ? `${t('API Key')}: ****` : null,
+    activeStatus ? `${t('Status')}: ${t(activeStatus.label)}` : null,
+  ]
+    .filter(Boolean)
+    .join(' / ')
+
   return (
     <DataTablePage
       integrated
@@ -382,13 +396,16 @@ export function ApiKeysTable() {
 
         return cn(
           status.accentClassName,
-          '[--table-row-bg:color-mix(in_oklab,var(--api-key-status-color)_5%,var(--card))]',
-          'not-data-[state=selected]:[--table-row-hover-bg:color-mix(in_oklab,var(--api-key-status-color)_9%,var(--card))]',
+          '[--table-row-bg:color-mix(in_oklab,var(--api-key-status-color)_2%,var(--card))]',
+          'not-data-[state=selected]:[--table-row-hover-bg:color-mix(in_oklab,var(--api-key-status-color)_6%,var(--card))]',
           '[&>td:first-child]:border-s-3 [&>td:first-child]:border-s-(color:--api-key-status-color)'
         )
       }}
       toolbarProps={{
         className: 'max-sm:gap-1.5',
+        collapsibleOnMobile: true,
+        mobileFiltersInitiallyOpen: false,
+        mobileFilterSummary: mobileFilterSummary || undefined,
         searchPlaceholder: t('Filter by name...'),
         searchDebounceMs: 500,
         additionalSearch: (

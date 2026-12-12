@@ -1156,15 +1156,17 @@ export function useChannelsColumns(
         cell: ({ row }) => {
           const responseTime = row.getValue('response_time') as number
           const config = getResponseTimeConfig(responseTime)
+          const isInactive = row.original.status !== CHANNEL_STATUS.ENABLED
 
           return (
             <StatusBadge
               label={formatResponseTime(responseTime, t)}
-              variant={config.variant}
+              variant={isInactive ? 'neutral' : config.variant}
               size='sm'
               copyable={false}
               data-response-untested={responseTime === 0 ? '' : undefined}
-              className={`-ml-1.5 border-0 font-semibold tabular-nums ${config.className}`}
+              data-response-inactive={isInactive ? '' : undefined}
+              className={`-ml-1.5 border-0 font-semibold tabular-nums ${isInactive ? 'text-muted-foreground' : config.className}`}
             />
           )
         },

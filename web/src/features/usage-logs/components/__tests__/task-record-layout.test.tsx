@@ -167,9 +167,10 @@ it('keeps a long task duration distinguishable from the successful outcome', () 
 
   const record = within(screen.getByRole('article'))
   expect(record.getByText('Success')).toBeVisible()
-  expect(record.getByText('301.0s').parentElement).toContainElement(
-    record.getByRole('img', { name: 'Warning (High)' })
+  expect(record.getByText('301.0s').parentElement).toHaveClass(
+    'text-destructive-emphasis'
   )
+  expect(record.queryByRole('img', { name: /Warning/ })).not.toBeInTheDocument()
 })
 
 it('preserves the drawing action and identifies a drawing duration over one minute', () => {
@@ -181,9 +182,10 @@ it('preserves the drawing action and identifies a drawing duration over one minu
 
   const record = within(screen.getByRole('article'))
   expect(record.getByText('Draw')).toBeVisible()
-  expect(record.getByText('61.0s').parentElement).toContainElement(
-    record.getByRole('img', { name: 'Warning (High)' })
+  expect(record.getByText('61.0s').parentElement).toHaveClass(
+    'text-destructive-emphasis'
   )
+  expect(record.queryByRole('img', { name: /Warning/ })).not.toBeInTheDocument()
 })
 
 it('opens the full drawing prompt and its image on demand from the same record', async () => {

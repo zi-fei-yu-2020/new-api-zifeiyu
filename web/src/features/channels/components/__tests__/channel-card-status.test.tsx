@@ -29,10 +29,19 @@ import { ChannelCard } from '../channel-card'
 import { useChannelsColumns } from '../channels-columns'
 import { ChannelsProvider, useChannels } from '../channels-provider'
 
-function StatusCard({ status }: { status: number }) {
+function StatusCard({
+  status,
+  responseTime = 0,
+}: {
+  status: number
+  responseTime?: number
+}) {
   const { sensitiveVisible, setSensitiveVisible } = useChannels()
   const columns = useChannelsColumns({ enableSelection: false }).filter(
-    (column) => 'accessorKey' in column && column.accessorKey === 'status'
+    (column) =>
+      'accessorKey' in column &&
+      (column.accessorKey === 'status' ||
+        column.accessorKey === 'response_time')
   )
   const table = useReactTable({
     data: [
@@ -45,7 +54,7 @@ function StatusCard({ status }: { status: number }) {
         status,
         created_time: 1,
         test_time: 0,
-        response_time: 0,
+        response_time: responseTime,
         balance_updated_time: 0,
       }),
     ],
@@ -92,6 +101,31 @@ test.each([
 
     view.unmount()
     client.clear()
+  }
+)
+
+test.each([
+  [1, 'text-success-emphasis'],
+  [2, 'text-muted-foreground'],
+  [3, 'text-muted-foreground'],
+] as const)(
+  'shows a previous response time with the appropriate emphasis for status %s',
+  (status, color) => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    onTestFinished(() => client.clear())
+    render(
+      <QueryClientProvider client={client}>
+        <ChannelsProvider>
+          <StatusCard status={status} responseTime={4200} />
+        </ChannelsProvider>
+      </QueryClientProvider>
+    )
+
+    expect(
+      screen.getByText('4.20s').closest('[data-slot=status-badge]')
+    ).toHaveClass(color)
   }
 )
 

@@ -28,7 +28,18 @@ import { useTaskLogsColumns } from '../components/columns/task-logs-columns'
 import type { LogCategory } from '../types'
 
 const LEADING_LOG_COLUMNS: Record<LogCategory, readonly string[]> = {
-  common: ['created_at', 'model_name', 'content', 'use_time', 'is_stream'],
+  common: [
+    'created_at',
+    'channel',
+    'user',
+    'token_name',
+    'model_name',
+    'is_stream',
+    'prompt_tokens',
+    'quota',
+    'use_time',
+    'content',
+  ],
   drawing: ['prompt', 'image_url', 'action', 'submit_time'],
   task: ['task_id', 'status', 'progress', 'submit_time', 'duration'],
 }

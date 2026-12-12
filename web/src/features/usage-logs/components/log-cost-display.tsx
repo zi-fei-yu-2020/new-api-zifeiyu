@@ -109,7 +109,7 @@ export function LogCostDisplay(props: LogCostDisplayProps) {
           variant='info'
           size='lg'
           copyable={false}
-          className='leading-normal font-semibold tabular-nums'
+          className='text-base leading-normal font-semibold tabular-nums'
         >
           {source ? (
             <Tooltip>

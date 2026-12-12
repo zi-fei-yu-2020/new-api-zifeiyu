@@ -53,7 +53,7 @@ export function LogUserBadge(props: {
       showDot={!props.masked}
       size='lg'
       type='text'
-      className={cn('text-foreground', props.className)}
+      className={cn('text-foreground font-semibold', props.className)}
     />
   )
 }

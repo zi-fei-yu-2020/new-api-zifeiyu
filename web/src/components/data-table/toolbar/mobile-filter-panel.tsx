@@ -32,6 +32,8 @@ type DataTableMobileFilterPanelProps = {
   children: ReactNode
   actions: ReactNode
   compact?: boolean
+  defaultOpen?: boolean
+  summary?: ReactNode
   className?: string
 }
 
@@ -39,7 +41,10 @@ export function DataTableMobileFilterPanel(
   props: DataTableMobileFilterPanelProps
 ) {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(props.defaultOpen ?? true)
+  const showFilterLabel = props.defaultOpen === false
+  let triggerLabel = open ? t('Collapse') : t('Expand')
+  if (showFilterLabel) triggerLabel = t('Filter')
 
   return (
     <Collapsible
@@ -54,6 +59,14 @@ export function DataTableMobileFilterPanel(
       <CollapsibleContent className='min-w-0'>
         {props.children}
       </CollapsibleContent>
+      {!open && props.summary && (
+        <div
+          className='text-muted-foreground min-w-0 pt-1 text-xs leading-normal wrap-anywhere'
+          aria-live='polite'
+        >
+          {props.summary}
+        </div>
+      )}
       <div
         className={cn(
           'grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start',
@@ -61,15 +74,20 @@ export function DataTableMobileFilterPanel(
         )}
       >
         <CollapsibleTrigger
-          aria-label={open ? t('Collapse') : t('Expand')}
+          aria-label={triggerLabel}
+          data-filter-label={showFilterLabel ? '' : undefined}
           render={
             <Button
-              variant='ghost'
-              size='icon'
-              className='text-muted-foreground hover:text-foreground size-10'
+              variant={showFilterLabel ? 'outline' : 'ghost'}
+              size={showFilterLabel ? 'default' : 'icon'}
+              className={cn(
+                'text-muted-foreground hover:text-foreground',
+                showFilterLabel ? 'h-10 gap-1.5 px-2' : 'size-10'
+              )}
             />
           }
         >
+          {showFilterLabel && t('Filter')}
           <ChevronDown
             aria-hidden='true'
             className={cn(

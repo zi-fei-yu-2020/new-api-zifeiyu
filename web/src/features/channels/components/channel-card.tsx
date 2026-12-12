@@ -78,7 +78,8 @@ function ChannelCardComponent({
   const responseCell = renderCell('response_time')
   const testCell = renderCell('test_time')
 
-  const labelClass = 'text-muted-foreground text-xs leading-normal font-medium select-none'
+  const labelClass =
+    'text-muted-foreground text-xs leading-normal font-medium select-none'
   const routingControls = (
     <div
       key='routing-controls'
@@ -131,8 +132,13 @@ function ChannelCardComponent({
           {!isTagRow && selectCell && (
             <span className='shrink-0 py-0.5'>{selectCell}</span>
           )}
-          <div className='channel-card-name min-w-0 flex-1 text-base leading-snug tracking-tight'>
-            {nameCell}
+          <div className='min-w-0 flex-1'>
+            <div className='channel-card-name min-w-0 text-base leading-snug tracking-tight'>
+              {nameCell}
+            </div>
+            <div className='channel-card-status mt-1.5 min-w-0'>
+              {statusCell}
+            </div>
           </div>
           {!isTagRow && (
             <div className='text-muted-foreground pt-0.5 text-xs leading-normal tabular-nums'>
@@ -155,12 +161,7 @@ function ChannelCardComponent({
                 'border-s-warning'
             )}
           >
-            <div className='flex min-w-0 items-center justify-between gap-3'>
-              <div className='min-w-0 flex-1'>{typeCell}</div>
-              <div className='max-w-[48%] min-w-0 text-end [&_[data-slot=status-badge]]:text-start [&_[data-slot=status-badge]>span:last-child]:wrap-anywhere [&_[data-slot=status-badge]>span:last-child]:whitespace-normal'>
-                {statusCell}
-              </div>
-            </div>
+            <div className='min-w-0'>{typeCell}</div>
             <dl className='grid min-w-0 grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] items-end gap-x-3'>
               <div className='grid min-w-0 gap-1'>
                 <dt className={labelClass}>{t('Response')}</dt>

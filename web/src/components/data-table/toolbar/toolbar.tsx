@@ -90,6 +90,9 @@ export type DataTableToolbarProps<TData> = {
    * Collapse the complete filter panel on mobile while keeping actions visible.
    */
   collapsibleOnMobile?: boolean
+  /** Initial mobile filter state and the active-filter summary shown when closed. */
+  mobileFiltersInitiallyOpen?: boolean
+  mobileFilterSummary?: ReactNode
   /**
    * Whether non-table filters (e.g. `additionalSearch` or `expandable`
    * inputs) are currently active. Controls Reset button visibility
@@ -354,6 +357,8 @@ export function DataTableToolbar<TData>(props: DataTableToolbarProps<TData>) {
     return (
       <DataTableMobileFilterPanel
         compact
+        defaultOpen={props.mobileFiltersInitiallyOpen}
+        summary={props.mobileFilterSummary}
         className={cn('@container/table-toolbar', props.className)}
         actions={
           <>

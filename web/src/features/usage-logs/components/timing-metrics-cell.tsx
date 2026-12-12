@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { CircleAlert, OctagonAlert, TriangleAlert } from 'lucide-react'
+import { CircleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { textColorMap } from '@/components/status-badge'
@@ -47,13 +47,6 @@ export function TimingValue(props: {
   variant: TimingVariant
   className?: string
 }) {
-  const { t } = useTranslation()
-  const highWarning = props.variant === 'danger'
-  const hasWarning = highWarning || props.variant === 'warning'
-  const Icon = highWarning ? OctagonAlert : TriangleAlert
-  const warning = t('Warning')
-  const label = highWarning ? `${warning} (${t('High')})` : warning
-
   return (
     <span
       className={cn(
@@ -63,11 +56,6 @@ export function TimingValue(props: {
       )}
     >
       <span>{props.value}</span>
-      {hasWarning && (
-        <Icon role='img' aria-label={label} className='size-3 shrink-0'>
-          <title>{label}</title>
-        </Icon>
-      )}
     </span>
   )
 }

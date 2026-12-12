@@ -70,7 +70,8 @@ For commercial licensing, please contact support@quantumnous.com
     gap: 0.25rem;
   }
 
-  .channel-table-toolbar [data-slot='collapsible-trigger'] {
+  .channel-table-toolbar
+    [data-slot='collapsible-trigger']:not([data-filter-label]) {
     width: 2rem;
     height: 2rem;
   }
@@ -110,7 +111,7 @@ For commercial licensing, please contact support@quantumnous.com
 
 .channel-card-response [data-slot='status-badge'] {
   margin-left: 0;
-  font-size: clamp(1.75rem, 11cqi, 2.5rem);
+  font-size: clamp(1.5rem, 8cqi, 1.9rem);
   line-height: 1;
   letter-spacing: -0.045em;
 }
@@ -133,4 +134,43 @@ For commercial licensing, please contact support@quantumnous.com
   font-weight: 500;
   line-height: 1.25;
   letter-spacing: normal;
+}
+
+.channel-card-status [data-slot='status-badge'],
+.channel-table td[data-column-id='status'] [data-slot='status-badge'] {
+  min-height: 1.5rem;
+  max-width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid color-mix(in oklab, currentColor 48%, transparent);
+  border-radius: 9999px;
+  background: color-mix(in oklab, currentColor 14%, var(--card));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.channel-card-status [data-slot='status-badge'] > span {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.channel-card-response [data-response-inactive] {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.channel-row[data-slot='data-table-card'] {
+  border-inline-start: 3px solid var(--border);
+}
+
+.channel-enabled[data-slot='data-table-card'] {
+  border-inline-start-color: var(--success);
+}
+
+.channel-manual-disabled[data-slot='data-table-card'] {
+  border-inline-start-color: var(--neutral);
+}
+
+.channel-auto-disabled[data-slot='data-table-card'] {
+  border-inline-start-color: var(--warning);
 }

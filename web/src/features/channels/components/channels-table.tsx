@@ -521,6 +521,25 @@ export function ChannelsTable() {
     })),
   ]
 
+  const activeStatus = CHANNEL_STATUS_OPTIONS.find(
+    (option) => option.value === statusFilter[0] && option.value !== 'all'
+  )
+  const activeType = typeFilterOptions.find(
+    (option) => option.value === typeFilter[0] && option.value !== 'all'
+  )
+  const activeGroup = groupFilterOptions.find(
+    (option) => option.value === groupFilter[0] && option.value !== 'all'
+  )
+  const mobileFilterSummary = [
+    globalFilter?.trim() ? t('Search') : null,
+    modelFilter.trim() ? `${t('Model')}: ${modelFilter.trim()}` : null,
+    activeStatus ? `${t('Status')}: ${t(activeStatus.label)}` : null,
+    activeType ? `${t('Type')}: ${t(activeType.label)}` : null,
+    activeGroup ? `${t('Group')}: ${activeGroup.label}` : null,
+  ]
+    .filter(Boolean)
+    .join(' / ')
+
   return (
     <ChannelPriorityContext.Provider value={dragControls}>
       {priorityActionContainer &&
@@ -577,6 +596,8 @@ export function ChannelsTable() {
           toolbarProps={{
             className: 'channel-table-toolbar',
             collapsibleOnMobile: true,
+            mobileFiltersInitiallyOpen: false,
+            mobileFilterSummary: mobileFilterSummary || undefined,
             searchPlaceholder: t('Filter by name, ID, or key...'),
             searchDebounceMs: 500,
             onReset: () => {
@@ -662,7 +683,10 @@ export function ChannelsTable() {
           }}
           getRowClassName={(row, { isMobile }) => {
             if (!isDisabledChannelRow(row.original)) {
-              return 'channel-row'
+              return cn(
+                'channel-row',
+                !isTagAggregateRow(row.original) && 'channel-enabled'
+              )
             }
             return cn(
               'channel-row',

@@ -114,7 +114,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
             className='font-semibold tracking-tight [contain:inline-size]'
           />
         ),
-        size: 152,
+        size: 140,
         meta: { mobileTitle: true },
       },
       {
@@ -125,7 +125,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
           if (!Array.isArray(value) || value.length === 0) return true
           return value.includes(String(row.getValue(id)))
         },
-        size: 112,
+        size: 104,
         meta: { mobileBadge: true },
       },
       {
@@ -134,14 +134,14 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         header: t('API Key'),
         cell: ({ row }) => <ApiKeyCell apiKey={row.original} />,
         enableSorting: false,
-        size: 204,
+        size: 174,
       },
       {
         id: 'quota',
         accessorKey: 'remain_quota',
         header: `${t('Quota')} (${quotaUnit})`,
         cell: ({ row }) => <ApiKeyQuotaCell apiKey={row.original} now={now} />,
-        size: 198,
+        size: 190,
         minSize: 180,
       },
       {
@@ -159,7 +159,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
             />
           )
         },
-        size: 112,
+        size: 104,
         meta: { mobileHidden: true },
       },
       {
@@ -177,7 +177,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         header: t('IP Restriction'),
         cell: ({ row }) => <IpRestrictionsCell apiKey={row.original} />,
         enableSorting: false,
-        size: 105,
+        size: 100,
         meta: { mobileHidden: true },
       },
       {
@@ -185,13 +185,9 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         accessorKey: 'created_time',
         header: t('Time'),
         cell: ({ row }) => (
-          <ApiKeyActivityCell
-            apiKey={row.original}
-            now={now}
-            layout='columns'
-          />
+          <ApiKeyActivityCell apiKey={row.original} now={now} layout='rows' />
         ),
-        size: 146,
+        size: 154,
         meta: { mobileHidden: true },
       },
       {

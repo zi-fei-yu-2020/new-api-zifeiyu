@@ -58,7 +58,7 @@ const route = getRouteApi('/_authenticated/usage-logs/$section')
 
 const logTypeRowTint: Record<number, string> = {
   [LOG_TYPE_ENUM.ERROR]:
-    '[&>td:first-child]:shadow-[inset_3px_0_var(--destructive)]',
+    '[--table-row-bg:color-mix(in_oklab,var(--destructive)_3%,var(--card))] [&>td:first-child]:shadow-[inset_3px_0_var(--destructive)]',
   [LOG_TYPE_ENUM.REFUND]: '[&>td:first-child]:shadow-[inset_3px_0_var(--info)]',
 }
 

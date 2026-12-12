@@ -142,7 +142,7 @@ For commercial licensing, please contact support@quantumnous.com
   --info-foreground: #fff;
   --neutral: #5f6467;
   --neutral-foreground: #fff;
-  --border: #d4dfed;
+  --border: #c4d0de;
   --input: #778ba2;
   --ring: var(--primary);
   --chart-1: #255bd0;
@@ -170,7 +170,7 @@ For commercial licensing, please contact support@quantumnous.com
 :root,
 [data-theme-preset] {
   --table-row: var(--card);
-  --table-header: var(--muted);
+  --table-header: color-mix(in oklab, var(--muted) 75%, var(--border));
   --table-header-hover: color-mix(
     in oklch,
     var(--foreground) 3%,

@@ -154,7 +154,7 @@ afterEach(() => {
     .setConfig({ currency: { ...DEFAULT_CURRENCY_CONFIG } })
 })
 
-it('shows desktop remaining and used amounts side by side without labels, with the currency only in the header', () => {
+it('labels desktop remaining and used amounts, with the currency only in the header', () => {
   renderQuota()
   expect(
     screen.getByRole('columnheader', { name: 'Quota ($)' })
@@ -162,8 +162,8 @@ it('shows desktop remaining and used amounts side by side without labels, with t
   const trigger = screen.getByRole('button', {
     name: /Remaining 80; Remaining percentage 40%; Used amount 120/,
   })
-  expect(trigger).toHaveTextContent('80120')
-  expect(trigger).not.toHaveTextContent(/Remaining|Used amount/)
+  expect(within(trigger).getByText('Remaining')).toBeVisible()
+  expect(within(trigger).getByText('Used amount')).toBeVisible()
   expect(
     trigger.querySelector('[data-slot="api-key-quota-values"]')
   ).toHaveClass('grid-cols-2')
@@ -202,12 +202,47 @@ it.each([
   }
 )
 
+it.each([
+  [
+    'critical remaining',
+    { remain_quota: 50000, used_quota: 450000 },
+    '0.1',
+    'text-destructive-emphasis',
+  ],
+  [
+    'low remaining',
+    { remain_quota: 150000, used_quota: 350000 },
+    '0.3',
+    'text-warning-emphasis',
+  ],
+  [
+    'disabled',
+    { status: 2, remain_quota: 50000, used_quota: 450000 },
+    '0.1',
+    'text-foreground',
+  ],
+  [
+    'exhausted',
+    { status: 4, remain_quota: 0, used_quota: 500000 },
+    '0',
+    'text-destructive-emphasis',
+  ],
+])(
+  'emphasizes the %s remaining amount consistently with its status',
+  (_label, overrides, amount, color) => {
+    renderQuota({ ...key, ...overrides })
+    const trigger = screen.getByRole('button')
+    expect(within(trigger).getByText(amount)).toHaveClass(color)
+  }
+)
+
 it('shows unlimited with cumulative usage and explains it on demand', async () => {
   renderQuota({ ...key, unlimited_quota: true })
   const button = screen.getByRole('button', { name: /Unlimited/ })
   expect(button).toHaveTextContent('Unlimited')
-  expect(button).toHaveTextContent('Unlimited120')
-  expect(button).not.toHaveTextContent(/Remaining|Used amount/)
+  expect(within(button).getByText('Remaining')).toBeVisible()
+  expect(within(button).getByText('Used amount')).toBeVisible()
+  expect(within(button).getByText('120')).toBeVisible()
   expect(within(button).getByText('Unlimited')).toHaveClass('text-left')
   expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
   await userEvent.click(button)
@@ -636,7 +671,7 @@ it('keeps mobile quota readable and opens complete model and IP restrictions by 
   expect(within(quota).getByText('Unlimited')).toHaveClass(
     'text-right',
     'text-sm',
-    'font-medium'
+    'font-semibold'
   )
   expect(within(quota).getByText('4,490.16')).toHaveClass(
     'tabular-nums',
@@ -667,6 +702,7 @@ it('keeps a disabled mobile key selectable without resolving it from the search 
   }))
   const user = userEvent.setup()
   const { post } = await renderKeysPage(2)
+  await user.click(screen.getByRole('button', { name: 'Filter' }))
   const nameSearch = screen.getByRole('textbox', { name: 'Filter by name...' })
   const keySearch = screen.getByRole('textbox', {
     name: 'Filter by API key...',

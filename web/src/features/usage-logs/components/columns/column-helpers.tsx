@@ -104,7 +104,7 @@ export function createTimestampColumn<T>(config: {
 }
 
 /**
- * Create a duration column with the same warning marker as common log timing.
+ * Create a duration column with the same color treatment as common log timing.
  */
 export function createDurationColumn<T>(config: {
   submitTimeKey: string

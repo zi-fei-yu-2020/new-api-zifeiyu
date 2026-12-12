@@ -64,6 +64,23 @@ export function ApiKeyQuotaCell(props: ApiKeyQuotaCellProps) {
   if (isInactive) progressColor = 'text-muted-foreground/60'
   else if (percentage <= 10) progressColor = 'text-destructive'
   else if (percentage <= 30) progressColor = 'text-warning'
+
+  let remainingColor = 'text-foreground'
+  if (!props.apiKey.unlimited_quota && remaining < 0) {
+    remainingColor = 'text-destructive'
+  } else if (
+    !props.apiKey.unlimited_quota &&
+    props.apiKey.status === API_KEY_STATUS.EXHAUSTED
+  ) {
+    remainingColor = 'text-destructive-emphasis'
+  } else if (!isInactive && hasProgress && percentage <= 10) {
+    remainingColor = 'text-destructive-emphasis'
+  } else if (!isInactive && hasProgress && percentage <= 30) {
+    remainingColor = 'text-warning-emphasis'
+  } else if (!props.apiKey.unlimited_quota && remaining === 0) {
+    remainingColor = 'text-muted-foreground'
+  }
+
   const usageDescription = `${t('Used amount')} ${formattedUsed}`
   const remainingDescription = hasProgress
     ? `${t('Remaining')} ${formattedRemaining}; ${t('Remaining percentage')} ${formattedPercentage}%`
@@ -115,7 +132,7 @@ export function ApiKeyQuotaCell(props: ApiKeyQuotaCellProps) {
             value={percentage}
             aria-label={t('Remaining percentage')}
             className={cn(
-              'w-full [&_[data-slot=progress-indicator]]:bg-current [&_[data-slot=progress-track]]:h-1.5 [&_[data-slot=progress-track]]:border-0 [&_[data-slot=progress-track]]:bg-muted',
+              'w-full [&_[data-slot=progress-indicator]]:bg-current [&_[data-slot=progress-track]]:h-2 [&_[data-slot=progress-track]]:border-0 [&_[data-slot=progress-track]]:bg-muted',
               progressColor
             )}
           />
@@ -131,36 +148,43 @@ export function ApiKeyQuotaCell(props: ApiKeyQuotaCellProps) {
             : 'grid-cols-2'
         )}
       >
-        {props.variant === 'card' && (
-          <span className='text-muted-foreground'>
-            {t('Remaining')}
-            <span className='ml-1'>({quotaUnit})</span>
-          </span>
-        )}
         <span
           className={cn(
-            'min-w-0 truncate font-medium',
+            'text-muted-foreground min-w-0 text-xs leading-tight whitespace-normal',
+            props.variant !== 'card' && 'col-start-1 row-start-1'
+          )}
+        >
+          {t('Remaining')}
+          {props.variant === 'card' && (
+            <span className='ml-1'>({quotaUnit})</span>
+          )}
+        </span>
+        <span
+          className={cn(
+            'min-w-0 truncate font-semibold',
             props.variant === 'card'
               ? 'text-right text-sm leading-normal'
-              : 'text-left',
+              : 'col-start-1 row-start-2 text-left',
             !props.apiKey.unlimited_quota && 'font-mono tabular-nums',
-            !props.apiKey.unlimited_quota &&
-              remaining < 0 &&
-              'text-destructive',
-            remaining === 0 &&
-              !props.apiKey.unlimited_quota &&
-              'text-muted-foreground'
+            remainingColor
           )}
         >
           {props.apiKey.unlimited_quota ? t('Unlimited') : formattedRemaining}
         </span>
-        {props.variant === 'card' && (
-          <span className='text-muted-foreground'>{t('Used amount')}</span>
-        )}
+        <span
+          className={cn(
+            'text-muted-foreground min-w-0 text-xs leading-tight whitespace-normal',
+            props.variant !== 'card' && 'col-start-2 row-start-1 text-right'
+          )}
+        >
+          {t('Used amount')}
+        </span>
         <span
           className={cn(
             'text-foreground min-w-0 truncate text-right font-mono tabular-nums',
-            props.variant === 'card' && 'text-sm leading-normal font-normal'
+            props.variant === 'card'
+              ? 'text-sm leading-normal font-normal'
+              : 'col-start-2 row-start-2'
           )}
         >
           {formattedUsed}

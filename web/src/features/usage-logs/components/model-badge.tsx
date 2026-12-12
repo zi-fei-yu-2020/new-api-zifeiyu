@@ -54,7 +54,7 @@ function ModelBadgeContent(props: ModelBadgeProps & { copyable: boolean }) {
       size='sm'
       showDot={!provider?.icon}
       className={cn(
-        'border-border/60 bg-muted/30 text-foreground h-6 max-w-none gap-1.5 rounded-md border px-2 [font-family:var(--font-body)]',
+        'border-border bg-muted/30 text-foreground h-6 max-w-none gap-1.5 rounded-md border px-2 text-[13px] font-semibold [font-family:var(--font-body)]',
         props.wrapText && 'h-auto min-h-6 max-w-full py-px whitespace-normal',
         props.className
       )}

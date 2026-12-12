@@ -377,6 +377,7 @@ export function useCommonLogsColumns(
                 type='text'
                 size='sm'
                 copyable={false}
+                className='text-[13px] font-semibold'
                 showDot={config.color !== 'neutral'}
               />
             </div>
@@ -546,6 +547,7 @@ export function useCommonLogsColumns(
               </TooltipProvider>
             )
           },
+          size: 120,
         },
         {
           id: 'user',
@@ -582,7 +584,7 @@ export function useCommonLogsColumns(
                       <LogUserBadge
                         username={log.username}
                         masked={!sensitiveVisible}
-                        className='max-w-[100px] hover:underline'
+                        className='max-w-[135px] hover:underline'
                       />
                     </TooltipTrigger>
                     {sensitiveVisible && log.username.length > 12 && (
@@ -593,6 +595,7 @@ export function useCommonLogsColumns(
               </button>
             )
           },
+          size: 170,
         }
       )
     }
@@ -626,7 +629,7 @@ export function useCommonLogsColumns(
                     copyText={sensitiveVisible ? log.token_name : undefined}
                     type='text'
                     size='lg'
-                    className='text-foreground h-6 max-w-full gap-1.5 overflow-hidden [font-family:var(--font-body)]'
+                    className='text-foreground h-6 max-w-full gap-1.5 overflow-hidden [font-family:var(--font-body)] font-medium'
                   />
                 </TooltipTrigger>
                 {sensitiveVisible && tokenName.length > 16 && (
@@ -660,7 +663,7 @@ export function useCommonLogsColumns(
           </div>
         )
       },
-      size: 160,
+      size: 150,
     })
     columns.push(
       {
@@ -686,6 +689,7 @@ export function useCommonLogsColumns(
             </div>
           )
         },
+        size: 190,
         meta: { mobileTitle: true },
       },
       {
@@ -712,6 +716,7 @@ export function useCommonLogsColumns(
             />
           )
         },
+        size: 75,
         meta: { label: t('Stream') },
       },
       {
@@ -768,6 +773,7 @@ export function useCommonLogsColumns(
             </div>
           )
         },
+        size: 130,
       },
       {
         accessorKey: 'quota',
@@ -786,6 +792,7 @@ export function useCommonLogsColumns(
             />
           )
         },
+        size: 115,
       },
 
       {
@@ -807,6 +814,7 @@ export function useCommonLogsColumns(
             />
           )
         },
+        size: 115,
       },
 
       {

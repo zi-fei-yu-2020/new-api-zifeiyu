@@ -123,7 +123,7 @@ export function CommonLogMobileCard<TData>(props: {
     selected?.visible && (!selected.sensitive || context.sensitiveVisible)
       ? selected
       : undefined
-  const metadata: FieldName[] = ['user', 'channel', 'token', 'group']
+  const metadata: FieldName[] = ['user', 'token', 'channel', 'group']
   const visibleMetadata = metadata.filter((id) => fields[id].visible)
   const costCell = props.cells.get('quota')
   const contentCell = props.cells.get('content')
@@ -260,7 +260,7 @@ export function CommonLogMobileCard<TData>(props: {
                   copyable={false}
                   icon={KeyRound}
                   type='text'
-                  className='text-foreground max-w-full text-sm'
+                  className='text-foreground max-w-full text-sm font-medium'
                 />
               )
             }

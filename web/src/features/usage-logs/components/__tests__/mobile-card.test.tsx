@@ -22,13 +22,20 @@ import {
   useReactTable,
   type VisibilityState,
 } from '@tanstack/react-table'
-import { render, screen, within, waitFor } from '@testing-library/react'
+import {
+  render,
+  renderHook,
+  screen,
+  within,
+  waitFor,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 
 import { DataTableView } from '@/components/data-table'
 
 import { usageLogSchema, type UsageLog } from '../../data/schema'
+import { useColumnsByCategory } from '../../lib/columns'
 import { useCommonLogsColumns } from '../columns/common-logs-columns'
 import { UsageLogsMobileList } from '../usage-logs-mobile-card'
 import { UsageLogsProvider, useUsageLogsContext } from '../usage-logs-provider'
@@ -91,12 +98,14 @@ function Fixture(props: {
 }
 
 function renderLogs(props: Parameters<typeof Fixture>[0] = {}) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  queryClient.setQueryData(['status'], {})
+  queryClient.setQueryData(['pricing'], { data: [], vendors: [] })
+
   return render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
+    <QueryClientProvider client={queryClient}>
       <UsageLogsProvider>
         <Fixture {...props} />
       </UsageLogsProvider>
@@ -303,6 +312,29 @@ it.each([false, true])(
   }
 )
 
+it('orders the desktop log columns for reading a request', () => {
+  const { result } = renderHook(() =>
+    useColumnsByCategory('common', true, false)
+  )
+  const ids = result.current.map(
+    (column) =>
+      column.id ?? ('accessorKey' in column ? column.accessorKey : undefined)
+  )
+
+  expect(ids).toEqual([
+    'created_at',
+    'channel',
+    'user',
+    'token_name',
+    'model_name',
+    'is_stream',
+    'prompt_tokens',
+    'quota',
+    'use_time',
+    'content',
+  ])
+})
+
 it('retains the user avatar and model badge in the mobile summary', () => {
   renderLogs()
   expect(screen.getByText('P')).toBeVisible()
@@ -358,13 +390,11 @@ it.each([false, true])(
     for (const label of ['First token', 'Duration']) {
       const warning = slow.getByText(label).parentElement
       expect(warning).toHaveClass('border-s-warning')
-      expect(warning?.querySelector('svg')).toHaveAccessibleName('Warning')
+      expect(warning?.querySelector('svg')).toBeNull()
 
       const danger = verySlow.getByText(label).parentElement
       expect(danger).toHaveClass('border-s-destructive')
-      expect(danger?.querySelector('svg')).toHaveAccessibleName(
-        'Warning (High)'
-      )
+      expect(danger?.querySelector('svg')).toBeNull()
     }
     expect(slow.getByText('5.0s').parentElement).toHaveClass(
       'text-warning-emphasis'

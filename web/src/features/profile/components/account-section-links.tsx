@@ -52,9 +52,9 @@ export function AccountSectionLinks(props: AccountSectionLinksProps) {
   return (
     <nav
       aria-label={props.label}
-      className='border-border bg-card min-w-0 rounded-xl border p-1.5 @4xl/account-page:sticky @4xl/account-page:top-0 @4xl/account-page:max-h-[calc(100dvh-var(--app-header-height)-2rem)] @4xl/account-page:overflow-y-auto'
+      className='border-border bg-card min-w-0 rounded-xl border p-1.5 @xl/account-page:sticky @xl/account-page:top-0 @xl/account-page:max-h-[calc(100dvh-var(--app-header-height)-2rem)] @xl/account-page:overflow-y-auto'
     >
-      <ul className='grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] items-start gap-1 @4xl/account-page:grid-cols-1'>
+      <ul className='grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] items-start gap-1 @xl/account-page:grid-cols-1'>
         {props.sections.map((section) => (
           <li key={section.id} className='min-w-0'>
             <AccountSectionButton section={section} />

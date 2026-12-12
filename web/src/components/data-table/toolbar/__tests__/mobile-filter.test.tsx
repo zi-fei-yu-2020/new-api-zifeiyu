@@ -41,7 +41,11 @@ const filters = [
   },
 ]
 
-function Fixture(props: { collapsibleOnMobile?: boolean }) {
+function Fixture(props: {
+  collapsibleOnMobile?: boolean
+  initiallyOpen?: boolean
+  summary?: string
+}) {
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([
     { id: 'status', value: ['enabled'] },
   ])
@@ -60,6 +64,8 @@ function Fixture(props: { collapsibleOnMobile?: boolean }) {
     <DataTableToolbar
       table={table}
       collapsibleOnMobile={props.collapsibleOnMobile}
+      mobileFiltersInitiallyOpen={props.initiallyOpen}
+      mobileFilterSummary={props.summary}
       searchPlaceholder='Search channels'
       searchDebounceMs={50}
       filters={filters}
@@ -115,6 +121,26 @@ it('hides the mobile filter group while keeping reset and quick actions accessib
     expect(screen.getByRole('button', { name })).toBeVisible()
     expect(screen.getByRole('button', { name })).toBeEnabled()
   }
+})
+
+it('shows active filter context when an initially collapsed mobile panel is opened', async () => {
+  setMobileViewport(true)
+  const user = userEvent.setup()
+  render(
+    <Fixture
+      collapsibleOnMobile
+      initiallyOpen={false}
+      summary='Status: Enabled'
+    />
+  )
+
+  expect(screen.getByText('Status: Enabled')).toBeVisible()
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Filter' }))
+  expect(screen.getByRole('textbox', { name: 'Model' })).toBeVisible()
+  expect(screen.getByRole('button', { name: /^Status/ })).toHaveTextContent(
+    'Enabled'
+  )
 })
 
 it('retains mobile search and filter values after expanding and resets them while collapsed', async () => {
