@@ -371,7 +371,7 @@ export function DataTablePage<TData>(props: DataTablePageProps<TData>) {
       <div
         className={cn(
           'flex min-w-0 flex-col gap-2.5 sm:gap-3',
-          fixedHeight && 'h-full min-h-0',
+          fixedHeight && 'min-h-0 flex-1',
           props.className
         )}
       >
@@ -382,7 +382,7 @@ export function DataTablePage<TData>(props: DataTablePageProps<TData>) {
             hasSurface
               ? 'border-border bg-card text-card-foreground flex min-w-0 flex-col rounded-xl border'
               : 'contents',
-            hasSurface && fixedHeight && 'h-full min-h-0 flex-1',
+            hasSurface && fixedHeight && 'min-h-0 flex-1',
             integrated && 'overflow-hidden'
           )}
         >
@@ -552,7 +552,7 @@ function renderDesktop<TData>(
     return (
       <div
         className={cn(
-          fixedHeight && 'h-full min-h-0 flex-1 overflow-y-auto',
+          fixedHeight && 'min-h-0 flex-1 overflow-y-auto',
           props.integrated && 'bg-muted/35',
           'transition-opacity duration-150',
           isFetchingOnly && 'pointer-events-none opacity-60'

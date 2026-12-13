@@ -84,7 +84,11 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
 
   return (
     <PageFooterProvider container={footerContainer}>
-      <Main className='[--section-gutter:--spacing(3)] sm:[--section-gutter:--spacing(5)] xl:[--section-gutter:--spacing(6)]'>
+      <Main
+        data-slot='section-page-layout'
+        data-fixed-content={props.fixedContent ? 'true' : undefined}
+        className='[--section-gutter:--spacing(3)] sm:[--section-gutter:--spacing(5)] xl:[--section-gutter:--spacing(6)]'
+      >
         <header className='shrink-0 px-(--section-gutter) pt-3 sm:pt-4'>
           {breadcrumb != null && (
             <div className='mb-2 sm:mb-3'>{breadcrumb}</div>

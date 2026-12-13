@@ -287,6 +287,12 @@ For commercial licensing, please contact support@quantumnous.com
 
 /* Launch UI Animations and Effects - Matching Template Exactly */
 @layer utilities {
+  [data-slot='sidebar-inset']:has(
+    [data-slot='section-page-layout'][data-fixed-content='true']
+  ) {
+    overflow: clip;
+  }
+
   /* Gradient utilities */
   .bg-radial {
     background-image: radial-gradient(var(--tw-gradient-stops));
