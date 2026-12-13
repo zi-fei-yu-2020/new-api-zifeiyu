@@ -113,7 +113,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
           key={props.contentKey}
           data-slot='section-page-content'
           className={cn(
-            'min-h-0 flex-1 px-(--section-gutter) py-3 sm:py-4',
+            'min-h-0 flex flex-1 flex-col px-(--section-gutter) py-3 sm:py-4',
             props.fixedContent ? 'overflow-hidden' : 'overflow-auto'
           )}
         >

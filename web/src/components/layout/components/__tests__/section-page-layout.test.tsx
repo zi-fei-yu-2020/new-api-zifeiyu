@@ -51,10 +51,11 @@ test.each([
     const action = screen.getByRole('button', { name: 'Add plan' })
     const content = screen.getByRole('region', { name: 'Subscription plans' })
     const pagination = screen.getByRole('button', { name: 'Next page' })
+    const contentPane = content.parentElement
 
     expect(heading.closest('header')).toContainElement(action)
     expect(heading.parentElement).toHaveClass('max-sm:basis-full')
-    expect(content.parentElement).toHaveClass(overflow)
-    expect(content.parentElement).not.toContainElement(pagination)
+    expect(contentPane).toHaveClass(overflow, 'flex', 'flex-col')
+    expect(contentPane).not.toContainElement(pagination)
   }
 )
