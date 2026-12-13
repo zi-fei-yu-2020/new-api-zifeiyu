@@ -253,7 +253,7 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
     <DataTablePage
       table={table}
       integrated
-      className='@container/logs'
+      className='@container/logs h-full'
       paginationInFooter
       compactPagination={isMobile && isCommon}
       columns={columns as ColumnDef<Record<string, unknown>>[]}
