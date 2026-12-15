@@ -108,7 +108,10 @@ export function MobileCardList<TData>(props: MobileCardListProps<TData>) {
   const frameClassName = props.embedded
     ? undefined
     : 'border-border bg-card text-card-foreground overflow-hidden rounded-xl border'
-  const listClassName = cn('divide-border divide-y', frameClassName)
+  const listClassName = cn(
+    'divide-y divide-[color:var(--table-row-border)]',
+    frameClassName
+  )
 
   const visibleColumns = table.getVisibleLeafColumns()
   const hasCompactMeta = React.useMemo(

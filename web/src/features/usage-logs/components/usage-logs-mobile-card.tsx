@@ -57,7 +57,7 @@ function UsageLogsMobileSkeleton() {
       role='status'
       aria-label={t('Loading')}
       aria-busy='true'
-      className='divide-border divide-y'
+      className='divide-y divide-[color:var(--table-row-border)]'
     >
       {[1, 2, 3].map((i) => (
         <div key={i} className='grid min-w-0 gap-3 px-3 py-4'>
@@ -167,7 +167,7 @@ export function UsageLogsMobileList<TData>({
   }
 
   return (
-    <ul className='divide-border grid min-w-0 divide-y'>
+    <ul className='grid min-w-0 divide-y divide-[color:var(--table-row-border)]'>
       {rows.map((row) => {
         const logType = (row.original as Record<string, unknown>).type as
           | number

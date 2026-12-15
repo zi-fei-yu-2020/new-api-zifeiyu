@@ -405,7 +405,7 @@ function ComboboxChips({
     <ComboboxPrimitive.Chips
       data-slot='combobox-chips'
       className={cn(
-        'border-muted-foreground/75 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring flex min-h-8 flex-wrap items-center gap-1 rounded-md border bg-card text-card-foreground px-2.5 py-1 text-xs transition-none has-data-[slot=combobox-chip]:px-1',
+        'border-input focus-within:border-ring focus-within:ring-1 focus-within:ring-ring flex min-h-8 flex-wrap items-center gap-1 rounded-md border bg-card text-card-foreground px-2.5 py-1 text-xs transition-none has-data-[slot=combobox-chip]:px-1',
         className
       )}
       {...props}

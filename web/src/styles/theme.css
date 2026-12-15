@@ -118,7 +118,7 @@ For commercial licensing, please contact support@quantumnous.com
    * saved preference. Explicit Sans selects Public Sans in theme-presets.css. */
   --font-ui-sans: system-ui, 'Segoe UI', sans-serif;
   --font-body: var(--font-ui-sans);
-  --background: #f3f8fe;
+  --background: #f7f8fa;
   --foreground: #202a35;
   --card: #fff;
   --card-foreground: var(--foreground);
@@ -126,11 +126,11 @@ For commercial licensing, please contact support@quantumnous.com
   --popover-foreground: var(--foreground);
   --primary: #245ab7;
   --primary-foreground: #fff;
-  --secondary: #e5eefb;
+  --secondary: #eef1f5;
   --secondary-foreground: #334253;
-  --muted: #edf3f9;
+  --muted: #f4f5f7;
   --muted-foreground: #465362;
-  --accent: #dfeefa;
+  --accent: #e9edf3;
   --accent-foreground: var(--foreground);
   --destructive: #bb2943;
   --destructive-foreground: #fff;
@@ -142,8 +142,8 @@ For commercial licensing, please contact support@quantumnous.com
   --info-foreground: #fff;
   --neutral: #5f6467;
   --neutral-foreground: #fff;
-  --border: #c4d0de;
-  --input: #778ba2;
+  --border: #dde2ea;
+  --input: #858e9d;
   --ring: var(--primary);
   --chart-1: #255bd0;
   --chart-2: #007669;
@@ -153,16 +153,16 @@ For commercial licensing, please contact support@quantumnous.com
   --overview-accent-1: var(--chart-1);
   --overview-accent-2: var(--chart-2);
   --overview-accent-3: var(--chart-3);
-  --sidebar: #eaf2fc;
-  --sidebar-foreground: #30445a;
+  --sidebar: #f1f3f6;
+  --sidebar-foreground: #334253;
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: #fff;
-  --sidebar-accent: #d6e6fa;
-  --sidebar-accent-foreground: #2e5076;
+  --sidebar-accent: #e3ecfb;
+  --sidebar-accent-foreground: var(--primary);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
-  --skeleton-base: #e5eef8;
-  --skeleton-highlight: #f5f9ff;
+  --skeleton-base: #e8ebf0;
+  --skeleton-highlight: #f5f6f8;
 }
 
 /* Presets are applied to the body. Resolve table surfaces there as well so
@@ -170,7 +170,8 @@ For commercial licensing, please contact support@quantumnous.com
 :root,
 [data-theme-preset] {
   --table-row: var(--card);
-  --table-header: color-mix(in oklab, var(--muted) 75%, var(--border));
+  --table-header: color-mix(in oklab, var(--card) 67%, var(--border));
+  --table-row-border: color-mix(in oklab, var(--card) 38%, var(--border));
   --table-header-hover: color-mix(
     in oklch,
     var(--foreground) 3%,
