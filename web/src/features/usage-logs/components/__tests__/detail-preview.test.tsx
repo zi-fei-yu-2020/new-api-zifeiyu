@@ -78,9 +78,17 @@ function DetailPreview(props: {
   other: LogOtherData
   isAdmin: boolean
   type?: number
+  promptTokens?: number
+  content?: string
 }) {
   const table = useReactTable({
-    data: [makeLog(props.other, props.type)],
+    data: [
+      {
+        ...makeLog(props.other, props.type),
+        prompt_tokens: props.promptTokens ?? 0,
+        content: props.content ?? '',
+      },
+    ],
     columns: useCommonLogsColumns(props.isAdmin, false),
     getCoreRowModel: getCoreRowModel(),
   })
@@ -121,16 +129,50 @@ afterEach(() => {
   client.clear()
   useSystemConfigStore.getState().setConfig(previousConfig)
 })
-function renderPreview(other: LogOtherData, isAdmin = true, type?: number) {
+function renderPreview(
+  other: LogOtherData,
+  isAdmin = true,
+  type?: number,
+  options?: Pick<
+    React.ComponentProps<typeof DetailPreview>,
+    'promptTokens' | 'content'
+  >
+) {
   render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>
-        <DetailPreview other={other} isAdmin={isAdmin} type={type} />
+        <DetailPreview
+          other={other}
+          isAdmin={isAdmin}
+          type={type}
+          {...options}
+        />
       </QueryClientProvider>
     </I18nextProvider>
   )
   return screen.getByRole('button', { name: /./ })
 }
+
+test('keeps routine token pricing inside the details dialog', async () => {
+  const preview = renderPreview(
+    { model_ratio: 1, completion_ratio: 2 },
+    true,
+    2,
+    { promptTokens: 41244 }
+  )
+  expect(preview).toHaveAccessibleName('View details')
+  expect(preview).not.toHaveTextContent('$2 / $4/M')
+  fireEvent.click(preview)
+  const dialog = within(await screen.findByRole('dialog'))
+  expect(dialog.getByText('Billing Details')).toBeVisible()
+})
+
+test('keeps an error summary visible in the details trigger', () => {
+  const preview = renderPreview({}, true, 5, {
+    content: 'Upstream request timed out',
+  })
+  expect(preview).toHaveAccessibleName('Upstream request timed out')
+})
 
 test('keeps log details open when the parent refreshes with unchanged data', async () => {
   const other = { model_price: 0.25 }
@@ -311,20 +353,25 @@ test('top-up content_parts render in the viewer language', async () => {
   )
 })
 
-test('quota saturation remains first and only billing adds to the counter', () => {
-  const preview = renderPreview({
-    model_price: 0.25,
-    admin_info: {
-      task_plugin: plugin,
-      quota_saturation: {
-        op: 'round',
-        kind: 'overflow',
-        original: 3e9,
-        clamped: 2147483647,
+test('quota saturation stays visible with compact token details', () => {
+  const preview = renderPreview(
+    {
+      model_ratio: 1,
+      admin_info: {
+        task_plugin: plugin,
+        quota_saturation: {
+          op: 'round',
+          kind: 'overflow',
+          original: 3e9,
+          clamped: 2147483647,
+        },
       },
     },
-  })
-  expect(preview.textContent).toBe('Quota clamped+1')
+    true,
+    2,
+    { promptTokens: 41244 }
+  )
+  expect(preview).toHaveAccessibleName('Quota clamped')
 })
 
 test.each([true, false])(

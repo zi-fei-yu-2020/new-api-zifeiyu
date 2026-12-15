@@ -24,7 +24,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useTranslation } from 'react-i18next'
 
-import { StatusBadge, textColorMap } from '@/components/status-badge'
+import { textColorMap } from '@/components/status-badge'
 import { Badge } from '@/components/ui/badge'
 import {
   Tooltip,
@@ -103,42 +103,36 @@ export function LogCostDisplay(props: LogCostDisplayProps) {
 
   return (
     <TooltipProvider>
-      <div className='inline-flex w-fit items-center gap-1.5'>
-        <StatusBadge
-          type='text'
-          variant='info'
-          size='lg'
-          copyable={false}
-          className='text-base leading-normal font-semibold tabular-nums'
-        >
-          {source ? (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <span
-                    className={cn(
-                      'inline-flex shrink-0 cursor-help items-center',
-                      isSubscription ? textColorMap.purple : 'text-foreground'
-                    )}
-                    role='img'
-                    aria-label={source}
-                    tabIndex={0}
-                  >
-                    <HugeiconsIcon
-                      icon={isSubscription ? CrownIcon : Wallet01Icon}
-                      className='size-3.5'
-                      strokeWidth={2}
-                      aria-hidden='true'
-                    />
-                  </span>
-                }
-              />
-              <TooltipContent>{source}</TooltipContent>
-            </Tooltip>
-          ) : null}
-          <span className='whitespace-nowrap'>{formatLogQuota(quota)}</span>
-        </StatusBadge>
+      <div className='inline-flex w-fit items-center justify-end gap-1'>
         {showToolSurcharge ? <ToolSurchargeMarker /> : null}
+        {source ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <span
+                  className={cn(
+                    'inline-flex shrink-0 cursor-help items-center',
+                    isSubscription ? textColorMap.purple : 'text-foreground'
+                  )}
+                  role='img'
+                  aria-label={source}
+                  tabIndex={0}
+                >
+                  <HugeiconsIcon
+                    icon={isSubscription ? CrownIcon : Wallet01Icon}
+                    className='size-3.5'
+                    strokeWidth={2}
+                    aria-hidden='true'
+                  />
+                </span>
+              }
+            />
+            <TooltipContent>{source}</TooltipContent>
+          </Tooltip>
+        ) : null}
+        <span className='text-foreground text-sm leading-normal font-semibold whitespace-nowrap tabular-nums'>
+          {formatLogQuota(quota)}
+        </span>
       </div>
     </TooltipProvider>
   )

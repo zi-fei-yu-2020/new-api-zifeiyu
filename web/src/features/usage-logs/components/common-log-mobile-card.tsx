@@ -30,6 +30,7 @@ import dayjs from '@/lib/dayjs'
 import { formatLogQuota, formatTimestampToDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
+import { LOG_TYPE_ENUM } from '../constants'
 import type { UsageLog } from '../data/schema'
 import { formatModelName, logTokenName, parseLogOther } from '../lib/format'
 import {
@@ -71,6 +72,7 @@ export function CommonLogMobileCard<TData>(props: {
   const timing = isTimingLogType(log.type)
   const model = formatModelName(log)
   const config = getLogTypeConfig(log.type)
+  const isConsumption = log.type === LOG_TYPE_ENUM.CONSUME
   const group = log.group || other?.group || ''
   const groupName = group.trim()
   const groupRatio =
@@ -151,6 +153,7 @@ export function CommonLogMobileCard<TData>(props: {
               modelName={model.name}
               actualModel={model.actualModel}
               responseModel={model.responseModel}
+              className='border-0 bg-transparent px-0'
               wrapText
               onInspect={() => setSelectedField('model')}
             />
@@ -178,10 +181,10 @@ export function CommonLogMobileCard<TData>(props: {
           <div className='flex min-w-0 flex-col items-start justify-between gap-1'>
             <StatusBadge
               label={t(config.label)}
-              variant={config.color}
+              variant={isConsumption ? 'neutral' : config.color}
               type='text'
               copyable={false}
-              showDot={config.color !== 'neutral'}
+              showDot={!isConsumption && config.color !== 'neutral'}
               className='h-5'
             />
             <Button

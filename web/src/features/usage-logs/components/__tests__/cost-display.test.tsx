@@ -139,9 +139,7 @@ describe('log cost display', () => {
     const amount = screen.getByText('$4,294.9673')
     expect(amount).toBeVisible()
     expect(amount).toHaveClass('whitespace-nowrap')
-    expect(amount.closest('[data-slot="status-badge"]')).toHaveClass(
-      'tabular-nums'
-    )
+    expect(amount).toHaveClass('tabular-nums')
     expect(rendered.container.firstElementChild).toHaveClass('inline-flex')
     expect(rendered.container.firstElementChild).not.toHaveClass('flex-col')
     expect(screen.getByRole('img', { name: 'Subscription' })).toBeVisible()

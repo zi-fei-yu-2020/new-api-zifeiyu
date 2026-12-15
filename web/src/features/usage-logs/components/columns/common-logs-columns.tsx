@@ -52,7 +52,7 @@ import { formatLogQuota, formatTimestampToDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useSystemConfigStore } from '@/stores/system-config-store'
 
-import { LOG_TYPE_ALL_VALUE } from '../../constants'
+import { LOG_TYPE_ALL_VALUE, LOG_TYPE_ENUM } from '../../constants'
 import type { UsageLog } from '../../data/schema'
 import {
   formatModelName,
@@ -74,7 +74,7 @@ import {
 import type { LogOtherData } from '../../types'
 import { DetailsDialog } from '../dialogs/details-dialog'
 import { LogCostDisplay } from '../log-cost-display'
-import { LogChannelBadge, LogUserAvatar, LogUserBadge } from '../log-identity'
+import { LogChannelBadge, LogUserBadge } from '../log-identity'
 import { ModelBadge } from '../model-badge'
 import { RequestPluginLogMarker } from '../request-plugin-record'
 import { TimingMetricsCell, StreamTpsCell } from '../timing-metrics-cell'
@@ -365,6 +365,7 @@ export function useCommonLogsColumns(
           const log = row.original
           const timestamp = row.getValue('created_at') as number
           const config = getLogTypeConfig(log.type)
+          const isConsumption = log.type === LOG_TYPE_ENUM.CONSUME
 
           return (
             <div className='flex min-w-0 flex-col gap-0.5'>
@@ -373,12 +374,11 @@ export function useCommonLogsColumns(
               </span>
               <StatusBadge
                 label={t(config.label)}
-                variant={config.color}
+                variant={isConsumption ? 'neutral' : config.color}
                 type='text'
                 size='sm'
                 copyable={false}
-                className='text-[13px] font-semibold'
-                showDot={config.color !== 'neutral'}
+                showDot={!isConsumption && config.color !== 'neutral'}
               />
             </div>
           )
@@ -505,7 +505,7 @@ export function useCommonLogsColumns(
                       )}
                     </div>
                     {log.channel_name && (
-                      <span className='text-foreground truncate [font-family:var(--font-body)] text-xs'>
+                      <span className='text-muted-foreground truncate [font-family:var(--font-body)] text-xs'>
                         {channelName}
                       </span>
                     )}
@@ -573,18 +573,13 @@ export function useCommonLogsColumns(
                   setUserInfoDialogOpen(true)
                 }}
               >
-                <LogUserAvatar
-                  username={log.username}
-                  masked={!sensitiveVisible}
-                  className='max-sm:hidden'
-                />
                 <TooltipProvider delay={300}>
                   <Tooltip>
                     <TooltipTrigger render={<span className='min-w-0' />}>
                       <LogUserBadge
                         username={log.username}
                         masked={!sensitiveVisible}
-                        className='max-w-[135px] hover:underline'
+                        className='text-muted-foreground max-w-[135px] text-xs font-medium hover:underline'
                       />
                     </TooltipTrigger>
                     {sensitiveVisible && log.username.length > 12 && (
@@ -628,8 +623,8 @@ export function useCommonLogsColumns(
                     icon={KeyRound}
                     copyText={sensitiveVisible ? log.token_name : undefined}
                     type='text'
-                    size='lg'
-                    className='text-foreground h-6 max-w-full gap-1.5 overflow-hidden [font-family:var(--font-body)] font-medium'
+                    size='sm'
+                    className='max-w-full gap-1 overflow-hidden [font-family:var(--font-body)]'
                   />
                 </TooltipTrigger>
                 {sensitiveVisible && tokenName.length > 16 && (
@@ -677,11 +672,13 @@ export function useCommonLogsColumns(
           const requestPlugins = parseLogOther(log.other)?.request_plugins
 
           return (
-            <div className='flex w-fit flex-col gap-0.5'>
+            <div className='flex max-w-[15rem] min-w-0 flex-col gap-0.5'>
               <ModelBadge
                 modelName={modelInfo.name}
                 actualModel={modelInfo.actualModel}
                 responseModel={modelInfo.responseModel}
+                className='border-0 bg-transparent px-0'
+                wrapText
               />
               {requestPlugins?.length ? (
                 <RequestPluginLogMarker items={requestPlugins} />
@@ -744,7 +741,7 @@ export function useCommonLogsColumns(
 
           return (
             <div className='flex flex-col items-end gap-0.5'>
-              <span className='text-foreground text-sm leading-tight font-medium tabular-nums'>
+              <span className='text-foreground text-sm leading-tight font-semibold tabular-nums'>
                 {promptTokens.toLocaleString()} /{' '}
                 <span className={textColorMap.purple}>
                   {completionTokens.toLocaleString()}
@@ -825,6 +822,16 @@ export function useCommonLogsColumns(
           const [dialogOpen, setDialogOpen] = useState(false)
           const log = row.original
           const other = parseLogOther(log.other)
+          const isError = log.type === LOG_TYPE_ENUM.ERROR
+          const errorSummary = isError
+            ? renderLogContent(other, t) || log.content
+            : ''
+          const isTokenConsumption =
+            log.type === LOG_TYPE_ENUM.CONSUME &&
+            !other?.is_task &&
+            !isPerCallBilling(other?.model_price) &&
+            other?.billing_unit !== 'request' &&
+            (log.prompt_tokens > 0 || log.completion_tokens > 0)
 
           const pricingData = usePricingData(
             log.type === 2 &&
@@ -845,7 +852,9 @@ export function useCommonLogsColumns(
             i18n.language,
             usageSchema
           )
-          const primary = segments[0]
+          const primary = isTokenConsumption
+            ? segments.find((segment) => segment.danger)
+            : segments[0]
           const hasMore = segments.length > 1
           let primaryTextClass = 'text-foreground'
           if (primary?.muted) {
@@ -858,16 +867,26 @@ export function useCommonLogsColumns(
               —
             </span>
           )
-          if (primary) {
+          if (errorSummary) {
+            detailPreview = (
+              <span className='text-destructive-emphasis min-w-0 truncate'>
+                {errorSummary}
+              </span>
+            )
+          } else if (primary) {
             detailPreview = (
               <span className={cn('min-w-0 truncate', primaryTextClass)}>
                 {primary.text}
-                {hasMore && (
+                {hasMore && !isTokenConsumption && (
                   <span className='text-muted-foreground ml-0.5'>
                     +{segments.length - 1}
                   </span>
                 )}
               </span>
+            )
+          } else if (isTokenConsumption) {
+            detailPreview = (
+              <span className='text-muted-foreground'>{t('View details')}</span>
             )
           } else if (log.content) {
             detailPreview = (
@@ -888,10 +907,10 @@ export function useCommonLogsColumns(
                 <Button
                   variant='ghost'
                   type='button'
-                  className='h-auto min-h-7 max-w-[15rem] justify-between gap-1.5 px-1.5 py-1 text-start text-sm leading-normal font-normal'
+                  className='h-auto min-h-7 max-w-[15rem] justify-start gap-1.5 px-1.5 py-1 text-start text-xs leading-normal font-normal'
                   title={t('Click to view full details')}
                   aria-label={
-                    primary || log.content
+                    primary || log.content || isTokenConsumption || errorSummary
                       ? undefined
                       : t('Click to view full details')
                   }
@@ -906,7 +925,7 @@ export function useCommonLogsColumns(
             />
           )
         },
-        size: 216,
+        size: 180,
         maxSize: 240,
       }
     )
