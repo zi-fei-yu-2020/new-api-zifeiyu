@@ -32,6 +32,7 @@ import {
   Trash2,
   RefreshCw,
   Loader2,
+  MoreHorizontal,
 } from 'lucide-react'
 import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -170,7 +171,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     <div
       className={cn(
         'flex min-w-0 items-center gap-1',
-        isCard && 'justify-between gap-2'
+        isCard && 'shrink-0 gap-0.5'
       )}
     >
       <Tooltip>
@@ -181,8 +182,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
               size={isCard ? 'sm' : 'icon-sm'}
               className={cn(
                 'text-primary hover:text-primary',
-                isCard &&
-                  'h-auto min-h-9 min-w-0 shrink justify-start text-start whitespace-normal'
+                isCard && 'h-8 shrink-0 gap-1 px-2 text-xs'
               )}
               onClick={handleDirectTest}
               disabled={isTesting}
@@ -196,31 +196,33 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           ) : (
             <Gauge className='size-4' />
           )}
-          {isCard && <span className='min-w-0 wrap-anywhere'>{testLabel}</span>}
+          {isCard && <span>{testLabel}</span>}
         </TooltipTrigger>
         <TooltipContent>{testLabel}</TooltipContent>
       </Tooltip>
 
       <div className='flex shrink-0 items-center gap-0.5'>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant='ghost'
-                size='icon-sm'
-                className={isCard ? 'size-9' : 'max-sm:hidden'}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  handleTest()
-                }}
-                aria-label={t('Test Channel Connection')}
-              />
-            }
-          >
-            <PlugZap className='size-4' />
-          </TooltipTrigger>
-          <TooltipContent>{t('Test Channel Connection')}</TooltipContent>
-        </Tooltip>
+        {!isCard && (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant='ghost'
+                  size='icon-sm'
+                  className='max-sm:hidden'
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleTest()
+                  }}
+                  aria-label={t('Test Channel Connection')}
+                />
+              }
+            >
+              <PlugZap className='size-4' />
+            </TooltipTrigger>
+            <TooltipContent>{t('Test Channel Connection')}</TooltipContent>
+          </Tooltip>
+        )}
 
         {!isCard && (
           <Tooltip>
@@ -243,32 +245,42 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           </Tooltip>
         )}
 
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant='ghost'
-                size='icon-sm'
-                onClick={handleToggleStatus}
-                disabled={isTogglingStatus}
-                aria-label={isEnabled ? t('Disable') : t('Enable')}
-                className={cn(
-                  'text-muted-foreground hover:text-foreground',
-                  isCard && 'size-9'
-                )}
-              />
-            }
-          >
-            {statusIcon}
-          </TooltipTrigger>
-          <TooltipContent>
-            {isEnabled ? t('Disable') : t('Enable')}
-          </TooltipContent>
-        </Tooltip>
+        {!isCard && (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant='ghost'
+                  size='icon-sm'
+                  onClick={handleToggleStatus}
+                  disabled={isTogglingStatus}
+                  aria-label={isEnabled ? t('Disable') : t('Enable')}
+                  className='text-muted-foreground hover:text-foreground'
+                />
+              }
+            >
+              {statusIcon}
+            </TooltipTrigger>
+            <TooltipContent>
+              {isEnabled ? t('Disable') : t('Enable')}
+            </TooltipContent>
+          </Tooltip>
+        )}
 
         <DataTableRowActionMenu
           ariaLabel={t('Open menu')}
           contentClassName='w-52 max-w-[calc(100vw-1.5rem)]'
+          trigger={
+            isCard ? (
+              <Button
+                variant='ghost'
+                size='icon-sm'
+                className='absolute end-0 top-0'
+              >
+                <MoreHorizontal aria-hidden />
+              </Button>
+            ) : undefined
+          }
         >
           {isCard && (
             <DropdownMenuItem onClick={handleEdit}>
@@ -281,11 +293,21 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
 
           {/* Test Connection */}
           <DropdownMenuItem onClick={handleTest}>
-            {t('Test Connection')}
+            {isCard ? t('Test Channel Connection') : testLabel}
             <DropdownMenuShortcut>
               <PlugZap size={16} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
+
+          {isCard && (
+            <DropdownMenuItem
+              disabled={isTogglingStatus}
+              onClick={() => void handleToggleStatus()}
+            >
+              {isEnabled ? t('Disable') : t('Enable')}
+              <DropdownMenuShortcut>{statusIcon}</DropdownMenuShortcut>
+            </DropdownMenuItem>
+          )}
 
           {/* Query Balance */}
           {balanceQueryable && (

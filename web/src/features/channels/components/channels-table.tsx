@@ -562,7 +562,7 @@ export function ChannelsTable() {
         role='region'
         aria-label={t('Channels')}
         {...drag.rootEvents}
-        className='relative h-full min-h-0 data-[priority-dragging=true]:select-none data-[priority-dragging=true]:[&_[data-sortable-id]]:pointer-events-none'
+        className='relative flex h-full min-h-0 flex-col data-[priority-dragging=true]:select-none data-[priority-dragging=true]:[&_[data-sortable-id]]:pointer-events-none'
       >
         <DataTablePage
           integrated
@@ -585,7 +585,7 @@ export function ChannelsTable() {
               reorderEnabled={reorderActive}
             />
           )}
-          cardGridClassName='grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-2 p-2 sm:p-3'
+          cardGridClassName='channel-card-grid grid gap-3 p-2 sm:p-3'
           tableClassName='channel-table'
           applyHeaderSize
           afterTable={

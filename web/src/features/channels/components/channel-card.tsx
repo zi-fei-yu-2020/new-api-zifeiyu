@@ -22,12 +22,15 @@ import { useTranslation } from 'react-i18next'
 
 import { GroupBadge } from '@/components/group-badge'
 import { StatusBadgeTypeContext } from '@/components/status-badge'
+import { IconBadge } from '@/components/ui/icon-badge'
 import { cn } from '@/lib/utils'
 
+import { CHANNEL_TYPE_TASK_PLUGIN } from '../constants'
 import { isTagAggregateRow, parseGroupsList } from '../lib'
 import type { Channel } from '../types'
 import { ChannelPriorityContext } from './channel-priority-context'
 import { ChannelRowActionsLayoutContext } from './channel-row-actions-context'
+import { ChannelTypeLogo } from './channel-type-badge'
 import { useChannels } from './channels-provider'
 
 const SENSITIVE_MASK = '••••'
@@ -53,6 +56,8 @@ function ChannelCardComponent({
   const { sensitiveVisible } = useChannels()
   const priorityControls = useContext(ChannelPriorityContext)
   const isTagRow = isTagAggregateRow(row.original)
+  const showProviderIcon =
+    !isTagRow && row.original.type !== CHANNEL_TYPE_TASK_PLUGIN
   const cells = row.getAllCells()
 
   const renderCell = (id: string) => {
@@ -83,19 +88,23 @@ function ChannelCardComponent({
     <div
       key='routing-controls'
       className={cn(
-        'channel-card-routing grid grid-cols-2 gap-x-2 gap-y-1.5',
+        'channel-card-routing flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1',
         reorderEnabled && 'bg-muted rounded-md px-2.5 py-2'
       )}
     >
       <div
         data-column-id='priority'
-        className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'
+        className='flex min-w-0 items-center gap-1'
       >
-        <span className={labelClass}>{t('Priority')}</span>
+        <span className={cn(labelClass, 'whitespace-nowrap')}>
+          {t('Priority')}
+        </span>
         {priorityCell}
       </div>
-      <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
-        <span className={labelClass}>{t('Weight')}</span>
+      <div className='flex min-w-0 items-center gap-1'>
+        <span className={cn(labelClass, 'whitespace-nowrap')}>
+          {t('Weight')}
+        </span>
         {weightCell}
       </div>
     </div>
@@ -107,7 +116,7 @@ function ChannelCardComponent({
         data-state={isSelected ? 'selected' : undefined}
         data-reordering={reorderEnabled || undefined}
         className={cn(
-          'channel-card flex h-full min-w-0 flex-col gap-2',
+          'channel-card relative flex h-full min-w-0 flex-col gap-3',
           reorderEnabled && 'cursor-grab select-none active:cursor-grabbing'
         )}
         onPointerDown={(event) => {
@@ -127,20 +136,33 @@ function ChannelCardComponent({
         }}
       >
         <StatusBadgeTypeContext.Provider value='text'>
-          <header className='flex min-w-0 items-start gap-2'>
+          <header
+            className={cn(
+              'flex min-w-0 items-start gap-2',
+              !isTagRow && actionsCell && 'pe-7'
+            )}
+          >
             {reorderCell}
             {!isTagRow && selectCell && (
               <span className='shrink-0 py-0.5'>{selectCell}</span>
             )}
+            {showProviderIcon && (
+              <IconBadge
+                size='sm'
+                className='my-0.5 size-8 shrink-0 border-transparent'
+              >
+                <ChannelTypeLogo type={row.original.type} size={18} />
+              </IconBadge>
+            )}
             <div className='min-w-0 flex-1'>
-              <div className='min-w-0 text-sm leading-snug tracking-tight'>
+              <div className='min-w-0 text-base leading-snug tracking-tight'>
                 {nameCell}
               </div>
-              <div className='text-muted-foreground mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums'>
+              <div className='text-muted-foreground mt-0.5 flex min-w-0 items-center gap-1.5 text-xs tabular-nums'>
                 {typeCell}
                 {!isTagRow && (
-                  <span>
-                    #{sensitiveVisible ? row.original.id : SENSITIVE_MASK}
+                  <span className='shrink-0'>
+                    · #{sensitiveVisible ? row.original.id : SENSITIVE_MASK}
                   </span>
                 )}
               </div>
@@ -154,7 +176,7 @@ function ChannelCardComponent({
             key='diagnostics'
             role='group'
             aria-label={t('Response')}
-            className='channel-card-metrics channel-card-diagnostics min-w-0'
+            className='channel-card-metrics channel-card-diagnostics bg-muted min-w-0 rounded-lg px-2.5 py-2'
           >
             <dl className='grid min-w-0 grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] items-end gap-x-3'>
               <div className='grid min-w-0 gap-1'>
@@ -199,9 +221,9 @@ function ChannelCardComponent({
               </dd>
             </dl>
           </div>
-          <footer className='mt-auto grid min-w-0 gap-2 border-t border-[color:var(--table-row-border)] pt-2'>
-            {!reorderEnabled && routingControls}
+          <footer className='channel-card-footer mt-auto flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-[color:var(--table-row-border)] pt-2'>
             {actionsCell}
+            {!reorderEnabled && routingControls}
           </footer>
         </StatusBadgeTypeContext.Provider>
       </div>

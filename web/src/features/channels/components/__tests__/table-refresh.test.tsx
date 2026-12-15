@@ -242,10 +242,13 @@ it('keeps mobile search and channel actions available when switching views', asy
     name: 'Test Connection',
   })
   expect(quickTest).toHaveTextContent('Test Connection')
+  const menu = within(card).getByRole('button', { name: 'Open menu' })
+  await user.click(menu)
   expect(
-    within(card).getByRole('button', { name: 'Test Channel Connection' })
+    screen.getByRole('menuitem', { name: 'Test Channel Connection' })
   ).toBeVisible()
-  expect(within(card).getByRole('button', { name: 'Open menu' })).toBeVisible()
+  expect(screen.getByRole('menuitem', { name: 'Disable' })).toBeVisible()
+  await user.keyboard('{Escape}')
   const cardView = screen.getByRole('button', { name: 'Card view' })
   expect(cardView).toHaveAttribute('aria-pressed', 'true')
 
@@ -292,6 +295,31 @@ it('keeps mobile search and channel actions available when switching views', asy
       .filter(([url]) => url.startsWith('/api/channel/test/'))
       .map(([url]) => url)
   ).toEqual(['/api/channel/test/4'])
+})
+
+it('constrains the card grid and its pagination to the channel region', async () => {
+  await renderChannelsPage(
+    () => Promise.resolve(),
+    Array.from({ length: 20 }, (_, index) => ({
+      ...channel(`prod ${index + 1}`),
+      id: index + 1,
+    })).map((item, index) => (index === 0 ? { ...item, name: 'prod' } : item))
+  )
+  const region = screen.getByRole('region', { name: 'Channels' })
+  expect(region).toHaveClass('flex', 'flex-col', 'h-full', 'min-h-0')
+  const surface = region.querySelector('[data-slot="data-table-surface"]')
+  const grid = screen.getByText('prod 20').closest('.channel-card-grid')
+  expect(grid?.parentElement).toHaveClass(
+    'overflow-y-auto',
+    'min-h-0',
+    'flex-1'
+  )
+  expect(surface).toContainElement(
+    within(region).getByRole('navigation', { name: 'Page' })
+  )
+  expect(grid).not.toContainElement(
+    within(region).getByRole('navigation', { name: 'Page' })
+  )
 })
 
 it('keeps response and last test beside status, with the detailed diagnostic in the pinned actions', async () => {

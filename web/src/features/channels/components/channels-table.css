@@ -107,8 +107,22 @@ For commercial licensing, please contact support@quantumnous.com
   font-weight: 600;
 }
 
-.channel-card-routing [data-slot='numeric-spinner'] > button:not([data-slot]) {
-  width: 1rem;
+.channel-card-grid {
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(17.5rem, calc((100% - 2.25rem) / 4))), 1fr)
+  );
+}
+
+.channel-card-footer .channel-card-routing {
+  margin-inline-start: auto;
+}
+
+.channel-card-footer
+  .channel-card-routing
+  [data-slot='numeric-spinner']
+  > button:not([data-slot]) {
+  width: 0.75rem;
 }
 
 .channel-card-routing [data-slot='numeric-spinner-value'] {
@@ -116,13 +130,12 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 .channel-card-diagnostics {
-  padding: 0.375rem 0;
-  border-block: 1px solid var(--table-row-border);
+  min-height: 4.25rem;
 }
 
 .channel-card-response [data-slot='status-badge'] {
   margin-left: 0;
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   line-height: 1;
   letter-spacing: -0.02em;
 }
@@ -134,8 +147,8 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 .channel-card-response [data-slot='status-badge'][data-response-untested] {
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: 1rem;
+  font-weight: 600;
   line-height: 1.25;
   letter-spacing: normal;
 }

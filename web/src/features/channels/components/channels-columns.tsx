@@ -875,7 +875,8 @@ export function useChannelsColumns(
       {
         accessorKey: 'type',
         header: t('Type'),
-        cell: ({ row }) => {
+        cell: function TypeCell({ row }) {
+          const layout = useContext(ChannelRowActionsLayoutContext)
           const isTagRow = isTagAggregateRow(row.original)
 
           if (isTagRow) {
@@ -944,9 +945,11 @@ export function useChannelsColumns(
                     >
                       <ProviderBadge
                         iconNode={
-                          <IconBadge size='sm' className='border-transparent'>
-                            <ChannelTypeLogo type={type} size={16} />
-                          </IconBadge>
+                          layout === 'table' ? (
+                            <IconBadge size='sm' className='border-transparent'>
+                              <ChannelTypeLogo type={type} size={16} />
+                            </IconBadge>
+                          ) : undefined
                         }
                         label={typeName}
                         colorText={false}
