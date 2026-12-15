@@ -54,6 +54,8 @@ import { TaskLogsFilterBar } from './task-logs-filter-bar'
 import { UsageLogsMobileList } from './usage-logs-mobile-card'
 import { useLogsViewScope, type LogsViewAccess } from './usage-logs-provider'
 
+import './usage-logs-typography.css'
+
 const route = getRouteApi('/_authenticated/usage-logs/$section')
 
 const logTypeRowTint: Record<number, string> = {
@@ -264,6 +266,7 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
       skeletonKeyPrefix='usage-log-skeleton'
       applyHeaderSize
       getColumnClassName={getColumnClassName}
+      tableClassName={isCommon ? 'common-usage-log-table' : undefined}
       enableCardView={isDrawing && !isMobile}
       viewMode={drawingView}
       cardGridClassName='grid grid-cols-1 gap-3 p-3 @min-[50rem]/logs:grid-cols-2'
