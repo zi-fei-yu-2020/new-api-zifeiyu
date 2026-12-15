@@ -32,7 +32,7 @@ import {
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
 import { api, type ApiRequestConfig } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth-store'
@@ -354,7 +354,11 @@ test('mobile view controls stay available with the filter panel collapsed', asyn
   }))
   await mount('card', false)
   const user = userEvent.setup()
-  await user.click(screen.getByRole('button', { name: 'Collapse' }))
+  const filter = screen.getByRole('button', { name: 'Filter' })
+  expect(filter).toHaveAttribute('aria-expanded', 'false')
+  await user.click(filter)
+  expect(filter).toHaveAttribute('aria-expanded', 'true')
+  await user.click(filter)
   expect(
     screen.queryByPlaceholderText('Filter by name, ID, or key...')
   ).not.toBeInTheDocument()
@@ -474,7 +478,8 @@ test('card content can start a drag without using the handle', async () => {
   const scope = screen.getByRole('region', { name: 'Channels' })
   const card = screen
     .getByRole('button', { name: 'Reorder channel 3' })
-    .closest('.channel-card')!
+    .closest('.channel-card')
+  assert(card)
   fireEvent.pointerDown(card, {
     pointerId: 1,
     button: 0,

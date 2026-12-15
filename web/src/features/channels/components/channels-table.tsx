@@ -585,7 +585,7 @@ export function ChannelsTable() {
               reorderEnabled={reorderActive}
             />
           )}
-          cardGridClassName='grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-2.5 p-2 sm:gap-3 sm:p-3'
+          cardGridClassName='grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-2 p-2 sm:p-3'
           tableClassName='channel-table'
           applyHeaderSize
           afterTable={
@@ -683,10 +683,7 @@ export function ChannelsTable() {
           }}
           getRowClassName={(row, { isMobile }) => {
             if (!isDisabledChannelRow(row.original)) {
-              return cn(
-                'channel-row',
-                !isTagAggregateRow(row.original) && 'channel-enabled'
-              )
+              return 'channel-row'
             }
             return cn(
               'channel-row',

@@ -47,6 +47,7 @@ const i18n = createInstance()
 await i18n.init({
   lng: 'en',
   resources: { en: { translation: {} } },
+  nsSeparator: false,
   initAsync: false,
 })
 const clients: QueryClient[] = []
@@ -202,7 +203,7 @@ it('preserves enabled, manually disabled and automatically disabled card surface
   const manualDiagnostics = within(manual).getByRole('group', {
     name: 'Response',
   })
-  expect(within(manualDiagnostics).getByText('Disabled')).toBeVisible()
+  expect(within(manual).getByText('Disabled')).toBeVisible()
   expect(within(manualDiagnostics).getByText('Not tested')).toBeVisible()
   expect(automatic).toHaveClass(
     'channel-row',
@@ -233,27 +234,28 @@ it('keeps mobile search and channel actions available when switching views', asy
   const lastTestedLabel = within(diagnostics).getByText('Last Tested')
   expect(lastTestedLabel).toBeVisible()
   expect(lastTestedLabel).toHaveClass('text-xs', 'leading-normal')
-  expect(within(diagnostics).getByText('Enabled')).toBeVisible()
-  expect(
-    within(diagnostics).getByText('OpenAI', { selector: 'span' })
-  ).toBeVisible()
-  const quickTest = within(diagnostics).getByRole('button', {
+  expect(within(card).getByText('Enabled')).toBeVisible()
+  expect(within(card).getByText('OpenAI', { selector: 'span' })).toBeVisible()
+  expect(within(card).getByText('Used:')).toBeVisible()
+  expect(within(card).getByText('Remaining:')).toBeVisible()
+  const quickTest = within(card).getByRole('button', {
     name: 'Test Connection',
   })
   expect(quickTest).toHaveTextContent('Test Connection')
   expect(
-    within(diagnostics).getByRole('button', { name: 'Test Channel Connection' })
+    within(card).getByRole('button', { name: 'Test Channel Connection' })
   ).toBeVisible()
   expect(within(card).getByRole('button', { name: 'Open menu' })).toBeVisible()
   const cardView = screen.getByRole('button', { name: 'Card view' })
   expect(cardView).toHaveAttribute('aria-pressed', 'true')
 
-  await user.click(screen.getByRole('button', { name: 'Collapse' }))
-  expect(screen.getByRole('button', { name: 'Expand' })).toHaveAttribute(
-    'aria-expanded',
-    'false'
-  )
-  await user.click(screen.getByRole('button', { name: 'Expand' }))
+  const filterToggle = screen.getByRole('button', { name: 'Filter' })
+  expect(filterToggle).toHaveAttribute('aria-expanded', 'false')
+  await user.click(filterToggle)
+  expect(filterToggle).toHaveAttribute('aria-expanded', 'true')
+  expect(
+    screen.queryByRole('group', { name: 'Density' })
+  ).not.toBeInTheDocument()
   const modelFilter = screen.getByPlaceholderText('Filter by model...')
   expect(modelFilter).toHaveValue('gpt-4o')
   await user.click(screen.getByRole('button', { name: 'Table view' }))

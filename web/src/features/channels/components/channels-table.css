@@ -83,12 +83,6 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
-.channel-card-name [data-slot='tooltip-trigger'].truncate,
-.channel-card-name [data-slot='tooltip-trigger'] > .truncate {
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-
 .channel-card [data-slot='numeric-spinner']:focus-within {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
@@ -109,24 +103,34 @@ For commercial licensing, please contact support@quantumnous.com
   background: transparent;
 }
 
+.channel-card-balance dd [data-slot='status-badge'] {
+  font-weight: 600;
+}
+
+.channel-card-routing [data-slot='numeric-spinner'] > button:not([data-slot]) {
+  width: 1rem;
+}
+
+.channel-card-routing [data-slot='numeric-spinner-value'] {
+  min-width: 1.5rem;
+}
+
+.channel-card-diagnostics {
+  padding: 0.375rem 0;
+  border-block: 1px solid var(--table-row-border);
+}
+
 .channel-card-response [data-slot='status-badge'] {
   margin-left: 0;
-  font-size: clamp(1.5rem, 8cqi, 1.9rem);
+  font-size: 1.25rem;
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.02em;
 }
 
 .channel-card-response [data-slot='status-badge'] > span {
   overflow-wrap: anywhere;
   white-space: normal;
   line-height: inherit;
-}
-
-.channel-card[data-reordering]
-  .channel-card-response
-  [data-slot='status-badge']:not([data-response-untested]) {
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
 }
 
 .channel-card-response [data-slot='status-badge'][data-response-untested] {
@@ -136,7 +140,6 @@ For commercial licensing, please contact support@quantumnous.com
   letter-spacing: normal;
 }
 
-.channel-card-status [data-slot='status-badge'],
 .channel-table td[data-column-id='status'] [data-slot='status-badge'] {
   min-height: 1.5rem;
   max-width: 100%;
@@ -149,28 +152,18 @@ For commercial licensing, please contact support@quantumnous.com
   line-height: 1.1;
 }
 
+.channel-card-status [data-slot='status-badge'] {
+  min-height: 1.375rem;
+  max-width: 100%;
+  margin-inline: 0;
+  padding: 0.2rem 0.375rem;
+  border-radius: 0.375rem;
+  background: color-mix(in oklab, currentColor 9%, var(--card));
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 .channel-card-status [data-slot='status-badge'] > span {
   overflow-wrap: anywhere;
   white-space: normal;
-}
-
-.channel-card-response [data-response-inactive] {
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
-}
-
-.channel-row[data-slot='data-table-card'] {
-  border-inline-start: 3px solid var(--border);
-}
-
-.channel-enabled[data-slot='data-table-card'] {
-  border-inline-start-color: var(--success);
-}
-
-.channel-manual-disabled[data-slot='data-table-card'] {
-  border-inline-start-color: var(--neutral);
-}
-
-.channel-auto-disabled[data-slot='data-table-card'] {
-  border-inline-start-color: var(--warning);
 }

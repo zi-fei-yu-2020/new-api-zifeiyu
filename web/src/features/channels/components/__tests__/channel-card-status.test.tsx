@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, onTestFinished, test } from 'vitest'
 
@@ -76,12 +76,12 @@ function StatusCard({
 }
 
 test.each([
-  [1, 'Enabled', 'border-s-success'],
-  [2, 'Disabled', 'border-border'],
-  [3, 'Auto Disabled', 'border-s-warning'],
+  [1, 'Enabled'],
+  [2, 'Disabled'],
+  [3, 'Auto Disabled'],
 ] as const)(
-  'pairs current status %s with its diagnostic accent',
-  (status, label, accent) => {
+  'keeps status %s separate from the response reading',
+  (status, label) => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     })
@@ -95,9 +95,8 @@ test.each([
 
     expect(screen.getByText(label, { exact: true })).toBeVisible()
     const diagnostics = screen.getByRole('group', { name: 'Response' })
-    expect(diagnostics).toHaveClass(accent)
-    if (status !== 1) expect(diagnostics).not.toHaveClass('border-s-success')
-    if (status !== 3) expect(diagnostics).not.toHaveClass('border-s-warning')
+    expect(within(diagnostics).getByText('Not tested')).toBeVisible()
+    expect(within(diagnostics).queryByText(label)).not.toBeInTheDocument()
 
     view.unmount()
     client.clear()
