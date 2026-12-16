@@ -176,7 +176,7 @@ function ChannelCardComponent({
             key='diagnostics'
             role='group'
             aria-label={t('Response')}
-            className='channel-card-metrics channel-card-diagnostics bg-muted min-w-0 rounded-lg px-2.5 py-2'
+            className='channel-card-metrics channel-card-diagnostics min-w-0 border-t border-[color:var(--table-row-border)] py-2'
           >
             <dl className='grid min-w-0 grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] items-end gap-x-3'>
               <div className='grid min-w-0 gap-1'>
