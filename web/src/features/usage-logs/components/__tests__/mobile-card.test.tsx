@@ -389,11 +389,11 @@ it.each([false, true])(
 
     for (const label of ['First token', 'Duration']) {
       const warning = slow.getByText(label).parentElement
-      expect(warning).toHaveClass('border-s-warning')
+      expect(warning).toHaveClass('border-s-3', 'border-s-warning')
       expect(warning?.querySelector('svg')).toBeNull()
 
       const danger = verySlow.getByText(label).parentElement
-      expect(danger).toHaveClass('border-s-destructive')
+      expect(danger).toHaveClass('border-s-3', 'border-s-destructive')
       expect(danger?.querySelector('svg')).toBeNull()
     }
     expect(slow.getByText('5.0s').parentElement).toHaveClass(
@@ -444,6 +444,32 @@ it('uses the same identity colors in the table and mobile cards', () => {
       tableDots.map((dot) => dot?.className)
     )
   }
+})
+
+it('distinguishes channel IDs with the same digits and keeps repeated IDs the same color', () => {
+  renderLogs({
+    desktop: true,
+    logs: [
+      { ...log, channel: 12 },
+      { ...log, id: 2, channel: 21 },
+      { ...log, id: 3, channel: 12 },
+    ],
+  })
+
+  const [first, repeated] = screen
+    .getAllByText('#12')
+    .map((label) => label.closest('[data-slot="status-badge"]'))
+  const other = screen.getByText('#21').closest('[data-slot="status-badge"]')
+
+  expect(first).toHaveClass('font-semibold')
+  expect(first).not.toHaveClass('text-foreground')
+  const firstDot = first?.querySelector('[aria-hidden="true"]')
+  const repeatedDot = repeated?.querySelector('[aria-hidden="true"]')
+  const otherDot = other?.querySelector('[aria-hidden="true"]')
+  expect(firstDot).toBeVisible()
+  expect(otherDot).toBeVisible()
+  expect(firstDot?.className).toBe(repeatedDot?.className)
+  expect(firstDot?.className).not.toBe(otherDot?.className)
 })
 
 it('reveals the original stream error details from a named keyboard target', async () => {

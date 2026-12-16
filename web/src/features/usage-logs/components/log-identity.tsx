@@ -16,10 +16,21 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { StatusBadge } from '@/components/status-badge'
+import { StatusBadge, type StatusVariant } from '@/components/status-badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
 import { cn } from '@/lib/utils'
+
+const channelColors: readonly StatusVariant[] = [
+  'blue',
+  'green',
+  'purple',
+  'amber',
+  'cyan',
+  'pink',
+  'orange',
+  'red',
+]
 
 export function LogChannelBadge(props: {
   channelId: number
@@ -30,12 +41,12 @@ export function LogChannelBadge(props: {
   return (
     <StatusBadge
       label={`#${channelId}`}
-      autoColor={channelId}
+      variant={channelColors[props.channelId % channelColors.length]}
       copyText={channelId}
       copyable={props.copyable}
       showDot
       type='text'
-      className='text-foreground h-5 font-mono'
+      className='h-5 font-mono font-semibold [&>span[aria-hidden=true]]:size-2'
     />
   )
 }

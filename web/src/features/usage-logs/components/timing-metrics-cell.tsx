@@ -85,7 +85,7 @@ export function TimingMetricsCell(props: TimingMetricsCellProps) {
     firstTokenSeconds == null ? t('N/A') : formatUseTime(firstTokenSeconds)
   const totalTimeLabel = formatUseTime(props.useTimeSec)
   const metricClassName = cn(
-    'flex min-w-0 items-baseline gap-x-1.5 border-s-2 ps-1.5',
+    'flex min-w-0 items-baseline gap-x-1.5 border-s-3 ps-1.5',
     props.compact && 'max-w-full flex-wrap justify-end gap-y-0.5'
   )
 
