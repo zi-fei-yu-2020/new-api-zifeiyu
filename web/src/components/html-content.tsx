@@ -22,7 +22,16 @@ import { useEffect, useMemo, useRef } from 'react'
 import { richContentClassName } from '@/components/rich-content-styles'
 import { cn } from '@/lib/utils'
 
-export type HtmlContentVariant = 'inline' | 'isolated' | 'article'
+/**
+ * - `inline`: strict DOMPurify defaults, rendered with prose typography.
+ * - `isolated`: rich admin HTML (styles, media, new-tab links) rendered in a
+ *   Shadow DOM so it cannot restyle the page.
+ * - `article`: rich text with page typography and without custom CSS or embeds.
+ * - `embedded`: the same rich sanitizing as `isolated`, rendered in the page
+ *   DOM so page CSS, theme variables and in-page anchors still reach it. Use it
+ *   for site chrome such as the footer.
+ */
+export type HtmlContentVariant = 'inline' | 'isolated' | 'embedded' | 'article'
 
 interface HtmlContentProps {
   content: string
@@ -60,7 +69,7 @@ const isolatedContentBaseStyles = `
 </style>
 `
 
-const isolatedSanitizeOptions = {
+const richSanitizeOptions = {
   ADD_ATTR: [
     'allowfullscreen',
     'autoplay',
@@ -88,7 +97,7 @@ const isolatedSanitizeOptions = {
   FORCE_BODY: true,
 } satisfies Config
 
-function hardenHtmlContent(html: string): string {
+function hardenRichHtml(html: string): string {
   if (typeof document === 'undefined') {
     return html
   }
@@ -124,7 +133,7 @@ function sanitizeHtmlContent(
   variant: HtmlContentVariant
 ): string {
   if (variant === 'article') {
-    return hardenHtmlContent(
+    return hardenRichHtml(
       DOMPurify.sanitize(content, {
         ADD_ATTR: ['target'],
         FORBID_TAGS: [
@@ -141,13 +150,11 @@ function sanitizeHtmlContent(
       })
     )
   }
-  if (variant === 'isolated') {
-    const html = DOMPurify.sanitize(content, isolatedSanitizeOptions)
-
-    return hardenHtmlContent(html)
+  if (variant === 'inline') {
+    return DOMPurify.sanitize(content)
   }
 
-  return DOMPurify.sanitize(content)
+  return hardenRichHtml(DOMPurify.sanitize(content, richSanitizeOptions))
 }
 
 function IsolatedHtmlContent(props: {
@@ -197,6 +204,16 @@ export function HtmlContent(props: HtmlContentProps) {
 
   if (variant === 'isolated') {
     return <IsolatedHtmlContent className={props.className} html={html} />
+  }
+
+  if (variant === 'embedded') {
+    return (
+      <div
+        className={props.className}
+        // eslint-disable-next-line react/no-danger -- html is sanitized above
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    )
   }
 
   return (

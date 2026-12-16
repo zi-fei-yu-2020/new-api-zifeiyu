@@ -64,6 +64,10 @@ const logTypeRowTint: Record<number, string> = {
   [LOG_TYPE_ENUM.REFUND]: '[&>td:first-child]:shadow-[inset_3px_0_var(--info)]',
 }
 
+// A no-output upstream failure is tinted apart from ordinary errors.
+const emptyFailureRowTint =
+  '[--table-row-bg:color-mix(in_oklab,var(--warning)_5%,var(--card))] [&>td:first-child]:shadow-[inset_3px_0_var(--warning)]'
+
 // Warning tint for logs where a quota conversion saturated (admin-only marker).
 // Takes precedence over the per-type tint since it flags a billing anomaly.
 const quotaSaturationRowTint =
@@ -294,11 +298,12 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
       }
       getRowClassName={(row) => {
         if (!isCommon) return
-        if (isAdmin) {
-          const other = parseLogOther((row.original.other as string) ?? '')
-          if (other?.admin_info?.quota_saturation) {
-            return quotaSaturationRowTint
-          }
+        const other = parseLogOther((row.original.other as string) ?? '')
+        if (isAdmin && other?.admin_info?.quota_saturation) {
+          return quotaSaturationRowTint
+        }
+        if (other?.empty_failure) {
+          return emptyFailureRowTint
         }
         const logType = row.original.type
         return typeof logType === 'number' ? logTypeRowTint[logType] : undefined

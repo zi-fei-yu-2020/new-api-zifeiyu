@@ -364,8 +364,10 @@ export function useCommonLogsColumns(
         cell: ({ row }) => {
           const log = row.original
           const timestamp = row.getValue('created_at') as number
-          const config = getLogTypeConfig(log.type)
-          const isConsumption = log.type === LOG_TYPE_ENUM.CONSUME
+          const other = parseLogOther(log.other)
+          const config = getLogTypeConfig(log.type, other)
+          const isConsumption =
+            log.type === LOG_TYPE_ENUM.CONSUME && !other?.empty_failure
 
           return (
             <div className='flex min-w-0 flex-col gap-0.5'>

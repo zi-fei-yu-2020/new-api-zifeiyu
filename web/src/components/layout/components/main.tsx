@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { cn } from '@/lib/utils'
 
-type MainProps = React.HTMLAttributes<HTMLElement> & {
+type MainProps = React.ComponentProps<'div'> & {
   fluid?: boolean
 }
 

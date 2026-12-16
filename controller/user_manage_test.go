@@ -577,6 +577,34 @@ func TestManageUserQuotaConcurrentSnapshots(t *testing.T) {
 	assert.Equal(t, balance, user.Quota)
 }
 
+func TestManualQuotaCreditRearmsWalletReminderAfterRecovery(t *testing.T) {
+	db := setupManageUserTestDB(t)
+	previousThreshold := common.QuotaRemindThreshold
+	t.Cleanup(func() { common.QuotaRemindThreshold = previousThreshold })
+	common.QuotaRemindThreshold = 1000
+	user := model.User{Username: "manual-credit-reminder", Quota: 500}
+	require.NoError(t, db.Create(&user).Error)
+	t.Cleanup(func() { require.NoError(t, model.ClearWalletQuotaReminder(user.Id)) })
+
+	claimed, err := model.ClaimWalletQuotaReminder(user.Id, true)
+	require.NoError(t, err)
+	require.True(t, claimed)
+
+	_, err = model.AdjustUserQuota(user.Id, common.RoleRootUser, "add", 200)
+	require.NoError(t, err)
+	claimed, err = model.ClaimWalletQuotaReminder(user.Id, true)
+	require.NoError(t, err)
+	assert.False(t, claimed, "credit below the threshold keeps the existing reminder")
+
+	_, err = model.AdjustUserQuota(user.Id, common.RoleRootUser, "add", 300)
+	require.NoError(t, err)
+	_, err = model.AdjustUserQuota(user.Id, common.RoleRootUser, "subtract", 100)
+	require.NoError(t, err)
+	claimed, err = model.ClaimWalletQuotaReminder(user.Id, true)
+	require.NoError(t, err)
+	assert.True(t, claimed, "a new drop can remind after the balance reached the threshold")
+}
+
 func TestManageUserQuotaCacheUsesCommittedIntegerDifference(t *testing.T) {
 	for _, tc := range []struct {
 		name, mode                               string

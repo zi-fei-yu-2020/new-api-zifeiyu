@@ -71,8 +71,9 @@ export function CommonLogMobileCard<TData>(props: {
   const displayable = isDisplayableLogType(log.type)
   const timing = isTimingLogType(log.type)
   const model = formatModelName(log)
-  const config = getLogTypeConfig(log.type)
-  const isConsumption = log.type === LOG_TYPE_ENUM.CONSUME
+  const config = getLogTypeConfig(log.type, other)
+  const isConsumption =
+    log.type === LOG_TYPE_ENUM.CONSUME && !other?.empty_failure
   const group = log.group || other?.group || ''
   const groupName = group.trim()
   const groupRatio =

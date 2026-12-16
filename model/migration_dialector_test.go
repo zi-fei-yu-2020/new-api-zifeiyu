@@ -1,6 +1,7 @@
 package model
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -8,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/QuantumNous/new-api/common"
+	sqlitedriver "github.com/glebarez/go-sqlite"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
@@ -124,7 +126,11 @@ func TestBepusdtDatabaseMatrix(t *testing.T) {
 					for err := range results {
 						if err != nil {
 							require.Equal(t, "sqlite", dialect)
-							require.Contains(t, strings.ToLower(err.Error()), "locked")
+							require.ErrorIs(t, err, databaseErrorMessage)
+							sqliteErr, ok := errors.AsType[*sqlitedriver.Error](err)
+							require.True(t, ok, "expected a SQLite driver error")
+							const busy, locked = 5, 6
+							require.Contains(t, []int{busy, locked}, sqliteErr.Code()&0xff)
 							require.NoError(t, SettleBepusdtOrder("BEP-race", "gateway-race", 125, 2, "127.0.0.1"))
 						}
 					}
