@@ -30,6 +30,25 @@ let client: QueryClient
 afterEach(() => client?.clear())
 
 describe('console system brand', () => {
+  it('gives a configured logo a contrasting surface in dark mode', () => {
+    client = new QueryClient({
+      defaultOptions: { queries: { enabled: false } },
+    })
+    client.setQueryData(STATUS_QUERY_KEY, { system_name: 'Console Brand' })
+
+    render(
+      <QueryClientProvider client={client}>
+        <SidebarProvider>
+          <SystemBrand variant='sidebar' />
+        </SidebarProvider>
+      </QueryClientProvider>
+    )
+
+    expect(screen.getByRole('img', { name: 'Logo' }).parentElement).toHaveClass(
+      'dark:bg-brand-logo-surface'
+    )
+  })
+
   it.each(['v0.0.0', 'v1.2.3', undefined])(
     'shows the brand without version or fallback text when version is %s',
     (version) => {

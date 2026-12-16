@@ -296,7 +296,7 @@ export function SetupWizard() {
               <img
                 src={logo}
                 alt={t('System logo')}
-                className='h-12 w-12 rounded-full object-cover shadow-sm'
+                className='dark:bg-brand-logo-surface h-12 w-12 rounded-full object-cover shadow-sm dark:object-contain dark:p-1'
               />
             )}
           </div>

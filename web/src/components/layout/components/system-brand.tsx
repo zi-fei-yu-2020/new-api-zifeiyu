@@ -57,7 +57,7 @@ export function SystemBrand(props: SystemBrandProps) {
           'hover:bg-transparent focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3'
         )}
       >
-        <div className='flex size-7 shrink-0 items-center justify-center overflow-hidden'>
+        <div className='dark:bg-brand-logo-surface flex size-7 shrink-0 items-center justify-center overflow-hidden dark:rounded-md dark:p-1'>
           <img
             src={logo}
             alt={t('Logo')}
@@ -71,7 +71,7 @@ export function SystemBrand(props: SystemBrandProps) {
 
   return (
     <div className='flex min-w-0 items-center gap-2.5' title={name}>
-      <div className='border-sidebar-border bg-card flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border p-1 group-data-[collapsible=icon]:size-8'>
+      <div className='border-sidebar-border bg-card dark:bg-brand-logo-surface flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border p-1 group-data-[collapsible=icon]:size-8'>
         <img src={logo} alt={t('Logo')} className='size-full object-contain' />
       </div>
       <span className='text-foreground truncate text-sm font-semibold tracking-tight group-data-[collapsible=icon]:sr-only'>

@@ -46,7 +46,7 @@ export function AuthLayout(props: AuthLayoutProps) {
             to='/'
             className='focus-visible:outline-ring flex w-fit max-w-full items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4'
           >
-            <div className='border-border bg-card flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border p-1'>
+            <div className='border-border bg-card dark:bg-brand-logo-surface flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border p-1'>
               {loading ? (
                 <Skeleton className='size-full' />
               ) : (

@@ -58,6 +58,7 @@ function Fixture(props: {
   heading?: string
   toolbar?: React.ReactNode
   integrated?: boolean
+  isFetching?: boolean
 }) {
   const tableColumns = props.heading
     ? [{ ...columns[0], header: props.heading }]
@@ -73,6 +74,7 @@ function Fixture(props: {
       table={table}
       columns={tableColumns}
       integrated={props.integrated}
+      isFetching={props.isFetching}
       showPagination={props.integrated ?? false}
       enableCardView={props.cardView}
       defaultViewMode='table'
@@ -101,6 +103,30 @@ function Fixture(props: {
     />
   )
 }
+
+it.each(['table', 'card'] as const)(
+  'keeps visible %s rows at the same contrast during a background refresh',
+  async (view) => {
+    const user = userEvent.setup()
+    const { rerender } = render(<Fixture integrated cardView />)
+    if (view === 'card') {
+      await user.click(screen.getByRole('button', { name: 'Card view' }))
+    }
+
+    const row = screen.getByText('Suspended')
+    rerender(<Fixture integrated cardView isFetching />)
+
+    const busy = row.closest('[aria-busy=true]')
+    expect(busy).toContainElement(row)
+    expect(row).toBeVisible()
+    expect(row.closest('.opacity-60')).toBeNull()
+
+    rerender(<Fixture integrated cardView />)
+
+    expect(screen.getByText('Suspended')).toBe(row)
+    expect(row.closest('[aria-busy=true]')).toBeNull()
+  }
+)
 
 it('keeps the shared desktop toolbar above the sticky table scroll region', () => {
   render(<Fixture />)

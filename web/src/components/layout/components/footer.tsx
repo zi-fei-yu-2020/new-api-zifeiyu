@@ -261,7 +261,7 @@ export function Footer(props: FooterProps) {
               <img
                 src={displayLogo}
                 alt={displayName}
-                className='size-7 rounded-lg object-contain'
+                className='dark:bg-brand-logo-surface size-7 rounded-lg object-contain dark:p-1'
               />
               <span className='text-sm font-semibold tracking-tight'>
                 {displayName}

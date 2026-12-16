@@ -113,7 +113,7 @@ export function PublicHeader(props: PublicHeaderProps) {
       src={systemLogo}
       loading={loading}
       logoLoaded={logoLoaded}
-      className='size-full object-contain'
+      className='dark:bg-brand-logo-surface size-full object-contain dark:rounded-md dark:p-1'
     />
   )
   if (customLogo) logoContent = customLogo

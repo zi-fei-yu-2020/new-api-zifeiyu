@@ -88,7 +88,7 @@ export type DataTablePageProps<TData> = {
   isLoading?: boolean
 
   /**
-   * Refetch / background loading — dims the table without removing rows.
+   * Refetch / background loading — mark displayed results busy while they update.
    */
   isFetching?: boolean
 
@@ -476,8 +476,7 @@ function renderMobile<TData>(
           getColumnClassName={props.getColumnClassName}
           pinnedColumns={props.pinnedColumns}
           containerClassName={cn(
-            'transition-opacity duration-150',
-            isFetchingOnly && 'pointer-events-none opacity-60',
+            isFetchingOnly && 'pointer-events-none',
             props.tableClassName,
             props.integrated && 'rounded-none border-0'
           )}
@@ -520,6 +519,7 @@ function renderMobile<TData>(
 
   return (
     <div
+      aria-busy={props.isLoading || props.isFetching || undefined}
       className={cn(
         'min-h-0 flex-1 overflow-y-auto',
         props.integrated &&
@@ -546,16 +546,17 @@ function renderDesktop<TData>(
   }
 
   const isFetchingOnly = props.isFetching && !props.isLoading
+  const busy = props.isLoading || props.isFetching || undefined
   const fixedHeight = props.fixedHeight !== false
 
   if (cardViewActive && viewMode === DATA_TABLE_VIEW_MODES.CARD) {
     return (
       <div
+        aria-busy={busy}
         className={cn(
           fixedHeight && 'min-h-0 flex-1 overflow-y-auto',
           props.integrated && 'bg-muted/35',
-          'transition-opacity duration-150',
-          isFetchingOnly && 'pointer-events-none opacity-60'
+          isFetchingOnly && 'pointer-events-none'
         )}
       >
         <DataTableCardGrid
@@ -592,10 +593,10 @@ function renderDesktop<TData>(
       tableHeaderClassName={props.tableHeaderClassName}
       getColumnClassName={props.getColumnClassName}
       pinnedColumns={props.pinnedColumns}
+      containerProps={{ 'aria-busy': busy }}
       containerClassName={cn(
         fixedHeight && 'min-h-0 flex-1',
-        'transition-opacity duration-150',
-        isFetchingOnly && 'pointer-events-none opacity-60',
+        isFetchingOnly && 'pointer-events-none',
         props.tableClassName,
         hasSurface && 'rounded-t-none border-0',
         props.integrated && 'rounded-none'
