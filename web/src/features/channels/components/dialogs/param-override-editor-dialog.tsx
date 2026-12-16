@@ -594,19 +594,19 @@ const getOperationSummary = (
 
 const getModeTagTailwind = (mode: string): string => {
   if (mode.includes('header')) {
-    return 'bg-cyan-500/15 text-cyan-700 border-cyan-500/20'
+    return 'bg-chart-2/10 text-chart-2 border-chart-2/25'
   }
   if (mode.includes('replace') || mode.includes('trim')) {
-    return 'bg-violet-500/15 text-violet-700 border-violet-500/20'
+    return 'bg-chart-3/10 text-chart-3 border-chart-3/25'
   }
   if (mode.includes('copy') || mode.includes('move')) {
-    return 'bg-blue-500/15 text-blue-700 border-blue-500/20'
+    return 'bg-info/10 text-info border-info/25'
   }
   if (mode.includes('error') || mode.includes('prune')) {
-    return 'bg-red-500/15 text-red-700 border-red-500/20'
+    return 'bg-destructive/10 text-destructive-emphasis border-destructive/25'
   }
   if (mode.includes('sync')) {
-    return 'bg-green-500/15 text-green-700 border-green-500/20'
+    return 'bg-success/10 text-success-emphasis border-success/25'
   }
   return 'bg-muted text-muted-foreground'
 }

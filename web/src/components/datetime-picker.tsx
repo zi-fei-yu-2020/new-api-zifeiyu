@@ -122,7 +122,7 @@ export function DateTimePicker({
               variant='outline'
               className={cn(
                 'flex-1 justify-between font-mono text-xs rounded-md border border-border bg-card text-foreground hover:bg-accent hover:text-accent-foreground transition-none',
-                !date && 'text-neutral-500'
+                !date && 'text-muted-foreground'
               )}
             />
           }

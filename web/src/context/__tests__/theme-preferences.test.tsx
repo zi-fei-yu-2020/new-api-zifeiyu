@@ -25,7 +25,6 @@ import {
   useThemeCustomization,
 } from '@/context/theme-customization-provider'
 import { initializeFrontendCache } from '@/lib/frontend-cache'
-import { initializeLightTheme } from '@/lib/light-theme'
 
 const savedPreferences = {
   'newapi:theme:v1:preset': 'rose-garden',
@@ -40,6 +39,9 @@ function ThemeControls() {
 
   return (
     <>
+      <button type='button' onClick={() => customization.setMode('dark')}>
+        Dark mode
+      </button>
       <button type='button' onClick={() => customization.setFont('sans')}>
         Sans font
       </button>
@@ -106,44 +108,33 @@ afterEach(() => {
   }
 })
 
-describe('fixed light theme', () => {
-  it.each(['dark', 'system'])(
-    'discards a saved %s mode even with an initialized cache and a dark system',
-    (mode) => {
-      initializeFrontendCache()
-      localStorage.setItem('newapi:theme:v1:mode', mode)
-      localStorage.setItem('vite-ui-theme', 'dark')
-      document.cookie = 'vite-ui-theme=dark; path=/'
-      document.documentElement.classList.add('dark')
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-      const matchMedia = vi.spyOn(window, 'matchMedia').mockReturnValue({
-        ...mediaQuery,
-        matches: true,
-      })
+describe('theme mode', () => {
+  it('restores dark mode after a cache reset and remount', async () => {
+    const user = userEvent.setup()
+    const first = render(<ThemeFixture />)
 
-      initializeLightTheme()
-      initializeFrontendCache()
+    await user.click(screen.getByRole('button', { name: 'Dark mode' }))
+    first.unmount()
+    initializeFrontendCache()
+    document.documentElement.classList.remove('dark')
+    render(<ThemeFixture />)
 
-      expect(document.documentElement).toHaveClass('light')
-      expect(document.documentElement).not.toHaveClass('dark')
-      expect(document.documentElement.style.colorScheme).toBe('only light')
-      expect(localStorage.getItem('newapi:theme:v1:mode')).toBeNull()
-      expect(localStorage.getItem('vite-ui-theme')).toBeNull()
-      expect(matchMedia).not.toHaveBeenCalled()
-    }
-  )
+    expect(document.documentElement).toHaveClass('dark')
+    expect(document.documentElement).not.toHaveClass('light')
+    expect(document.documentElement.style.colorScheme).toBe('dark')
+    expect(localStorage.getItem('newapi:theme:v1:mode')).toBe('dark')
+  })
 
-  it('applies light mode when storage is unavailable', () => {
-    document.documentElement.classList.add('dark')
-    vi.spyOn(localStorage, 'removeItem').mockImplementation(() => {
+  it('still switches theme when storage writes fail', async () => {
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
       throw new DOMException('Storage unavailable', 'SecurityError')
     })
+    const user = userEvent.setup()
+    render(<ThemeFixture />)
 
-    initializeLightTheme()
+    await user.click(screen.getByRole('button', { name: 'Dark mode' }))
 
-    expect(document.documentElement).toHaveClass('light')
-    expect(document.documentElement).not.toHaveClass('dark')
-    expect(document.documentElement.style.colorScheme).toBe('only light')
+    expect(document.documentElement).toHaveClass('dark')
   })
 })
 

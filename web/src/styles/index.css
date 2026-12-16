@@ -31,6 +31,8 @@ For commercial licensing, please contact support@quantumnous.com
 @import './theme-presets.css';
 @import '../features/home/monochrome.css';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer base {
   :root {
     /* Mobile browser toolbars change dvh; 50% positioning and vh still use
@@ -46,13 +48,19 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
-/* Shiki token colors use the light palette (pre background stays `bg-background` on the block) */
 @layer components {
   .shiki span {
     color: var(--shiki-light) !important;
     font-style: var(--shiki-light-font-style) !important;
     font-weight: var(--shiki-light-font-weight) !important;
     text-decoration: var(--shiki-light-text-decoration) !important;
+  }
+
+  .dark .shiki span {
+    color: var(--shiki-dark, var(--foreground)) !important;
+    font-style: var(--shiki-dark-font-style) !important;
+    font-weight: var(--shiki-dark-font-weight) !important;
+    text-decoration: var(--shiki-dark-text-decoration) !important;
   }
 
   .json-code-editor-textarea {

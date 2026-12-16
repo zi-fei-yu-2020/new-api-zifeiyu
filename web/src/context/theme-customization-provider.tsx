@@ -40,6 +40,7 @@ import {
   type ThemeRadius,
   type ThemeScale,
 } from '@/lib/theme-customization'
+import { applyThemeMode, readThemeMode, type ThemeMode } from '@/lib/theme-mode'
 import {
   readThemePreference,
   THEME_STORAGE_KEYS,
@@ -58,6 +59,8 @@ function applyAttribute(name: string, value: string | null) {
 }
 
 type ThemeCustomizationContextType = {
+  mode: ThemeMode
+  setMode: (mode: ThemeMode) => void
   defaults: ThemeCustomization
   customization: ThemeCustomization
   setPreset: (preset: ThemePreset) => void
@@ -73,6 +76,8 @@ type ThemeCustomizationContextType = {
 // it permissive prevents the whole tree from crashing — the UI just behaves
 // like the defaults until the real provider re-mounts.
 const FALLBACK_CONTEXT: ThemeCustomizationContextType = {
+  mode: 'light',
+  setMode: () => {},
   defaults: DEFAULT_THEME_CUSTOMIZATION,
   customization: DEFAULT_THEME_CUSTOMIZATION,
   setPreset: () => {},
@@ -89,6 +94,7 @@ const ThemeCustomizationContext =
 export function ThemeCustomizationProvider(props: {
   children: React.ReactNode
 }) {
+  const [mode, _setMode] = useState(readThemeMode)
   const [preset, _setPreset] = useState<ThemePreset>(() =>
     readThemePreference<ThemePreset>(
       THEME_STORAGE_KEYS.preset,
@@ -124,6 +130,10 @@ export function ThemeCustomizationProvider(props: {
       DEFAULT_THEME_CUSTOMIZATION.contentLayout
     )
   )
+
+  useEffect(() => {
+    applyThemeMode(mode)
+  }, [mode])
 
   // Mirror state to the <body> via data-* attributes so theme-presets.css can
   // override CSS variables at the right cascade layer.
@@ -164,6 +174,11 @@ export function ThemeCustomizationProvider(props: {
       THEME_STORAGE_KEYS.preset,
       value === DEFAULT_THEME_CUSTOMIZATION.preset ? null : value
     )
+  }, [])
+
+  const setMode = useCallback((value: ThemeMode) => {
+    _setMode(value)
+    writeThemePreference(THEME_STORAGE_KEYS.mode, value)
   }, [])
 
   const setFont = useCallback((value: ThemeFont) => {
@@ -208,6 +223,8 @@ export function ThemeCustomizationProvider(props: {
 
   const value = useMemo<ThemeCustomizationContextType>(
     () => ({
+      mode,
+      setMode,
       defaults: DEFAULT_THEME_CUSTOMIZATION,
       customization: { preset, font, radius, scale, contentLayout },
       setPreset,
@@ -218,6 +235,8 @@ export function ThemeCustomizationProvider(props: {
       resetCustomization,
     }),
     [
+      mode,
+      setMode,
       preset,
       font,
       radius,

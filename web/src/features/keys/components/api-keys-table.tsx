@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next'
 import {
   type DataTableColumnClassName,
   DataTablePage,
+  DISABLED_ROW_MOBILE,
   useDebouncedColumnFilter,
   useDataTable,
 } from '@/components/data-table'
@@ -45,6 +46,7 @@ import { cn } from '@/lib/utils'
 import { getApiKeys, searchApiKeys } from '../api'
 import {
   API_KEY_STATUSES,
+  API_KEY_STATUS,
   API_KEY_STATUS_OPTIONS,
   ERROR_MESSAGES,
 } from '../constants'
@@ -162,8 +164,10 @@ function ApiKeysMobileList({
               'grid min-w-0 gap-2.5 border-s-3 border-s-[color:var(--api-key-status-color,transparent)] px-3 py-3.5 text-sm leading-normal',
               'data-[state=selected]:bg-primary/10 data-[state=selected]:ring-ring data-[state=selected]:ring-1 data-[state=selected]:ring-inset',
               status?.accentClassName,
-              status &&
-                'bg-[color:color-mix(in_oklab,var(--api-key-status-color)_2%,var(--card))]'
+              apiKey.status === API_KEY_STATUS.DISABLED
+                ? DISABLED_ROW_MOBILE
+                : status &&
+                    'bg-[color:color-mix(in_oklab,var(--api-key-status-color)_2%,var(--card))]'
             )}
           >
             <header className='grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5'>
@@ -394,10 +398,13 @@ export function ApiKeysTable() {
         const status = API_KEY_STATUSES[row.original.status]
         if (!status) return
 
+        const isDisabled = row.original.status === API_KEY_STATUS.DISABLED
+
         return cn(
           status.accentClassName,
-          '[--table-row-bg:color-mix(in_oklab,var(--api-key-status-color)_2%,var(--card))]',
-          'not-data-[state=selected]:[--table-row-hover-bg:color-mix(in_oklab,var(--api-key-status-color)_6%,var(--card))]',
+          isDisabled
+            ? '[--table-row-bg:var(--table-disabled)] [--table-row-hover-bg:var(--table-disabled-hover)] [--table-row-selected-bg:var(--table-disabled)]'
+            : '[--table-row-bg:color-mix(in_oklab,var(--api-key-status-color)_2%,var(--card))] not-data-[state=selected]:[--table-row-hover-bg:color-mix(in_oklab,var(--api-key-status-color)_6%,var(--card))]',
           '[&>td:first-child]:border-s-3 [&>td:first-child]:border-s-(color:--api-key-status-color)'
         )
       }}

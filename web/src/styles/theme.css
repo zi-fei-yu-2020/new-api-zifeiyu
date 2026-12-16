@@ -109,7 +109,7 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 :root {
-  color-scheme: only light;
+  color-scheme: light;
   --radius: 0.75rem;
   --app-header-height: 4rem;
   /* Static build-channel fallback consumed when JS hasn't booted yet. */
@@ -163,6 +163,56 @@ For commercial licensing, please contact support@quantumnous.com
   --sidebar-ring: var(--ring);
   --skeleton-base: #e8ebf0;
   --skeleton-highlight: #f5f6f8;
+}
+
+:root.dark,
+:root.dark [data-theme-preset] {
+  color-scheme: dark;
+  --background: #15181d;
+  --foreground: #eaedf2;
+  --card: #1e2229;
+  --card-foreground: var(--foreground);
+  --popover: #252a33;
+  --popover-foreground: var(--foreground);
+  --primary: var(--dark-preset-accent, #8db9ff);
+  --primary-foreground: #15181d;
+  --secondary: #2a313c;
+  --secondary-foreground: #d7dce5;
+  --muted: #252a33;
+  --muted-foreground: #aeb8c8;
+  --accent: color-mix(in oklab, var(--primary) 13%, var(--card));
+  --accent-foreground: var(--foreground);
+  --destructive: #ff8698;
+  --destructive-foreground: var(--background);
+  --success: #66d8ac;
+  --success-foreground: var(--background);
+  --warning: #f2bf72;
+  --warning-foreground: var(--background);
+  --info: #80c9fc;
+  --info-foreground: var(--background);
+  --neutral: #aeb8c8;
+  --neutral-foreground: var(--background);
+  --border: #3a424e;
+  --input: #687485;
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --chart-2: #67d4c4;
+  --chart-3: #c2a6ff;
+  --chart-4: #f2b37f;
+  --chart-5: #f294ca;
+  --overview-accent-1: var(--chart-1);
+  --overview-accent-2: var(--chart-2);
+  --overview-accent-3: var(--chart-3);
+  --sidebar: #191d23;
+  --sidebar-foreground: #d7dce5;
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--primary);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --skeleton-base: #2b313b;
+  --skeleton-highlight: #363e49;
 }
 
 /* Presets are applied to the body. Resolve table surfaces there as well so

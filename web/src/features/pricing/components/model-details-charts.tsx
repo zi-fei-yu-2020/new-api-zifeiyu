@@ -93,7 +93,7 @@ export function LatencyTrendChart(props: {
   className?: string
 }) {
   const { t } = useTranslation()
-  const { themeReady } = useChartTheme()
+  const { mode, themeReady } = useChartTheme()
   const { textColor, gridColor } = useChartAxisColors()
   const pointStroke = useThemeColor('--card') ?? '#ffffff'
 
@@ -172,7 +172,7 @@ export function LatencyTrendChart(props: {
         <VChart
           spec={{
             ...spec,
-            theme: 'light',
+            theme: mode,
             background: 'transparent',
           }}
           option={VCHART_OPTION}
@@ -191,7 +191,7 @@ export function UptimeTrendChart(props: {
   className?: string
 }) {
   const { t } = useTranslation()
-  const { themeReady } = useChartTheme()
+  const { mode, themeReady } = useChartTheme()
   const { textColor, gridColor } = useChartAxisColors()
   const pointStroke = useThemeColor('--card') ?? '#ffffff'
 
@@ -300,7 +300,7 @@ export function UptimeTrendChart(props: {
         <VChart
           spec={{
             ...spec,
-            theme: 'light',
+            theme: mode,
             background: 'transparent',
           }}
           option={VCHART_OPTION}
@@ -319,7 +319,7 @@ export function ThroughputBarChart(props: {
   className?: string
 }) {
   const { t } = useTranslation()
-  const { themeReady } = useChartTheme()
+  const { mode, themeReady } = useChartTheme()
   const { textColor, gridColor } = useChartAxisColors()
   const barColor = useThemeColor('--chart-1') ?? '#6366f1'
   const { customization } = useThemeCustomization()
@@ -393,7 +393,7 @@ export function ThroughputBarChart(props: {
         <VChart
           spec={{
             ...spec,
-            theme: 'light',
+            theme: mode,
             background: 'transparent',
           }}
           option={VCHART_OPTION}

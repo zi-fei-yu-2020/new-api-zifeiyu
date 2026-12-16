@@ -48,11 +48,11 @@ function RankBadge(props: { rank: number }) {
   const isPodium = rank <= 3
   let palette = 'bg-muted text-muted-foreground'
   if (rank === 1) {
-    palette = 'bg-amber-100 text-amber-700'
+    palette = 'bg-warning/10 text-warning-emphasis'
   } else if (rank === 2) {
-    palette = 'bg-slate-100 text-slate-700'
+    palette = 'bg-secondary text-secondary-foreground'
   } else if (rank === 3) {
-    palette = 'bg-orange-100 text-orange-700'
+    palette = 'bg-chart-4/10 text-chart-4'
   }
   return (
     <span
@@ -73,10 +73,10 @@ function GrowthChip(props: { value: number }) {
   let palette = 'bg-muted text-muted-foreground'
   let Icon: typeof ArrowUpRight | null = null
   if (isUp) {
-    palette = 'bg-emerald-100 text-emerald-700'
+    palette = 'bg-success/10 text-success-emphasis'
     Icon = ArrowUpRight
   } else if (isDown) {
-    palette = 'bg-rose-100 text-rose-700'
+    palette = 'bg-destructive/10 text-destructive-emphasis'
     Icon = ArrowDownRight
   }
   const formatted = `${value > 0 ? '+' : ''}${value.toFixed(1)}%`

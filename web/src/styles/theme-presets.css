@@ -33,6 +33,7 @@ For commercial licensing, please contact support@quantumnous.com
 
 /* ── Underground ──────────────────────────────────────────────────────── */
 [data-theme-preset='underground'] {
+  --dark-preset-accent: #a0cfac;
   --primary: #3d6a50;
   --secondary: #f2eaf0;
   --chart-2: #805875;
@@ -44,6 +45,7 @@ For commercial licensing, please contact support@quantumnous.com
 
 /* ── Rose Garden ──────────────────────────────────────────────────────── */
 [data-theme-preset='rose-garden'] {
+  --dark-preset-accent: #f2a5bf;
   --primary: #a1395d;
   --secondary: #f7e9ed;
   --chart-2: #74567c;
@@ -55,6 +57,7 @@ For commercial licensing, please contact support@quantumnous.com
 
 /* ── Lake View ────────────────────────────────────────────────────────── */
 [data-theme-preset='lake-view'] {
+  --dark-preset-accent: #89cdb8;
   --primary: #266c58;
   --secondary: #e5efec;
   --chart-2: #416681;
@@ -66,6 +69,7 @@ For commercial licensing, please contact support@quantumnous.com
 
 /* ── Sunset Glow ──────────────────────────────────────────────────────── */
 [data-theme-preset='sunset-glow'] {
+  --dark-preset-accent: #f3a895;
   --primary: #9e493a;
   --secondary: #f6ebe2;
   --chart-2: #785975;
@@ -77,6 +81,7 @@ For commercial licensing, please contact support@quantumnous.com
 
 /* ── Forest Whisper ───────────────────────────────────────────────────── */
 [data-theme-preset='forest-whisper'] {
+  --dark-preset-accent: #8ccfc6;
   --primary: #2b6861;
   --secondary: #e8edf2;
   --chart-2: #536a86;
@@ -88,6 +93,7 @@ For commercial licensing, please contact support@quantumnous.com
 
 /* ── Ocean Breeze ─────────────────────────────────────────────────────── */
 [data-theme-preset='ocean-breeze'] {
+  --dark-preset-accent: #9ebcf5;
   --primary: #3b5f9c;
   --secondary: #eaeaf4;
   --chart-2: #30736f;
@@ -99,6 +105,7 @@ For commercial licensing, please contact support@quantumnous.com
 
 /* ── Lavender Dream ───────────────────────────────────────────────────── */
 [data-theme-preset='lavender-dream'] {
+  --dark-preset-accent: #d5b4e8;
   --primary: #76538b;
   --secondary: #e7eeed;
   --chart-2: #34736e;
@@ -110,6 +117,7 @@ For commercial licensing, please contact support@quantumnous.com
 
 /* ── Simple Large-font ────────────────────────────────────────────────── */
 [data-theme-preset='simple-large'] {
+  --dark-preset-accent: #e5e7eb;
   --background: oklch(0.99 0 0);
   --foreground: oklch(0.15 0 0);
   --card: oklch(1 0 0);
@@ -200,6 +208,7 @@ For commercial licensing, please contact support@quantumnous.com
 /* Warm paper and slate ink with a deeper clay shade for links and buttons.
  * The chart series retain the olive, sky, fig, and cactus hues. */
 [data-theme-preset='anthropic'] {
+  --dark-preset-accent: #eeaa8e;
   /* Canvas + ink — the defining pair. */
   --background: oklch(0.984 0.004 95); /* ≈ #faf9f5 cream */
   --foreground: oklch(0.205 0.005 60); /* ≈ #141413 ink */

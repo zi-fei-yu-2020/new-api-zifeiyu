@@ -21,8 +21,6 @@ import { resolve } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-// The inline script in index.html must keep the application in light mode
-// before React mounts, even when stale dark preferences exist.
 const html = readFileSync(
   resolve(import.meta.dirname, '../../../index.html'),
   'utf8'
@@ -51,17 +49,20 @@ afterEach(() => {
   vi.restoreAllMocks()
   localStorage.clear()
   document.documentElement.classList.remove('light', 'dark')
+  document.documentElement.style.removeProperty('color-scheme')
 })
 
 describe('index.html theme boot script', () => {
-  it('ignores a saved dark preference and applies light mode before React mounts', () => {
+  it('applies a saved dark preference before React mounts', () => {
     mockSystemDarkMode(false)
     localStorage.setItem('newapi:theme:v1:mode', 'dark')
+    document.documentElement.classList.add('light')
 
     runBootScript()
 
-    expect(document.documentElement).toHaveClass('light')
-    expect(document.documentElement).not.toHaveClass('dark')
+    expect(document.documentElement).toHaveClass('dark')
+    expect(document.documentElement).not.toHaveClass('light')
+    expect(document.documentElement.style.colorScheme).toBe('dark')
   })
 
   it('applies light mode even when the system is dark', () => {
@@ -89,5 +90,16 @@ describe('index.html theme boot script', () => {
     runBootScript()
 
     expect(document.documentElement).toHaveClass('light')
+  })
+
+  it('applies light mode when reading preferences fails', () => {
+    vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
+      throw new DOMException('Storage unavailable', 'SecurityError')
+    })
+
+    runBootScript()
+
+    expect(document.documentElement).toHaveClass('light')
+    expect(document.documentElement.style.colorScheme).toBe('light')
   })
 })

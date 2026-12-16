@@ -32,28 +32,28 @@ import type {
 const alertConfig = {
   note: {
     label: 'Note',
-    className: 'border-blue-500/40 bg-blue-500/8 text-blue-950',
-    markerClassName: 'text-blue-600',
+    className: 'border-info/40 bg-info/8',
+    markerClassName: 'text-info',
   },
   tip: {
     label: 'Tip',
-    className: 'border-emerald-500/40 bg-emerald-500/8 text-emerald-950',
-    markerClassName: 'text-emerald-600',
+    className: 'border-success/40 bg-success/8',
+    markerClassName: 'text-success-emphasis',
   },
   important: {
     label: 'Important',
-    className: 'border-violet-500/40 bg-violet-500/8 text-violet-950',
-    markerClassName: 'text-violet-600',
+    className: 'border-chart-3/40 bg-chart-3/8',
+    markerClassName: 'text-chart-3',
   },
   warning: {
     label: 'Warning',
-    className: 'border-amber-500/40 bg-amber-500/8 text-amber-950',
-    markerClassName: 'text-amber-600',
+    className: 'border-warning/40 bg-warning/8',
+    markerClassName: 'text-warning-emphasis',
   },
   caution: {
     label: 'Caution',
-    className: 'border-red-500/40 bg-red-500/8 text-red-950',
-    markerClassName: 'text-red-600',
+    className: 'border-destructive/40 bg-destructive/8',
+    markerClassName: 'text-destructive-emphasis',
   },
 } satisfies Record<AlertKind, AlertConfig>
 
@@ -134,7 +134,7 @@ export function renderBlockquote(
     return (
       <aside
         className={cn(
-          'my-4 rounded-lg border px-4 py-3 text-sm',
+          'text-foreground my-4 rounded-lg border px-4 py-3 text-sm',
           '[&>*:first-child]:mt-0 [&>*:last-child]:mb-0',
           config.className
         )}

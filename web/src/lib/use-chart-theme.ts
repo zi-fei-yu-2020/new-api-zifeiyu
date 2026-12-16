@@ -18,8 +18,11 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useEffect, useState } from 'react'
 
+import { useThemeCustomization } from '@/context/theme-customization-provider'
+import type { ThemeMode } from '@/lib/theme-mode'
+
 /**
- * Lazy-load VChart's `ThemeManager` and initialize the light theme before
+ * Lazy-load VChart's `ThemeManager` and apply the active appearance before
  * rendering charts.
  */
 let themeManagerPromise: Promise<
@@ -27,12 +30,12 @@ let themeManagerPromise: Promise<
 > | null = null
 
 export function useChartTheme() {
-  const [themeReady, setThemeReady] = useState(false)
+  const { mode } = useThemeCustomization()
+  const [readyMode, setReadyMode] = useState<ThemeMode>()
 
   useEffect(() => {
     let cancelled = false
     const updateTheme = async () => {
-      setThemeReady(false)
       if (!themeManagerPromise) {
         themeManagerPromise = import('@visactor/vchart').then(
           (m) => m.ThemeManager
@@ -40,14 +43,14 @@ export function useChartTheme() {
       }
       const ThemeManager = await themeManagerPromise
       if (cancelled) return
-      ThemeManager.setCurrentTheme('light')
-      setThemeReady(true)
+      ThemeManager.setCurrentTheme(mode)
+      setReadyMode(mode)
     }
     updateTheme()
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [mode])
 
-  return { themeReady }
+  return { mode, themeReady: readyMode === mode }
 }

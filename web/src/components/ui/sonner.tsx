@@ -9,10 +9,13 @@ import {
 } from 'lucide-react'
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
 
+import { useThemeCustomization } from '@/context/theme-customization-provider'
+
 const Toaster = (props: ToasterProps) => {
+  const { mode } = useThemeCustomization()
   return (
     <Sonner
-      theme='light'
+      theme={mode}
       className='toaster group font-sans'
       icons={{
         success: (

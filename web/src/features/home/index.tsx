@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
 import { RichContent } from '@/components/rich-content'
+import { useThemeCustomization } from '@/context/theme-customization-provider'
 import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -29,6 +30,7 @@ import { useHomePageContent } from './hooks'
 
 export function Home() {
   const { i18n, t } = useTranslation()
+  const { mode } = useThemeCustomization()
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const { auth } = useAuthStore()
   const isAuthenticated = !!auth.user
@@ -36,7 +38,7 @@ export function Home() {
 
   const syncIframePreferences = useCallback(() => {
     try {
-      iframeRef.current?.contentWindow?.postMessage({ themeMode: 'light' }, '*')
+      iframeRef.current?.contentWindow?.postMessage({ themeMode: mode }, '*')
       iframeRef.current?.contentWindow?.postMessage(
         { lang: i18n.language },
         '*'
@@ -44,7 +46,7 @@ export function Home() {
     } catch {
       // Cross-origin frames may reject access while navigating.
     }
-  }, [i18n.language])
+  }, [i18n.language, mode])
 
   useEffect(() => {
     if (isUrl) {

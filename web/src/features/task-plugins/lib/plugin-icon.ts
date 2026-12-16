@@ -88,14 +88,14 @@ function deriveTextLabel(input: PluginIconInput): string {
  * color, and every pair meets WCAG AA contrast in both themes.
  */
 export const TEXT_AVATAR_PALETTE = [
-  'bg-blue-100 text-blue-800',
-  'bg-emerald-100 text-emerald-800',
-  'bg-amber-100 text-amber-800',
-  'bg-violet-100 text-violet-800',
-  'bg-rose-100 text-rose-800',
-  'bg-cyan-100 text-cyan-800',
-  'bg-orange-100 text-orange-800',
-  'bg-indigo-100 text-indigo-800',
+  'bg-chart-1/10 text-foreground',
+  'bg-success/10 text-foreground',
+  'bg-warning/10 text-foreground',
+  'bg-chart-3/10 text-foreground',
+  'bg-destructive/10 text-foreground',
+  'bg-chart-2/10 text-foreground',
+  'bg-chart-4/10 text-foreground',
+  'bg-chart-5/10 text-foreground',
 ] as const
 
 export function textAvatarClass(colorSeed: string): string {

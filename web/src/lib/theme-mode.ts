@@ -16,15 +16,22 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { writeThemePreference } from './theme-storage'
+import { readThemePreference, THEME_STORAGE_KEYS } from './theme-storage'
 
-export function initializeLightTheme(): void {
+export type ThemeMode = 'light' | 'dark'
+
+const themeModes = new Set<ThemeMode>(['light', 'dark'])
+
+export function readThemeMode(): ThemeMode {
+  return readThemePreference(THEME_STORAGE_KEYS.mode, themeModes, 'light')
+}
+
+export function applyThemeMode(mode: ThemeMode): void {
   const root = document.documentElement
-  root.classList.remove('dark')
-  root.classList.add('light')
-  root.style.colorScheme = 'only light'
-
-  // Discard the old mode even when the frontend cache is already initialized.
-  writeThemePreference('newapi:theme:v1:mode', null)
-  writeThemePreference('vite-ui-theme', null)
+  root.classList.toggle('light', mode === 'light')
+  root.classList.toggle('dark', mode === 'dark')
+  root.style.colorScheme = mode
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', mode === 'dark' ? '#15181d' : '#f7f8fa')
 }

@@ -374,7 +374,7 @@ export function useCommonLogsColumns(
               </span>
               <StatusBadge
                 label={t(config.label)}
-                variant={isConsumption ? 'neutral' : config.color}
+                variant={isConsumption ? 'success' : config.color}
                 type='text'
                 size='sm'
                 copyable={false}
@@ -505,7 +505,10 @@ export function useCommonLogsColumns(
                       )}
                     </div>
                     {log.channel_name && (
-                      <span className='text-muted-foreground truncate [font-family:var(--font-body)] text-xs'>
+                      <span
+                        className='text-muted-foreground truncate [font-family:var(--font-body)] text-xs'
+                        data-table-text='secondary'
+                      >
                         {channelName}
                       </span>
                     )}
@@ -579,7 +582,7 @@ export function useCommonLogsColumns(
                       <LogUserBadge
                         username={log.username}
                         masked={!sensitiveVisible}
-                        className='text-muted-foreground max-w-[135px] text-xs font-medium hover:underline'
+                        className='text-foreground max-w-[135px] text-xs font-medium hover:underline'
                       />
                     </TooltipTrigger>
                     {sensitiveVisible && log.username.length > 12 && (
@@ -649,7 +652,10 @@ export function useCommonLogsColumns(
                   />
                 ) : null}
                 {groupRatio != null ? (
-                  <span className='text-foreground shrink-0 tabular-nums'>
+                  <span
+                    className='text-muted-foreground shrink-0 tabular-nums'
+                    data-table-text='secondary'
+                  >
                     {formatRatioCompact(groupRatio)}x
                   </span>
                 ) : null}
@@ -748,7 +754,10 @@ export function useCommonLogsColumns(
                 </span>
               </span>
               {(cacheReadTokens > 0 || cacheWriteTokens > 0) && (
-                <div className='text-muted-foreground flex items-center gap-1.5 text-xs leading-normal tabular-nums'>
+                <div
+                  className='text-muted-foreground flex items-center gap-1.5 text-xs leading-normal tabular-nums'
+                  data-table-text='secondary'
+                >
                   {cacheReadTokens > 0 && (
                     <span>
                       {t('Cache')}↓{' '}

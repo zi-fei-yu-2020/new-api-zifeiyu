@@ -44,7 +44,7 @@ function readChartColors() {
 export function useDashboardChartTheme(options?: {
   emphasizeAxisLabels?: boolean
 }) {
-  const { themeReady } = useChartTheme()
+  const { mode, themeReady } = useChartTheme()
   const emphasizeAxisLabels = options?.emphasizeAxisLabels
   const [colors, setColors] = useState<ReturnType<typeof readChartColors>>()
   const { textColor, mutedColor, cardColor, borderColor, palette } =
@@ -67,11 +67,11 @@ export function useDashboardChartTheme(options?: {
 
   const chartTheme = useMemo(() => {
     if (!cardColor || !textColor || !mutedColor || !borderColor || !palette) {
-      return 'light'
+      return mode
     }
 
     return {
-      type: 'light' as const,
+      type: mode,
       component: {
         axis: { grid: { style: { strokeOpacity: 0.6 } } },
         discreteLegend: {
@@ -107,6 +107,7 @@ export function useDashboardChartTheme(options?: {
     borderColor,
     cardColor,
     emphasizeAxisLabels,
+    mode,
     mutedColor,
     palette,
     textColor,

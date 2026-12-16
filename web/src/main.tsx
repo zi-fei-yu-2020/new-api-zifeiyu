@@ -25,7 +25,6 @@ import { installBuildMetadata } from '@/lib/build-metadata'
 import { applyFaviconToDom } from '@/lib/dom-utils'
 import '@/lib/dayjs'
 import { initializeFrontendCache } from '@/lib/frontend-cache'
-import { initializeLightTheme } from '@/lib/light-theme'
 import { createAppQueryClient } from '@/lib/query-client'
 import { readCachedStatus, statusQueryOptions } from '@/lib/status-query'
 
@@ -38,7 +37,6 @@ import { routeTree } from './routeTree.gen'
 // Styles
 import './styles/index.css'
 
-initializeLightTheme()
 initializeFrontendCache()
 installBuildMetadata()
 

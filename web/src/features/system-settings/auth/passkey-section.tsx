@@ -425,7 +425,7 @@ export function PasskeySection(props: PasskeySectionProps) {
               className={cn(
                 'lg:col-span-2',
                 hasDomainWarning
-                  ? 'border-warning/40 bg-warning/10 text-amber-800'
+                  ? 'border-warning/40 bg-warning/10 text-warning-emphasis'
                   : 'border-info/30 bg-info/10 text-info'
               )}
             >
@@ -579,7 +579,7 @@ export function PasskeySection(props: PasskeySectionProps) {
                     <Input
                       className={cn(
                         hasDomainWarning &&
-                          'border-amber-500 focus-visible:border-amber-500 focus-visible:ring-amber-500/20'
+                          'border-warning focus-visible:border-warning focus-visible:ring-warning/20'
                       )}
                       placeholder={t('e.g. example.com')}
                       value={field.value ?? ''}
@@ -777,7 +777,9 @@ export function PasskeySection(props: PasskeySectionProps) {
                     </FormControl>
                     <FormDescription
                       aria-live='polite'
-                      className={cn(currentOriginMissing && 'text-amber-700')}
+                      className={cn(
+                        currentOriginMissing && 'text-warning-emphasis'
+                      )}
                     >
                       {currentOriginMissing
                         ? t(

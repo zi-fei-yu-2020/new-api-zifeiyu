@@ -17,7 +17,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useNavigate } from '@tanstack/react-router'
-import { User, Wallet, LogOut, Settings, ShieldCheck } from 'lucide-react'
+import {
+  User,
+  Wallet,
+  LogOut,
+  Moon,
+  Settings,
+  ShieldCheck,
+  Sun,
+} from 'lucide-react'
 import { useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -32,6 +40,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useThemeCustomization } from '@/context/theme-customization-provider'
 import { useIsSidebarModuleVisible } from '@/hooks/use-sidebar-config'
 import { useUserDisplay } from '@/hooks/use-user-display'
 import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
@@ -43,6 +52,8 @@ const menuItemClassName =
 
 export function ProfileDropdown() {
   const { t } = useTranslation()
+  const { mode, setMode } = useThemeCustomization()
+  const isDark = mode === 'dark'
   const navigate = useNavigate()
   const [signOutOpen, setSignOutOpen] = useState(false)
   const signOutRequested = useRef(false)
@@ -196,6 +207,24 @@ export function ProfileDropdown() {
                 </span>
               </DropdownMenuItem>
             )}
+
+            <DropdownMenuItem
+              className={menuItemClassName}
+              aria-label={t('Toggle theme')}
+              aria-describedby={`${identityId}-theme-mode`}
+              onClick={() => setMode(isDark ? 'light' : 'dark')}
+            >
+              {isDark ? <Sun aria-hidden /> : <Moon aria-hidden />}
+              <span className='min-w-0 flex-1 wrap-anywhere'>
+                {t('Toggle theme')}
+              </span>
+              <span
+                id={`${identityId}-theme-mode`}
+                className='text-muted-foreground shrink-0 text-xs'
+              >
+                {isDark ? t('Dark') : t('Light')}
+              </span>
+            </DropdownMenuItem>
           </DropdownMenuGroup>
 
           <DropdownMenuSeparator className='mx-1 my-1.5' />

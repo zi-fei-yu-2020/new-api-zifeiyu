@@ -587,7 +587,7 @@ function SupportedParametersSection(props: { model: PricingModel }) {
                 {p.required && (
                   <Badge
                     variant='outline'
-                    className='h-6 border-rose-500/40 px-2 text-sm text-rose-600'
+                    className='border-destructive/40 text-destructive-emphasis h-6 px-2 text-sm'
                   >
                     {t('required')}
                   </Badge>

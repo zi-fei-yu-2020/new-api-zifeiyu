@@ -29,6 +29,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 
+import { ThemeCustomizationProvider } from '@/context/theme-customization-provider'
 import { ROLE } from '@/lib/roles'
 import { STATUS_QUERY_KEY } from '@/lib/status-query'
 import { useAuthStore, type AuthUser } from '@/stores/auth-store'
@@ -37,6 +38,9 @@ import { ProfileDropdown } from '../profile-dropdown'
 
 afterEach(() => {
   useAuthStore.setState(useAuthStore.getInitialState(), true)
+  localStorage.removeItem('newapi:theme:v1:mode')
+  document.documentElement.classList.remove('light', 'dark')
+  document.documentElement.style.removeProperty('color-scheme')
 })
 
 async function renderProfile(options?: {
@@ -62,8 +66,10 @@ async function renderProfile(options?: {
   const rootRoute = createRootRoute({
     component: () => (
       <QueryClientProvider client={queryClient}>
-        <ProfileDropdown />
-        <Outlet />
+        <ThemeCustomizationProvider>
+          <ProfileDropdown />
+          <Outlet />
+        </ThemeCustomizationProvider>
       </QueryClientProvider>
     ),
   })
@@ -123,6 +129,7 @@ test.each([
     expect(menu.getByText('Alice Chen')).toBeVisible()
     expect(menu.getByRole('menuitem', { name: 'Profile' })).toBeVisible()
     expect(menu.getByRole('menuitem', { name: 'Wallet' })).toBeVisible()
+    expect(menu.getByRole('menuitem', { name: /Toggle theme/ })).toBeVisible()
     expect(
       menu.getByRole('menuitem', { name: 'Security & Access' })
     ).toBeVisible()
@@ -131,6 +138,35 @@ test.each([
     ).toBe(settingsVisible)
   }
 )
+
+test('switches themes from the row immediately below System Settings', async () => {
+  await renderProfile({ user: { role: ROLE.SUPER_ADMIN } })
+  const user = userEvent.setup()
+  const trigger = screen.getByRole('button', { name: 'Account Actions' })
+  await user.click(trigger)
+
+  const menu = within(await screen.findByRole('menu'))
+  const settings = menu.getByRole('menuitem', { name: 'System Settings' })
+  const toggle = menu.getByRole('menuitem', { name: 'Toggle theme' })
+  expect(toggle).toHaveAccessibleDescription('Light')
+  const items = menu.getAllByRole('menuitem')
+  expect(items[items.indexOf(settings) + 1]).toBe(toggle)
+
+  toggle.focus()
+  await user.keyboard('{Enter}')
+
+  expect(document.documentElement).toHaveClass('dark')
+  expect(localStorage.getItem('newapi:theme:v1:mode')).toBe('dark')
+  await waitFor(() => expect(trigger).toHaveFocus())
+  await user.click(trigger)
+  const toggleBack = await screen.findByRole('menuitem', {
+    name: 'Toggle theme',
+  })
+  expect(toggleBack).toHaveAccessibleDescription('Dark')
+  await user.click(toggleBack)
+  expect(document.documentElement).toHaveClass('light')
+  expect(localStorage.getItem('newapi:theme:v1:mode')).toBe('light')
+})
 
 test('honors both module visibility layers without hiding Profile or Sign out', async () => {
   await renderProfile({

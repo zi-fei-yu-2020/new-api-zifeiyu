@@ -415,7 +415,7 @@ it.each(['desktop', 'mobile'])(
     }
     const states = [
       [API_KEY_STATUS.ENABLED, 'Enabled', 'success'],
-      [API_KEY_STATUS.DISABLED, 'Disabled', 'neutral'],
+      [API_KEY_STATUS.DISABLED, 'Disabled', 'destructive'],
       [API_KEY_STATUS.EXPIRED, 'Expired', 'warning'],
       [API_KEY_STATUS.EXHAUSTED, 'Exhausted', 'destructive'],
     ] as const
@@ -441,6 +441,21 @@ it.each(['desktop', 'mobile'])(
             })
       assert(record)
       expect(record).toHaveClass(`[--api-key-status-color:var(--${tone})]`)
+      if (view === 'desktop') {
+        expect(record).toHaveClass(
+          '[&>td:first-child]:border-s-3',
+          '[&>td:first-child]:border-s-(color:--api-key-status-color)'
+        )
+      }
+      const disabledBackground =
+        view === 'desktop'
+          ? '[--table-row-bg:var(--table-disabled)]'
+          : 'bg-(--table-disabled)'
+      if (status === API_KEY_STATUS.DISABLED) {
+        expect(record).toHaveClass(disabledBackground)
+      } else {
+        expect(record).not.toHaveClass(disabledBackground)
+      }
       expect(
         within(record).getByRole('button', { name: 'Open menu' })
       ).toBeEnabled()

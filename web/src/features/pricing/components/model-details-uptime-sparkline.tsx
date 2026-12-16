@@ -159,18 +159,18 @@ export function UptimeStatusRow(props: {
   }, [summary.uptime_pct])
 
   let StatusIcon = AlertCircle
-  let statusColour = 'text-rose-600'
+  let statusColour = 'text-destructive-emphasis'
   let statusLabel = t('Significant outages detected')
   if (status === 'operational') {
     StatusIcon = CheckCircle2
-    statusColour = 'text-emerald-600'
+    statusColour = 'text-success-emphasis'
     statusLabel = t('All systems operational')
   } else if (status === 'minor') {
     StatusIcon = Activity
-    statusColour = 'text-emerald-600'
+    statusColour = 'text-success-emphasis'
     statusLabel = t('Minor blips in the last 30 days')
   } else if (status === 'degraded') {
-    statusColour = 'text-amber-600'
+    statusColour = 'text-warning-emphasis'
     statusLabel = t('Degraded performance recently')
   }
 

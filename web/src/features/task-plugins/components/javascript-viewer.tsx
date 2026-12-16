@@ -76,13 +76,13 @@ export function JavaScriptViewer(props: JavaScriptViewerProps) {
     <div
       ref={containerRef}
       className={cn(
-        '[&_.tok-keyword]:text-purple-700',
-        '[&_.tok-string]:text-green-800',
-        '[&_.tok-number]:text-orange-800 [&_.tok-bool]:text-orange-800',
+        'text-foreground [&_.tok-keyword]:text-chart-3',
+        '[&_.tok-string]:text-success-emphasis',
+        '[&_.tok-number]:text-warning-emphasis [&_.tok-bool]:text-warning-emphasis',
         '[&_.tok-comment]:text-muted-foreground [&_.tok-comment]:italic',
-        '[&_.tok-variableName.tok-function]:text-blue-700',
-        '[&_.tok-definition]:text-blue-700',
-        '[&_.tok-propertyName]:text-teal-800',
+        '[&_.tok-variableName.tok-function]:text-info',
+        '[&_.tok-definition]:text-info',
+        '[&_.tok-propertyName]:text-chart-2',
         props.className
       )}
     />

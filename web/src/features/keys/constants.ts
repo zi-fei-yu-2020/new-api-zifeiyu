@@ -55,7 +55,7 @@ export const API_KEY_STATUSES: Record<
     value: API_KEY_STATUS.ENABLED,
   },
   [API_KEY_STATUS.DISABLED]: {
-    accentClassName: '[--api-key-status-color:var(--neutral)]',
+    accentClassName: '[--api-key-status-color:var(--destructive)]',
     icon: UnavailableIcon,
     label: 'Disabled',
     variant: 'neutral',

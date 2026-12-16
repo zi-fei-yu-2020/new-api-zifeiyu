@@ -24,7 +24,7 @@ export function PolicyDecisionRecord(props: {
           <p
             className={
               event.decision.action === 'stop'
-                ? 'font-medium text-amber-700'
+                ? 'text-warning-emphasis font-medium'
                 : 'font-medium'
             }
           >
