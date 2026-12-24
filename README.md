@@ -1,7 +1,8 @@
 # New API · Zifeiyu 定制版
 
-本开源项目开发过程中使用fastai
-fastai地址：[点击进入](https://www.fastaitoken.com/register?aff=R77459FR9JU6&utm=zifeiyu)
+本开源项目开发使用fastai进行
+
+[fastai地址](https://www.fastaitoken.com/register?aff=R77459FR9JU6&utm=zifeiyu)
 Codex 全天 0.06 倍率，官方 DS 七折
 Google 账号注册赠 1 美元余额，LinuxDo 账号注册赠 3 美元余额
 支持对公交易、开具发票
