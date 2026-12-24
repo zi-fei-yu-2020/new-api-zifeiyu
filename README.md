@@ -1,8 +1,10 @@
 # New API · Zifeiyu 定制版
 
-本开源项目已链接并认可 [LINUX DO 社区](https://linux.do/)。
-
-[![LINUX DO](./assets/badges/linux-do.png)](https://linux.do/)
+本开源项目开发过程中使用fastai
+fastai地址：[点击进入](https://www.fastaitoken.com/register?aff=R77459FR9JU6&utm=zifeiyu)
+Codex 全天 0.06 倍率，官方 DS 七折
+Google 账号注册赠 1 美元余额，LinuxDo 账号注册赠 3 美元余额
+支持对公交易、开具发票
 
 基于 **QuantumNous / New API** 持续维护的二次开发版本，由 `zi-fei-yu-2020` 维护本仓库的定制改动。面向自托管 AI 网关，保留上游核心能力，并针对控制台体验与图片生成工作流进行扩展。
 
