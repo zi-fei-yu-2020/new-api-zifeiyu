@@ -79,11 +79,11 @@ function CareerWorkspaceView() {
   const [reviewCompany, setReviewCompany] = useState('')
 
   return (
-    <div className='@container/career mx-auto grid w-full max-w-7xl gap-4 px-4 pt-5 pb-8 sm:gap-5 sm:px-8 sm:pt-7'>
+    <div className='@container/career mx-auto grid w-full max-w-7xl gap-4 px-3 pt-3 pb-6 sm:gap-5 sm:px-5 sm:pt-4 xl:px-6'>
       <header className='career-heading'>
         <h1
           id='career-studio-title'
-          className='text-2xl leading-tight font-semibold tracking-tight sm:text-3xl'
+          className='text-xl leading-tight font-semibold tracking-tight sm:text-2xl'
         >
           {t('Career Studio')}
         </h1>

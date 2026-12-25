@@ -273,7 +273,7 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
       tableClassName={isCommon ? 'common-usage-log-table' : undefined}
       enableCardView={isDrawing && !isMobile}
       viewMode={drawingView}
-      cardGridClassName='grid grid-cols-1 gap-3 p-3 @min-[50rem]/logs:grid-cols-2'
+      cardGridClassName='grid grid-cols-1 gap-3 p-3 @min-[50rem]/logs:grid-cols-2 [&>[data-slot=data-table-card]]:px-3.5 [&>[data-slot=data-table-card]]:py-3'
       renderCard={(row) => <DrawingLogRecord row={row} />}
       mobile={
         <UsageLogsMobileList

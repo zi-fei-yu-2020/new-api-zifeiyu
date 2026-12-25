@@ -130,12 +130,12 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 .channel-card-diagnostics {
-  min-height: 4.25rem;
+  min-height: 3.75rem;
 }
 
 .channel-card-response [data-slot='status-badge'] {
   margin-left: 0;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   line-height: 1;
   letter-spacing: -0.02em;
 }
@@ -154,13 +154,13 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 .channel-table td[data-column-id='status'] [data-slot='status-badge'] {
-  min-height: 1.5rem;
+  min-height: 1.375rem;
   max-width: 100%;
-  padding: 0.25rem 0.5rem;
+  padding: 0.2rem 0.375rem;
   border: 1px solid color-mix(in oklab, currentColor 48%, transparent);
-  border-radius: 9999px;
+  border-radius: 0.375rem;
   background: color-mix(in oklab, currentColor 14%, var(--card));
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.1;
 }

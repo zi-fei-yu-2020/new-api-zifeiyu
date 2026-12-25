@@ -178,7 +178,7 @@ function ImageStudioWorkspace() {
           <div className='bg-secondary text-secondary-foreground flex size-10 shrink-0 items-center justify-center rounded-lg'>
             <Aperture size={22} strokeWidth={1.5} aria-hidden='true' />
           </div>
-          <h1 className='text-2xl leading-tight font-semibold tracking-tight sm:text-3xl'>
+          <h1 className='text-xl leading-tight font-semibold tracking-tight sm:text-2xl'>
             {t('Image Studio')}
           </h1>
         </div>

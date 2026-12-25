@@ -89,8 +89,7 @@ export function PanelWrapper(props: PanelWrapperProps) {
         <PanelHeader title={props.title} description={props.description} />
         <div
           className={cn(
-            'flex items-center justify-center text-muted-foreground px-4 text-sm',
-            height,
+            'text-muted-foreground px-4 py-6 text-sm sm:px-5',
             props.contentClassName
           )}
         >

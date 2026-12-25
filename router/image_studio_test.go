@@ -65,9 +65,8 @@ func TestImageStudioSessionRelay(t *testing.T) {
 			if err := common.Unmarshal(request.GenerationConfig.ImageConfig, &imageConfig); err != nil || imageConfig["aspectRatio"] != "1:1" {
 				t.Errorf("Gemini image ratio = %v, want 1:1", imageConfig["aspectRatio"])
 			}
-			var responseFormat map[string]map[string]any
-			if err := common.Unmarshal(request.GenerationConfig.ResponseFormat, &responseFormat); err != nil || responseFormat["image"]["aspectRatio"] != "1:1" {
-				t.Errorf("Gemini response format ratio = %v, want 1:1", responseFormat["image"]["aspectRatio"])
+			if len(request.GenerationConfig.ResponseFormat) != 0 {
+				t.Error("Gemini image request must not include responseFormat")
 			}
 			w.Header().Set("Content-Type", "application/json")
 			_, _ = w.Write([]byte(`{"candidates":[{"content":{"role":"model","parts":[{"inlineData":{"mimeType":"image/png","data":"aGVsbG8="}}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":10,"candidatesTokenCount":20,"totalTokenCount":30}}`))

@@ -855,6 +855,11 @@ func TestConvertRequestOpenAIChatToGeminiImageConfig(t *testing.T) {
 			want:   `{"imageSize":"4K"}`,
 		},
 		{
+			name:   "openai image response format",
+			fields: `,"response_format":{"type":"image","aspect_ratio":"1:1","image_size":"1K"}`,
+			want:   `{"imageSize":"1K","aspectRatio":"1:1"}`,
+		},
+		{
 			name:   "empty google image config keeps top level config",
 			fields: `,"imageConfig":{"imageSize":"4K"},"extra_body":{"google":{"image_config":{}}}`,
 			want:   `{"imageSize":"4K"}`,
@@ -884,10 +889,12 @@ func TestConvertRequestOpenAIChatToGeminiImageConfig(t *testing.T) {
 			assert.NotContains(t, upstream, "imageConfig")
 			if tt.want == "" {
 				assert.NotContains(t, generationConfig, "imageConfig")
+				assert.NotContains(t, generationConfig, "responseFormat")
 				return
 			}
 			require.Contains(t, generationConfig, "imageConfig")
 			assert.JSONEq(t, tt.want, string(generationConfig["imageConfig"]))
+			assert.NotContains(t, generationConfig, "responseFormat")
 		})
 	}
 }

@@ -215,7 +215,7 @@ function StatCardDetails(props: { details: StatCardDetail[] }) {
           key={detail.label}
           className='border-border bg-card rounded-md border px-2.5 py-2'
         >
-          <div className='text-muted-foreground truncate text-[10px] leading-none font-semibold tracking-[0.12em] uppercase'>
+          <div className='text-muted-foreground truncate text-xs leading-none font-medium'>
             {detail.label}
           </div>
           <div
@@ -268,7 +268,7 @@ export function StatCard(props: StatCardProps) {
         </div>
         <p
           className={cn(
-            'line-clamp-1 text-[11px] leading-relaxed text-muted-foreground sm:text-xs',
+            'line-clamp-1 text-xs leading-relaxed text-muted-foreground',
             props.compactMobile && 'hidden sm:block'
           )}
         >

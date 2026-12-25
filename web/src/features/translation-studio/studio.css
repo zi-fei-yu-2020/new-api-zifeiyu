@@ -27,9 +27,25 @@ For commercial licensing, please contact support@quantumnous.com
   width: 100%;
   max-width: 1440px;
   margin-inline: auto;
-  padding: clamp(20px, 3vw, 32px) clamp(16px, 3vw, 40px) 36px;
+  padding: 0.75rem 0.75rem 1.5rem;
   color: var(--foreground);
   background: var(--background);
+}
+
+@media (min-width: 40rem) {
+  .translation-studio {
+    padding: 1rem 1.25rem 2rem;
+  }
+
+  .translation-heading h1 {
+    font-size: 1.5rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .translation-studio {
+    padding-inline: 1.5rem;
+  }
 }
 .translation-heading {
   display: flex;
@@ -41,7 +57,8 @@ For commercial licensing, please contact support@quantumnous.com
   overflow-wrap: anywhere;
 }
 .translation-heading h1 {
-  font-size: clamp(1.5rem, 3.5cqi, 2.125rem);
+  font-size: 1.25rem;
+  line-height: 1.25;
 }
 .translation-group {
   display: flex;

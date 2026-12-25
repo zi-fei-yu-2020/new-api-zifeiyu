@@ -53,7 +53,7 @@ export function UsageShare(props: {
   const percent = fraction * 100
   return (
     <span className='grid min-w-0 justify-items-end gap-1 font-medium tabular-nums'>
-      <span className='wrap-anywhere whitespace-normal'>
+      <span className='whitespace-nowrap tabular-nums'>
         {percent > 0 && percent < 0.01
           ? `<${formatNumber(0.01, props.locale)}`
           : formatNumber(percent, props.locale)}

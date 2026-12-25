@@ -191,11 +191,12 @@ export function processChartData(
         legends: SINGLE_SELECT_CHART_LEGEND,
       },
       spec_model_line: {
-        type: 'area',
+        type: 'bar',
         data: [{ id: 'lineData', values: [] }],
         xField: 'Time',
         yField: 'Count',
         seriesField: 'Model',
+        stack: true,
         legends: SINGLE_SELECT_CHART_LEGEND,
         title: {
           visible: true,
@@ -446,6 +447,10 @@ export function processChartData(
     }
     modelLineValues.push(...timeData)
   })
+  const countMax = modelLineValues.reduce(
+    (max, row) => Math.max(max, row.Count),
+    0
+  )
 
   // Rank bar: model call count ranking (top 20 + "Other" bucket)
   const MAX_RANK_MODELS = 20
@@ -591,32 +596,44 @@ export function processChartData(
       area: {
         style: {
           fillOpacity: 0.08,
-          curveType: 'monotone',
+          curveType: 'linear',
         },
       },
       line: {
         style: {
           lineWidth: 2,
-          curveType: 'monotone',
+          curveType: 'linear',
         },
       },
-      point: { visible: false },
+      point: {
+        visible: true,
+        style: { size: 6 },
+      },
       background: { fill: 'transparent' },
       animation: true,
     },
     spec_model_line: {
-      type: 'area',
+      type: 'bar',
       data: [{ id: 'lineData', values: modelLineValues }],
       xField: 'Time',
       yField: 'Count',
       seriesField: 'Model',
-      stack: false,
+      stack: true,
       legends: SINGLE_SELECT_CHART_LEGEND,
       color: modelColor,
-      title: {
-        visible: true,
-        text: tt('Call Trend'),
-      },
+      title: { visible: false },
+      axes: [
+        { orient: 'bottom', type: 'band' },
+        {
+          orient: 'left',
+          min: 0,
+          max: countMax > 0 && countMax <= 10 ? countMax + 1 : undefined,
+          tick: countMax > 0 && countMax <= 10 ? { tickStep: 1 } : undefined,
+          label: {
+            formatMethod: (value: number) => formatInt(Math.round(value)),
+          },
+        },
+      ],
       tooltip: {
         mark: {
           content: [
@@ -666,19 +683,17 @@ export function processChartData(
           },
         },
       },
-      area: {
+      bar: {
         style: {
-          fillOpacity: 0.08,
-          curveType: 'monotone',
+          cornerRadius: CHART_CORNER_RADIUS,
+        },
+        state: {
+          hover: {
+            stroke: chartInteractionStroke,
+            lineWidth: CHART_INTERACTION_LINE_WIDTH,
+          },
         },
       },
-      line: {
-        style: {
-          lineWidth: 2,
-          curveType: 'monotone',
-        },
-      },
-      point: { visible: false },
       background: { fill: 'transparent' },
       animation: true,
     },
@@ -906,17 +921,20 @@ export function processUserChartData(
       },
       area: {
         style: {
-          fillOpacity: 0.15,
-          curveType: 'monotone',
+          fillOpacity: 0.12,
+          curveType: 'linear',
         },
       },
       line: {
         style: {
           lineWidth: 2,
-          curveType: 'monotone',
+          curveType: 'linear',
         },
       },
-      point: { visible: false },
+      point: {
+        visible: true,
+        style: { size: 6 },
+      },
       color: { specified: userColorMap },
       background: { fill: 'transparent' },
       animation: true,

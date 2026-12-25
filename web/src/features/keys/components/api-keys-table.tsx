@@ -161,7 +161,7 @@ function ApiKeysMobileList({
             key={row.id}
             data-state={row.getIsSelected() ? 'selected' : undefined}
             className={cn(
-              'grid min-w-0 gap-2.5 border-s-3 border-s-[color:var(--api-key-status-color,transparent)] px-3 py-3.5 text-sm leading-normal',
+              'grid min-w-0 gap-2.5 border-s-3 border-s-[color:var(--api-key-status-color,transparent)] px-3.5 py-3.5 text-sm leading-normal',
               'data-[state=selected]:bg-primary/10 data-[state=selected]:ring-ring data-[state=selected]:ring-1 data-[state=selected]:ring-inset',
               status?.accentClassName,
               apiKey.status === API_KEY_STATUS.DISABLED

@@ -75,7 +75,7 @@ test.each([
   {
     Component: ModelCharts,
     initial: 'Call Trend',
-    initialType: 'area',
+    initialType: 'bar',
     target: 'Call Count Distribution',
     targetType: 'pie',
   },

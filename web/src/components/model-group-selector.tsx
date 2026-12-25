@@ -269,12 +269,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = React.memo(
                   {categoryIndex > 0 && (
                     <div className='border-border my-1 border-t' />
                   )}
-                  <div
-                    className={cn(
-                      'text-muted-foreground px-2 py-1 font-medium',
-                      isMobile ? 'text-xs' : 'text-[10px]'
-                    )}
-                  >
+                  <div className='text-muted-foreground px-2 py-1 text-xs font-medium'>
                     {t('{{category}} Models', { category })}
                   </div>
                   {categoryModels.map((model) => (
@@ -293,7 +288,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = React.memo(
                         <div
                           className={cn(
                             'truncate font-medium',
-                            isMobile ? 'text-sm' : 'text-[11px]'
+                            isMobile ? 'text-sm' : 'text-xs'
                           )}
                         >
                           <span className='inline'>{model.label}</span>
@@ -419,7 +414,7 @@ export const GroupSelector: React.FC<GroupSelectorProps> = React.memo(
           className={isMobile ? '!max-h-full flex-1 p-2' : 'max-h-[240px]'}
         >
           <CommandGroup>
-            <div className='text-muted-foreground px-2 py-1 text-[10px] font-medium'>
+            <div className='text-muted-foreground px-2 py-1 text-xs font-medium'>
               {t('Model Group')}
             </div>
             {groups.map((group) => (
@@ -436,11 +431,11 @@ export const GroupSelector: React.FC<GroupSelectorProps> = React.memo(
               >
                 <div className='flex min-w-0 flex-1 items-center gap-2 pr-4'>
                   <div className='flex min-w-0 flex-1 flex-col'>
-                    <span className='text-foreground truncate text-[11px] font-medium'>
+                    <span className='text-foreground truncate text-xs font-medium'>
                       {group.label}
                     </span>
                     {(group.desc || group.description) && (
-                      <div className='text-muted-foreground truncate text-[9px] leading-tight'>
+                      <div className='text-muted-foreground truncate text-xs leading-tight'>
                         {formatGroupDetail(group, t)}
                       </div>
                     )}
@@ -664,7 +659,7 @@ export const ModelGroupSelector: React.FC<ModelGroupSelectorProps> = ({
       <span className='min-w-0 truncate text-xs'>{currentModelLabel}</span>
       <span
         className={cn(
-          'hidden max-w-20 shrink-0 rounded px-1.5 py-0.5 text-[10px] sm:inline-flex',
+          'hidden max-w-20 shrink-0 rounded px-1.5 py-0.5 text-xs sm:inline-flex',
           currentGroup && !disabled
             ? 'bg-primary/10 text-primary'
             : 'bg-muted text-muted-foreground'
@@ -683,7 +678,7 @@ export const ModelGroupSelector: React.FC<ModelGroupSelectorProps> = ({
         !isMobile && modelGroupSelectorLayoutClasses.groupColumn
       )}
     >
-      <div className='text-muted-foreground px-1 text-[11px] leading-4 font-medium'>
+      <div className='text-muted-foreground px-1 text-xs leading-4 font-medium'>
         {t('Model Group')}
       </div>
       <div

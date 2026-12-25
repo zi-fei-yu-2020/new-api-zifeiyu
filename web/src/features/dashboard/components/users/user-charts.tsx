@@ -213,7 +213,7 @@ export function UserCharts(props: UserChartsProps) {
       </div>
 
       <div className='grid min-w-0 @4xl/user-usage:grid-cols-[minmax(0,1.65fr)_minmax(18rem,1fr)]'>
-        <div className='h-80 min-w-0 px-2 py-3 sm:h-[28rem] sm:px-4'>
+        <div className='h-72 min-w-0 px-2 py-3 sm:h-80 sm:px-4'>
           {chartLoading && <Skeleton className='h-full w-full' />}
           {!chartLoading && !hasRanking && (
             <p className='text-muted-foreground grid h-full place-items-center text-sm'>

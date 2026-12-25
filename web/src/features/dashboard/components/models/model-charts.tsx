@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { VChart } from '@visactor/react-vchart'
 import { PieChart as PieChartIcon } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
@@ -65,11 +65,17 @@ export function ModelCharts(props: ModelChartsProps) {
   const [activeTab, setActiveTab] = useState<ModelAnalyticsChartTab>(
     props.defaultChartTab ?? 'trend'
   )
+  const [appliedDefaultTab, setAppliedDefaultTab] = useState(
+    props.defaultChartTab
+  )
+  if (
+    props.defaultChartTab &&
+    props.defaultChartTab !== appliedDefaultTab
+  ) {
+    setAppliedDefaultTab(props.defaultChartTab)
+    setActiveTab(props.defaultChartTab)
+  }
   const timeGranularity = props.timeGranularity ?? DEFAULT_TIME_GRANULARITY
-
-  useEffect(() => {
-    if (props.defaultChartTab) setActiveTab(props.defaultChartTab)
-  }, [props.defaultChartTab])
 
   const chartData = useMemo(
     () =>
@@ -142,7 +148,7 @@ export function ModelCharts(props: ModelChartsProps) {
         </div>
       </div>
 
-      <div className='h-[300px] p-1.5 sm:h-96 sm:p-2'>
+      <div className='h-64 p-1.5 sm:h-72 sm:p-2'>
         {themeReady && spec && (
           <VChart
             key={chartKey}

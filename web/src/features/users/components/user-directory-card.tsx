@@ -75,7 +75,7 @@ export function UserDirectoryCard(props: { row: Row<User> }) {
             </dl>
           )}
       </div>
-      <footer className='border-border/70 flex flex-wrap items-center justify-between gap-2 border-t px-3.5 py-1.5'>
+      <footer className='border-border/70 flex flex-wrap items-center justify-between gap-2 border-t px-3.5 py-2'>
         {cells.id && (
           <div className='text-muted-foreground flex items-center gap-1.5 text-xs'>
             <span>{t('ID')}</span>

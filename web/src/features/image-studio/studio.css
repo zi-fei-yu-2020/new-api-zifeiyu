@@ -26,9 +26,21 @@ For commercial licensing, please contact support@quantumnous.com
   width: 100%;
   max-width: 1440px;
   margin-inline: auto;
-  padding: clamp(20px, 3vw, 32px) clamp(16px, 3vw, 40px) 36px;
+  padding: 0.75rem 0.75rem 1.5rem;
   color: var(--studio-ink);
   background: var(--background);
+}
+
+@media (min-width: 40rem) {
+  .image-studio {
+    padding: 1rem 1.25rem 2rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .image-studio {
+    padding-inline: 1.5rem;
+  }
 }
 
 .studio-heading {

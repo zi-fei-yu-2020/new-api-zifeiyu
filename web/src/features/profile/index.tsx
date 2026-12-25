@@ -53,7 +53,6 @@ export function Profile() {
     title: string
     content: ReactNode
     hidden?: boolean
-    subsections?: { id: string; title: string }[]
   }[] = [
     {
       id: 'profile-identity',
@@ -74,7 +73,6 @@ export function Profile() {
     {
       id: 'profile-notifications',
       title: t('Notifications'),
-      subsections: loading ? undefined : [preferences],
       content: (
         <ProfileSettingsCard
           profile={profile}
@@ -108,7 +106,13 @@ export function Profile() {
       ),
     })
   }
-  const outline = sections.filter((section) => !section.hidden)
+  const outline = sections
+    .filter((section) => !section.hidden)
+    .flatMap((section) =>
+      section.id === 'profile-notifications' && !loading
+        ? [section, preferences]
+        : [section]
+    )
 
   return (
     <Main>

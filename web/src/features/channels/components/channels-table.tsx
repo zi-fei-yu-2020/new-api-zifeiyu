@@ -585,7 +585,7 @@ export function ChannelsTable() {
               reorderEnabled={reorderActive}
             />
           )}
-          cardGridClassName='channel-card-grid grid gap-3 p-2 sm:p-3'
+          cardGridClassName='channel-card-grid grid gap-3 p-2 sm:p-3 [&>[data-slot=data-table-card]]:px-3.5 [&>[data-slot=data-table-card]]:py-3'
           tableClassName='channel-table'
           applyHeaderSize
           afterTable={

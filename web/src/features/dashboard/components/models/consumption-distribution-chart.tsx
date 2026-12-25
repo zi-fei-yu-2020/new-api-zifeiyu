@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { VChart } from '@visactor/react-vchart'
 import { AreaChart, BarChart3, WalletCards } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
@@ -67,11 +67,14 @@ export function ConsumptionDistributionChart(
   const [chartType, setChartType] = useState<ConsumptionDistributionChartType>(
     props.defaultChartType ?? 'bar'
   )
+  const [appliedDefaultType, setAppliedDefaultType] = useState(
+    props.defaultChartType
+  )
+  if (props.defaultChartType && props.defaultChartType !== appliedDefaultType) {
+    setAppliedDefaultType(props.defaultChartType)
+    setChartType(props.defaultChartType)
+  }
   const timeGranularity = props.timeGranularity ?? DEFAULT_TIME_GRANULARITY
-
-  useEffect(() => {
-    if (props.defaultChartType) setChartType(props.defaultChartType)
-  }, [props.defaultChartType])
 
   const chartData = useMemo(
     () =>
@@ -145,7 +148,7 @@ export function ConsumptionDistributionChart(
         </div>
       </div>
 
-      <div className='h-[300px] p-1.5 sm:h-96 sm:p-2'>
+      <div className='h-64 p-1.5 sm:h-72 sm:p-2'>
         {themeReady && spec && (
           <VChart
             key={chartKey}

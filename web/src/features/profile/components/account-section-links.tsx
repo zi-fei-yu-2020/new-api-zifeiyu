@@ -25,7 +25,7 @@ type AccountSection = {
 
 type AccountSectionLinksProps = {
   label: string
-  sections: readonly (AccountSection & { subsections?: AccountSection[] })[]
+  sections: readonly AccountSection[]
 }
 
 function AccountSectionButton(props: { section: AccountSection }) {
@@ -58,15 +58,6 @@ export function AccountSectionLinks(props: AccountSectionLinksProps) {
         {props.sections.map((section) => (
           <li key={section.id} className='min-w-0'>
             <AccountSectionButton section={section} />
-            {!!section.subsections?.length && (
-              <ul className='border-border ms-3 border-s ps-1.5'>
-                {section.subsections.map((subsection) => (
-                  <li key={subsection.id}>
-                    <AccountSectionButton section={subsection} />
-                  </li>
-                ))}
-              </ul>
-            )}
           </li>
         ))}
       </ul>

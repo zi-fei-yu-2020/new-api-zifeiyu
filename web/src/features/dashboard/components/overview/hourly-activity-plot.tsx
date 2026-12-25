@@ -41,16 +41,16 @@ function ScaleLabel(props: {
   return (
     <div
       className={cn(
-        'flex min-w-0 flex-col justify-between gap-0.5 pe-1.5 py-1.5 text-xs leading-tight wrap-anywhere sm:pe-3',
+        'flex min-w-0 flex-col items-start gap-0.5 pe-2 pt-1 text-xs leading-tight',
         trackHeight
       )}
     >
-      <span className='text-foreground font-medium'>{props.label}</span>
-      <span className='text-foreground font-semibold tabular-nums'>
+      <span className='text-muted-foreground font-medium'>{props.label}</span>
+      <span className='text-muted-foreground tabular-nums'>
         {props.formatValue(props.scale.max)}
       </span>
-      {props.scale.min !== props.scale.max && (
-        <span className='text-foreground tabular-nums'>
+      {props.scale.min < 0 && (
+        <span className='text-muted-foreground tabular-nums'>
           {props.formatValue(props.scale.min)}
         </span>
       )}
@@ -64,10 +64,11 @@ function ActivityMark(props: {
   tone: ChartTone
 }) {
   const span = props.scale.max - props.scale.min || 1
+  if (props.value === 0) return <span className='block h-full' />
   return (
-    <span className='relative block min-w-0'>
+    <span className='relative block h-full min-w-0'>
       <span
-        className='absolute inset-x-[15%] min-h-px rounded-xs sm:inset-x-[23%]'
+        className='absolute inset-x-[12%] min-h-px rounded-t-xs'
         style={{
           backgroundColor: `var(--${props.tone})`,
           bottom: `${((Math.min(props.value, 0) - props.scale.min) / span) * 100}%`,
@@ -146,7 +147,7 @@ export function HourlyActivityPlot(props: HourlyActivityPlotProps) {
             props.onSelect(value)
           }
         }}
-        className='border-border relative isolate min-w-0 gap-0 border-s border-b bg-(--table-header)'
+        className='border-border relative isolate min-w-0 gap-0 border-s border-b'
         style={{
           gridTemplateColumns: `repeat(${slotCount}, minmax(0, 1fr))`,
         }}

@@ -363,7 +363,8 @@ describe('account pages', () => {
     await user.type(email, 'alerts@example.test')
 
     const jumpToPreferences = index.getByRole('button', { name: 'Preferences' })
-    expect(jumpToNotifications.closest('li')).toContainElement(
+    expect(index.getAllByRole('list')).toHaveLength(1)
+    expect(jumpToNotifications.closest('li')).not.toContainElement(
       jumpToPreferences
     )
     jumpToPreferences.focus()
